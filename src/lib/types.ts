@@ -199,7 +199,7 @@ export type Data = {
   theme?: Theme;
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
-  places?: { id: string; name: string; equipment: Equipment[] }[]; // Home / Gym / Travel and what each has
+  places?: { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] }[]; // Home / Gym / Outdoors: what each has (lib/places.ts)
   place?: string; // where you are training now (a place id); unset = every move as written
   libSwaps?: Record<string, Record<string, string>>;
   music?: "spotify" | "apple"; // the music app the Music button opens // ready-made workout key → move name → the move to do instead ("Always")

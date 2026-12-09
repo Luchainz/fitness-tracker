@@ -3,6 +3,7 @@
 // Help me build it (owner, Dec 9): answer a few taps, get a balanced workout (or week) with the coach's notes,
 // change anything, then Start now or put it on the calendar. Logic: src/lib/coach.ts.
 import Link from "next/link";
+import { placeSummary } from "@/lib/places";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -35,10 +36,10 @@ function Body({ d }: { d: Data }) {
   const today = todayKey();
   const monday = nextMonday();
   const first = params.get("part") as BodyPart | null;
-  const [placeId, setPlaceId] = useState(d.place ?? places.find((p) => p.id === "gym")?.id ?? places[0].id);
+  const [placeId, setPlaceId] = useState((d.place === "travel" ? "outdoors" : d.place) ?? "gym");
   const [a, setA] = useState<CoachAnswers>(() => ({
     parts: first && BODY_PARTS.includes(first) ? [first] : [], span: params.get("span") === "week" ? "week" : "day", days: 3, start: "today",
-    mins: 45, count: null, equipment: places.find((p) => p.id === placeId)?.equipment ?? ["Bodyweight"], max: null, goal: "muscle",
+    mins: 45, count: null, equipment: places.find((p) => p.id === placeId)?.equipment ?? ["Bodyweight"], place: places.find((p) => p.id === placeId), max: null, goal: "muscle",
     level: (d.profile?.level ?? 0) as 0 | 1 | 2, warmup: [],
   }));
   const [plan, setPlan] = useState<DayPlan[]>(() => buildPlan(a, today, monday));
@@ -142,9 +143,9 @@ function Body({ d }: { d: Data }) {
       <section className="card">
         <span className="card-title">4. Where are you training?</span>
         <div className="chips">
-          {places.map((p) => chip(placeId === p.id, () => { setPlaceId(p.id); set({ equipment: p.equipment }); }, p.name, p.id))}
+          {places.map((p) => chip(placeId === p.id, () => { setPlaceId(p.id); set({ equipment: p.equipment, place: p }); }, p.name, p.id))}
         </div>
-        <span className="small muted">{a.equipment.join(", ")}</span>
+        <span className="small muted">{a.place ? placeSummary(a.place) : a.equipment.join(", ")} · <Link className="link small" href="/places">Change what&apos;s there ›</Link></span>
       </section>
 
       <section className="card">

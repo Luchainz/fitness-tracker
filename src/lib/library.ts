@@ -1,6 +1,7 @@
 // Ready-made workouts that fit the person (Workout tab 3.4, changed Dec 9): level picks the version of each move,
 // sets and reps; "Easy on joints" swaps jumping and running for low-impact moves; "Short on time" drops a round.
 import { L } from "./content/programs";
+import { placesFrom, type Place } from "./places";
 import { CATEGORIES, LIBRARY, type Amount, type CategoryKey, type LibItem, type LibWorkout, type Three } from "./content/library";
 import { matchExercise, parseMove, toExercise } from "./moves";
 import { swapOptions } from "./swap";
@@ -323,17 +324,14 @@ export const EQUIPMENT_GROUPS: { name: string; items: Equipment[] }[] = [
   { name: "Machines & cables", items: ["Machine", "Cable"] },
   { name: "Bands & other", items: ["Bands", "Other"] },
 ];
-export const DEFAULT_PLACES: { id: string; name: string; equipment: Equipment[] }[] = [
-  { id: "home", name: "Home", equipment: ["Bodyweight", "Dumbbells", "Bands"] },
-  { id: "gym", name: "Gym", equipment: ["Bodyweight", "Dumbbells", "Kettlebell", "Barbell", "Machine", "Cable", "Bands", "Other"] },
-  { id: "travel", name: "Travel", equipment: ["Bodyweight", "Bands"] },
-];
-export function placesOf(d: Data) {
-  return d.places ?? DEFAULT_PLACES;
+/** Home, Gym, Outdoors and what each has (lib/places.ts; old Travel becomes Outdoors). */
+export function placesOf(d: Data): Place[] {
+  return placesFrom(d);
 }
 /** Where you're training now. None picked = no limits (every move as written). */
 export function placeOf(d: Data) {
-  return d.place ? placesOf(d).find((p) => p.id === d.place) : undefined;
+  const id = d.place === "travel" ? "outdoors" : d.place;
+  return id ? placesOf(d).find((p) => p.id === id) : undefined;
 }
 
 // ---------- Target an area (Phase 5) ----------

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { placeFits } from "@/lib/places";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -44,7 +45,7 @@ function Body({ d }: { d: Data }) {
     const out = allExercises(d).filter((e) =>
       (!sl.parts?.length || sl.parts.includes(e.body_part)) &&
       (!sl.eq?.length || sl.eq.includes(e.equipment)) &&
-      (!places.length || places.some((pl) => e.equipment === "Bodyweight" || pl.equipment.includes(e.equipment))) &&
+      (!places.length || places.some((pl) => placeFits(pl, e))) &&
       (!sl.more?.includes("favs") || d.favourites.includes(e.id)) &&
       (!sl.more?.includes("mine") || !!e.mine) &&
       (!text || [e.name, e.body_part, e.equipment, e.target].some((f) => f.toLowerCase().includes(text))),

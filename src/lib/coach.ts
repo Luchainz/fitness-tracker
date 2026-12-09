@@ -4,6 +4,7 @@
 // Sets / reps / rest follow the NASM OPT phases (docs/TRAINING_PRINCIPLES.md): Tone & endurance = stabilization
 // (12–20 reps, slow 4/2/1), Build muscle = hypertrophy (8–12), Get stronger = strength (≤6, long rests).
 import { addDays } from "./dates";
+import { placeFits, type Place } from "./places";
 import { uid } from "./store";
 import { STARTER, WARMUPS } from "./workouts";
 import type { Block, BodyPart, Equipment, Exercise, Workout, WorkoutExercise } from "./types";
@@ -25,6 +26,7 @@ export type CoachAnswers = {
   mins: number;
   count: number | null; // null = pick from the time
   equipment: Equipment[];
+  place?: Place; // what's at the place, item by item (machines by body part)
   max: number | null; // heaviest weight, lb
   goal: CoachGoal;
   level: 0 | 1 | 2;
@@ -79,10 +81,10 @@ const isTimed = (e: Exercise) => /plank|^run\b|bike|jump rope|battling|jumping j
 const ex = (id: string) => STARTER.find((e) => e.id === id)!;
 
 /** Every move for a part and focus that fits the gear and level, the usual best first. */
-export function options(part: BodyPart, focus: string | null, a: Pick<CoachAnswers, "equipment" | "level">): Exercise[] {
+export function options(part: BodyPart, focus: string | null, a: Pick<CoachAnswers, "equipment" | "level" | "place">): Exercise[] {
   const order: Equipment[] = a.level === 0 ? ["Machine", "Dumbbells", "Cable", "Bodyweight", "Bands", "Kettlebell", "Barbell", "Other"] : ["Barbell", "Dumbbells", "Machine", "Cable", "Kettlebell", "Bodyweight", "Bands", "Other"];
   return STARTER
-    .filter((e) => e.body_part === part && (!focus || focusOf(e) === focus) && a.equipment.includes(e.equipment) && !(a.level === 0 && HARD.has(e.id)))
+    .filter((e) => e.body_part === part && (!focus || focusOf(e) === focus) && (a.place ? placeFits(a.place, e) : a.equipment.includes(e.equipment)) && !(a.level === 0 && HARD.has(e.id)))
     .sort((x, y) => (a.level === 0 ? easy(y) - easy(x) : 0) || order.indexOf(x.equipment) - order.indexOf(y.equipment));
 }
 

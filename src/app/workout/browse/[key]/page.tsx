@@ -4,6 +4,7 @@
 // (Prep, the circuits with their rounds, Cooldown). Three chips fit it to you: Level (+ easy on joints), Time, Place.
 // Any move can be swapped before you start (⇄).
 import Link from "next/link";
+import { placeSummary } from "@/lib/places";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -199,25 +200,15 @@ function Body({ d }: { d: Data }) {
                   <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Anywhere</b><span className="muted">Moves as written</span></button>
                   {places.map((pl) => (
                     <button key={pl.id} className={`pick-row ${place?.id === pl.id ? "on" : ""}`} onClick={() => setPlace(pl.id)}>
-                      <b>{pl.name}</b><span className="muted small">{pl.equipment.filter((e) => e !== "Bodyweight").join(", ") || "Bodyweight only"}</span>
+                      <b>{pl.name}</b><span className="muted small">{placeSummary(pl)}</span>
                     </button>
                   ))}
                 </div>
                 {place && (
                   <div className="stack-sm">
-                    <b>What does your {place.name.toLowerCase()} have?</b>
-                    {EQUIPMENT_GROUPS.map((g) => (
-                      <div key={g.name} className="stack-sm" style={{ gap: 4 }}>
-                        <span className="label">{g.name}</span>
-                        <div className="chips">
-                          {g.items.map((eq) => (
-                            <button key={eq} className={`chip ${place.equipment.includes(eq) ? "on" : ""}`} aria-pressed={place.equipment.includes(eq)} onClick={() => toggleGear(eq)}>
-                              {place.equipment.includes(eq) ? "✓ " : ""}{eq}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                    <b>Your {place.name.toLowerCase()} has</b>
+                    <span className="small">{placeSummary(place)}</span>
+                    <Link className="btn small" href={`/places?edit=${place.id}`} style={{ alignSelf: "flex-start" }}>Change what&apos;s at {place.name} ›</Link>
                     <span className="small muted">Moves that need anything you don&apos;t have are swapped for ones you can do. Saved for next time.</span>
                   </div>
                 )}
