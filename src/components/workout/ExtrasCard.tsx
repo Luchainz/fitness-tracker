@@ -1,0 +1,100 @@
+"use client";
+
+import { useState } from "react";
+import { uid } from "@/lib/store";
+import type { Extra } from "@/lib/types";
+import { CheckIcon, DotsIcon } from "../Icons";
+
+const QUICK: Record<Extra["where"], { name: string; details: string }[]> = {
+  warmup: [
+    { name: "Treadmill", details: "10 min · running" },
+    { name: "Bike", details: "10 min" },
+    { name: "Stretching", details: "10 min · bodyweight" },
+    { name: "Jump rope", details: "5 min" },
+  ],
+  after: [
+    { name: "Stretching", details: "10 min · rope" },
+    { name: "Protein shake", details: "" },
+    { name: "Smoothie", details: "" },
+    { name: "Foam roll", details: "5 min" },
+  ],
+};
+
+/** Warm-up and After the workout cards (3.10): add anything, check off, edit, move, remove. */
+export function ExtrasCard({
+  where, extras, canCheck, canEdit, onChange,
+}: {
+  where: Extra["where"];
+  extras: Extra[];
+  canCheck: boolean;
+  canEdit: boolean;
+  onChange: (fn: (all: Extra[]) => Extra[]) => void;
+}) {
+  const mine = extras.filter((x) => x.where === where);
+  const [text, setText] = useState("");
+  const [menu, setMenu] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const title = where === "warmup" ? "Warm-up" : "After the workout";
+
+  const add = (name: string, details = "") => {
+    if (!name.trim()) return;
+    onChange((all) => [...all, { uid: uid(), name: name.trim(), details, where, done: false }]);
+  };
+  const set = (u: string, patch: Partial<Extra>) => onChange((all) => all.map((x) => (x.uid === u ? { ...x, ...patch } : x)));
+
+  if (!canEdit && mine.length === 0) return null;
+
+  return (
+    <section className="card">
+      <div className="between">
+        <span className="card-title">{title}</span>
+        <span className="small muted">{mine.filter((x) => x.done).length} of {mine.length} done</span>
+      </div>
+      {mine.map((x) => (
+        <div key={x.uid} className="stack-sm">
+          <div className="row">
+            <button className={`check sm ${x.done ? "on" : ""}`} disabled={!canCheck} aria-pressed={x.done} aria-label={`${x.name} done`} onClick={() => set(x.uid, { done: !x.done })}>
+              {x.done && <CheckIcon size={14} />}
+            </button>
+            <div className="grow">
+              <div className={x.done ? "strike" : ""} style={{ fontWeight: 500 }}>{x.name}</div>
+              {x.details && <div className="small muted">{x.details}</div>}
+            </div>
+            {canEdit && (
+              <button className="icon-btn sm plain" aria-label={`More for ${x.name}`} aria-expanded={menu === x.uid} onClick={() => setMenu(menu === x.uid ? null : x.uid)}><DotsIcon size={18} /></button>
+            )}
+          </div>
+          {menu === x.uid && editing !== x.uid && (
+            <div className="menu">
+              <button className="btn tiny" onClick={() => setEditing(x.uid)}>Edit</button>
+              <button className="btn tiny" onClick={() => { set(x.uid, { where: where === "warmup" ? "after" : "warmup" }); setMenu(null); }}>
+                {where === "warmup" ? "Move to after" : "Move to warm-up"}
+              </button>
+              <button className="btn tiny" onClick={() => onChange((all) => all.filter((y) => y.uid !== x.uid))}>Remove</button>
+            </div>
+          )}
+          {editing === x.uid && (
+            <div className="panel">
+              <input className="input sm" value={x.name} onChange={(e) => set(x.uid, { name: e.target.value })} aria-label="Name" />
+              <input className="input sm" value={x.details} placeholder="Details, e.g. 10 min · band" onChange={(e) => set(x.uid, { details: e.target.value })} aria-label="Details" />
+              <button className="btn tiny" onClick={() => { setEditing(null); setMenu(null); }}>Done</button>
+            </div>
+          )}
+        </div>
+      ))}
+      {canEdit && (
+        <>
+          <div className="chips">
+            {QUICK[where].map((q) => (
+              <button key={q.name} className="chip" style={{ height: 32 }} onClick={() => add(q.name, q.details)}>+ {q.name}</button>
+            ))}
+          </div>
+          <form className="row" onSubmit={(e) => { e.preventDefault(); add(text); setText(""); }}>
+            <input className="input sm grow" placeholder={where === "warmup" ? "Rowing 5 min" : "Sauna 15 min"} value={text} onChange={(e) => setText(e.target.value)} aria-label={`Add to ${title}`} />
+            <button className="btn small" type="submit" disabled={!text.trim()}>Add</button>
+          </form>
+        </>
+      )}
+    </section>
+  );
+}

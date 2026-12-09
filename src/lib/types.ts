@@ -1,0 +1,95 @@
+// Data saved on the device (handoff section 5, stage 1 subset). Weights are text so a set can hold
+// a number of pounds ("50"), nothing (bodyweight) or a band label ("heavy band").
+
+export const BODY_PARTS = ["Chest", "Back", "Shoulders", "Arms", "Legs", "Glutes", "Core", "Full body"] as const;
+export type BodyPart = (typeof BODY_PARTS)[number];
+export type BlockPart = BodyPart | "HIIT";
+
+export const EQUIPMENT = ["Dumbbells", "Kettlebell", "Barbell", "Bands", "Machine", "Cable", "Bodyweight", "Other"] as const;
+export type Equipment = (typeof EQUIPMENT)[number];
+
+export const KINDS_OF_DAY = ["Leg day", "Push day", "Pull day", "Upper body", "Full body", "HIIT", "Cardio", "Core"];
+
+export type Exercise = {
+  id: string;
+  name: string;
+  body_part: BodyPart;
+  equipment: Equipment;
+  target: string;
+  secondary: string[];
+  steps: string[];
+  notes?: string;
+  mine?: boolean; // a custom exercise only this person sees
+};
+
+export type SetEntry = {
+  done: boolean;
+  target: number; // reps, or seconds for a timed set
+  weight: string; // "" = body
+};
+
+export type WorkoutExercise = {
+  uid: string;
+  exerciseId: string;
+  name: string;
+  equipment: string;
+  kind: "reps" | "timed";
+  rest: number; // seconds between sets; 0 = no rest timer
+  superset?: string; // letter A, B, C…
+  sets: SetEntry[];
+};
+
+export type Block = {
+  uid: string;
+  part: BlockPart;
+  from?: string; // "From Wed, Nov 25" when plugged in from a past day
+  exercises: WorkoutExercise[];
+};
+
+export type Extra = {
+  uid: string;
+  name: string;
+  details: string;
+  where: "warmup" | "after";
+  done: boolean;
+};
+
+export type WorkoutStatus = "planned" | "in_progress" | "paused" | "completed" | "incomplete";
+
+export type Workout = {
+  id: string;
+  name: string;
+  kind: string; // kind of day: "Leg day", custom text…
+  date: string; // YYYY-MM-DD
+  status: WorkoutStatus;
+  createdAt: number;
+  startedAt?: number;
+  finishedAt?: number;
+  elapsedMs: number; // time already counted (pauses excluded)
+  runningSince?: number; // set while the clock runs
+  blocks: Block[];
+  extras: Extra[];
+  feeling?: number; // 1–5, journal card at the end
+  note: string;
+};
+
+export type Profile = {
+  firstName: string;
+  lastName: string;
+  birthday: string;
+  tips: boolean;
+  workoutsAWeek: "0-1" | "2-4" | "5+";
+  level: 0 | 1 | 2;
+  goals: string[];
+  enjoys: string[];
+  createdAt: number;
+};
+
+export type Data = {
+  version: 1;
+  profile: Profile | null;
+  workouts: Record<string, Workout>;
+  customExercises: Exercise[];
+  favourites: string[];
+  picks: string[]; // exercises picked in the library, waiting for the builder
+};

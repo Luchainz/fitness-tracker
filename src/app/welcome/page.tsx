@@ -1,0 +1,143 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Logo, Screen } from "@/components/Chrome";
+import { ChevronLeft } from "@/components/Icons";
+import { update } from "@/lib/store";
+import type { Profile } from "@/lib/types";
+
+// Welcome after sign-up (3.21). Until sign-in exists (backend stage), the email-code step is skipped and the
+// answers are saved on this device.
+const OFTEN: { v: Profile["workoutsAWeek"]; title: string; line: string; level: Profile["level"]; levelName: string }[] = [
+  { v: "0-1", title: "0–1 a week", line: "I'm new, or a little rusty", level: 0, levelName: "Beginner" },
+  { v: "2-4", title: "2–4 a week", line: "I'm a regular", level: 1, levelName: "Intermediate" },
+  { v: "5+", title: "5+ a week", line: "I'm ready for anything", level: 2, levelName: "Advanced" },
+];
+const GOALS = ["Build muscle", "Lose fat", "Get stronger", "Tone up", "Move more", "Learn the basics"];
+const ENJOYS = ["Lifting", "HIIT", "Pilates", "Yoga + stretch", "Boxing", "Cardio", "Not sure yet"];
+
+export default function Welcome() {
+  return <Screen tabs={false} needsProfile={false}>{(d) => <WelcomeSteps existing={d.profile} />}</Screen>;
+}
+
+function WelcomeSteps({ existing }: { existing: Profile | null }) {
+  const [step, setStep] = useState(existing ? 4 : 1);
+  const [first, setFirst] = useState(existing?.firstName ?? "");
+  const [last, setLast] = useState(existing?.lastName ?? "");
+  const [birthday, setBirthday] = useState(existing?.birthday ?? "");
+  const [tips, setTips] = useState(existing?.tips ?? false);
+  const [agreed, setAgreed] = useState(!!existing);
+  const [often, setOften] = useState<Profile["workoutsAWeek"] | null>(existing?.workoutsAWeek ?? null);
+  const [goals, setGoals] = useState<string[]>(existing?.goals ?? []);
+  const [enjoys, setEnjoys] = useState<string[]>(existing?.enjoys ?? []);
+
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  const finish = () => {
+    const o = OFTEN.find((x) => x.v === often) ?? OFTEN[0];
+    update((d) => {
+      d.profile = {
+        firstName: first.trim(), lastName: last.trim(), birthday, tips, workoutsAWeek: o.v, level: o.level,
+        goals, enjoys, createdAt: d.profile?.createdAt ?? Date.now(),
+      };
+    });
+    setStep(4);
+  };
+
+  const ready = step === 1 ? first.trim().length > 0 && agreed : step === 2 ? !!often : true;
+
+  return (
+    <>
+      <div className="between">
+        {step > 1 && step < 4 ? (
+          <button className="icon-btn" aria-label="Back" onClick={() => setStep(step - 1)}><ChevronLeft /></button>
+        ) : (
+          <Logo />
+        )}
+        {step < 4 && <span className="label">{step} of 3</span>}
+      </div>
+      {step < 4 && (
+        <div style={{ height: 4, background: "var(--surface-2)", borderRadius: 4 }}>
+          <div style={{ width: `${(step / 3) * 100}%`, height: "100%", background: "var(--accent)", borderRadius: 4 }} />
+        </div>
+      )}
+
+      {step === 1 && (
+        <>
+          <h1 className="title">A bit about you</h1>
+          <p className="muted" style={{ margin: 0 }}>Train, track and look back on every workout. Everything stays on this device for now.</p>
+          <label className="field"><span className="label">First name</span>
+            <input className="input" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" /></label>
+          <label className="field"><span className="label">Last name · optional</span>
+            <input className="input" value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" /></label>
+          <label className="field"><span className="label">Birthday · optional</span>
+            <input className="input" type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} />
+            <span className="small muted">Only used for a birthday badge.</span></label>
+          <label className="row"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} />
+            <span>Email me tips and new programs</span></label>
+          <label className="row"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>I agree to the Terms and Privacy Policy</span></label>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <h1 className="title">How often do you work out?</h1>
+          <div className="stack">
+            {OFTEN.map((o) => (
+              <button key={o.v} className="card" style={{ border: often === o.v ? "1px solid var(--accent)" : "1px solid transparent", textAlign: "left" }} onClick={() => setOften(o.v)} aria-pressed={often === o.v}>
+                <span className="card-title">{o.title}</span>
+                <span className="muted">{o.line}</span>
+                <span className="tag green" style={{ alignSelf: "flex-start" }}>Starts you at {o.levelName}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <h1 className="title">What do you want most?</h1>
+          <div className="chips">
+            {GOALS.map((g) => (
+              <button key={g} className={`chip ${goals.includes(g) ? "on" : ""}`} aria-pressed={goals.includes(g)} onClick={() => toggle(goals, setGoals, g)}>{g}</button>
+            ))}
+          </div>
+          <h2 className="h2">What do you enjoy?</h2>
+          <div className="chips">
+            {ENJOYS.map((g) => (
+              <button key={g} className={`chip ${enjoys.includes(g) ? "on" : ""}`} aria-pressed={enjoys.includes(g)} onClick={() => toggle(enjoys, setEnjoys, g)}>{g}</button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {step === 4 && (
+        <>
+          <h1 className="title">You&apos;re set{first ? `, ${first}` : ""}.</h1>
+          <p className="muted" style={{ margin: 0 }}>
+            Build your first workout in the Workout tab, or look through the 87 starter exercises.
+          </p>
+          <Link className="btn primary block" href="/workout/new">Build my first workout</Link>
+          <Link className="btn block" href="/">Go to Home</Link>
+          <Link className="btn ghost block" href="/exercises">Browse exercises</Link>
+          {existing && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setStep(1)}>Change my answers</button>}
+        </>
+      )}
+
+      {step < 4 && (
+        <div className="bottombar">
+          <button
+            className="btn primary block"
+            disabled={!ready}
+            onClick={() => (step === 3 ? finish() : setStep(step + 1))}
+          >
+            {step === 3 ? (goals.length || enjoys.length ? "Finish" : "Skip and finish") : "Continue"}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
