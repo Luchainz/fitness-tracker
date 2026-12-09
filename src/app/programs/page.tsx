@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -291,6 +292,7 @@ function ActiveCard({ d, run }: { d: Data; run: ProgramRun }) {
         ))}
       </div>
       <span className="small muted">Week {current + 1} · {doneIn(current)} of {Math.round(perWeek)} done · starts {shortDate(run.startDate!)}</span>
+      <PlanWeeks d={d} />
       {ending ? (
         <div className="row">
           <span className="small grow">End this program? Finished workouts stay in your history.</span>

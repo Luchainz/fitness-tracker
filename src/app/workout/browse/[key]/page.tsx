@@ -1,7 +1,8 @@
 "use client";
 
 // A ready-made workout (3.4, Dec 9): title, time / focus / equipment / format, what it's for, then every section
-// (Prep, the circuits with their rounds, Cooldown). Fitted to you: level, easy on joints, short on time.
+// (Prep, the circuits with their rounds, Cooldown). Three chips fit it to you: Level (+ easy on joints), Time, Place.
+// Any move can be swapped before you start (⇄).
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,9 +10,12 @@ import { BackButton, Screen } from "@/components/Chrome";
 import { HeroFigure } from "@/components/ExerciseFigure";
 import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, plan, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
+import { switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
-import type { Data } from "@/lib/types";
+import type { Data, Equipment } from "@/lib/types";
+import { SwapSheet } from "@/components/workout/SwapSheet";
+import { SwitchSheet } from "@/components/workout/SwitchSheet";
+import { ChevronDown, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
   return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
@@ -26,8 +30,9 @@ function Body({ d }: { d: Data }) {
   const { key } = useParams<{ key: string }>();
   const router = useRouter();
   const w = libWorkout(key);
-  const [fit, setFit] = useState<Fit>(() => defaultFit(d));
-  const [showFit, setShowFit] = useState(false);
+  const [fit, setFit] = useState<Fit>(() => ({ ...defaultFit(d), swaps: d.libSwaps?.[key] }));
+  const [sheet, setSheet] = useState<null | "level" | "time" | "place" | "switch">(null);
+  const [swapAt, setSwapAt] = useState<[number, number] | null>(null); // block, line
   const [planning, setPlanning] = useState(false);
   const [day, setDay] = useState(addDays(todayKey(), 1));
   const [more, setMore] = useState(false);
@@ -38,6 +43,20 @@ function Body({ d }: { d: Data }) {
   const hist = libraryHistory(d, w.key);
   const age = ageOf(d.profile);
   const setJoints = (on: boolean) => { setFit({ ...fit, joints: on }); update((x) => { x.fit = { ...x.fit, joints: on }; }); };
+  const places = placesOf(d);
+  const place = places.find((pl) => pl.id === d.place);
+  const setPlace = (id: string | null) => {
+    update((x) => { if (id) x.place = id; else delete x.place; });
+    setFit({ ...fit, have: id ? places.find((pl) => pl.id === id)?.equipment : undefined });
+  };
+  const toggleGear = (eq: Equipment) => {
+    if (!place) return;
+    const next = place.equipment.includes(eq) ? place.equipment.filter((e) => e !== eq) : [...place.equipment, eq];
+    update((x) => { x.places = placesOf(x).map((pl) => (pl.id === place.id ? { ...pl, equipment: next } : pl)); });
+    setFit({ ...fit, have: next });
+  };
+  const changed = swappedCount(p);
+  const preview = swapAt ? toWorkout(w, fit, todayKey(), "planned") : null;
 
   const start = () => {
     const nw = toWorkout(w, fit, todayKey(), "in_progress");
@@ -67,9 +86,9 @@ function Body({ d }: { d: Data }) {
       </div>
 
       <div className="stat-strip">
-        <div className="stat"><span className="v">{p.minutes} min</span><span className="k">{fit.quick ? "Short version" : "Time"}</span></div>
+        <div className="stat"><span className="v">{p.minutes} min</span><span className="k">{fit.mins ? "Fitted time" : "Time"}</span></div>
         <div className="stat"><span className="v">{LEVEL_NAMES[fit.level]}</span><span className="k">{fit.joints ? "Easy on joints" : "Level"}</span></div>
-        <div className="stat"><span className="v">{w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">Equipment</span></div>
+        <div className="stat"><span className="v">{place ? place.name : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">{place ? "Your place" : "Equipment"}</span></div>
       </div>
 
       <div className="stack" style={{ gap: 12 }}>
@@ -80,41 +99,29 @@ function Body({ d }: { d: Data }) {
 
       <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{w.desc}</p>
 
-      {/* Personal trainer: the same workout, fitted to the person */}
-      <section className="card" style={{ border: "1px solid var(--accent-border)" }}>
-        <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setShowFit(!showFit)} aria-expanded={showFit}>
-          <span>
-            <b>Fitted to you</b>
-            <span className="small muted" style={{ display: "block" }}>
-              {LEVEL_NAMES[fit.level]}{fit.joints ? " · easy on joints" : ""}{fit.quick ? " · short on time" : ""}. Tap to change.
-            </span>
-          </span>
-          <span className="link">{showFit ? "Done" : "Change"}</span>
-        </button>
-        {showFit && (
-          <>
-            <div className="seg full">
-              {LEVEL_NAMES.map((l, i) => <button key={l} className={fit.level === i ? "on" : ""} aria-pressed={fit.level === i} onClick={() => setFit({ ...fit, level: i as Level })}>{l}</button>)}
-            </div>
-            <span className="small muted">Changes the version of each move, the reps and the rounds. Your usual level is set in Profile.</span>
-            <div className="switch-row">
-              <span><b>Easy on joints</b><span className="small muted" style={{ display: "block" }}>No jumping or running: low-impact swaps{age !== null && age >= 65 ? " (on for 65+)" : ""}</span></span>
-              <button role="switch" aria-checked={fit.joints} aria-label="Easy on joints" className={`switch ${fit.joints ? "on" : ""}`} onClick={() => setJoints(!fit.joints)}><i /></button>
-            </div>
-            <div className="switch-row">
-              <span><b>Short on time</b><span className="small muted" style={{ display: "block" }}>Fewer rounds, shorter warm-up and cooldown</span></span>
-              <button role="switch" aria-checked={fit.quick} aria-label="Short on time" className={`switch ${fit.quick ? "on" : ""}`} onClick={() => setFit({ ...fit, quick: !fit.quick })}><i /></button>
-            </div>
-          </>
-        )}
-      </section>
+      {/* Personal trainer: three chips fit the same workout to the person */}
+      <div className="fit-chips" role="group" aria-label="Fit this workout">
+        <button className="fit-chip" onClick={() => setSheet("level")}>{LEVEL_NAMES[fit.level]}{fit.joints ? " · joints" : ""} <ChevronDown size={14} /></button>
+        <button className="fit-chip" onClick={() => setSheet("time")}>{p.minutes} min <ChevronDown size={14} /></button>
+        <button className="fit-chip" onClick={() => setSheet("place")}>📍 {place?.name ?? "Anywhere"} <ChevronDown size={14} /></button>
+        <button className="fit-chip" style={{ borderColor: "var(--border)" }} onClick={() => setSheet("switch")}>⇄ Switch</button>
+      </div>
+      {changed > 0 && (
+        <span className="small" style={{ color: "var(--accent)" }}>
+          {changed} move{changed === 1 ? "" : "s"} changed to fit {place ? `your ${place.name.toLowerCase()}` : "your swaps"}. Marked “instead of” below.
+        </span>
+      )}
 
       <h2 className="title" style={{ fontSize: 22 }}>The plan</h2>
       {[
         ...(p.prep.length ? [{ name: "Warm-up", rounds: 1, rest: 0, lines: p.prep }] : []),
         ...p.blocks,
         ...(p.cool.length ? [{ name: "Cooldown", rounds: 1, rest: 0, lines: p.cool }] : []),
-      ].map((b, i) => <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} />)}
+      ].map((b, i) => {
+        const bi = i - (p.prep.length ? 1 : 0);
+        const swappable = bi >= 0 && bi < p.blocks.length;
+        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} />;
+      })}
 
       <section className="card" style={{ gap: 8 }}>
         <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit" }} onClick={() => setMore(!more)} aria-expanded={more}>
@@ -141,6 +148,99 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
+      {sheet === "switch" && (
+        <SwitchSheet
+          options={switchOptions(d, todayKey(), w)} started={false}
+          onClose={() => setSheet(null)}
+          onShorter={() => { setFit({ ...fit, mins: Math.max(15, Math.round((p.minutes * 0.65) / 5) * 5) }); setSheet(null); }}
+          onOtherGear={() => { setFit({ ...fit, have: ["Bodyweight", "Dumbbells", "Kettlebell", "Barbell", "Bands"] }); setSheet(null); }}
+          onPick={(x) => { setSheet(null); router.push(`/workout/browse/${x.key}`); }}
+        />
+      )}
+      {sheet && sheet !== "switch" && (
+        <div className="sheet-back" onClick={() => setSheet(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <div className="between">
+              <h2 className="h2" style={{ margin: 0 }}>{sheet === "level" ? "Your level" : sheet === "time" ? "How much time?" : "Where are you training?"}</h2>
+              <button className="icon-btn sm" aria-label="Close" onClick={() => setSheet(null)}><XIcon size={18} /></button>
+            </div>
+            {sheet === "level" && (
+              <>
+                <div className="seg full">
+                  {LEVEL_NAMES.map((l, i) => <button key={l} className={fit.level === i ? "on" : ""} aria-pressed={fit.level === i} onClick={() => setFit({ ...fit, level: i as Level })}>{l}</button>)}
+                </div>
+                <span className="small muted">Changes the version of each move, the reps and the rounds. Your usual level is in Profile.</span>
+                <div className="switch-row">
+                  <span><b>Easy on joints</b><span className="small muted" style={{ display: "block" }}>No jumping or running: low-impact swaps{age !== null && age >= 65 ? " (on for 65+)" : ""}</span></span>
+                  <button role="switch" aria-checked={fit.joints} aria-label="Easy on joints" className={`switch ${fit.joints ? "on" : ""}`} onClick={() => setJoints(!fit.joints)}><i /></button>
+                </div>
+              </>
+            )}
+            {sheet === "time" && (
+              <div className="stack-sm">
+                {[null, 20, 30, 45, 60].map((m) => {
+                  const mins = plan(w, { ...fit, mins: m }).minutes;
+                  return (
+                    <button key={String(m)} className={`pick-row ${fit.mins === m ? "on" : ""}`} onClick={() => { setFit({ ...fit, mins: m }); setSheet(null); }}>
+                      <b>{m ? `About ${m} min` : "As written"}</b><span className="muted">{mins} min</span>
+                    </button>
+                  );
+                })}
+                <span className="small muted">More or fewer rounds, and a shorter warm-up and cooldown when time is tight.</span>
+              </div>
+            )}
+            {sheet === "place" && (
+              <div className="stack">
+                <div className="stack-sm">
+                  <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Anywhere</b><span className="muted">Moves as written</span></button>
+                  {places.map((pl) => (
+                    <button key={pl.id} className={`pick-row ${place?.id === pl.id ? "on" : ""}`} onClick={() => setPlace(pl.id)}>
+                      <b>{pl.name}</b><span className="muted small">{pl.equipment.filter((e) => e !== "Bodyweight").join(", ") || "Bodyweight only"}</span>
+                    </button>
+                  ))}
+                </div>
+                {place && (
+                  <div className="stack-sm">
+                    <b>What does your {place.name.toLowerCase()} have?</b>
+                    {EQUIPMENT_GROUPS.map((g) => (
+                      <div key={g.name} className="stack-sm" style={{ gap: 4 }}>
+                        <span className="label">{g.name}</span>
+                        <div className="chips">
+                          {g.items.map((eq) => (
+                            <button key={eq} className={`chip ${place.equipment.includes(eq) ? "on" : ""}`} aria-pressed={place.equipment.includes(eq)} onClick={() => toggleGear(eq)}>
+                              {place.equipment.includes(eq) ? "✓ " : ""}{eq}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <span className="small muted">Moves that need anything you don&apos;t have are swapped for ones you can do. Saved for next time.</span>
+                  </div>
+                )}
+                <button className="btn primary" onClick={() => setSheet(null)}>Done</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {swapAt && preview && (() => {
+        const e = preview.blocks[swapAt[0]]?.exercises[swapAt[1]];
+        if (!e) return null;
+        const from = p.blocks[swapAt[0]].lines[swapAt[1]].name;
+        return (
+          <SwapSheet
+            d={d} w={preview} e={e} have={fit.have}
+            onClose={() => setSwapAt(null)}
+            onSwap={(x, scope) => {
+              setFit({ ...fit, swaps: { ...(fit.swaps ?? {}), [from]: x.name } });
+              if (scope === "always") update((dd) => { dd.libSwaps ??= {}; dd.libSwaps[w.key] = { ...(dd.libSwaps[w.key] ?? {}), [from]: x.name }; });
+              setSwapAt(null);
+            }}
+          />
+        );
+      })()}
+
       <div className="sticky-cta">
         <button className="btn grow" style={{ flex: "0 0 30%" }} onClick={() => setPlanning(true)}>Plan</button>
         <button className="btn primary grow" onClick={start}>Start · {p.minutes} min</button>
@@ -149,7 +249,7 @@ function Body({ d }: { d: Data }) {
   );
 }
 
-function Section({ n, name, rounds, rest, lines }: { n: number; name: string; rounds: number; rest?: number; lines: Line[] }) {
+function Section({ n, name, rounds, rest, lines, onSwap }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; onSwap?: (i: number) => void }) {
   return (
     <section className="sec-card">
       <div className="sec-head">
@@ -163,9 +263,10 @@ function Section({ n, name, rounds, rest, lines }: { n: number; name: string; ro
         <div key={i} className="sec-line">
           <span className="grow">
             <div className="mv">{l.name}</div>
-            {(l.extra || l.note) && <div className="nt">{[l.extra, l.note].filter(Boolean).join(" · ")}</div>}
+            {(l.extra || l.note || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note].filter(Boolean).join(" · ")}</div>}
           </span>
           <span className="amt-pill">{pill(l)}</span>
+          {onSwap && <button className="icon-btn sm plain" style={{ color: "var(--text-muted)" }} aria-label={`Swap ${l.name}`} onClick={() => onSwap(i)}>⇄</button>}
         </div>
       ))}
       {!!rest && rounds > 1 && (

@@ -2,17 +2,22 @@
 // sets and reps; "Easy on joints" swaps jumping and running for low-impact moves; "Short on time" drops a round.
 import { L } from "./content/programs";
 import { CATEGORIES, LIBRARY, type Amount, type CategoryKey, type LibItem, type LibWorkout, type Three } from "./content/library";
-import { parseMove, toExercise } from "./moves";
+import { matchExercise, parseMove, toExercise } from "./moves";
+import { swapOptions } from "./swap";
 import { uid } from "./store";
-import { estimateSeconds } from "./workouts";
-import type { Block, Data, Extra, Profile, Workout } from "./types";
+import { STARTER, estimateSeconds } from "./workouts";
+import type { Block, Data, Equipment, Extra, Profile, Workout } from "./types";
 
 export { CATEGORIES, LIBRARY };
 export type { CategoryKey, LibWorkout };
 
 export type Level = 0 | 1 | 2;
 export const LEVEL_NAMES = ["Beginner", "Intermediate", "Advanced"] as const;
-export type Fit = { level: Level; joints: boolean; quick: boolean };
+/**
+ * How a ready-made workout is fitted to the person: level, easy on joints, a time to aim for (null = as written),
+ * the equipment where they are (moves needing anything else are swapped), and swaps they chose "Always".
+ */
+export type Fit = { level: Level; joints: boolean; mins: number | null; have?: Equipment[]; swaps?: Record<string, string> };
 
 export function category(key: string) {
   return CATEGORIES.find((c) => c.key === key);
@@ -37,7 +42,7 @@ export function ageOf(p: Profile | null): number | null {
 /** What a workout starts fitted to: the person's level, and easy on joints if they turned it on (or are 65+). */
 export function defaultFit(d: Data): Fit {
   const age = ageOf(d.profile);
-  return { level: (d.profile?.level ?? 0) as Level, joints: d.fit?.joints ?? (age !== null && age >= 65), quick: false };
+  return { level: (d.profile?.level ?? 0) as Level, joints: d.fit?.joints ?? (age !== null && age >= 65), mins: null, have: placeOf(d)?.equipment };
 }
 
 const pick = <T,>(v: Three<T>, lv: Level): T => (Array.isArray(v) ? (v as [T, T, T])[lv] : v);
@@ -87,17 +92,36 @@ export function timeText(s: number) {
   return `${s} seconds`;
 }
 
-export type Line = { name: string; extra: string; amount: string; note?: string; reps: number; secs: number | null };
+export type Line = { name: string; extra: string; amount: string; note?: string; reps: number; secs: number | null; text: string; was?: string };
+
+/** The move to do: your "Always" swap first, then a swap if your place doesn't have the equipment. */
+function fitted(text: string, fit: Fit): { text: string; was?: string } {
+  const name = parseMove(text).name;
+  const mine = fit.swaps?.[name];
+  if (mine) return { text: mine, was: name };
+  if (fit.have) {
+    const m = matchExercise(name);
+    // Only moves that clearly need equipment: an exact library name, or the name says what it's done with.
+    const exact = STARTER.some((x) => x.name.toLowerCase() === name.toLowerCase());
+    const says = /dumbbell|barbell|kettlebell|cable|machine|band|leg press|pulldown|ez-bar/i.test(name);
+    if (!m.id.startsWith("move:") && (exact || says) && !fit.have.includes(m.equipment as Equipment)) {
+      const opt = swapOptions(null, { exerciseId: m.id, name, equipment: m.equipment } as never, "none", [], fit.have)[0];
+      if (opt) return { text: opt.ex.name, was: name };
+    }
+  }
+  return { text };
+}
 
 export function line(it: LibItem, fit: Fit): Line {
-  const text = moveText(it[0], fit);
+  const f = fitted(moveText(it[0], fit), fit);
+  const text = f.text;
   const m = parseMove(text);
   const s = m.seconds ?? seconds(pick(it[1], fit.level));
   const reps = typeof pick(it[1], fit.level) === "number" ? (pick(it[1], fit.level) as number) : 0;
   const extra = text.includes("·") ? text.split("·").slice(1).join("·").trim() : "";
   return {
     name: m.name, extra: s !== null && /\d+\s*(s|min)\b/.test(extra) ? "" : extra,
-    amount: s !== null ? timeText(s) : `${reps}x`, note: it[2], reps, secs: s,
+    amount: s !== null ? timeText(s) : `${reps}x`, note: it[2], reps, secs: s, text, was: f.was,
   };
 }
 
@@ -105,22 +129,38 @@ export type PlanBlock = { name: string; rounds: number; rest: number; lines: Lin
 export type Plan = { prep: Line[]; blocks: PlanBlock[]; cool: Line[]; minutes: number };
 
 export function plan(w: LibWorkout, fit: Fit): Plan {
-  const blocks = w.blocks.map((b) => {
-    const full = pick(b.rounds, fit.level);
-    return {
-      name: b.name, rounds: fit.quick && full > 1 ? Math.max(1, Math.ceil(full * 0.6)) : full, rest: b.rest,
-      lines: b.items.map((it) => line(it, fit)), items: b.items, part: b.part ?? (w.cat === "hiit" ? "HIIT" : "Full body"),
-    };
-  });
-  const prep = fit.quick ? w.prep.slice(0, 2).map((it) => line(it, fit)) : w.prep.map((it) => line(it, fit));
-  const cool = (fit.quick ? w.cool.slice(0, 2) : w.cool).map((it) => line(it, fit));
-  const base = { prep, blocks, cool, minutes: 0 };
-  return { ...base, minutes: Math.max(5, Math.round(estimateSeconds(buildBlocks(base, fit), buildExtras(base)) / 60)) };
+  const make = (f: number): Plan => {
+    const trim = f < 0.8;
+    const blocks = w.blocks.map((b) => {
+      const full = pick(b.rounds, fit.level);
+      return {
+        name: b.name, rounds: Math.max(1, Math.round(full * f)), rest: b.rest,
+        lines: b.items.map((it) => line(it, fit)), items: b.items, part: b.part ?? (w.cat === "hiit" ? "HIIT" : "Full body"),
+      };
+    });
+    const prep = (trim ? w.prep.slice(0, 2) : w.prep).map((it) => line(it, fit));
+    const cool = (trim ? w.cool.slice(0, 2) : w.cool).map((it) => line(it, fit));
+    const base = { prep, blocks, cool, minutes: 0 };
+    return { ...base, minutes: Math.max(5, Math.round(estimateSeconds(buildBlocks(base), buildExtras(base)) / 60)) };
+  };
+  if (!fit.mins) return make(1);
+  // Aim for the time asked: more or fewer rounds, and a shorter warm-up and cooldown when it's tight.
+  let best = make(1);
+  for (const f of [0.34, 0.5, 0.67, 0.8, 1.25, 1.5, 1.75, 2]) {
+    const p = make(f);
+    if (Math.abs(p.minutes - fit.mins) < Math.abs(best.minutes - fit.mins)) best = p;
+  }
+  return best;
+}
+
+/** How many moves were changed to fit the person's place or their "Always" swaps. */
+export function swappedCount(p: Plan) {
+  return [...p.prep, ...p.cool, ...p.blocks.flatMap((b) => b.lines)].filter((l) => l.was).length;
 }
 
 const sided = (note?: string) => !!note && /each side|each way/i.test(note);
 
-function buildBlocks(p: Plan, fit: Fit): Block[] {
+function buildBlocks(p: Plan): Block[] {
   const letters = "ABCDEFGHIJ";
   let li = 0;
   return p.blocks.map((b) => {
@@ -128,10 +168,9 @@ function buildBlocks(p: Plan, fit: Fit): Block[] {
     const letter = circuit ? letters[li++ % letters.length] : undefined;
     return {
       uid: uid(), part: b.part,
-      exercises: b.items.map((it, i) => {
-        const l = b.lines[i];
-        const last = i === b.items.length - 1;
-        const e = toExercise(moveText(it[0], fit), {
+      exercises: b.lines.map((l, i) => {
+        const last = i === b.lines.length - 1;
+        const e = toExercise(l.text, {
           sets: b.rounds, reps: l.reps || 10, rest: circuit && !last ? 0 : b.rest || (circuit ? 0 : 60),
           timed: l.secs ?? undefined, hiit: b.part === "HIIT" && l.secs !== null,
         });
@@ -155,7 +194,7 @@ export function toWorkout(w: LibWorkout, fit: Fit, date: string, status: Workout
   return {
     id: uid(), name: w.name, kind: category(w.cat)!.name, date, status, createdAt: now, elapsedMs: 0,
     startedAt: status === "in_progress" ? now : undefined, runningSince: status === "in_progress" ? now : undefined,
-    blocks: buildBlocks(p, fit), extras: buildExtras(p), note: "", libraryId: w.key,
+    blocks: buildBlocks(p), extras: buildExtras(p), note: "", libraryId: w.key,
   };
 }
 
@@ -207,11 +246,126 @@ export function todaysPick(d: Data, today: string): LibWorkout {
   const times = (k: string) => done.filter((w) => w.libraryId === k).length;
   const least = Math.min(...pool.map((w) => times(w.key)));
   pool = pool.filter((w) => times(w.key) === least);
+  // Favour workouts for muscles that have rested (Phase 6: muscle freshness).
+  const fit = defaultFit(d);
+  const fr = freshness(d, today);
+  const restScore = (w: LibWorkout) => fr.reduce((t, a) => t + areaScore(w, a.key, fit) * (a.fresh ? 1 : -2), 0);
+  const top = Math.max(...pool.map(restScore));
+  if (!hardYesterday) pool = pool.filter((w) => restScore(w) >= top - 1);
   const seed = [...today].reduce((t, ch) => t * 31 + ch.charCodeAt(0), 7);
   return pool[Math.abs(seed) % pool.length];
+}
+
+/** One line on why today's pick was chosen, like a trainer would say it. */
+export function pickWhy(d: Data, today: string, w: LibWorkout): string {
+  const done = Object.values(d.workouts).filter((x) => x.status === "completed" && x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (w.cat === "mobility" || w.cat === "yoga") {
+    if (done.filter((x) => x.date >= addDaysKey(today, -3)).length >= 3) return "3 days in a row: today is for recovery.";
+  }
+  const fit = defaultFit(d);
+  const fresh = freshness(d, today).filter((a) => a.fresh && areaScore(w, a.key, fit) >= 2).map((a) => a.name);
+  if (fresh.length) return `${fresh.slice(0, 2).join(" and ")} ${fresh.length > 1 ? "are" : "is"} rested and ready.`;
+  return done.length ? "Something different from last time." : "A good place to start.";
+}
+
+/** Muscle freshness: days since each area was trained. Fresh = 2+ days of rest (or never trained). */
+export function freshness(d: Data, today: string) {
+  const last: Record<string, string> = {};
+  for (const w of Object.values(d.workouts)) {
+    if (w.status !== "completed" || w.date > today) continue;
+    for (const b of w.blocks) for (const e of b.exercises) {
+      if (!e.sets.some((x) => x.done)) continue;
+      const part = STARTER.find((x) => x.id === e.exerciseId)?.body_part ?? (b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
+      for (const a of AREAS) if (part && a.parts.includes(part) && (!last[a.key] || last[a.key] < w.date)) last[a.key] = w.date;
+    }
+  }
+  return AREAS.map((a) => {
+    const days = last[a.key] ? Math.round((Date.parse(today) - Date.parse(last[a.key])) / 864e5) : null;
+    return { ...a, days, fresh: days === null || days >= 2 };
+  });
+}
+
+/** Days since the last finished workout (null = none yet). */
+export function daysSinceLast(d: Data, today: string): number | null {
+  const dates = Object.values(d.workouts).filter((w) => w.status === "completed" && w.date <= today).map((w) => w.date).sort();
+  const lastDate = dates[dates.length - 1];
+  return lastDate ? Math.round((Date.parse(today) - Date.parse(lastDate)) / 864e5) : null;
+}
+
+/** Three other workouts to switch to (Phase 6): same category first, then ones like today's pick, never this one. */
+export function switchOptions(d: Data, today: string, from: LibWorkout | undefined): LibWorkout[] {
+  const out: LibWorkout[] = [];
+  const add = (w?: LibWorkout) => { if (w && w.key !== from?.key && !out.includes(w)) out.push(w); };
+  if (from) for (const w of LIBRARY.filter((x) => x.cat === from.cat)) add(w);
+  add(todaysPick(d, today));
+  const seed = [...today].reduce((t, ch) => t * 31 + ch.charCodeAt(0), 7);
+  for (let k = 0; out.length < 6 && k < LIBRARY.length; k++) add(LIBRARY[(Math.abs(seed) + k * 7) % LIBRARY.length]);
+  return [out[0], out.find((w) => w.cat !== from?.cat), out[1]].filter((w, i, a): w is LibWorkout => !!w && a.indexOf(w) === i).slice(0, 3);
 }
 function addDaysKey(day: string, n: number) {
   const t = new Date(`${day}T12:00:00`);
   t.setDate(t.getDate() + n);
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 }
+
+
+// ---------- Places (Phase 2): the equipment where you train ----------
+export const EQUIPMENT_GROUPS: { name: string; items: Equipment[] }[] = [
+  { name: "Free weights", items: ["Dumbbells", "Kettlebell", "Barbell"] },
+  { name: "Machines & cables", items: ["Machine", "Cable"] },
+  { name: "Bands & other", items: ["Bands", "Other"] },
+];
+export const DEFAULT_PLACES: { id: string; name: string; equipment: Equipment[] }[] = [
+  { id: "home", name: "Home", equipment: ["Bodyweight", "Dumbbells", "Bands"] },
+  { id: "gym", name: "Gym", equipment: ["Bodyweight", "Dumbbells", "Kettlebell", "Barbell", "Machine", "Cable", "Bands", "Other"] },
+  { id: "travel", name: "Travel", equipment: ["Bodyweight", "Bands"] },
+];
+export function placesOf(d: Data) {
+  return d.places ?? DEFAULT_PLACES;
+}
+/** Where you're training now. None picked = no limits (every move as written). */
+export function placeOf(d: Data) {
+  return d.place ? placesOf(d).find((p) => p.id === d.place) : undefined;
+}
+
+// ---------- Target an area (Phase 5) ----------
+export type AreaKey = "core" | "chest" | "arms" | "back" | "legs" | "glutes";
+export const AREAS: { key: AreaKey; name: string; fig: string; parts: string[] }[] = [
+  { key: "core", name: "Abs & Core", fig: "0274", parts: ["Core"] },
+  { key: "chest", name: "Chest", fig: "0662", parts: ["Chest"] },
+  { key: "arms", name: "Arms & Shoulders", fig: "0294", parts: ["Arms", "Shoulders"] },
+  { key: "back", name: "Back", fig: "0150", parts: ["Back"] },
+  { key: "legs", name: "Legs", fig: "1760", parts: ["Legs"] },
+  { key: "glutes", name: "Glutes", fig: "1409", parts: ["Glutes"] },
+];
+export const area = (k: string) => AREAS.find((a) => a.key === k);
+
+/** How many moves in a workout work this area (by each move's body part; Pilates and core blocks count as core). */
+export function areaScore(w: LibWorkout, k: AreaKey, fit: Fit): number {
+  const a = area(k)!;
+  let n = 0;
+  for (const b of w.blocks) {
+    for (const it of b.items) {
+      const name = parseMove(moveText(it[0], { ...fit, have: undefined, swaps: undefined })).name;
+      const ex = STARTER.find((x) => x.id === matchExercise(name).id);
+      const part = ex?.body_part ?? (b.part && b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
+      if (part && a.parts.includes(part)) n++;
+    }
+  }
+  if (k === "core" && w.cat === "pilates") n += 2;
+  return n;
+}
+export function forArea(k: AreaKey, fit: Fit) {
+  // Chest and back usually get one big move per workout; core, legs, glutes and arms show up nearly everywhere.
+  const min = k === "chest" || k === "back" ? 1 : 2;
+  return LIBRARY.map((w) => ({ w, n: areaScore(w, k, fit) })).filter((x) => x.n >= min).sort((a, b) => b.n - a.n).map((x) => x.w);
+}
+
+// ---------- Goals as filters (Phase 5) ----------
+export const GOAL_FILTERS: { key: string; label: string; cats: CategoryKey[] }[] = [
+  { key: "fat", label: "Lose fat", cats: ["hiit", "running", "boxing"] },
+  { key: "muscle", label: "Build muscle", cats: ["gym", "strength"] },
+  { key: "strong", label: "Get stronger", cats: ["strength", "gym"] },
+  { key: "tone", label: "Tone up", cats: ["pilates", "strength", "hiit"] },
+  { key: "move", label: "Move better", cats: ["mobility", "yoga", "pilates"] },
+];

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { HeroFigure } from "./ExerciseFigure";
-import { CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
+import { AREAS, CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { isSaved, toggleSaved } from "@/lib/routines";
 import type { Data } from "@/lib/types";
 import type { Category } from "@/lib/content/library";
@@ -79,3 +79,27 @@ export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; 
 }
 
 export { CATEGORIES };
+
+/** Target an area (Phase 5): our 3D figure doing a move for that area, the muscle glowing red. */
+export function AreaTile({ a, size = 132, plain = false, count, rest }: { a: (typeof AREAS)[number]; size?: number; plain?: boolean; count?: number; rest?: { days: number | null; fresh: boolean } }) {
+  const art = (
+    <span className="area-art" style={{ width: size, height: size }}>
+      <HeroFigure id={a.fig} size={size + 10} style={{ marginTop: -4 }} />
+    </span>
+  );
+  if (plain) return art;
+  return (
+    <Link href={`/workout/browse?area=${a.key}`} className="area-tile" style={{ width: size }}>
+      {art}
+      <b>{a.name}</b>
+      {rest && (
+        <span className={`small ${rest.fresh ? "accent" : ""}`} style={rest.fresh ? undefined : { color: "var(--warn, #f0a830)" }}>
+          {rest.fresh ? "● Rested" : `● Worked ${rest.days === 0 ? "today" : "yesterday"}`}
+        </span>
+      )}
+      {count !== undefined && <span className="small muted">{count} workout{count === 1 ? "" : "s"}</span>}
+    </Link>
+  );
+}
+
+export { AREAS };

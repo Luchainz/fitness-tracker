@@ -374,6 +374,29 @@ export const LIBRARY: LibWorkout[] = [
     cool: [["Spine stretch forward", 5], ["Seated twist", "30s", "Each side"], BREATHE],
   },
 
+  {
+    key: "pil-wall-starter", cat: "pilates", name: "Wall Pilates Starter", focus: "Core, Glutes, Posture", equipment: "A clear wall, Mat", gear: "none", impact: "low",
+    format: "Wall sequence", fig: "3013",
+    desc: "The wall holds you steady so you can feel every muscle work. Great first Pilates, kind to knees and backs.",
+    prep: [["Wall roll-down", 5, "Back flat on the wall, peel down slowly"], ["Pelvic tilts", 10]],
+    blocks: [
+      { name: "Wall Core", rounds: [1, 2, 2], rest: 20, part: "Core", items: [["Wall dead bug", [8, 10, 12], "Feet on the wall, low back pressed down"], [["Wall bridge, feet high", "Wall bridge march", "Single-leg wall bridge"], [10, 10, 8], "Each side for one leg"], ["Wall plank, hands on wall", ["20s", "30s", "45s"]]] },
+      { name: "Wall Legs + Glutes", rounds: 2, rest: 20, part: "Glutes", items: [["Wall sit", ["20s", "30s", "45s"]], ["Standing wall leg lift", 12, "Each side, hand on the wall"], ["Wall calf raise", 15]] },
+    ],
+    cool: [["Legs up the wall", "90s"], ["Wall chest opener", "30s", "Each side"]],
+  },
+  {
+    key: "pil-wall-sculpt", cat: "pilates", name: "Wall Pilates Sculpt", focus: "Glutes, Thighs, Core", equipment: "A clear wall, Mat, Mini band (optional)", gear: "none", impact: "low",
+    format: "Wall sequence", fig: "3544",
+    desc: "Longer holds and single-leg work against the wall for strong glutes, thighs and a steady core.",
+    prep: [["Wall roll-down", 5], ["Wall hip opener", 6, "Each side"]],
+    blocks: [
+      { name: "Bridge Series", rounds: [2, 2, 3], rest: 20, part: "Glutes", items: [[["Wall bridge, feet high", "Wall bridge march", "Single-leg wall bridge"], [10, 12, 10], "Each side for one leg"], ["Wall bridge hold", ["20s", "30s", "45s"]], ["Wall bridge, knees out", 12, "Add a mini band to make it harder"]] },
+      { name: "Side + Core", rounds: 2, rest: 20, part: "Core", items: [["Side-lying wall leg slide", 12, "Each side"], ["Wall dead bug", 10], [["Wall plank, hands on wall", "Wall plank", "Wall plank, one leg up"], ["30s", "30s", "30s"]]] },
+    ],
+    cool: [["Legs up the wall", "2min"], ["Figure-4 on the wall", "30s", "Each side"]],
+  },
+
   // ---------- MOBILITY & RECOVERY ----------
   {
     key: "mob-daily-10", cat: "mobility", name: "Daily 10 Mobility", focus: "Hips, Spine, Shoulders", equipment: "None", gear: "none", impact: "low",
