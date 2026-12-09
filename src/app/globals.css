@@ -458,3 +458,14 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 .drag-trash { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 79; width: calc(100% - 40px); max-width: 440px; box-sizing: border-box; padding: 22px; text-align: center; border-radius: 18px; border: 2px dashed var(--danger-text, #ff6b6b); color: var(--danger-text, #ff6b6b); background: rgba(40,10,10,.92); font-weight: 700; }
 .drag-trash.over { background: var(--danger-text, #ff6b6b); color: #fff; border-style: solid; }
 body.dragging { user-select: none; -webkit-user-select: none; }
+
+/* Do this again: 7-day picker */
+.day-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.day-pick button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); min-height: 64px; }
+.day-pick button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.day-pick .dp-l { font-size: 11px; font-weight: 600; opacity: .75; }
+.day-pick .dp-n { font-size: 18px; font-weight: 700; font-family: var(--font-head); }
+.day-pick .dp-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .7; }
+.day-pick .dp-dot.none { opacity: 0; }
+.repeat-card { flex-direction: row; align-items: center; gap: 14px; border: 1px solid var(--accent-border); color: var(--text); width: 100%; text-align: left; }
+.repeat-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft-bg); color: var(--accent); flex: none; }

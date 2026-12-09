@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -8,6 +7,8 @@ import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseControls } from "@/components/ExerciseControls";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { PlugIn } from "@/components/PlugIn";
+import { DayPicker } from "@/components/RepeatSheet";
+import { backToBack, needsRest, repeatDays, repeatWorkout } from "@/lib/repeat";
 import { SaveRoutine } from "@/components/SaveRoutine";
 import { usePieceDrag, type DropResult } from "@/components/PieceDrag";
 import { duration, shortDate, todayKey } from "@/lib/dates";
@@ -89,6 +90,8 @@ function Builder({ d }: { d: Data }) {
     if (part !== "Run") setPickerFor(b.uid);
   };
   const [copyOpen, setCopyOpen] = useState(false);
+  const [moreDays, setMoreDays] = useState<string[]>([]);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [undoBlocks, setUndoBlocks] = useState<{ text: string; blocks: Block[] } | null>(null);
   useEffect(() => {
     if (!undoBlocks) return;
@@ -137,6 +140,8 @@ function Builder({ d }: { d: Data }) {
         blocks: blocks.filter((b) => b.exercises.length).map((b) => (buddy ? { ...b, partner: newPartner(b, buddy) } : b)), extras: [], note: "",
         withFriend: buddy,
       };
+      const later = moreDays.filter((k) => k > date);
+      if (later.length) repeatWorkout(dd, { ...dd.workouts[id], status: "planned" }, later, "same");
     });
     router.replace(start ? `/workout/${id}` : "/workout");
   };
@@ -177,13 +182,6 @@ function Builder({ d }: { d: Data }) {
           <input className="input sm" placeholder="e.g. Glute day, Deload, Mobility" value={customKind} onChange={(e) => setCustomKind(e.target.value)} aria-label="Custom kind of day" autoFocus />
         )}
       </section>
-
-      {blocks.length === 0 && !repeatOf && (
-        <Link href="/plan" className="card" style={{ flexDirection: "row", alignItems: "center", border: "1px solid var(--accent-border)" }}>
-          <span className="grow"><b>Not sure what to do?</b><span className="small muted" style={{ display: "block" }}>Answer 5 questions and we&apos;ll lay out your week.</span></span>
-          <span className="link">Build my week ›</span>
-        </Link>
-      )}
 
       <section className="card">
         <span className="card-title">1 · Add a section</span>
@@ -304,6 +302,23 @@ function Builder({ d }: { d: Data }) {
         </div>
       )}
 
+      {nEx > 0 && !buddy && (
+        <section className="card" style={{ gap: 10 }}>
+          <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setMoreOpen(!moreOpen)} aria-expanded={moreOpen}>
+            <span><b>Just {date === today ? "today" : "this day"}, or more days?</b><span className="small muted" style={{ display: "block" }}>{moreDays.filter((k) => k > date).length ? `Also on ${moreDays.filter((k) => k > date).length} more day${moreDays.filter((k) => k > date).length === 1 ? "" : "s"}. Each one is its own copy you can change.` : "Put the same workout on the next few days too. You can also do this after you finish."}</span></span>
+            <span className="link">{moreOpen ? "Hide" : moreDays.some((k) => k > date) ? "Change" : "Pick"}</span>
+          </button>
+          {moreOpen && (
+            <>
+              <DayPicker d={d} from={date} days={repeatDays({ date })} picked={moreDays.filter((k) => k > date)} onChange={setMoreDays} />
+              {needsRest({ blocks }) && backToBack({ date }, moreDays.filter((k) => k > date)) && (
+                <span className="small" style={{ color: "var(--warn)" }}>Back-to-back days on the same muscles. Trainers usually leave about 48 hours between hard sessions; try &quot;Every other day&quot;.</span>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
       {nEx > 0 && (savingRoutine ? (
         <SaveRoutine name={name.trim() || finalKind} kind={finalKind} blocks={blocks} onClose={() => setSavingRoutine(false)} />
       ) : (
@@ -312,7 +327,7 @@ function Builder({ d }: { d: Data }) {
 
       <div className="bottombar">
         <div className="between small">
-          <span><b>{nEx} exercise{nEx === 1 ? "" : "s"}</b> · {nSets} set{nSets === 1 ? "" : "s"}</span>
+          <span><b>{nEx} exercise{nEx === 1 ? "" : "s"}</b> · {nSets} set{nSets === 1 ? "" : "s"}{moreDays.some((k) => k > date) ? <span className="accent"> · +{moreDays.filter((k) => k > date).length} day{moreDays.filter((k) => k > date).length === 1 ? "" : "s"}</span> : null}</span>
           <span className="muted">{finalKind ? `${finalKind} · ` : ""}{nEx ? `about ${duration(est)} with rests` : "add an exercise to start"}</span>
         </div>
         <div className="row">

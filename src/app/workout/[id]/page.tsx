@@ -13,6 +13,8 @@ import { Focus } from "@/components/workout/Focus";
 import { MusicButton } from "@/components/MusicButton";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
+import { RepeatSheet } from "@/components/RepeatSheet";
+import { RepeatIcon } from "@/components/Icons";
 import { defaultFit, libWorkout, placeOf, switchOptions, toWorkout } from "@/lib/library";
 import { suggestWeight } from "@/lib/swap";
 import { JoinBlock, PartnerSets } from "@/components/workout/Together";
@@ -55,6 +57,7 @@ function WorkoutView({ d }: { d: Data }) {
   const [undo, setUndo] = useState<{ text: string; before: Workout } | null>(null);
   const [view, setView] = useState<"focus" | "list">("focus");
   const [switching, setSwitching] = useState(false);
+  const [repeating, setRepeating] = useState(false);
   const [warmOpen, setWarmOpen] = useState(false);
   const [more, setMore] = useState(false);
   const deleted = useRef(false);
@@ -433,6 +436,17 @@ function WorkoutView({ d }: { d: Data }) {
             router.replace(`/workout/${nw.id}`);
           }}
         />
+      )}
+      {repeating && <RepeatSheet d={d} w={w} onClose={() => setRepeating(false)} />}
+      {(w.status === "completed" || w.status === "planned") && !editing && (
+        <button className="card repeat-card" onClick={() => setRepeating(true)}>
+          <span className="repeat-ic" aria-hidden><RepeatIcon size={22} /></span>
+          <span className="grow" style={{ textAlign: "left" }}>
+            <b style={{ display: "block" }}>{w.status === "completed" ? "Do this again" : "Repeat on more days"}</b>
+            <span className="small muted">{w.status === "completed" ? "Tomorrow, every other day or the rest of the week. Same, or a little heavier." : "Turn today into a plan: same workout on the days you pick."}</span>
+          </span>
+          <span className="link">›</span>
+        </button>
       )}
       {undo && (
         <div className="undo-bar" role="status">

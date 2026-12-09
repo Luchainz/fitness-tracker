@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.17 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.18 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1059,6 +1059,7 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.18, owner): **Build today, then extend it.** "Do this again" (`RepeatSheet`, `lib/repeat.ts`) on a finished or planned workout and on a past day's Repeat: pick days on a 7-day strip (quick picks Today/Tomorrow, Every other day, Rest of the week), then "Exactly the same" or "A little more weight" (+5 lb, +10 on barbell/machine squats, deadlifts, leg presses and hip thrusts; after a workout only lifts with every set done go up). Each day is its own planned copy, editable alone; "Or change it first" opens the Builder. A warning shows for back-to-back hard days (about 48 h rest). The Builder's "Not sure what to do?" box is replaced by "Just today, or more days?"; Build my week moves to a Your workouts tile. **Learn is renamed Educate**; food lessons now list 10 foods for before and 10 for after a workout (29 lessons).
 - Dec 9, 2026 (v7.17, owner): **Real workouts built from NASM principles.** New `docs/TRAINING_PRINCIPLES.md` (the
   coaching memory: OPT phases → our levels, FITTE, heart rate zones, workout shape, special populations, body-type
   evidence, sources). The library is now **8 categories × 3 workouts** (24), each written beginner-first: Beginner =
