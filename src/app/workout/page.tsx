@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
-import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb } from "@/components/LibraryCards";
-import { LIBRARY, category, defaultFit, libWorkout, plan, todaysPick } from "@/lib/library";
+import { AREAS, AreaTile, BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb } from "@/components/LibraryCards";
+import { YourPlanCard, planState } from "@/components/PlanWeeks";
+import { LIBRARY, category, daysSinceLast, defaultFit, forArea, freshness, libWorkout, pickWhy, plan, todaysPick } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
@@ -47,6 +48,9 @@ function Body({ d }: { d: Data }) {
   const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : k.startsWith("l:") ? libWorkout(k.slice(2)) : d.routines[k.slice(2)]));
   const fit = defaultFit(d);
   const pick = todaysPick(d, today);
+  const myPlan = planState(d);
+  const rested = freshness(d, today);
+  const since = daysSinceLast(d, today);
   const pickCat = category(pick.cat)!;
 
   const first = (params.get("tab") as Tile | null) ?? (planned.length || upcoming.length ? "scheduled" : completed.length ? "completed" : "scheduled");
@@ -139,15 +143,18 @@ function Body({ d }: { d: Data }) {
         </Link>
       ))}
 
+      {myPlan ? <YourPlanCard d={d} /> : (
       <Link href={`/workout/browse/${pick.key}`} className="card" style={{ flexDirection: "row", gap: 14, alignItems: "center", border: "1px solid var(--accent-border)" }}>
         <LibThumb w={pick} size={88} />
         <span className="grow">
           <span className="label accent">Today&apos;s pick for you</span>
           <span style={{ display: "block", fontWeight: 700, fontSize: 17, margin: "3px 0" }}>{pick.name}</span>
           <span className="small muted">{pickPlan.minutes} min · {pickCat.name} · {["Beginner", "Intermediate", "Advanced"][fit.level]}</span>
+          <span className="small" style={{ display: "block", marginTop: 4, color: "var(--accent)" }}>{pickWhy(d, today, pick)}</span>
         </span>
         <ChevronRight />
       </Link>
+      )}
 
       <Link href="/workout/browse" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "18px 16px" }}>
         <span className="grow">
@@ -160,6 +167,16 @@ function Body({ d }: { d: Data }) {
       <section className="stack">
         <h2 className="title" style={{ fontSize: 22 }}>Browse by category</h2>
         {CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)}
+      </section>
+
+      <section className="stack">
+        <div className="between" style={{ alignItems: "baseline" }}>
+          <h2 className="title" style={{ fontSize: 22 }}>Target an area</h2>
+          {since !== null && <span className="small muted">{since === 0 ? "Trained today" : `${since} day${since === 1 ? "" : "s"} since your last workout`}</span>}
+        </div>
+        <div className="hscroll">
+          {AREAS.map((a) => { const r = rested.find((x) => x.key === a.key)!; return <AreaTile key={a.key} a={a} count={forArea(a.key, fit).length} rest={since === null ? undefined : r} />; })}
+        </div>
       </section>
 
       <section className="stack">

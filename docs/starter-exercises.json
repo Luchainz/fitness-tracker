@@ -1733,5 +1733,80 @@
   "secondary": [],
   "steps": [],
   "source": "custom (write our own steps)"
+ },
+ {
+  "id": "custom-dumbbell-leg-curl",
+  "name": "Dumbbell lying leg curl",
+  "source_name": "dumbbell lying leg curl",
+  "body_part": "Legs",
+  "equipment": "Dumbbells",
+  "target": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "steps": [
+   "Lie face down on a flat bench with your knees just past the end and a dumbbell held between your feet.",
+   "Squeeze your glutes and keep your hips pressed into the bench.",
+   "Curl your heels toward your glutes, slow and controlled.",
+   "Lower the dumbbell back down over 2 to 3 seconds until your legs are almost straight."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "custom-ball-leg-curl",
+  "name": "Stability ball leg curl",
+  "source_name": "stability ball leg curl",
+  "body_part": "Legs",
+  "equipment": "Other",
+  "target": "hamstrings",
+  "secondary": [
+   "glutes",
+   "core"
+  ],
+  "steps": [
+   "Lie on your back with your heels on a stability ball and your arms on the floor at your sides.",
+   "Lift your hips into a straight line from shoulders to heels.",
+   "Keeping your hips up, pull the ball toward you by bending your knees.",
+   "Roll the ball back out slowly until your legs are straight, hips still up."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "custom-sliding-leg-curl",
+  "name": "Sliding leg curl",
+  "source_name": "sliding leg curl",
+  "body_part": "Legs",
+  "equipment": "Bodyweight",
+  "target": "hamstrings",
+  "secondary": [
+   "glutes",
+   "core"
+  ],
+  "steps": [
+   "Lie on your back with your heels on towels or sliders on a smooth floor, knees bent.",
+   "Lift your hips so your body makes a line from shoulders to knees.",
+   "Slide your heels away until your legs are almost straight, keeping your hips up.",
+   "Pull your heels back toward you to return. Lower your hips between sets only."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "custom-nordic-curl",
+  "name": "Nordic curl",
+  "source_name": "nordic hamstring curl",
+  "body_part": "Legs",
+  "equipment": "Bodyweight",
+  "target": "hamstrings",
+  "secondary": [
+   "glutes",
+   "calves"
+  ],
+  "steps": [
+   "Kneel on a pad with your ankles held down by a partner, a heavy bench or a strap.",
+   "Keep a straight line from knees to head and cross your arms or keep hands ready.",
+   "Lower your body toward the floor as slowly as you can, fighting it with your hamstrings.",
+   "Catch yourself with your hands, push back up a little and pull yourself back to kneeling."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
  }
 ]

@@ -15,9 +15,11 @@ export type SetRun = { euid: string; idx: number; endsAt: number };
 
 /** One exercise in a workout (3.10): set rows with checks, timed sets, + Add set, and the ⋯ menu. */
 export function ExerciseCard({
-  e, hiit, others, last, canCheck, canEdit, run, now,
-  onToggleSet, onRunSet, onChange, onDuplicate, onRemove, onAddAfter, onSuperset,
+  e, hiit, others, last, canCheck, canEdit, run, now, suggestion,
+  onToggleSet, onRunSet, onChange, onDuplicate, onRemove, onAddAfter, onSuperset, onSwap,
 }: {
+  suggestion?: { line: string; weight: string | null } | null;
+  onSwap?: () => void;
   e: WorkoutExercise;
   hiit: boolean;
   others: WorkoutExercise[]; // the rest of the workout, for supersets
@@ -70,12 +72,27 @@ export function ExerciseCard({
             {e.superset && <span className="tag pink">Superset {e.superset}{partner ? ` · with ${partner.name}` : ""}</span>}
           </div>
           <span className="small muted">{summary}{e.rest && !hiit ? ` · rest ${clock(e.rest)}` : ""}</span>
-          {lastLine && <span className="small faint">{lastLine}</span>}
+          {lastLine && !suggestion && <span className="small faint">{lastLine}</span>}
         </div>
         {canEdit && (
           <button className="icon-btn sm plain" aria-label={`More for ${e.name}`} aria-expanded={menu !== null} onClick={() => setMenu(menu ? null : "menu")}><DotsIcon size={18} /></button>
         )}
       </div>
+
+      {suggestion && (
+        <div className="suggest">
+          <span className="grow">{suggestion.line}</span>
+          {canEdit && suggestion.weight && e.sets.some((s) => !s.done && s.weight !== suggestion.weight) && (
+            <button className="btn tiny primary" onClick={() => onChange((x) => ({ ...x, sets: x.sets.map((s) => (s.done ? s : { ...s, weight: suggestion.weight! })) }))}>Use {suggestion.weight} lb</button>
+          )}
+        </div>
+      )}
+      {canEdit && onSwap && !allDone && (
+        <div className="row" style={{ gap: 6 }}>
+          <button className="ex-chip" onClick={onSwap} aria-label={`Swap ${e.name}`}>⇄ Swap</button>
+          {e.rest > 0 && !hiit && <span className="ex-chip" style={{ background: "transparent", border: "1px solid var(--border)" }}>⏱ Rest {clock(e.rest)}</span>}
+        </div>
+      )}
 
       {menu === "menu" && (
         <div className="menu">

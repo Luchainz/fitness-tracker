@@ -127,7 +127,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
         <>
           <h1 className="title">You&apos;re set{first ? `, ${first}` : ""}.</h1>
           <p className="muted" style={{ margin: 0 }}>
-            Build your first workout in the Workout tab, or look through the 87 starter exercises.
+            Build your first workout in the Workout tab, or look through the 91 starter exercises.
           </p>
           <Link className="btn primary block" href="/workout/new">Build my first workout</Link>
           <Link className="btn block" href="/">Go to Home</Link>

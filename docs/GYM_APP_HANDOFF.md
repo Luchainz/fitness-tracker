@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.14 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.15 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -13,7 +13,7 @@ Spec version: 7.14 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new 
 
 Everything in this file is drawn and clickable on the canvas. Put these in the new repository's `docs/` folder:
 - `GYM_APP_HANDOFF.md`: this file, the spec.
-- `starter-exercises.json`: the 87 starter exercises (id, name, body part, equipment, main and secondary muscles,
+- `starter-exercises.json`: the 91 starter exercises (87 picked Dec 8, plus 4 hamstring curls Dec 9) (id, name, body part, equipment, main and secondary muscles,
   English steps). Seed the exercise table from it.
 - `design/*.dc.html`: the canvas boards. Open them as reference for exact colours, spacing, wording and sample data
   (they are design files, not app code; each one's sample data and rules are in the `<script>` at the bottom).
@@ -860,7 +860,7 @@ We don't ask for gender or body type.
 5. Footer: friends see workouts you finish, never your journal or weight (Profile → Privacy).
 
 ### 3.24 Exercise library (try it: artboard 26; search button on the Workout tab, and "add exercise" anywhere)
-1. Title "Exercises" with "87 in the list" (the starter list, section 6). Search box (matches name, body part,
+1. Title "Exercises" with "91 in the list" (the starter list, section 6). Search box (matches name, body part,
    equipment and main muscle).
 2. Body-part chips (All, Chest, Back, Shoulders, Arms, Legs, Glutes, Core, Full body), an equipment picker and
    **★ Favourites**.
@@ -1058,6 +1058,31 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.15): **Improvise, fit and follow (phases 1–6, owner).** Rule: at any moment at most 3 buttons plus a
+  short list of up to 5. (1) **Swap sheet** on every exercise (⇄): optional why (Machine taken / Don't have it / Hurts
+  or too hard / Just change it) re-sorts the **best 5 swaps**, each saying why it fits (Same muscles, Easier, Harder +
+  equipment); **Do it later** (moves it to the end), **Skip it today**, search; then **This time only** or **Always in
+  this workout** (changes the routine, or is remembered for that ready-made workout). Undo for 6 s. Weights convert
+  between equipment. **Suggested weight** from last time: all sets done → +5 lb (+10 barbell/machine leg moves), else
+  stay; one-tap Use. (2) **Places**: Home / Gym / Travel, each with its equipment (Free weights, Machines & cables,
+  Bands & other); ready-made workouts swap any move needing equipment you don't have ("instead of …"). The workout
+  page's Fitted card becomes chips: **Level ▾** (+ Easy on joints) · **Time ▾** (As written / 20 / 30 / 45 / 60) ·
+  **📍 Place ▾** · **⇄ Switch**; ⇄ on any move to swap before starting. (3) **One at a time** (default while a workout
+  runs; "Whole list" still there): lifting = big Reps / Weight boxes (per hand for dumbbells; barbell plate math),
+  History, Swap, **Log set**, moves through a circuit; timed = **Follow along**: big countdown, back / ✓ / skip, a
+  segment per exercise, starts the next move by itself when there's no rest. The screen stays awake during a workout.
+  (4) Programs show **week by week as day tiles** (number, day, minutes, ✓); **Your plan** card on the Workouts tab
+  (this week's tiles + Start / Open the next day) replaces Today's pick while a program runs. (5) **Target an area**
+  row (Abs & Core, Chest, Arms & Shoulders, Back, Legs, Glutes) → workouts that work it most; **goal chips** in View
+  all (Lose fat, Build muscle, Get stronger, Tone up, Move better); 2 **Wall Pilates** workouts. (6) **Switch**
+  (workout page and in a workout): Shorter version / Same muscles, different equipment (no machines or cables) /
+  Something else (3 picks; sets already done are saved). **Muscle freshness**: area tiles say Rested or Worked
+  today/yesterday, "N days since your last workout", and Today's pick favours rested areas and says why.
+  Follow-ups before merging: 4 hamstring curls added to the starter list (Dumbbell lying leg curl, Stability ball
+  leg curl, Sliding leg curl, Nordic curl) so "Machine taken" on a leg curl offers real curls; hard bodyweight moves
+  (Nordic curl, pull-up, chin-up, hanging leg raise, ab wheel, triceps dip) count as Harder in swaps. In a workout,
+  one action row: Pause · Switch · ⏱ Timer · ⋯ (Mark incomplete, Delete), and in One at a time the warm-up folds
+  into one row ("Warm-up · 2 of 4 done · Show") so the current exercise shows on the first screen.
 - Dec 9, 2026 (v7.14): **Home shows this week (7 days)** instead of the month, with a **Show calendar ›** button to the
   full Calendar (owner).
 - Dec 9, 2026 (v7.13): **Workout tab rebuilt around workouts** (owner): Today's pick, View all, Browse by category

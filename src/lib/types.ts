@@ -196,5 +196,8 @@ export type Data = {
   theme?: Theme;
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
+  places?: { id: string; name: string; equipment: Equipment[] }[]; // Home / Gym / Travel and what each has
+  place?: string; // where you are training now (a place id); unset = every move as written
+  libSwaps?: Record<string, Record<string, string>>; // ready-made workout key → move name → the move to do instead ("Always")
   sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
 };
