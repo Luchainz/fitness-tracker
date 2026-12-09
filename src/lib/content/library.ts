@@ -44,7 +44,7 @@ export const CATEGORIES: Category[] = [
   { key: "cross", name: "Cross-Training", line: "Boxing, kickboxing, athletic drills and engine work.", fig: "2612", from: "#e8364a", to: "#4a0710" },
   { key: "yoga", name: "Yoga", line: "Flows for strength, balance and calm.", fig: "2368", from: "#18b6a4", to: "#03332e" },
   { key: "pilates", name: "Pilates", line: "Core control, glutes and posture on the mat.", fig: "3544", from: "#e267b8", to: "#43103a" },
-  { key: "mobility", name: "Mobility & Recovery", line: "Loosen up, move better, recover faster.", fig: "3013", from: "#f0a830", to: "#4a2c02" },
+  { key: "mobility", name: "Mobility & Recovery", line: "Loosen up, recover, and rebuild after an injury.", fig: "3013", from: "#f0a830", to: "#4a2c02" },
 ];
 
 // Home versions of the ladders: dumbbells all the way up (the program ladders end on barbells and machines).
@@ -76,6 +76,7 @@ const RUN_COOL: LibItem[] = [["Easy walk", "3min"], ["Calf stretch on a wall", "
 const SLOW = "Beginner: 4 s down, 2 s hold, 1 s up";
 
 import { CATS } from "./library-cats";
+import { REHAB } from "./library-rehab";
 import { MORE } from "./library-more";
 
 export const LIBRARY: LibWorkout[] = [
@@ -361,4 +362,5 @@ export const LIBRARY: LibWorkout[] = [
   },
   ...MORE,
   ...CATS,
+  ...REHAB,
 ];

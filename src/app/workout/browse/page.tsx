@@ -14,6 +14,7 @@ import { LIBRARY, category, defaultFit } from "@/lib/library";
 import type { BodyPart, Data } from "@/lib/types";
 import { FilterBar, useSavedPick } from "@/components/FilterSheet";
 import { WORKOUT_SORTS, filterWorkouts, workoutGroups } from "@/lib/browse";
+import { REHAB } from "@/lib/content/library-rehab";
 import { FOCUSES, focusOf } from "@/lib/coach";
 import { STARTER } from "@/lib/workouts";
 
@@ -58,6 +59,19 @@ function Body({ d }: { d: Data }) {
           <BackButton href="/workout" />
           <h1 className="title">All workouts</h1>
         </div>
+      )}
+
+      {cat?.key === "mobility" && (
+        <section className="card" style={{ gap: 10, borderLeft: "4px solid #FF7A7A" }}>
+          <b>Hurt something? Rebuild it</b>
+          <span className="small muted">Physio-style comeback plans in 3 phases: pick yours with the Level button on the workout. Check with a doctor or physio first for a new or serious injury.</span>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            {REHAB.map((w) => (
+              <Link key={w.key} href={`/workout/browse/${w.key}`} className="btn small" style={{ justifyContent: "flex-start", height: "auto", minHeight: 44, whiteSpace: "normal", textAlign: "left" }}>{w.name.replace("Rebuild: ", "")}</Link>
+            ))}
+          </div>
+          <Link className="link small" href="/learn?topic=rehab">Read: the 3 phases, pain rules, old injuries that keep coming back ›</Link>
+        </section>
       )}
 
       {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}

@@ -416,6 +416,16 @@ const EXTRA: Record<string, [string, Gear[]]> = {
 // by keyword. Order matters (first match wins). Moves with no honest match (child's pose, breathing, punches) get none.
 const CLOSE: [RegExp, string, Gear[]][] = [
   [/child-s-pose|child-pose/, "childpose", []],
+  [/heel-dig|isometric-bridge|adductor-squeeze/, "bridge", []],
+  [/extender|heel-slides|quad-sets|straight-leg-raise/, "hamlying", []],
+  [/glider|step-down/, "lunge", []],
+  [/diver/, "hinge", []],
+  [/spanish-squat/, "wallsit", []],
+  [/terminal-knee/, "squat", []],
+  [/mcgill/, "crunch", []],
+  [/copenhagen/, "plank", []],
+  [/wall-slides|isometric-shoulder|scapular-squeeze|side-lying-external/, "facepull", []],
+  [/eccentric-wrist|hammer-rotation|grip-squeeze/, "curl", ["db"]],
   [/down-dog/, "downdog", []],
   [/cobra|sphinx|locust|swimming/, "cobra", []],
   [/bird-dog|donkey/, "allfours", []],
