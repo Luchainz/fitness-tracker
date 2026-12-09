@@ -6,6 +6,7 @@ import { clock } from "@/lib/dates";
 import type { WorkoutExercise } from "@/lib/types";
 import { weightText } from "@/lib/workouts";
 import { ExerciseControls, restText } from "../ExerciseControls";
+import { ExerciseThumb } from "../ExercisePhoto";
 import { CheckIcon, DotsIcon, PlayIcon } from "../Icons";
 
 const IDEAS = ["Push-up", "Bodyweight squat", "Glute bridge", "Band row", "Mountain climber"];
@@ -53,6 +54,11 @@ export function ExerciseCard({
   return (
     <article className={`ex-card ${allDone ? "all-done" : ""}`}>
       <div className="between" style={{ alignItems: "flex-start" }}>
+        {isLibrary && (
+          <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} aria-label={`How to do ${e.name}`} style={{ flex: "none" }}>
+            <ExerciseThumb id={e.exerciseId} size={64} />
+          </Link>
+        )}
         <div className="grow stack-sm" style={{ gap: 4 }}>
           <div className="row wrap" style={{ gap: 6 }}>
             {isLibrary ? (

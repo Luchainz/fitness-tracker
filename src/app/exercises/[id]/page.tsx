@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
+import { ExerciseDemo, ExerciseThumb } from "@/components/ExercisePhoto";
 import { StarIcon } from "@/components/Icons";
 import { clock, shortDate } from "@/lib/dates";
 import { update } from "@/lib/store";
@@ -60,6 +61,8 @@ function Body({ d }: { d: Data }) {
         </button>
       </div>
 
+      <ExerciseDemo id={e.id} name={e.name} />
+
       {(e.target || e.secondary.length > 0) && (
         <section className="card">
           <span className="card-title">Muscles worked</span>
@@ -92,8 +95,9 @@ function Body({ d }: { d: Data }) {
           <span className="small muted">Busy machine, or different equipment? These hit the same main muscle.</span>
           <div style={{ display: "flex", flexDirection: "column" }}>
             {swaps.main.map((x) => (
-              <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="between list-row">
-                <span>{x.name}</span><span className="small muted">{x.equipment}</span>
+              <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="list-row">
+                <ExerciseThumb id={x.id} size={48} />
+                <span className="grow">{x.name}</span><span className="small muted">{x.equipment}</span>
               </Link>
             ))}
           </div>
@@ -102,8 +106,9 @@ function Body({ d }: { d: Data }) {
               <span className="label" style={{ color: "#ffd0b0" }}>Also hits it</span>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 {swaps.also.map((x) => (
-                  <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="between list-row">
-                    <span>{x.name}</span><span className="small muted">Main: {mainMuscle(x)} · {x.equipment}</span>
+                  <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="list-row">
+                    <ExerciseThumb id={x.id} size={48} />
+                    <span className="grow">{x.name}</span><span className="small muted">Main: {mainMuscle(x)} · {x.equipment}</span>
                   </Link>
                 ))}
               </div>

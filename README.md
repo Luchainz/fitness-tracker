@@ -42,3 +42,6 @@ Web app (Next.js + TypeScript), data saved on the device (decided Dec 9, see the
 
 Code: `src/app` (one folder per screen), `src/components`, `src/lib` (data types, device storage, workout maths).
 The exercise list is read straight from `docs/starter-exercises.json`.
+
+## Credits
+Exercise photos: [free-exercise-db](https://github.com/yuhonas/free-exercise-db), public domain (Unlicense).

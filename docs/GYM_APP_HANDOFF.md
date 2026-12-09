@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.4 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.5 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1006,7 +1006,10 @@ A friend's sets in a shared block are saved under the friend, so their history s
 2. Animations. No free, open-licensed library of real exercise *animations* was found (Dec 8). Free options:
    - **free-exercise-db** (github.com/yuhonas/free-exercise-db): public domain (Unlicense), 800+ exercises in JSON
      with photos showing each move's start and end positions. Flipping between the two makes a simple "animation".
-     Leading candidate for the library; confirm the LICENSE file before use.
+     **In use since Dec 9 (v7.5)**: LICENSE checked (Unlicense). All 87 starter exercises have a photo pair, 71 the
+     same move and 16 a close cousin (e.g. a band move shown with a cable), which the app labels "Photo shows a
+     similar move". Resized to 560 px WebP (2.7 MB for all) in `public/exercises/`; the mapping is
+     `src/lib/exercise-photos.json`. The Gym visual 3D figures some other apps use are paid art: not used.
    - **wger** (wger.de): open source; exercise images are CC-BY-SA (credit the authors and share changes alike);
      some images come from Wikipedia with their own licenses. Check each image's license field in its API.
    - **exercemus/exercises**: code MIT, but each exercise carries its own license.
@@ -1040,6 +1043,11 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.5): **Exercise photos** (owner: "show me what it looks like"): start and end photos from
+  free-exercise-db for all 87 (section 7 item 2). A small start photo on every exercise row (library, the "+ Add
+  exercise" picker, workout cards); tap it in the picker to see the move bigger without adding it. The how-to page
+  (3.3) shows the photos flipping start ⇄ end every 1.2 s, with pause, Start and End. Photos download only when
+  on screen (the end photo only when the demo flips to it) and are then kept on the phone.
 - Dec 9, 2026 (v7.4): Owner ideas: **Target a muscle** in the exercise picker, with "Also works" picks from other
   body parts, and **Other ways to work** it on the how-to page (3.26); **Talk to log** with a mic button, journal
   autofill later (3.27); **Snap a machine** photo → machine, how-to, workout and swaps (3.28). New section 7 item 9:

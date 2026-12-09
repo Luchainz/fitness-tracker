@@ -5,6 +5,7 @@ import { uid, update } from "@/lib/store";
 import { EQUIPMENT, type BlockPart, type BodyPart, type Data, type Equipment } from "@/lib/types";
 import { MUSCLES_BY_PART, forMuscle, mainMuscle } from "@/lib/muscles";
 import { HIIT_MOVES, allExercises, hiitExerciseId } from "@/lib/workouts";
+import { ExerciseDemo, ExerciseThumb, photoFor } from "./ExercisePhoto";
 import { PlusIcon } from "./Icons";
 
 export type Picked = { id: string; name: string; equipment: string; muscle?: string | null };
@@ -104,16 +105,28 @@ export function ExercisePicker({
 }
 
 function Row({ r, onPick, helper }: { r: Picked; onPick: (e: Picked) => void; helper?: string }) {
+  const [open, setOpen] = useState(false);
+  const hasPhoto = !!photoFor(r.id);
   return (
-    <button className="between" style={{ background: "none", border: 0, padding: "6px 0", textAlign: "left" }} onClick={() => onPick(r)}>
-      <span>
-        {r.name}
-        <span className="muted small" style={{ display: "block" }}>
-          {helper ? `Main: ${r.muscle ?? "—"} · also ${helper.toLowerCase()}` : r.muscle ? `${r.muscle} · ${r.equipment}` : r.equipment}
-          {helper ? ` · ${r.equipment}` : ""}
-        </span>
-      </span>
-      <span className="accent" aria-label={`Add ${r.name}`}><PlusIcon size={20} /></span>
-    </button>
+    <div className="stack-sm" style={{ gap: 6 }}>
+      <div className="row" style={{ gap: 10 }}>
+        {hasPhoto && (
+          <button style={{ background: "none", border: 0, padding: 0 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`See how to do ${r.name}`}>
+            <ExerciseThumb id={r.id} />
+          </button>
+        )}
+        <button className="between grow" style={{ background: "none", border: 0, padding: "6px 0", textAlign: "left" }} onClick={() => onPick(r)}>
+          <span className="grow">
+            {r.name}
+            <span className="muted small" style={{ display: "block" }}>
+              {helper ? `Main: ${r.muscle ?? "—"} · also ${helper.toLowerCase()}` : r.muscle ? `${r.muscle} · ${r.equipment}` : r.equipment}
+              {helper ? ` · ${r.equipment}` : ""}
+            </span>
+          </span>
+          <span className="accent" aria-label={`Add ${r.name}`}><PlusIcon size={20} /></span>
+        </button>
+      </div>
+      {open && <ExerciseDemo id={r.id} name={r.name} />}
+    </div>
   );
 }
