@@ -76,6 +76,17 @@ function HomeBody({ d }: { d: Data }) {
         )}
       </section>
 
+      <Link href="/learn" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4z" /><path d="M5 17a3 3 0 013-3h10" /></svg>
+        <span className="grow">
+          <b>Learn</b>
+          <span className="small muted" style={{ display: "block" }}>
+            {d.learn.read.length ? `${d.learn.read.length} of 27 lessons read · keep going` : "New to the gym? 7 short lessons to start. All free."}
+          </span>
+        </span>
+        <span className="link">›</span>
+      </Link>
+
       {Object.keys(d.workouts).length === 0 && (
         <p className="small muted" style={{ margin: 0 }}>
           Nothing logged yet. Build a workout in the Workout tab; it shows here as Coming up, then Done.

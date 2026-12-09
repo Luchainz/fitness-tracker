@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -133,6 +134,13 @@ function Builder({ d }: { d: Data }) {
           <input className="input sm" placeholder="e.g. Glute day, Deload, Mobility" value={customKind} onChange={(e) => setCustomKind(e.target.value)} aria-label="Custom kind of day" autoFocus />
         )}
       </section>
+
+      {blocks.length === 0 && !repeatOf && (
+        <Link href="/plan" className="card" style={{ flexDirection: "row", alignItems: "center", border: "1px solid var(--accent-border)" }}>
+          <span className="grow"><b>Not sure what to do?</b><span className="small muted" style={{ display: "block" }}>Answer 5 questions and we&apos;ll lay out your week.</span></span>
+          <span className="link">Build my week ›</span>
+        </Link>
+      )}
 
       <section className="card">
         <span className="card-title">1 · Add a block</span>

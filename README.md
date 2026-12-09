@@ -55,3 +55,10 @@ Web app (Next.js + TypeScript), data saved on the device (decided Dec 9, see the
 
 Code: `src/app` (one folder per screen), `src/components`, `src/lib` (data types, device storage, workout maths).
 The exercise list is read straight from `docs/starter-exercises.json`.
+
+## Stage 4
+- **Programs**: 2–4 week plans that level up week by week; 6 ready to go or set your own; edit any day (every week or
+  one week); Start puts every day on your calendar from next Monday.
+- **Build my week**: five questions, then your week, then Put my week on the calendar.
+- **Learn**: 27 free lessons, a 7-lesson starter path, Lamar's body-type guide, ready-made weeks by body type.
+- Lesson text, programs and week plans live in `src/lib/content/`, copied from the design boards.

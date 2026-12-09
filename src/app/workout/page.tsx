@@ -44,7 +44,7 @@ function Body({ d }: { d: Data }) {
   const upcoming = occurrences(d, today, addDays(today, 60));
   const completed = all.filter((w) => w.status === "completed" || w.status === "incomplete").reverse();
   const routines = Object.values(d.routines);
-  const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : d.routines[k.slice(2)]));
+  const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : d.routines[k.slice(2)]));
 
   const first = (params.get("tab") as Tile | null) ?? (planned.length || upcoming.length ? "scheduled" : completed.length ? "completed" : "scheduled");
   const [tile, setTile] = useState<Tile>(first);
@@ -69,6 +69,8 @@ function Body({ d }: { d: Data }) {
     tile === "saved"
       ? saved.map((k) => (k.startsWith("w:")
         ? <WorkoutRow key={k} d={d} w={d.workouts[k.slice(2)]} today={today} />
+        : k.startsWith("p:")
+          ? <ProgramRow key={k} name={d.programs.find((p) => p.id === k.slice(2))!.name} onRemove={() => toggleSaved(k)} />
         : <RoutineRow key={k} d={d} r={d.routines[k.slice(2)]} onStart={(id) => router.push(`/workout/${startRoutine(id)}`)} />))
       : tile === "scheduled"
         ? [
@@ -117,6 +119,12 @@ function Body({ d }: { d: Data }) {
           <span className="between"><span className="card-title">{w.name}</span><span className="link">Continue ›</span></span>
         </Link>
       ))}
+
+      <Link href="/programs" className="card" style={{ background: "linear-gradient(150deg, #26330F, var(--surface) 70%)", border: "1px solid var(--accent-border)", flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg>
+        <span className="grow"><b>Programs</b><span className="small muted" style={{ display: "block" }}>2–4 week plans that level up: beginner → advanced</span></span>
+        <span className="link">›</span>
+      </Link>
 
       <section className="stack-sm">
         <span className="label">Your workouts</span>
@@ -204,6 +212,16 @@ function RoutineRow({ d, r, onStart }: { d: Data; r: Routine; onStart: (id: stri
       <Bookmark d={d} k={`r:${r.id}`} name={r.name} />
       <Link className="btn tiny" href={`/workout/new?routine=${r.id}`}>Use as base</Link>
       <button className="btn tiny primary" onClick={() => onStart(r.id)}>Start</button>
+    </div>
+  );
+}
+
+function ProgramRow({ name, onRemove }: { name: string; onRemove: () => void }) {
+  return (
+    <div className="list-row">
+      <div className="grow"><b>{name}</b><div className="small muted">Program · saved for later</div></div>
+      <button className="icon-btn sm plain" style={{ color: "var(--accent)" }} aria-label={`Unsave ${name}`} onClick={onRemove}><BookmarkIcon on /></button>
+      <Link className="btn tiny primary" href="/programs">Open</Link>
     </div>
   );
 }

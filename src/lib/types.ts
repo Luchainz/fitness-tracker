@@ -72,6 +72,7 @@ export type Workout = {
   feeling?: number; // 1–5, journal card at the end
   routineId?: string; // the routine it came from
   scheduleId?: string; // the routine schedule it came from (once or weekly)
+  programId?: string; // the program run it belongs to (3.19)
   note: string;
 };
 
@@ -142,6 +143,21 @@ export type Goal = {
 /** Weight goal (3.11). */
 export type WeightGoal = { startLb: number; startDate: string; targetLb: number; months: number };
 
+/** A program's edits (3.19 Edit any day): "Push day|all" (every week) or "Push day|w1" (one week) → its moves. */
+export type ProgramItem = { slot?: string; lv?: number | null; own?: string };
+export type ProgramChoice = { name: string; kind: string; days: number; lv: number; weeks: number; body: string; ov: Record<string, ProgramItem[]> };
+
+/** A program saved, running or done (schema: program_runs, saved_items). */
+export type ProgramRun = ProgramChoice & {
+  id: string;
+  status: "saved" | "active" | "ended" | "finished";
+  startDate?: string; // a Monday
+  createdAt: number;
+};
+
+/** Learn (3.17): what was read and saved, and requests that go to the admin. */
+export type LearnState = { read: string[]; saved: string[]; requests: { text: string; date: string }[]; checkRequested?: string };
+
 export type Data = {
   version: 1;
   profile: Profile | null;
@@ -156,4 +172,6 @@ export type Data = {
   journal: Record<string, JournalEntry>;
   goals: Goal[];
   weightGoal?: WeightGoal;
+  programs: ProgramRun[];
+  learn: LearnState;
 };

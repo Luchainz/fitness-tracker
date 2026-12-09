@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseThumb } from "@/components/ExerciseFigure";
 import { CheckIcon, PlusIcon, StarIcon } from "@/components/Icons";
@@ -12,12 +12,16 @@ import { allExercises } from "@/lib/workouts";
 
 // Exercise library (3.24).
 export default function Library() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return (
+    <Suspense>
+      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+    </Suspense>
+  );
 }
 
 function Body({ d }: { d: Data }) {
   const router = useRouter();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(useSearchParams().get("q") ?? "");
   const [part, setPart] = useState<"All" | BodyPart>("All");
   const [equipment, setEquipment] = useState<"" | Equipment>("");
   const [favs, setFavs] = useState(false);

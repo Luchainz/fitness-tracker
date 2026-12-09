@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.8 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.9 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1044,6 +1044,16 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.9): **Stage 4 built** (no design change): Programs (3.19: active program card with End program…,
+  the 6 ready-to-go programs, set your own, levels rising week by week with harder days first, week tabs and notes,
+  how one move levels up, Edit any day for every week or one week with swap / add / move up / remove, Your version
+  and Back to the original, Start puts every day on the calendar from next Monday, Save for later), Build my week
+  (3.18: the five questions, the live week, Put my week on the calendar), Learn (3.17: starter path, search, topic
+  chips, body part / goal / sort, Lamar's body-type guide with Highlight a type to compare and the 1-on-1 ask,
+  ready-made weeks by body type → Build my week, the 27 lessons with free links, Mark as read, Save, Ask for a
+  lesson). Content and rules are copied from Programs / Plan / Learn.dc.html into `src/lib/content/`. Program and
+  planned-week moves match the starter exercises by name, so most have the 3D how-to; the rest are named moves.
+  Lesson and 1-on-1 requests stay on the device until accounts exist. Every free link still needs checking.
 - Dec 9, 2026 (v7.8): **Stage 3 built** (no design change): Progress (3.7: exercise picker, Est. 1RM / Top weight
   / Reps chart with hover, change since the first month, sets per muscle this month, every workout for a muscle by
   month and week back to the first, new personal records), Journal (3.8: workout notes, sleep, body weight, wake-up
