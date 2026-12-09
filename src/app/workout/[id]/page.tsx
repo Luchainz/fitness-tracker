@@ -54,6 +54,8 @@ function WorkoutView({ d }: { d: Data }) {
   const [undo, setUndo] = useState<{ text: string; before: Workout } | null>(null);
   const [view, setView] = useState<"focus" | "list">("focus");
   const [switching, setSwitching] = useState(false);
+  const [warmOpen, setWarmOpen] = useState(false);
+  const [more, setMore] = useState(false);
   const deleted = useRef(false);
 
   const running = !!w && (w.status === "in_progress" || !!timer?.running || !!run);
@@ -254,9 +256,13 @@ function WorkoutView({ d }: { d: Data }) {
           {w.status === "in_progress" && <button className="btn small" onClick={pause}><PauseIcon size={16} /> Pause</button>}
           {w.status === "paused" && <button className="btn small primary" onClick={resume}><PlayIcon size={14} /> Resume</button>}
           {(w.status === "in_progress" || w.status === "paused" || w.status === "planned") && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
-          {(w.status === "in_progress" || w.status === "paused") && <button className="btn small" onClick={() => setConfirm("incomplete")}>Mark incomplete</button>}
+          {(w.status === "in_progress" || w.status === "paused") && !timerPanel && <button className="btn small" onClick={() => setTimerPanel(true)}><TimerIcon size={16} /> Timer</button>}
+          {(w.status === "in_progress" || w.status === "paused") && (
+            <button className="btn small" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>
+          )}
+          {(w.status === "in_progress" || w.status === "paused") && more && <button className="btn small" onClick={() => { setMore(false); setConfirm("incomplete"); }}>Mark incomplete</button>}
           {w.status === "incomplete" && <button className="btn small primary" onClick={resume}>Pick it back up</button>}
-          <button className="btn small ghost" style={{ color: "var(--danger-text)" }} onClick={() => setConfirm("delete")}>Delete…</button>
+          {(!(w.status === "in_progress" || w.status === "paused") || more) && <button className="btn small ghost" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>}
         </div>
       )}
       {confirm === "delete" && (
@@ -284,9 +290,7 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
       )}
 
-      {(w.status === "in_progress" || w.status === "paused") && !timerPanel && (
-        <button className="btn dashed" style={{ height: 44 }} onClick={() => setTimerPanel(true)}><TimerIcon size={18} /> Timer: count down or up for anything</button>
-      )}
+
       {timerPanel && (
         <div className="panel">
           <div className="seg" style={{ alignSelf: "flex-start", background: "var(--surface)" }}>
@@ -314,7 +318,28 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
       )}
 
-      <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+      {(() => {
+        // One at a time: the warm-up folds into one row so the current exercise is near the top of the screen.
+        const warm = w.extras.filter((x) => x.where === "warmup");
+        const folded = (w.status === "in_progress" || w.status === "paused") && view === "focus" && warm.length > 0 && !warmOpen;
+        if (folded) {
+          const n = warm.filter((x) => x.done).length;
+          return (
+            <button className="pick-row" onClick={() => setWarmOpen(true)} aria-expanded={false}>
+              <span><b>Warm-up</b> <span className="small muted">· {n} of {warm.length} done</span></span>
+              <span className="link">{n === warm.length ? "✓ Done" : "Show"}</span>
+            </button>
+          );
+        }
+        return (
+          <>
+            {view === "focus" && warmOpen && (w.status === "in_progress" || w.status === "paused") && (
+              <button className="link" style={{ alignSelf: "flex-end" }} onClick={() => setWarmOpen(false)}>Hide warm-up</button>
+            )}
+            <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+          </>
+        );
+      })()}
 
       {(w.status === "in_progress" || w.status === "paused") && w.blocks.length > 0 && (
         <div className="seg" role="group" aria-label="How to show the workout" style={{ alignSelf: "center" }}>

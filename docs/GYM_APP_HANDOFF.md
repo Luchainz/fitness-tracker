@@ -13,7 +13,7 @@ Spec version: 7.15 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new 
 
 Everything in this file is drawn and clickable on the canvas. Put these in the new repository's `docs/` folder:
 - `GYM_APP_HANDOFF.md`: this file, the spec.
-- `starter-exercises.json`: the 87 starter exercises (id, name, body part, equipment, main and secondary muscles,
+- `starter-exercises.json`: the 91 starter exercises (87 picked Dec 8, plus 4 hamstring curls Dec 9) (id, name, body part, equipment, main and secondary muscles,
   English steps). Seed the exercise table from it.
 - `design/*.dc.html`: the canvas boards. Open them as reference for exact colours, spacing, wording and sample data
   (they are design files, not app code; each one's sample data and rules are in the `<script>` at the bottom).
@@ -860,7 +860,7 @@ We don't ask for gender or body type.
 5. Footer: friends see workouts you finish, never your journal or weight (Profile → Privacy).
 
 ### 3.24 Exercise library (try it: artboard 26; search button on the Workout tab, and "add exercise" anywhere)
-1. Title "Exercises" with "87 in the list" (the starter list, section 6). Search box (matches name, body part,
+1. Title "Exercises" with "91 in the list" (the starter list, section 6). Search box (matches name, body part,
    equipment and main muscle).
 2. Body-part chips (All, Chest, Back, Shoulders, Arms, Legs, Glutes, Core, Full body), an equipment picker and
    **★ Favourites**.
@@ -1078,6 +1078,11 @@ Add a line every time the design changes, newest first. Update the screen's sect
   (workout page and in a workout): Shorter version / Same muscles, different equipment (no machines or cables) /
   Something else (3 picks; sets already done are saved). **Muscle freshness**: area tiles say Rested or Worked
   today/yesterday, "N days since your last workout", and Today's pick favours rested areas and says why.
+  Follow-ups before merging: 4 hamstring curls added to the starter list (Dumbbell lying leg curl, Stability ball
+  leg curl, Sliding leg curl, Nordic curl) so "Machine taken" on a leg curl offers real curls; hard bodyweight moves
+  (Nordic curl, pull-up, chin-up, hanging leg raise, ab wheel, triceps dip) count as Harder in swaps. In a workout,
+  one action row: Pause · Switch · ⏱ Timer · ⋯ (Mark incomplete, Delete), and in One at a time the warm-up folds
+  into one row ("Warm-up · 2 of 4 done · Show") so the current exercise shows on the first screen.
 - Dec 9, 2026 (v7.14): **Home shows this week (7 days)** instead of the month, with a **Show calendar ›** button to the
   full Calendar (owner).
 - Dec 9, 2026 (v7.13): **Workout tab rebuilt around workouts** (owner): Today's pick, View all, Browse by category

@@ -14,6 +14,9 @@ export const REASONS: { k: SwapReason; label: string }[] = [
 
 // How hard a version of a move usually is, by what it's done with.
 const TIER: Record<string, number> = { Bodyweight: 0, Bands: 0, Other: 1, Machine: 1, Cable: 1, Dumbbells: 1, Kettlebell: 1, Barbell: 2 };
+// Bodyweight moves that are hard despite needing nothing.
+const HARD = /^(nordic curl|pull-up|chin-up|hanging leg raise|ab wheel rollout|triceps dip)$/i;
+const tierOf = (x: { name: string; equipment: string }) => (HARD.test(x.name) ? 2 : TIER[x.equipment] ?? 1);
 const JUMPY = /burpee|jump|mountain climber|battling ropes|thruster|run \(treadmill\)/i;
 
 /** The library exercise behind a workout exercise (named moves are matched by name). */
@@ -32,7 +35,7 @@ export type SwapOption = { ex: Exercise; why: string; score: number };
 export function swapOptions(d: Data | null, e: WorkoutExercise, reason: SwapReason | null, inWorkout: string[], have?: Equipment[]): SwapOption[] {
   const cur = baseExercise(d, e);
   const curEq = cur?.equipment ?? (e.equipment as Equipment);
-  const curTier = TIER[curEq] ?? 1;
+  const curTier = cur ? tierOf(cur) : TIER[curEq] ?? 1;
   const curMuscle = cur ? mainMuscle(cur) : null;
   const out: SwapOption[] = [];
   for (const x of allExercises(d)) {
@@ -43,7 +46,7 @@ export function swapOptions(d: Data | null, e: WorkoutExercise, reason: SwapReas
     if (!same && !part) continue;
     let score = same ? 6 : 3;
     if (cur && x.secondary.some((m) => cur.secondary.includes(m))) score += 1;
-    const tier = TIER[x.equipment] ?? 1;
+    const tier = tierOf(x);
     if (reason === "busy") { if (x.equipment === curEq) score -= 6; if (x.equipment === "Machine" || x.equipment === "Cable") score -= 3; if (["Dumbbells", "Kettlebell", "Bodyweight", "Bands"].includes(x.equipment)) score += 2; }
     if (reason === "none") { if (x.equipment === curEq) continue; if (x.equipment === "Bodyweight" || x.equipment === "Bands") score += 2; }
     if (reason === "hurts") { if (JUMPY.test(x.name)) continue; score += (curTier - tier) * 2; if (tier > curTier) score -= 3; }
