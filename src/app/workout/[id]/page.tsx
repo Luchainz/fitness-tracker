@@ -1,6 +1,7 @@
 "use client";
 
 import { blockTint } from "@/lib/parts";
+import { shareLink, shareUrl, workoutPayload } from "@/lib/share";
 import { blankEntry } from "@/lib/journal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -53,6 +54,7 @@ function WorkoutView({ d }: { d: Data }) {
   const w = d.workouts[id];
   const [snapshot, setSnapshot] = useState<Workout | null>(null); // set while editing a completed workout
   const [confirm, setConfirm] = useState<null | "delete" | "incomplete" | "finish">(null);
+  const [shared, setShared] = useState("");
   const [timer, setTimer] = useState<Timer | null>(null);
   const [timerPanel, setTimerPanel] = useState(false);
   const [panelMode, setPanelMode] = useState<"down" | "up">("down");
@@ -263,12 +265,14 @@ function WorkoutView({ d }: { d: Data }) {
         <span className="clock">{banner.clock}</span>
       </div>
 
+      {shared && <span className="small accent" role="status" style={{ wordBreak: "break-all" }}>{shared}</span>}
       {/* Actions row (v5): Pause / Resume, Mark incomplete, Delete… */}
       {!editing && (
         <div className="row wrap" style={{ gap: 8 }}>
           {w.status === "in_progress" && <button className="btn small" onClick={pause}><PauseIcon size={16} /> Pause</button>}
           {w.status === "paused" && <button className="btn small primary" onClick={resume}><PlayIcon size={14} /> Resume</button>}
           {(w.status === "in_progress" || w.status === "paused" || w.status === "planned") && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
+          {(w.status === "planned" || w.status === "completed") && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
           {(w.status === "in_progress" || w.status === "paused") && !timerPanel && <button className="btn small" onClick={() => setTimerPanel(true)}><TimerIcon size={16} /> Timer</button>}
           {(w.status === "in_progress" || w.status === "paused") && (
             <button className="btn small" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { shareLink, shareUrl } from "@/lib/share";
 import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -39,7 +40,8 @@ function Body({ d }: { d: Data }) {
   const week = programWeek(c, Math.min(wk, W - 1));
   const edits = countEdits(c);
 
-  const choose = (o: Partial<ProgramChoice>) => { setC((x) => ({ ...x, name: "", ov: {}, ...o })); setWk(0); setEditDayIdx(-1); setMsg(""); };
+  // Building your own starts at your level (owner, Dec 9), not the preset's.
+  const choose = (o: Partial<ProgramChoice>) => { setC((x) => ({ ...x, ...(x.name && o.lv === undefined ? { lv: d.profile?.level ?? x.lv } : {}), name: "", ov: {}, ...o })); setWk(0); setEditDayIdx(-1); setMsg(""); };
   const chip = (on: boolean) => `chip ${on ? "on" : ""}`;
   const title = c.name || `${K.name} · ${W} weeks`;
   const first = Object.values(programWeek(c, 0))[0]?.items[0]?.slot;
@@ -170,9 +172,10 @@ function Body({ d }: { d: Data }) {
         {msg && <span className="small accent" role="status">{msg}</span>}
         <div className="row">
           <button className="btn grow" onClick={saveForLater}>Save for later</button>
-          <button className="btn primary grow" onClick={() => { start(); }}>{edits ? "Start my version" : "Start this program"}</button>
+          <button className="btn primary grow" disabled={msg.startsWith("Started")} onClick={() => { start(); }}>{msg.startsWith("Started") ? "Started ✓" : edits ? "Start my version" : "Start this program"}</button>
         </div>
         {msg.startsWith("Started") && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => router.push("/calendar")}>See it on the calendar ›</button>}
+        <button className="btn small ghost" style={{ alignSelf: "flex-start" }} onClick={async () => setMsg(await shareLink(title, shareUrl({ v: 1, t: "p", from: d.profile?.firstName, c: { ...c, name: title } })))}>↗ Share this plan with someone</button>
       </section>
     </>
   );

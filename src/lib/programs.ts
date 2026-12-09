@@ -61,7 +61,7 @@ function firstWeekAt(c: ProgramChoice, lv: number) {
 
 export function weekNote(c: ProgramChoice, w: number) {
   const dl = dayLevels(c, w);
-  if (w === 0) return "Week 1: learn the moves and find your weights.";
+  if (w === 0) return dl[0] >= 2 ? "Week 1: find your working weights; leave 1–2 reps in the tank." : "Week 1: learn the moves and find your weights.";
   if (dayLevels(c, w - 1).join() === dl.join()) return "Same moves as last week, a little heavier (or 1–2 more reps).";
   if (dl.some((x, i) => x !== dl[0] && !(c.days === 7 && i === 6))) return "A between week: some days stay where they were and the harder days move up first.";
   return `Everything moves up to ${LV[dl[0]][0]}.`;
