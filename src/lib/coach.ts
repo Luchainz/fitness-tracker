@@ -5,7 +5,7 @@
 // (12–20 reps, slow 4/2/1), Build muscle = hypertrophy (8–12), Get stronger = strength (≤6, long rests).
 import { addDays } from "./dates";
 import { uid } from "./store";
-import { STARTER } from "./workouts";
+import { STARTER, WARMUPS } from "./workouts";
 import type { Block, BodyPart, Equipment, Exercise, Workout, WorkoutExercise } from "./types";
 
 export type CoachGoal = "tone" | "muscle" | "strength";
@@ -28,12 +28,13 @@ export type CoachAnswers = {
   max: number | null; // heaviest weight, lb
   goal: CoachGoal;
   level: 0 | 1 | 2;
+  warmup: string[]; // names from WARMUPS; empty = no warm-up
 };
 
 // ---------- What each move works, inside its body part ----------
 /** The parts of a body part a balanced workout covers, most important first. */
 export const FOCUSES: Record<BodyPart, string[]> = {
-  Arms: ["Biceps", "Triceps"],
+  Arms: ["Biceps", "Triceps", "Forearms"],
   Chest: ["Press", "Upper chest", "Fly"],
   Back: ["Rows", "Lats"],
   Shoulders: ["Press", "Side delts", "Rear delts", "Front delts"],
@@ -43,10 +44,16 @@ export const FOCUSES: Record<BodyPart, string[]> = {
   "Full body": ["Power", "Cardio"],
 };
 
+/** The order moves are picked in, when it isn't just FOCUSES in turn (arms: forearms only once there are 5). */
+const PICK: Partial<Record<BodyPart, string[]>> = { Arms: ["Biceps", "Triceps", "Biceps", "Triceps", "Forearms"] };
+/** Other body parts that go with this one, offered in the coach's notes ("or shoulders"). */
+const NEAR: Partial<Record<BodyPart, BodyPart[]>> = { Arms: ["Shoulders"], Chest: ["Shoulders"], Back: ["Shoulders"], Legs: ["Glutes"], Glutes: ["Legs"] };
+export const nearParts = (p: BodyPart) => NEAR[p] ?? [];
+
 export function focusOf(e: Exercise): string {
   const n = e.name.toLowerCase();
   switch (e.body_part) {
-    case "Arms": return /tricep|dip|close-grip|pushdown|extension/.test(n) ? "Triceps" : "Biceps";
+    case "Arms": return /reverse curl|wrist|forearm/.test(n) ? "Forearms" : /tricep|dip|close-grip|pushdown|extension/.test(n) ? "Triceps" : "Biceps";
     case "Chest": return /fly/.test(n) ? "Fly" : /incline/.test(n) ? "Upper chest" : "Press";
     case "Back": return e.target === "lats" ? "Lats" : "Rows";
     case "Shoulders":
@@ -99,10 +106,10 @@ export function itemFor(e: Exercise, a: Pick<CoachAnswers, "goal" | "level" | "m
 }
 
 /** About how long a list takes, in minutes: work + rests + 5 min warm-up. */
-export function minutes(items: Item[], goal: CoachGoal, level: number) {
+export function minutes(items: Item[], goal: CoachGoal, level: number, warm = false) {
   const rest = scheme(goal, level).rest;
   const secs = items.reduce((n, it) => n + it.sets * ((it.timed ? it.reps : it.reps * 4) + rest) + 30, 0);
-  return Math.round(secs / 60) + 5;
+  return Math.round(secs / 60) + (warm ? 5 : 0);
 }
 
 /** How many moves fit in the time. */
@@ -118,7 +125,7 @@ export function pickItems(parts: BodyPart[], n: number, a: CoachAnswers, seed = 
   const per = parts.map((_, i) => Math.floor(n / parts.length) + (i < n % parts.length ? 1 : 0));
   const out: Item[] = [];
   parts.forEach((part, pi) => {
-    const fs = FOCUSES[part];
+    const fs = PICK[part] ?? FOCUSES[part];
     const used = new Set<string>();
     for (let k = 0; k < per[pi]; k++) {
       // Try the focus in turn, then any focus that still has a move left.
@@ -170,33 +177,41 @@ export function buildPlan(a: CoachAnswers, today: string, monday: string): DayPl
 }
 
 // ---------- Coach's notes ----------
-export type Tip = { text: string; fix?: { label: string; replace: number; with: string } | { label: string; add: string } };
+export type Tip = { text: string; adds: { label: string; id: string }[] };
 
-/** What the coach would change: lopsided parts (2 biceps, no triceps), and the same part two days in a row. */
+const lower = (x: string) => x.toLowerCase();
+const listing = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`);
+
+/** Notes, not orders (owner, Dec 9): say what the moves cover ("These 3 arms moves all work biceps") and offer the
+ * other areas as optional adds (triceps, forearms, shoulders), because a biceps-only day may be on purpose. */
 export function tips(items: Item[], parts: BodyPart[], a: CoachAnswers): Tip[] {
   const out: Tip[] = [];
+  const inList = (id: string) => items.some((it) => it.exId === id);
   for (const part of parts) {
-    const mine = items.map((it, i) => ({ it, i, e: ex(it.exId) })).filter((x) => x.e.body_part === part);
+    const mine = items.map((it) => ex(it.exId)).filter((e) => e.body_part === part);
     if (mine.length < 2) continue;
-    const count: Record<string, number[]> = {};
-    for (const m of mine) (count[focusOf(m.e)] ??= []).push(m.i);
-    const missing = FOCUSES[part].filter((f) => !count[f] && options(part, f, a).length);
-    const [top, idx] = Object.entries(count).sort((x, y) => y[1].length - x[1].length)[0];
-    if (missing.length && idx.length >= 2) {
-      const f = missing[0];
-      const swap = options(part, f, a).find((e) => !items.some((it) => it.exId === e.id));
-      out.push({
-        text: `${idx.length} of your ${part.toLowerCase()} moves are ${top.toLowerCase()} and none are ${f.toLowerCase()}. Swap one so the whole ${part === "Arms" ? "arm" : part.toLowerCase()} gets worked.`,
-        fix: swap ? { label: `Swap one ${top.toLowerCase()} move for ${swap.name}`, replace: idx[idx.length - 1], with: swap.id } : undefined,
-      });
-    } else if (missing.length && mine.length >= FOCUSES[part].length) {
-      const swap = options(part, missing[0], a).find((e) => !items.some((it) => it.exId === e.id));
-      if (swap) out.push({ text: `Nothing here works ${missing[0].toLowerCase()} yet.`, fix: { label: `Add ${swap.name}`, add: swap.id } });
+    const count: Record<string, number> = {};
+    for (const e of mine) count[focusOf(e)] = (count[focusOf(e)] ?? 0) + 1;
+    const [top, n] = Object.entries(count).sort((x, y) => y[1] - x[1])[0];
+    const missing = FOCUSES[part].filter((f) => !count[f]);
+    if (!missing.length || n < 2) continue;
+    const adds: Tip["adds"] = [];
+    for (const f of missing) {
+      const e = options(part, f, a).find((o) => !inList(o.id));
+      if (e) adds.push({ label: `${f}: ${e.name}`, id: e.id });
     }
+    for (const np of nearParts(part)) {
+      if (parts.includes(np)) continue;
+      const e = options(np, null, a).find((o) => !inList(o.id));
+      if (e) adds.push({ label: `${np}: ${e.name}`, id: e.id });
+    }
+    const what = n === mine.length ? `These ${n} ${lower(part)} moves all work ${lower(top)}.` : `${n} of your ${mine.length} ${lower(part)} moves work ${lower(top)}; nothing works ${listing(missing.map(lower))} yet.`;
+    const areas = [...missing, ...nearParts(part).filter((np) => !parts.includes(np))].map(lower);
+    out.push({ text: `${what} That's fine if it's the plan.${adds.length ? ` To work more of the ${part === "Arms" ? "arm" : lower(part)}, you could add ${listing(areas)}:` : ""}`, adds });
   }
   if (a.span === "day" && parts.length === 1 && parts[0] !== "Core" && items.length >= 5 && !items.some((it) => ex(it.exId).body_part === "Core")) {
     const core = options("Core", "Bracing", a)[0];
-    if (core) out.push({ text: "Got a few minutes left? A core move at the end helps every lift.", fix: { label: `Add ${core.name}`, add: core.id } });
+    if (core) out.push({ text: "Got a few minutes left? A core move at the end helps every lift.", adds: [{ label: core.name, id: core.id }] });
   }
   return out;
 }
@@ -235,7 +250,9 @@ export function toWorkoutFromPlan(p: DayPlan, a: CoachAnswers, status: Workout["
   return {
     id: uid(), name: dayName(p.parts), kind: dayName(p.parts), date: p.date, status, createdAt: now, elapsedMs: 0,
     startedAt: status === "in_progress" ? now : undefined, runningSince: status === "in_progress" ? now : undefined,
-    blocks, extras: [], note: `Built with Help me build it · ${COACH_GOALS.find((g) => g.key === a.goal)!.name}. ${s.note}.`,
+    blocks, noWarmup: a.warmup.length === 0,
+    extras: a.warmup.map((n) => ({ uid: uid(), name: n, details: WARMUPS.find((x) => x.name === n)?.details ?? "", where: "warmup" as const, done: false })),
+    note: `Built with Help me build it · ${COACH_GOALS.find((g) => g.key === a.goal)!.name}. ${s.note}.`,
   };
 }
 

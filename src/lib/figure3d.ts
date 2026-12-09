@@ -292,6 +292,7 @@ export const EXERCISE_MOVES: Record<string, [string, Gear[]]> = {
   "custom-jumping-jacks": ["jacks", []],
   "custom-dumbbell-leg-curl": ["legcurl", []], "custom-ball-leg-curl": ["bridge", []], "custom-sliding-leg-curl": ["bridge", []],
   "custom-nordic-curl": ["kneelthrust", []],
+  "custom-dumbbell-reverse-curl": ["curl", ["db"]], "custom-barbell-reverse-curl": ["curl", ["bb"]], "custom-cable-reverse-curl": ["curl", ["cable"]],
 };
 
 // HIIT moves without a starter entry (src/lib/workouts.ts HIIT_MOVES).

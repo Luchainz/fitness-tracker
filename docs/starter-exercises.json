@@ -1715,6 +1715,60 @@
   "source": "custom (write our own steps)"
  },
  {
+  "id": "custom-dumbbell-reverse-curl",
+  "name": "Dumbbell reverse curl",
+  "source_name": "dumbbell reverse curl",
+  "body_part": "Arms",
+  "equipment": "Dumbbells",
+  "target": "forearms",
+  "secondary": [
+   "biceps"
+  ],
+  "steps": [
+   "Stand tall with a light dumbbell in each hand, palms facing back toward your thighs.",
+   "Keep your elbows pinned to your sides and your wrists straight.",
+   "Curl the dumbbells up toward your shoulders without turning your palms.",
+   "Lower slowly over 2 to 3 seconds until your arms are straight."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "custom-barbell-reverse-curl",
+  "name": "Barbell reverse curl",
+  "source_name": "barbell reverse curl",
+  "body_part": "Arms",
+  "equipment": "Barbell",
+  "target": "forearms",
+  "secondary": [
+   "biceps"
+  ],
+  "steps": [
+   "Hold a barbell (an EZ-bar is easier on the wrists) with an overhand grip, hands shoulder-width apart.",
+   "Keep your elbows at your sides and your wrists in line with your forearms.",
+   "Curl the bar up toward your shoulders, knuckles leading.",
+   "Lower it slowly until your arms are straight."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "custom-cable-reverse-curl",
+  "name": "Cable reverse curl",
+  "source_name": "cable reverse curl",
+  "body_part": "Arms",
+  "equipment": "Cable",
+  "target": "forearms",
+  "secondary": [
+   "biceps"
+  ],
+  "steps": [
+   "Attach a straight bar to a low cable and hold it with an overhand grip, hands shoulder-width apart.",
+   "Stand tall a step back from the stack with your elbows at your sides.",
+   "Curl the bar up toward your shoulders, keeping your wrists straight.",
+   "Lower slowly, keeping tension on the cable the whole way."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
   "id": "custom-barbell-hip-thrust",
   "name": "Barbell hip thrust",
   "body_part": "Glutes",

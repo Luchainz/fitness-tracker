@@ -71,6 +71,7 @@ export type Workout = {
   runningSince?: number; // set while the clock runs
   blocks: Block[];
   extras: Extra[];
+  noWarmup?: boolean; // "No warm-up today": the warm-up card folds to one line
   feeling?: number; // 1–5, journal card at the end
   routineId?: string; // the routine it came from
   scheduleId?: string; // the routine schedule it came from (once or weekly)

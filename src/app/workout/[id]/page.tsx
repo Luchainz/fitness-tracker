@@ -346,7 +346,8 @@ function WorkoutView({ d }: { d: Data }) {
             {view === "focus" && warmOpen && (w.status === "in_progress" || w.status === "paused") && (
               <button className="link" style={{ alignSelf: "flex-end" }} onClick={() => setWarmOpen(false)}>Hide warm-up</button>
             )}
-            <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+            <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); if (x.extras.some((e) => e.where === "warmup")) x.noWarmup = false; })}
+              skipped={!!w.noWarmup} onSkip={(skip) => mutate((x) => { x.noWarmup = skip; })} />
           </>
         );
       })()}

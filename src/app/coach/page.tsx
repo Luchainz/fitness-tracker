@@ -7,15 +7,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import {
-  buildPlan, COACH_GOALS, countFor, dayName, exerciseById, focusOf, FOCUSES, itemFor, minutes, options, pickItems, tips,
-  toWorkoutFromPlan, weekTips, type CoachAnswers, type DayPlan, type Tip,
+  buildPlan, COACH_GOALS, nearParts, countFor, dayName, exerciseById, focusOf, FOCUSES, itemFor, minutes, options, pickItems, tips,
+  toWorkoutFromPlan, weekTips, type CoachAnswers, type DayPlan,
 } from "@/lib/coach";
 import { shortDate, todayKey } from "@/lib/dates";
 import { LEVEL_NAMES, placesOf } from "@/lib/library";
 import { partColor } from "@/lib/parts";
 import { nextMonday } from "@/lib/programs";
 import { update } from "@/lib/store";
+import { WARMUPS } from "@/lib/workouts";
 import { BODY_PARTS, type BodyPart, type Data } from "@/lib/types";
+
+const lower = (x: string) => x.toLowerCase();
 
 export default function Coach() {
   return (
@@ -36,7 +39,7 @@ function Body({ d }: { d: Data }) {
   const [a, setA] = useState<CoachAnswers>(() => ({
     parts: first && BODY_PARTS.includes(first) ? [first] : [], span: params.get("span") === "week" ? "week" : "day", days: 3, start: "today",
     mins: 45, count: null, equipment: places.find((p) => p.id === placeId)?.equipment ?? ["Bodyweight"], max: null, goal: "muscle",
-    level: (d.profile?.level ?? 0) as 0 | 1 | 2,
+    level: (d.profile?.level ?? 0) as 0 | 1 | 2, warmup: [],
   }));
   const [plan, setPlan] = useState<DayPlan[]>(() => buildPlan(a, today, monday));
   const [seed, setSeed] = useState(0);
@@ -167,6 +170,15 @@ function Body({ d }: { d: Data }) {
         </div>
       </section>
 
+      <section className="card">
+        <span className="card-title">7. Warm-up?</span>
+        <div className="chips">
+          {chip(a.warmup.length === 0, () => set({ warmup: [] }), "None")}
+          {WARMUPS.map((x) => chip(a.warmup.includes(x.name), () => set({ warmup: a.warmup.includes(x.name) ? a.warmup.filter((y) => y !== x.name) : [...a.warmup, x.name] }), x.name, x.name))}
+        </div>
+        <span className="small muted">{a.warmup.length ? a.warmup.map((n) => WARMUPS.find((x) => x.name === n)!.details).join(" · ") : "Skip it, or add one later on the workout screen."}</span>
+      </section>
+
       {!ready ? (
         <div className="panel small muted">Pick at least one body part above and your {a.span === "day" ? "workout" : "week"} builds here.</div>
       ) : (
@@ -203,11 +215,7 @@ function DayCard({ p, a, week, onChange }: { p: DayPlan; a: CoachAnswers; week: 
   const color = partColor(p.parts[0]);
   const used = new Set(p.items.map((it) => it.exId));
 
-  const apply = (t: Tip) => {
-    if (!t.fix) return;
-    const f = t.fix;
-    onChange((x) => ({ ...x, items: "replace" in f ? x.items.map((it, i) => (i === f.replace ? { ...itemFor(exerciseById(f.with), a) } : it)) : [...x.items, itemFor(exerciseById(f.add), a)] }));
-  };
+  const add = (id: string) => onChange((x) => ({ ...x, items: [...x.items, itemFor(exerciseById(id), a)] }));
   const swap = (i: number) => {
     const e = exerciseById(p.items[i].exId);
     const same = options(e.body_part, focusOf(e), a).filter((o) => !used.has(o.id));
@@ -230,12 +238,16 @@ function DayCard({ p, a, week, onChange }: { p: DayPlan; a: CoachAnswers; week: 
   return (
     <div className="card" style={{ borderLeft: `5px solid ${color}`, gap: 8 }}>
       {week && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color }}>{shortDate(p.date)}</span>}
-      <div className="between"><b>{dayName(p.parts)}</b><span className="small muted">{p.items.length} moves · ~{minutes(p.items, a.goal, a.level)} min</span></div>
+      <div className="between"><b>{dayName(p.parts)}</b><span className="small muted">{p.items.length} moves · ~{minutes(p.items, a.goal, a.level, a.warmup.length > 0)} min</span></div>
 
       {notes.map((t) => (
         <div key={t.text} className="panel small" style={{ gap: 6 }}>
           <span>💡 {t.text}</span>
-          {t.fix && <button className="btn tiny primary" style={{ alignSelf: "flex-start", height: "auto", minHeight: 32, whiteSpace: "normal", textAlign: "left", padding: "6px 11px" }} onClick={() => apply(t)}>{t.fix.label}</button>}
+          {t.adds.length > 0 && (
+            <div className="chips">
+              {t.adds.map((x) => <button key={x.id} className="chip" style={{ height: "auto", minHeight: 34, whiteSpace: "normal", textAlign: "left" }} onClick={() => add(x.id)}>+ {x.label}</button>)}
+            </div>
+          )}
         </div>
       ))}
 
@@ -279,7 +291,7 @@ function DayCard({ p, a, week, onChange }: { p: DayPlan; a: CoachAnswers; week: 
       ) : (
         <div className="panel" style={{ gap: 8 }}>
           <div className="between"><b className="small">Add a move</b><button className="link small" onClick={() => setAdding(false)}>Done</button></div>
-          {p.parts.map((part) => (
+          {[...p.parts, ...p.parts.flatMap(nearParts).filter((np) => !p.parts.includes(np))].map((part) => (
             <div key={part} className="stack-sm">
               {FOCUSES[part].map((f) => {
                 const opts = options(part, f, a).filter((o) => !used.has(o.id));
@@ -287,7 +299,7 @@ function DayCard({ p, a, week, onChange }: { p: DayPlan; a: CoachAnswers; week: 
                 const have = p.items.filter((it) => focusOf(exerciseById(it.exId)) === f && exerciseById(it.exId).body_part === part).length;
                 return (
                   <div key={f} className="stack-sm">
-                    <span className="small" style={{ color: partColor(part) }}>{part} · {f}{have ? ` (you have ${have})` : " (none yet)"}</span>
+                    <span className="small" style={{ color: partColor(part) }}>{part}{p.parts.includes(part) ? "" : ` (goes with ${lower(p.parts[0])})`} · {f}{have ? ` (you have ${have})` : " (none yet)"}</span>
                     <div className="chips">
                       {opts.map((o) => <button key={o.id} className="chip" onClick={() => onChange((x) => ({ ...x, items: [...x.items, itemFor(o, a)] }))}>+ {o.name}</button>)}
                     </div>

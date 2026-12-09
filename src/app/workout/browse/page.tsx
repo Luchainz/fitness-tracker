@@ -128,5 +128,5 @@ function balanceLine(part: BodyPart, picks: string[]): string | null {
   const missing = FOCUSES[part].filter((f) => !n[f]);
   const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
   if (!missing.length || top[1] < 2) return null;
-  return `${top[1]} ${top[0].toLowerCase()}, no ${missing[0].toLowerCase()} yet`;
+  return top[1] === exs.length ? `all ${top[0].toLowerCase()}` : `${top[1]} ${top[0].toLowerCase()}, no ${missing.map((m) => m.toLowerCase()).join(" or ")} yet`;
 }
