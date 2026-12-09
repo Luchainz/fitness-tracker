@@ -1,5 +1,6 @@
 "use client";
 
+import { blockTint } from "@/lib/parts";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -28,7 +29,7 @@ import { countRoutineUse } from "@/lib/routines";
 import { uid, update } from "@/lib/store";
 import type { Data, Workout, WorkoutExercise } from "@/lib/types";
 import {
-  blockColor, countReps, countSets, elapsedSeconds, estimateSeconds, hiitExerciseId, lastTime, newWorkoutExercise,
+  countReps, countSets, elapsedSeconds, estimateSeconds, hiitExerciseId, lastTime, newWorkoutExercise,
 } from "@/lib/workouts";
 
 // Workout in progress, completed, edit, delete (3.10).
@@ -367,7 +368,7 @@ function WorkoutView({ d }: { d: Data }) {
       )}
       {!((w.status === "in_progress" || w.status === "paused") && view === "focus") && w.blocks.map((b, bi) => (
         <section key={b.uid} className="stack-sm" aria-label={b.part}>
-          <span className="label" style={{ color: blockColor(bi) }}>
+          <span className="label" style={{ color: blockTint(b) }}>
             {b.part}{b.from ? ` · ${b.from}` : ""}{b.part === "HIIT" ? " · rounds of work, then rest" : ""}
           </span>
           {(b.partner || canEdit) && (

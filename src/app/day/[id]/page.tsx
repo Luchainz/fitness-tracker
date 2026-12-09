@@ -12,7 +12,8 @@ import { clock, duration, labelDate, timeOfDay } from "@/lib/dates";
 import { Avatar } from "@/components/NeedAccount";
 import { joinedLine, partnerSets } from "@/lib/together";
 import type { Data, SetEntry, Workout, WorkoutExercise } from "@/lib/types";
-import { blockColor, countReps, countSets, elapsedSeconds, weightText } from "@/lib/workouts";
+import { countReps, countSets, elapsedSeconds, weightText } from "@/lib/workouts";
+import { blockTint } from "@/lib/parts";
 
 // Past day (3.6): exactly what was done, with Repeat.
 export default function PastDay() {
@@ -59,7 +60,7 @@ function Body({ d }: { d: Data }) {
         const sets = b.exercises.map((e) => ({ e, done: e.sets.filter((s) => s.done) })).filter((x) => x.done.length);
         const supers = new Set(b.exercises.map((e) => e.superset).filter(Boolean)).size;
         return (
-          <div key={b.uid} className="piece" style={{ ["--c" as string]: blockColor(bi), marginTop: 14 }}>
+          <div key={b.uid} className="piece" style={{ ["--c" as string]: blockTint(b), marginTop: 14 }}>
             <span className="piece-top" />
             <div className="between">
               <span className="card-title">{b.part}</span>

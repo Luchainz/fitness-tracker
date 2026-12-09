@@ -1,5 +1,6 @@
 "use client";
 
+import { blockTint, partColor } from "@/lib/parts";
 import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -16,7 +17,7 @@ import { duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
 import { BODY_PARTS, KINDS_OF_DAY, type Block, type BlockPart, type Data, type WorkoutExercise } from "@/lib/types";
 import {
-  blockColor, copyBlocks, countExercises, countSets, estimateSeconds, findExercise, newWorkoutExercise,
+  copyBlocks, countExercises, countSets, estimateSeconds, findExercise, newWorkoutExercise,
   plugInLabel,
 } from "@/lib/workouts";
 
@@ -191,7 +192,7 @@ function Builder({ d }: { d: Data }) {
         <span className="small muted">Tap a piece to add it, or drag it down into place. Mix any you like: legs + arms + core, or a run + HIIT.</span>
         <div className="hscroll piece-tray" role="list" aria-label="Pieces you can add">
           {[...BODY_PARTS, "HIIT", "Run"].map((p, i) => (
-            <button key={p} role="listitem" className="tray-piece" style={{ ["--c" as string]: blockColor(i) }}
+            <button key={p} role="listitem" className="tray-piece" style={{ ["--c" as string]: p === "Run" ? partColor("Full body", "Run") : partColor(p) }}
               onPointerDown={(e) => drag.begin(e, { kind: "new", part: p, label: p }, "y")}
               onClick={() => { if (!drag.dragging) insertPiece(p, blocks.length); }}
               aria-label={`Add ${p} section`}>
@@ -215,7 +216,7 @@ function Builder({ d }: { d: Data }) {
           return (
             <div key={b.uid} style={{ display: "contents" }}>
             {line}
-            <div data-piece data-uid={b.uid} className={`piece ${b.uid === movingUid ? "lifted" : ""}`} style={{ ["--c" as string]: blockColor(bi) }}>
+            <div data-piece data-uid={b.uid} className={`piece ${b.uid === movingUid ? "lifted" : ""}`} style={{ ["--c" as string]: blockTint(b) }}>
               <span className="piece-top" />
               <div className="between">
                 <div className="row" style={{ gap: 8 }}>

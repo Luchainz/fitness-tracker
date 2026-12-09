@@ -525,3 +525,6 @@ body.dragging { user-select: none; -webkit-user-select: none; }
 /* iPhone Safari zooms the page into any text box smaller than 16px (owner, Dec 9: "it zooms way too much").
    Every input, select and text area is at least 16px so tapping one never zooms. */
 input, select, textarea, .input, .input.sm, .select, .textarea { font-size: 16px; }
+.pick-on { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; }
+.piece-dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.bottombar.above-tabs { bottom: 84px; padding-bottom: 12px; border-bottom: 1px solid #222822; }

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
-import { AREAS, AreaTile, BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb } from "@/components/LibraryCards";
+import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb, PartCard } from "@/components/LibraryCards";
+import { PARTS } from "@/lib/parts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
-import { LIBRARY, category, daysSinceLast, defaultFit, forArea, freshness, libWorkout, pickWhy, plan, todaysPick } from "@/lib/library";
+import { LIBRARY, category, defaultFit, libWorkout, pickWhy, plan, todaysPick } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
@@ -49,14 +50,14 @@ function Body({ d }: { d: Data }) {
   const fit = defaultFit(d);
   const pick = todaysPick(d, today);
   const myPlan = planState(d);
-  const rested = freshness(d, today);
-  const since = daysSinceLast(d, today);
   const pickCat = category(pick.cat)!;
 
   const first = (params.get("tab") as Tile | null) ?? (planned.length || upcoming.length ? "scheduled" : completed.length ? "completed" : "scheduled");
   const [tile, setTile] = useState<Tile | null>(params.get("tab") ? first : null);
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<Sort>("recent");
+  const [by, setBy] = useState<"cat" | "part">(() => { try { return (localStorage.getItem("giddit:browseBy") as "cat" | "part") || "cat"; } catch { return "cat"; } });
+  useEffect(() => { try { localStorage.setItem("giddit:browseBy", by); } catch {} }, [by]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
     sort === "az" ? a.name.localeCompare(b.name)
@@ -166,18 +167,14 @@ function Body({ d }: { d: Data }) {
       </Link>
 
       <section className="stack">
-        <h2 className="title" style={{ fontSize: 22 }}>Browse by category</h2>
-        {CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)}
-      </section>
-
-      <section className="stack">
-        <div className="between" style={{ alignItems: "baseline" }}>
-          <h2 className="title" style={{ fontSize: 22 }}>Target an area</h2>
-          {since !== null && <span className="small muted">{since === 0 ? "Trained today" : `${since} day${since === 1 ? "" : "s"} since your last workout`}</span>}
+        <div className="between" style={{ alignItems: "center" }}>
+          <h2 className="title" style={{ fontSize: 22 }}>Browse by</h2>
+          <div className="seg" role="group" aria-label="Browse by">
+            <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
+            <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
+          </div>
         </div>
-        <div className="hscroll">
-          {AREAS.map((a) => { const r = rested.find((x) => x.key === a.key)!; return <AreaTile key={a.key} a={a} count={forArea(a.key, fit).length} rest={since === null ? undefined : r} />; })}
-        </div>
+        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} />)}
       </section>
 
       <section className="stack">

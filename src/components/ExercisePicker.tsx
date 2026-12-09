@@ -12,8 +12,11 @@ export type Picked = { id: string; name: string; equipment: string; muscle?: str
 
 /** "+ Add exercise" picker (3.9 step 6). */
 export function ExercisePicker({
-  d, part, onPick, onClose,
+  d, part, onPick, onClose, picked, autoFocus = true, doneLabel = "Done adding",
 }: {
+  picked?: string[]; // ids already chosen: shown with ✓ (tap again to take it out)
+  autoFocus?: boolean;
+  doneLabel?: string | null;
   d: Data;
   part: BlockPart;
   onPick: (e: Picked) => void;
@@ -71,7 +74,7 @@ export function ExercisePicker({
             {EQUIPMENT.map((x) => <option key={x}>{x}</option>)}
           </select>
         )}
-        <input className="input sm grow" placeholder="Type an exercise…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search exercises" autoFocus />
+        <input className="input sm grow" placeholder="Type an exercise…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search exercises" autoFocus={autoFocus} />
       </div>
       {muscles.length > 0 && !text && (
         <div className="stack-sm">
@@ -85,12 +88,12 @@ export function ExercisePicker({
       )}
       <div className="stack-sm">
         {muscle && !text && <span className="label" style={{ color: "#ff8a5c" }}>Main: {muscle}</span>}
-        {results.map((r) => <Row key={r.id + r.name} r={r} onPick={onPick} part={part} />)}
+        {results.map((r) => <Row key={r.id + r.name} r={r} onPick={onPick} part={part} on={picked?.includes(r.id)} />)}
         {results.length === 0 && !text && <span className="small muted">No exercises with that equipment{muscle ? ` where ${muscle.toLowerCase()} is the main muscle` : ` for ${part}`}.</span>}
         {also.length > 0 && (
           <>
             <span className="label" style={{ color: "#ffd0b0", marginTop: 6 }}>Also works {muscle!.toLowerCase()}</span>
-            {also.map((r) => <Row key={r.id} r={r} onPick={onPick} helper={muscle!} part={part} />)}
+            {also.map((r) => <Row key={r.id} r={r} onPick={onPick} helper={muscle!} part={part} on={picked?.includes(r.id)} />)}
           </>
         )}
         {text && !exact && (
@@ -99,12 +102,12 @@ export function ExercisePicker({
           </button>
         )}
       </div>
-      <button className="btn small" onClick={onClose}>Done adding</button>
+      {doneLabel && <button className="btn small" onClick={onClose}>{doneLabel}</button>}
     </div>
   );
 }
 
-function Row({ r, onPick, helper, part }: { r: Picked; onPick: (e: Picked) => void; helper?: string; part: BlockPart }) {
+function Row({ r, onPick, helper, part, on }: { r: Picked; onPick: (e: Picked) => void; helper?: string; part: BlockPart; on?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="stack-sm" style={{ gap: 6 }}>
@@ -122,7 +125,7 @@ function Row({ r, onPick, helper, part }: { r: Picked; onPick: (e: Picked) => vo
               {helper ? ` · ${r.equipment}` : ""}
             </span>
           </span>
-          <span className="accent" aria-label={`Add ${r.name}`}><PlusIcon size={20} /></span>
+          {on ? <span className="pick-on" aria-label={`${r.name} added`}>✓</span> : <span className="accent" aria-label={`Add ${r.name}`}><PlusIcon size={20} /></span>}
         </button>
       </div>
       {open && <ExerciseDemo id={r.id} name={r.name} equipment={r.equipment} bodyPart={part} />}

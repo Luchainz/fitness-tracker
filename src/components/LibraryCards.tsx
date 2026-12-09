@@ -8,6 +8,7 @@ import { AREAS, CATEGORIES, category, inCategory, plan, type Fit, type LibWorkou
 import { isSaved, toggleSaved } from "@/lib/routines";
 import type { Data } from "@/lib/types";
 import type { Category } from "@/lib/content/library";
+import { exerciseCount, workoutsFor, type PartInfo } from "@/lib/parts";
 
 const wash = (c: Category) => ({ "--from": c.from, "--to": c.to }) as CSSProperties;
 
@@ -25,6 +26,25 @@ export function CategoryCard({ c, hero = false }: { c: Category; hero?: boolean 
   );
   if (hero) return <div className="cat-card cat-hero" style={wash(c)}>{inner}</div>;
   return <Link href={`/workout/browse?c=${c.key}`} className="cat-card" style={wash(c)} aria-label={`${c.name}: ${n} workouts`}>{inner}</Link>;
+}
+
+/** Same big card as a category, for a body part (owner, Dec 9: "browsing should be identical"). */
+export function PartCard({ p, fit, hero = false }: { p: PartInfo; fit: Fit; hero?: boolean }) {
+  const n = workoutsFor(p.part, fit).length;
+  const ex = exerciseCount(p.part);
+  const inner = (
+    <>
+      <span className="fig"><HeroFigure id={p.fig} size={hero ? 230 : 196} /></span>
+      <span className="txt">
+        <span className="name">{p.part}</span>
+        <span className="sub">{p.line}</span>
+      </span>
+      {!hero && <span className="count">{n} workouts · {ex} exercises →</span>}
+    </>
+  );
+  const style = { "--from": p.color, "--to": p.to } as CSSProperties;
+  if (hero) return <div className="cat-card cat-hero part" style={style}>{inner}</div>;
+  return <Link href={`/workout/browse?part=${encodeURIComponent(p.part)}`} className="cat-card part" style={style} aria-label={`${p.part}: ${n} workouts, ${ex} exercises`}>{inner}</Link>;
 }
 
 export function BookmarkIcon({ on, size = 18 }: { on: boolean; size?: number }) {
