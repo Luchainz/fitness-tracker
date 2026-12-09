@@ -126,6 +126,8 @@ export type JournalEntry = {
   notes: string;
   diet?: string; // weight goal "Diet lately"
   feel?: string; // weight goal "How I feel"
+  mood?: number; // Quick check-in (Dec 9): 1–5, Rough → Great
+  tags?: string[]; // Quick check-in: one-tap "Slept well", "Sore", "Ate well"…
   updatedAt: number;
 };
 

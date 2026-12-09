@@ -493,3 +493,12 @@ body.dragging { user-select: none; -webkit-user-select: none; }
 .more-tile { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--surface); color: var(--text); min-height: 118px; }
 .more-tile .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: #fff; }
 .more-tile b { font-size: 17px; }
+/* Journal quick check-in (Dec 9) */
+.mood-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.mood-row button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 600; }
+.mood-row button span { font-size: 26px; line-height: 1; }
+.mood-row button.on { background: var(--accent-soft-bg); border-color: var(--accent); }
+.j-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.j-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 12px; border-radius: 18px; background: var(--surface); border: 1px solid transparent; color: var(--text); text-align: left; min-height: 104px; }
+.j-tile.on { border-color: var(--accent); }
+.j-tile .j-emoji { font-size: 24px; }
