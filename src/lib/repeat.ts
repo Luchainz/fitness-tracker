@@ -1,7 +1,8 @@
 import { addDays, todayKey } from "./dates";
 import { uid } from "./store";
+import { libWorkout, toWorkout, type Fit } from "./library";
 import type { Data, Workout } from "./types";
-import { copyBlocks } from "./workouts";
+import { copyBlocks, estimateSeconds } from "./workouts";
 
 // Do this again (owner, Dec 9): build one day, then put the same workout on more days, exactly the same or
 // with a little more weight. Each copy is its own planned day, so any one can be edited without touching the rest.
@@ -17,19 +18,45 @@ export function repeatDays(w: Pick<Workout, "date">): string[] {
 
 const isSunday = (key: string) => new Date(`${key}T12:00:00`).getDay() === 0;
 
-/** Quick picks: Today / Tomorrow, Every other day (always a rest day in between, this week), Rest of the week (through Sunday). */
-export function repeatPresets(days: string[], from: string): { label: string; days: string[] }[] {
+/** Every other day: this week's days that keep a rest day from the workout and from each other. */
+export function everyOtherDay(days: string[], from: string): string[] {
   const sun = days.findIndex(isSunday);
   const week = sun < 0 ? days : days.slice(0, sun + 1);
-  const first = days[0];
-  const label = first === todayKey() ? "Today" : first === addDays(todayKey(), 1) ? "Tomorrow" : "Next day";
   const alt: string[] = [];
   let last = from;
   for (const k of week) if (k >= addDays(last, 2)) { alt.push(k); last = k; }
-  const out = [{ label, days: days.slice(0, 1) }];
-  if (alt.length >= 2) out.push({ label: "Every other day", days: alt });
-  if (week.length >= 2) out.push({ label: "Rest of the week", days: week });
-  return out;
+  return alt;
+}
+
+/** What can go on a day (owner, Dec 9): this workout, or something lighter to mix the week up. */
+export type DayChoice = "this" | "stretch10" | "stretch20" | "cardio";
+export const FILLERS: { key: Exclude<DayChoice, "this">; lib: string; mins: number | null; label: string; short: string }[] = [
+  { key: "stretch10", lib: "mob-daily-10", mins: null, label: "Short stretch", short: "Stretch" },
+  { key: "stretch20", lib: "yoga-wind-down", mins: null, label: "Longer stretch", short: "Stretch" },
+  { key: "cardio", lib: "run-walk-starter", mins: 20, label: "Easy cardio", short: "Cardio" },
+];
+export function fillerWorkout(c: Exclude<DayChoice, "this">, fit: Fit, date: string): Workout {
+  const f = FILLERS.find((x) => x.key === c)!;
+  return toWorkout(libWorkout(f.lib)!, { ...fit, mins: f.mins }, date, "planned");
+}
+export function fillerMinutes(c: Exclude<DayChoice, "this">, fit: Fit): number {
+  const w = fillerWorkout(c, fit, todayKey());
+  return Math.max(5, Math.round(estimateSeconds(w.blocks, w.extras) / 60));
+}
+
+/** Put the plan on the calendar: copies of this workout on its days, the lighter workouts on theirs. */
+export function applyPlan(dd: Data, w: Workout, plan: Record<string, DayChoice>, how: RepeatHow, fit: Fit): { id: string; date: string; choice: DayChoice }[] {
+  const out: { id: string; date: string; choice: DayChoice }[] = [];
+  const these = Object.keys(plan).filter((k) => plan[k] === "this").sort();
+  const ids = repeatWorkout(dd, w, these, how);
+  these.forEach((date, i) => out.push({ id: ids[i], date, choice: "this" }));
+  for (const [date, c] of Object.entries(plan)) {
+    if (c === "this") continue;
+    const nw = fillerWorkout(c, fit, date);
+    dd.workouts[nw.id] = nw;
+    out.push({ id: nw.id, date, choice: c });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 const LEGS = /squat|deadlift|leg press|hip thrust/i;

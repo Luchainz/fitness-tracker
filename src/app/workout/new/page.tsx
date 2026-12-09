@@ -7,8 +7,9 @@ import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseControls } from "@/components/ExerciseControls";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { PlugIn } from "@/components/PlugIn";
-import { DayPicker } from "@/components/RepeatSheet";
-import { backToBack, needsRest, repeatDays, repeatWorkout } from "@/lib/repeat";
+import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet";
+import { applyPlan, repeatDays } from "@/lib/repeat";
+import { defaultFit } from "@/lib/library";
 import { SaveRoutine } from "@/components/SaveRoutine";
 import { usePieceDrag, type DropResult } from "@/components/PieceDrag";
 import { duration, shortDate, todayKey } from "@/lib/dates";
@@ -90,7 +91,7 @@ function Builder({ d }: { d: Data }) {
     if (part !== "Run") setPickerFor(b.uid);
   };
   const [copyOpen, setCopyOpen] = useState(false);
-  const [moreDays, setMoreDays] = useState<string[]>([]);
+  const [dayPlan, setDayPlan] = useState<DayPlan>({});
   const [moreOpen, setMoreOpen] = useState(false);
   const [undoBlocks, setUndoBlocks] = useState<{ text: string; blocks: Block[] } | null>(null);
   useEffect(() => {
@@ -130,6 +131,8 @@ function Builder({ d }: { d: Data }) {
   const nEx = countExercises(draft);
   const nSets = countSets(draft);
   const est = estimateSeconds(blocks);
+  const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > date)) as DayPlan;
+  const nMore = Object.keys(later).length;
 
   const save = (start: boolean) => {
     const id = uid();
@@ -140,8 +143,8 @@ function Builder({ d }: { d: Data }) {
         blocks: blocks.filter((b) => b.exercises.length).map((b) => (buddy ? { ...b, partner: newPartner(b, buddy) } : b)), extras: [], note: "",
         withFriend: buddy,
       };
-      const later = moreDays.filter((k) => k > date);
-      if (later.length) repeatWorkout(dd, { ...dd.workouts[id], status: "planned" }, later, "same");
+      const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > date));
+      if (Object.keys(later).length) applyPlan(dd, { ...dd.workouts[id], status: "planned" }, later, "same", defaultFit(dd));
     });
     router.replace(start ? `/workout/${id}` : "/workout");
   };
@@ -305,15 +308,13 @@ function Builder({ d }: { d: Data }) {
       {nEx > 0 && !buddy && (
         <section className="card" style={{ gap: 10 }}>
           <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setMoreOpen(!moreOpen)} aria-expanded={moreOpen}>
-            <span><b>Just {date === today ? "today" : "this day"}, or more days?</b><span className="small muted" style={{ display: "block" }}>{moreDays.filter((k) => k > date).length ? `Also on ${moreDays.filter((k) => k > date).length} more day${moreDays.filter((k) => k > date).length === 1 ? "" : "s"}. Each one is its own copy you can change.` : "Put the same workout on the next few days too. You can also do this after you finish."}</span></span>
-            <span className="link">{moreOpen ? "Hide" : moreDays.some((k) => k > date) ? "Change" : "Pick"}</span>
+            <span><b>Just {date === today ? "today" : "this day"}, or more days?</b><span className="small muted" style={{ display: "block" }}>{nMore ? `Also on ${nMore} more day${nMore === 1 ? "" : "s"}. Each one is its own copy you can change.` : "Put it on any other days this week, with a stretch or easy cardio in between if you like. You can also do this after you finish."}</span></span>
+            <span className="link">{moreOpen ? "Hide" : nMore ? "Change" : "Pick"}</span>
           </button>
           {moreOpen && (
             <>
-              <DayPicker d={d} from={date} days={repeatDays({ date })} picked={moreDays.filter((k) => k > date)} onChange={setMoreDays} />
-              {needsRest({ blocks }) && backToBack({ date }, moreDays.filter((k) => k > date)) && (
-                <span className="small" style={{ color: "var(--warn)" }}>Back-to-back days on the same muscles. Trainers usually leave about 48 hours between hard sessions; try &quot;Every other day&quot;.</span>
-              )}
+              <DayPlanner d={d} from={date} days={repeatDays({ date })} name={name.trim() || finalKind || "This workout"} plan={later} onChange={setDayPlan} fit={defaultFit(d)} />
+              <RestWarning w={{ date, blocks }} plan={later} />
             </>
           )}
         </section>
@@ -327,7 +328,7 @@ function Builder({ d }: { d: Data }) {
 
       <div className="bottombar">
         <div className="between small">
-          <span><b>{nEx} exercise{nEx === 1 ? "" : "s"}</b> · {nSets} set{nSets === 1 ? "" : "s"}{moreDays.some((k) => k > date) ? <span className="accent"> · +{moreDays.filter((k) => k > date).length} day{moreDays.filter((k) => k > date).length === 1 ? "" : "s"}</span> : null}</span>
+          <span><b>{nEx} exercise{nEx === 1 ? "" : "s"}</b> · {nSets} set{nSets === 1 ? "" : "s"}{nMore ? <span className="accent"> · +{nMore} day{nMore === 1 ? "" : "s"}</span> : null}</span>
           <span className="muted">{finalKind ? `${finalKind} · ` : ""}{nEx ? `about ${duration(est)} with rests` : "add an exercise to start"}</span>
         </div>
         <div className="row">

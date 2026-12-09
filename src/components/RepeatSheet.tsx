@@ -1,61 +1,132 @@
 "use client";
 
-// Do this again (owner, Dec 9): put the workout you just built or finished on more days. Pick the days, then
-// "Exactly the same" or "A little more weight". Each day is its own copy, so you can still edit any one of them.
+// Do this again (owner, Dec 9): plan the days ahead around the workout you just built or finished. Tap the days you'll
+// train (any days, not just tomorrow), and any day can hold something lighter instead: a short or longer stretch, or easy
+// cardio. Then "Exactly the same" or "A little more weight". Every day is its own copy, so you can still edit any one.
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { shortDate } from "@/lib/dates";
-import { backToBack, heavierPlan, needsRest, repeatDays, repeatPresets, repeatWorkout, type RepeatHow } from "@/lib/repeat";
+import { defaultFit, type Fit } from "@/lib/library";
+import {
+  applyPlan, backToBack, everyOtherDay, FILLERS, fillerMinutes, heavierPlan, needsRest, repeatDays,
+  type DayChoice, type RepeatHow,
+} from "@/lib/repeat";
 import { update } from "@/lib/store";
 import type { Data, Workout } from "@/lib/types";
 import { RepeatIcon, XIcon } from "./Icons";
 
 const DAY = ["S", "M", "T", "W", "T", "F", "S"];
 const dayOf = (k: string) => new Date(`${k}T12:00:00`);
+export type DayPlan = Record<string, DayChoice>;
 
-/** The 7-day strip: tap days on and off. A dot marks days that already have something planned. */
-export function DayPicker({ d, from, days, picked, onChange }: { d: Data; from: string; days: string[]; picked: string[]; onChange: (p: string[]) => void }) {
-  const busy = new Set(Object.values(d.workouts).filter((x) => x.status === "planned").map((x) => x.date));
-  const presets = repeatPresets(days, from);
-  const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+/** Short word under a day: the workout's own name for "this", or Stretch / Cardio. */
+function tagFor(c: DayChoice | undefined, name: string) {
+  if (!c) return "";
+  if (c === "this") return name.split(/\s+/)[0];
+  return FILLERS.find((f) => f.key === c)!.short;
+}
+
+/**
+ * The 7-day planner. Tap an empty day to put this workout on it; tap a planned day to change what goes on it
+ * (this workout, a stretch, easy cardio, or nothing). Days that already have something planned say so.
+ */
+export function DayPlanner({ d, from, days, name, plan, onChange, fit }: {
+  d: Data; from: string; days: string[]; name: string; plan: DayPlan; onChange: (p: DayPlan) => void; fit: Fit;
+}) {
+  const [focus, setFocus] = useState<string | null>(null);
+  const planned = useMemo(() => {
+    const m: Record<string, string> = {};
+    for (const x of Object.values(d.workouts)) if (x.status === "planned" && days.includes(x.date)) m[x.date] = m[x.date] ? `${m[x.date]} + more` : x.name;
+    return m;
+  }, [d.workouts, days]);
+  const mins = useMemo(() => Object.fromEntries(FILLERS.map((f) => [f.key, fillerMinutes(f.key, fit)])), [fit]);
+  const alt = everyOtherDay(days, from);
+  const altOn = alt.length > 1 && alt.every((k) => plan[k] === "this") && Object.values(plan).filter((c) => c === "this").length === alt.length;
+  const set = (k: string, c: DayChoice | null) => {
+    const next = { ...plan };
+    if (c) next[k] = c; else delete next[k];
+    onChange(next);
+  };
+  const tap = (k: string) => {
+    if (!plan[k]) { set(k, "this"); setFocus(k); }
+    else setFocus(focus === k ? null : k);
+  };
+  const choice = focus ? plan[focus] : undefined;
+
   return (
     <div className="stack-sm">
-      <div className="chips">
-        {presets.map((p) => (
-          <button key={p.label} className={`chip ${same(p.days, picked) ? "on" : ""}`} aria-pressed={same(p.days, picked)} onClick={() => onChange(same(p.days, picked) ? [] : p.days)}>{p.label}</button>
-        ))}
-      </div>
       <div className="day-pick" role="group" aria-label="Days">
         {days.map((k) => {
-          const on = picked.includes(k);
+          const c = plan[k];
           return (
-            <button key={k} className={on ? "on" : ""} aria-pressed={on} aria-label={`${shortDate(k)}${busy.has(k) ? ", already has a plan" : ""}`}
-              onClick={() => onChange(on ? picked.filter((x) => x !== k) : [...picked, k])}>
+            <button key={k} className={`${c === "this" ? "on" : c ? "lite" : ""} ${focus === k ? "focus" : ""}`} aria-pressed={!!c}
+              aria-label={`${shortDate(k)}${c ? `: ${c === "this" ? name : FILLERS.find((f) => f.key === c)!.label}` : ""}${planned[k] ? `, already planned: ${planned[k]}` : ""}`}
+              onClick={() => tap(k)}>
               <span className="dp-l">{DAY[dayOf(k).getDay()]}</span>
               <span className="dp-n">{dayOf(k).getDate()}</span>
-              <span className={`dp-dot ${busy.has(k) ? "" : "none"}`} aria-hidden />
+              <span className="dp-t">{c ? tagFor(c, name) : planned[k] ? "•" : ""}</span>
             </button>
           );
         })}
       </div>
+
+      {focus && plan[focus] ? (
+        <div className="day-choice">
+          <span className="small"><b>{shortDate(focus)}</b>{planned[focus] ? <span className="muted"> · already planned: {planned[focus]}</span> : null}</span>
+          <div className="chips">
+            <button className={`chip ${choice === "this" ? "on" : ""}`} aria-pressed={choice === "this"} onClick={() => set(focus, "this")}>{name}</button>
+            {FILLERS.map((f) => (
+              <button key={f.key} className={`chip ${choice === f.key ? "on" : ""}`} aria-pressed={choice === f.key} onClick={() => set(focus, f.key)}>
+                {f.label} · {mins[f.key]} min
+              </button>
+            ))}
+            <button className="chip" onClick={() => { set(focus, null); setFocus(null); }}>Rest day</button>
+          </div>
+        </div>
+      ) : (
+        <div className="between small">
+          <span className="muted">{Object.keys(plan).length ? "Tap a day to change what goes on it." : "Tap the days you’ll train. Any days you like."}</span>
+          {alt.length > 1 && (
+            <button className="link" aria-pressed={altOn} onClick={() => {
+              const next: DayPlan = {};
+              for (const [k, c] of Object.entries(plan)) if (c !== "this") next[k] = c;
+              if (!altOn) for (const k of alt) next[k] = "this";
+              onChange(next);
+            }}>{altOn ? "Clear" : "Every other day"}</button>
+          )}
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Warning for hard sessions on back-to-back days. Stretch and easy cardio days in between are fine. */
+export function RestWarning({ w, plan }: { w: Pick<Workout, "date" | "blocks">; plan: DayPlan }) {
+  const these = Object.keys(plan).filter((k) => plan[k] === "this");
+  if (!needsRest(w) || !these.length || !backToBack(w, these)) return null;
+  return (
+    <span className="small" style={{ color: "var(--warn)" }}>
+      Back-to-back days on the same muscles. Trainers usually leave about 48 hours between hard sessions; a stretch or easy cardio day in between works well.
+    </span>
   );
 }
 
 export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: () => void }) {
   const days = repeatDays(w);
-  const [picked, setPicked] = useState<string[]>(days.slice(0, 1));
+  const fit = useMemo(() => defaultFit(d), [d]);
+  const [plan, setPlan] = useState<DayPlan>({});
   const ups = heavierPlan(w);
   const [how, setHow] = useState<RepeatHow>("same");
-  const [made, setMade] = useState<{ id: string; date: string }[] | null>(null);
-  const warn = needsRest(w) && picked.length > 0 && backToBack(w, picked);
+  const [made, setMade] = useState<{ id: string; date: string; choice: DayChoice }[] | null>(null);
+  const n = Object.keys(plan).length;
+  const nThis = Object.values(plan).filter((c) => c === "this").length;
 
   const add = () => {
-    let ids: string[] = [];
-    update((dd) => { ids = repeatWorkout(dd, w, picked, ups.length ? how : "same"); });
-    const sorted = [...picked].sort();
-    setMade(ids.map((id, i) => ({ id, date: sorted[i] })));
+    let out: { id: string; date: string; choice: DayChoice }[] = [];
+    update((dd) => { out = applyPlan(dd, w, plan, ups.length ? how : "same", fit); });
+    setMade(out);
   };
+  const what = (c: DayChoice) => (c === "this" ? `${w.name}${how === "heavier" && ups.length ? " · a little more weight" : ""}` : FILLERS.find((f) => f.key === c)!.label);
 
   return (
     <div className="sheet-back" onClick={onClose}>
@@ -67,11 +138,11 @@ export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: (
 
         {made ? (
           <>
-            <span><b>{w.name}</b> is on {made.length} more day{made.length === 1 ? "" : "s"}. Tap a day to change anything on it; the others stay as they are.</span>
+            <span>Added to {made.length} day{made.length === 1 ? "" : "s"}. Tap a day to change anything on it; the others stay as they are.</span>
             <div className="stack-sm">
               {made.map((m) => (
                 <Link key={m.id} href={`/workout/${m.id}`} className="pick-row">
-                  <span><b style={{ display: "block" }}>{shortDate(m.date)}</b><span className="small muted">Planned{how === "heavier" && ups.length ? " · a little more weight" : " · same as this one"}</span></span>
+                  <span><b style={{ display: "block" }}>{shortDate(m.date)}</b><span className="small muted">{what(m.choice)}</span></span>
                   <span className="link">Edit ›</span>
                 </Link>
               ))}
@@ -80,20 +151,13 @@ export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: (
           </>
         ) : (
           <>
-            <span className="small muted">Same workout on more days. You can change any day later.</span>
-            <div className="stack-sm">
-              <b>Which days?</b>
-              <DayPicker d={d} from={w.date} days={days} picked={picked} onChange={setPicked} />
-            </div>
-            {warn && (
-              <span className="small" style={{ color: "var(--warn)" }}>
-                Back-to-back days on the same muscles. Trainers usually leave about 48 hours between hard sessions; &quot;Every other day&quot; does that for you. Light, stretch or easy cardio days are fine back to back.
-              </span>
-            )}
+            <span className="small muted">Plan your next days around {w.name}. Every day is its own copy, so you can change any one later.</span>
+            <DayPlanner d={d} from={w.date} days={days} name={w.name} plan={plan} onChange={setPlan} fit={fit} />
+            <RestWarning w={w} plan={plan} />
 
-            {ups.length > 0 && (
+            {ups.length > 0 && nThis > 0 && (
               <div className="stack-sm">
-                <b>How?</b>
+                <b>{w.name}: how?</b>
                 <button className={`pick-row ${how === "same" ? "on" : ""}`} aria-pressed={how === "same"} onClick={() => setHow("same")}>
                   <span><b style={{ display: "block" }}>Exactly the same</b><span className="small muted">Same moves, sets, reps and weight</span></span>
                 </button>
@@ -109,10 +173,13 @@ export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: (
               </div>
             )}
 
-            <button className="btn primary block" disabled={!picked.length} onClick={add}>
-              {picked.length ? `Add to ${picked.length} day${picked.length === 1 ? "" : "s"}` : "Pick a day"}
+            <button className="btn primary block" disabled={!n} onClick={add}>
+              {n ? `Add to ${n} day${n === 1 ? "" : "s"}` : "Tap a day to start"}
             </button>
-            <Link className="link" style={{ alignSelf: "center" }} href={`/workout/new?from=${w.id}`}>Or change it first, then pick a day ›</Link>
+            <div className="between small">
+              <Link className="link" href={`/workout/new?from=${w.id}`}>Change it first ›</Link>
+              <Link className="link" href="/workout/browse">Something else for a day ›</Link>
+            </div>
           </>
         )}
       </div>
