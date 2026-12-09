@@ -64,5 +64,6 @@ export function sampleData(firstName: string): Data {
     weightGoal: { startLb: 196, startDate: addDays(today, -91), targetLb: 180, months: 6 },
     programs: [],
     learn: { read: ["sets", "warm"], saved: ["protein"], requests: [] },
+    ownGoals: [{ id: uid(), text: "Run a mile without stopping" }, { id: uid(), text: "10 push-ups in a row", done: addDays(today, -20) }],
   };
 }

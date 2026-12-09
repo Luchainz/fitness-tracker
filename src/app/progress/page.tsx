@@ -6,10 +6,12 @@ import { Screen } from "@/components/Chrome";
 import { ChevronDown, ChevronRight } from "@/components/Icons";
 import { LineChart } from "@/components/LineChart";
 import { fromKey, MONTHS, shortDate, todayKey } from "@/lib/dates";
-import { currentStreak, exerciseSeries, loggedExercises, partHistory, records, setsPerPart, singular, type PartDay } from "@/lib/progress";
+import { exerciseSeries, loggedExercises, partHistory, records, setsPerPart, singular, type PartDay } from "@/lib/progress";
 import type { BodyPart, Data } from "@/lib/types";
 import { clock } from "@/lib/dates";
 import { weightText } from "@/lib/workouts";
+import { streaks } from "@/lib/achievements";
+import { monthReport, reportMonths } from "@/lib/report";
 
 // Progress (3.7): an exercise's chart (Est. 1RM / Top weight / Reps), sets per muscle this month with every
 // workout for a muscle back to the first one, and new personal records. All from saved sets.
@@ -27,7 +29,8 @@ function Body({ d }: { d: Data }) {
   const [metric, setMetric] = useState<Metric>("est");
   const parts = setsPerPart(d, month);
   const [open, setOpen] = useState<BodyPart | null>(parts.find((p) => p.part === "Legs")?.part ?? parts[0]?.part ?? null);
-  const streak = currentStreak(d, today);
+  const streak = streaks(d, today).now;
+  const lastMonth = reportMonths(d).filter((m) => m < month).pop();
   const recs = records(d);
   const recsThisMonth = recs.filter((r) => r.date.startsWith(month)).reverse();
 
@@ -58,8 +61,14 @@ function Body({ d }: { d: Data }) {
     <>
       <div className="between">
         <h1 className="title">Progress</h1>
-        {streak > 0 && <Link href="/calendar" className="tag orange" style={{ fontSize: 12, padding: "6px 10px" }}>{streak}-day streak</Link>}
+        <Link href="/achievements" className="tag orange" style={{ fontSize: 12, padding: "6px 10px" }}>{streak ? `${streak}-day streak · ` : ""}Achievements ›</Link>
       </div>
+      {lastMonth && (
+        <Link href={`/report?m=${lastMonth}`} className="card" style={{ flexDirection: "row", alignItems: "center", padding: "12px 16px" }}>
+          <span className="grow small"><b>{monthReport(d, lastMonth).label.split(" ")[0]} report</b><span className="muted">: {monthReport(d, lastMonth).headline.replace(/\.$/, "").toLowerCase()}</span></span>
+          <span className="link">Open ›</span>
+        </Link>
+      )}
 
       {logged.length > 0 && (
         <>

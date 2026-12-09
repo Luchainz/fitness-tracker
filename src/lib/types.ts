@@ -174,4 +174,5 @@ export type Data = {
   weightGoal?: WeightGoal;
   programs: ProgramRun[];
   learn: LearnState;
+  ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
 };

@@ -154,7 +154,7 @@ function Body({ d }: { d: Data }) {
           </div>
         )}
         {tile === "completed" && completed.length > 0 && (
-          <span className="small muted" style={{ paddingBottom: 4 }}>{completed.length} total</span>
+          <span className="between small" style={{ paddingBottom: 4 }}><span className="muted">{completed.length} total</span><Link className="link" href="/achievements">Achievements ›</Link></span>
         )}
         {rows.length === 0 && <span className="muted small">{empty[tile]}</span>}
         {shown}

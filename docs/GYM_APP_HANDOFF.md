@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.9 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.10 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1044,6 +1044,15 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.10): **Stage 5, part 1: Achievements (3.20) and Monthly report (3.25)** built, calculated on the
+  device. Rules decided where the spec was open: a streak counts workout days; gaps of up to 2 days with nothing on
+  them are rest and don't break it; a missed planned workout breaks it unless made up later that week. Full week =
+  a past Monday–Sunday with at least 2 workouts on the calendar, all finished. Kinds for "Try 5 kinds": Strength,
+  HIIT, Cardio, Boxing, Pilates, Stretch (from the kind of day). Milestones: Lost 5 / 10 lb, goal weight, Squat 135,
+  Bench 135, Deadlift 225 lb. Report: months with a finished workout; headline and tip written from the numbers;
+  Share my month makes a 1080 px picture of the top numbers only; Save as PDF uses the print dialog. Progress shows
+  "N-day streak · Achievements ›" and last month's report row; Completed links Achievements. Hosting: Vercel project
+  `fitness-tracker` with the Supabase integration (keys as sensitive env vars, Production + Preview).
 - Dec 9, 2026 (v7.9): **Stage 4 built** (no design change): Programs (3.19: active program card with End program…,
   the 6 ready-to-go programs, set your own, levels rising week by week with harder days first, week tabs and notes,
   how one move levels up, Edit any day for every week or one week with swap / add / move up / remove, Your version

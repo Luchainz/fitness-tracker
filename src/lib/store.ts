@@ -6,7 +6,7 @@ import type { Data } from "./types";
 // Everything is kept in the browser's local storage for now (handoff, Dec 9). One key, one JSON object.
 const KEY = "giddit:v1";
 
-const EMPTY: Data = { version: 1, profile: null, workouts: {}, customExercises: [], favourites: [], picks: [], routines: {}, schedules: [], saved: [], journal: {}, goals: [], programs: [], learn: { read: [], saved: [], requests: [] } };
+const EMPTY: Data = { version: 1, profile: null, workouts: {}, customExercises: [], favourites: [], picks: [], routines: {}, schedules: [], saved: [], journal: {}, goals: [], programs: [], learn: { read: [], saved: [], requests: [] }, ownGoals: [] };
 
 let data: Data = EMPTY;
 let loaded = false;
