@@ -75,6 +75,7 @@ function Body({ d }: { d: Data }) {
     { k: "completed", name: "Completed", sub: plural(completed.length), bg: "linear-gradient(140deg,#f0a830,#e8364a)", art: <Art d="M5 12.5l4.5 4.5L19 7.5" /> },
     { k: "mine", name: "Made by me", sub: plural(routines.length), bg: "linear-gradient(140deg,#e267b8,#8a4fd8)", art: <Art d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /> },
     { href: "/programs", name: "Programs", sub: "2–4 week plans", bg: "linear-gradient(140deg,#18b6a4,#7fae1f)", art: <Art d="M4 19h16M5 15l4-5 4 3 6-7" /> },
+    { href: "/coach", name: "Help me build it", sub: "Pick a body part, I do the rest", bg: "linear-gradient(140deg,#ff6a3d,#e267b8)", art: <Art d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill /> },
     { href: "/workout/new", name: "Build your own", sub: "From scratch", bg: "linear-gradient(140deg,#5a6360,#242a26)", art: <Art d="M12 5v14M5 12h14" /> },
     { href: "/plan", name: "Build my week", sub: "5 quick questions", bg: "linear-gradient(140deg,#f0a830,#7fae1f)", art: <Art d="M3.5 5h17v15h-17zM3.5 10h17M8 14h3M13 14h3M8 17h3" /> },
   ];

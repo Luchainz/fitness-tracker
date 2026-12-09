@@ -218,6 +218,7 @@ function TodayCard({ d, all, today }: { d: Data; all: Workout[]; today: string }
         <button className="btn primary grow big" onClick={startPick}>Start · {mins} min</button>
       </div>
       <div className="today-ways">
+        <Link href="/coach"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" /></svg><span>Help me pick</span></Link>
         <Link href="/workout/new"><PlusIcon size={20} /><span>Build your own</span></Link>
         {last && <Link href={`/workout/new?from=${last.id}`}><RepeatIcon size={20} /><span>Repeat {last.name.length > 14 ? "last workout" : last.name}</span></Link>}
         <Link href="/workout/browse"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" /></svg><span>All workouts</span></Link>

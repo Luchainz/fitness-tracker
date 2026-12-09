@@ -11,7 +11,9 @@ import { ExercisePicker } from "@/components/ExercisePicker";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
 import { getData, update } from "@/lib/store";
 import { CATEGORIES, GOAL_FILTERS, LIBRARY, NO_FILTER, category, defaultFit, matches, type Filter } from "@/lib/library";
-import type { Data } from "@/lib/types";
+import type { BodyPart, Data } from "@/lib/types";
+import { FOCUSES, focusOf } from "@/lib/coach";
+import { STARTER } from "@/lib/workouts";
 
 export default function Browse() {
   return (
@@ -84,6 +86,12 @@ function Body({ d }: { d: Data }) {
         changes its moves, sets and reps to your level. <Link className="link" href="/profile">Change level</Link>
       </p>
 
+      {pt && (
+        <Link href={`/coach?part=${encodeURIComponent(pt.part)}`} className="card" style={{ borderLeft: `5px solid ${pt.color}`, gap: 2, color: "inherit" }}>
+          <b>Not sure what to pick? Build me a {pt.part.toLowerCase()} workout ›</b>
+          <span className="small muted">Tell me how long and where; I&apos;ll pick balanced moves ({FOCUSES[pt.part].join(", ").toLowerCase()}).</span>
+        </Link>
+      )}
       {pt && <h2 className="title" style={{ fontSize: 22, margin: "6px 0 0" }}>Ready-made {pt.part.toLowerCase()} workouts</h2>}
       <section>
         {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
@@ -102,11 +110,23 @@ function Body({ d }: { d: Data }) {
         <div className="bottombar above-tabs">
           <div className="row">
             <span className="piece-dot" style={{ background: pt.color }} aria-hidden />
-            <span className="grow small"><b>{picks.length} {pt.part.toLowerCase()} exercise{picks.length === 1 ? "" : "s"}</b><span className="muted"> · opens in Build your own</span></span>
+            <span className="grow small"><b>{picks.length} {pt.part.toLowerCase()} exercise{picks.length === 1 ? "" : "s"}</b><span className="muted"> · {balanceLine(pt.part, picks) ?? "opens in Build your own"}</span></span>
             <button className="btn primary" onClick={() => { update((dd) => { dd.picks = [...getData().picks.filter((x) => !picks.includes(x)), ...picks]; }); router.push("/workout/new"); }}>Build with these →</button>
           </div>
         </div>
       )}
     </>
   );
+}
+
+/** "2 biceps, no triceps yet" while picking from a body part page (owner, Dec 9). */
+function balanceLine(part: BodyPart, picks: string[]): string | null {
+  const exs = picks.map((id) => STARTER.find((e) => e.id === id)).filter((e): e is NonNullable<typeof e> => !!e && e.body_part === part);
+  if (exs.length < 2) return null;
+  const n: Record<string, number> = {};
+  for (const e of exs) n[focusOf(e)] = (n[focusOf(e)] ?? 0) + 1;
+  const missing = FOCUSES[part].filter((f) => !n[f]);
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  if (!missing.length || top[1] < 2) return null;
+  return `${top[1]} ${top[0].toLowerCase()}, no ${missing[0].toLowerCase()} yet`;
 }

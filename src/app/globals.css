@@ -479,7 +479,7 @@ body.dragging { user-select: none; -webkit-user-select: none; }
 .today-card.done { background: var(--surface); }
 .today-name { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 30px; line-height: 1.1; }
 .btn.big { height: 56px; font-size: 18px; }
-.today-ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+.today-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-top: 4px; }
 .today-ways a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 74px; padding: 10px 6px; border-radius: 16px; background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600; text-align: center; line-height: 1.2; }
 .today-ways a svg { color: var(--accent); }
 .coming-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--divider); background: none; color: var(--text); width: 100%; text-align: left; }
