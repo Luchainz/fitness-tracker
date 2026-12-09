@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Screen } from "@/components/Chrome";
+import { BackButton, Screen } from "@/components/Chrome";
 import { MicButton } from "@/components/MicButton";
 import { fromKey, shortDate, todayKey } from "@/lib/dates";
 import { FEELINGS, blankEntry, hasContent, workoutLength } from "@/lib/journal";
@@ -42,9 +42,12 @@ function Body({ d }: { d: Data }) {
   return (
     <>
       <div className="between">
+        <div className="row" style={{ gap: 12 }}>
+        <BackButton href="/more" label="Back to More" />
         <div>
           <span className="label">Journal</span>
           <h1 className="title">{shortDate(date)}{date === today ? "" : `, ${fromKey(date).getFullYear()}`}</h1>
+        </div>
         </div>
         {tab === "entry" && <SaveButton />}
       </div>

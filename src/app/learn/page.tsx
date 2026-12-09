@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { GUIDE, LESSONS, MACRO_COL, PATH, PLANS, SHORT, TAGS, TOPICS, TYPES, type Lesson } from "@/lib/content/learn";
+import { LESSONS, PATH, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
 import { todayKey } from "@/lib/dates";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
@@ -22,13 +22,6 @@ export default function Learn() {
 const BODY_PARTS = ["Any", "Chest", "Back", "Shoulders", "Arms", "Legs", "Glutes", "Core", "Full body"];
 const GOALS = ["Any", "Build muscle", "Lose fat", "Get stronger", "Tone up", "Fitness", "Recovery"];
 const SORTS = ["Beginner first", "Quickest read", "A to Z", "Unread first"];
-// Ready-made weeks by body type → Build my week answers.
-const PLAN_LINK: Record<string, string> = {
-  "Ectomorph week": "/plan?kind=ppl&days=3&body=ecto",
-  "Mesomorph week": "/plan?kind=ul&days=4&body=meso",
-  "Endomorph week": "/plan?kind=full&days=5&body=endo",
-};
-
 function Body({ d }: { d: Data }) {
   const params = useSearchParams();
   const [q, setQ] = useState("");
@@ -56,7 +49,6 @@ function Body({ d }: { d: Data }) {
       : sort === "A to Z" ? a.title.localeCompare(b.title)
         : sort === "Unread first" ? Number(read.has(a.id)) - Number(read.has(b.id)) || order.get(a.id)! - order.get(b.id)!
           : (PATH.includes(a.id) ? PATH.indexOf(a.id) : 100 + order.get(a.id)!) - (PATH.includes(b.id) ? PATH.indexOf(b.id) : 100 + order.get(b.id)!));
-  const showGuide = (topic === "all" || topic === "body") && !text;
 
   const toggle = (key: "read" | "saved", id: string) =>
     update((dd) => { const s = dd.learn[key]; dd.learn[key] = s.includes(id) ? s.filter((x) => x !== id) : [...s, id]; });
@@ -99,21 +91,6 @@ function Body({ d }: { d: Data }) {
           </label>
         ))}
       </div>
-
-      {showGuide && <BodyTypeGuide d={d} />}
-      {showGuide && (
-        <section className="stack-sm">
-          <span className="label">Ready-made weeks by body type · for anyone</span>
-          {PLANS.map((p) => (
-            <div key={p.name} className="card" style={{ border: "1px solid #4A2343", background: "linear-gradient(150deg, #2A1527, var(--surface) 70%)", gap: 6 }}>
-              <div className="between"><b>{p.name}</b><span className="tag pink">{p.days}</span></div>
-              <span className="small" style={{ color: "var(--text-2)" }}>{p.how}</span>
-              <span className="small muted">{p.week.join(" · ")}</span>
-              <Link className="link" href={PLAN_LINK[p.name]} style={{ color: "var(--pink)" }}>Use this plan ›</Link>
-            </div>
-          ))}
-        </section>
-      )}
 
       {list.length === 0 && <span className="small muted">No lessons match. Try another word or topic.</span>}
       {list.map((l) => <LessonCard key={l.id} l={l} open={open === l.id} onToggle={() => setOpen(open === l.id ? null : l.id)} read={read.has(l.id)} saved={saved.has(l.id)} toggle={toggle} />)}
@@ -201,64 +178,3 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
   );
 }
 
-function BodyTypeGuide({ d }: { d: Data }) {
-  const [part, setPart] = useState(0);
-  const [hi, setHi] = useState<string>("All");
-  const g = GUIDE[part];
-  const asked = !!d.learn.checkRequested;
-  return (
-    <section className="card" style={{ border: "1px solid #4A2343", background: "linear-gradient(160deg, #2A1527, var(--surface) 60%)" }}>
-      <span className="label" style={{ color: "var(--pink)" }}>Guide · from Lamar</span>
-      <span className="small muted">Part {part + 1} of {GUIDE.length}</span>
-      <b className="h2">Train smarter for your body type</b>
-      <div className="chips" style={{ gap: 6 }}>
-        {GUIDE.map((x, i) => (
-          <button key={x.key} className="chip" aria-pressed={part === i} onClick={() => setPart(i)}
-            style={{ height: 30, ...(part === i ? { background: "var(--pink)", borderColor: "var(--pink)", color: "#1a0716" } : {}) }}>{x.name}</button>
-        ))}
-      </div>
-      <span className="label">Highlight a type to compare</span>
-      <div className="chips" style={{ gap: 6 }}>
-        {[...TYPES, "All"].map((t) => (
-          <button key={t} className="chip" aria-pressed={hi === t} onClick={() => setHi(t)}
-            style={{ height: 30, ...(hi === t ? { background: "var(--pink)", borderColor: "var(--pink)", color: "#1a0716" } : {}) }}>{SHORT[t] ?? t}</button>
-        ))}
-      </div>
-      <b>{g.title}</b>
-      {TYPES.map((t) => {
-        const row = g.rows[t];
-        const on = hi === "All" || hi === t;
-        return (
-          <div key={t} style={{ borderRadius: 12, padding: 10, background: hi === t ? "#3A1A35" : "var(--surface-2)", border: hi === t ? "1px solid var(--pink)" : "1px solid transparent", opacity: on ? 1 : 0.45 }}>
-            <div className="between"><b>{t}</b><span className="tag pink">{row.tag}</span></div>
-            {row.lines?.map(([k, v]) => <div key={k} className="small" style={{ marginTop: 4 }}><span className="muted">{k}: </span>{v}</div>)}
-            {row.bar && (
-              <div style={{ marginTop: 6 }}>
-                <div className="row" style={{ gap: 2, height: 12 }}>
-                  {row.bar.map((p, i) => <span key={i} style={{ width: `${p}%`, height: "100%", background: MACRO_COL[i], borderRadius: 3 }} />)}
-                </div>
-                <div className="small muted" style={{ marginTop: 4 }}>Carbs {row.bar[0]}% · Protein {row.bar[1]}% · Fats {row.bar[2]}%</div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-      {g.tip && <div className="small" style={{ background: "var(--accent-soft-bg)", color: "var(--accent-hover)", borderRadius: 12, padding: 10 }}>{g.tip}</div>}
-      {part === GUIDE.length - 1 && (
-        <div className="stack-sm">
-          <b>Your body is a starting point. Consistency beats genetics.</b>
-          <button className="btn small" style={asked ? { background: "#2A1527", color: "var(--pink)" } : { background: "var(--pink)", color: "#1a0716" }} disabled={asked}
-            onClick={() => update((dd) => { dd.learn.checkRequested = todayKey(); })}>
-            {asked ? "Asked ✓ Lamar will set up your plan" : "Ask Lamar for a 1-on-1 goal check"}
-          </button>
-        </div>
-      )}
-      <div className="row">
-        <button className="btn tiny ghost" disabled={part === 0} onClick={() => setPart(part - 1)}>← Back</button>
-        <span className="grow" />
-        <button className="btn tiny ghost" disabled={part === GUIDE.length - 1} onClick={() => setPart(part + 1)}>Next →</button>
-      </div>
-      <span className="small faint">Body types are a way to talk about shape, not a medical test; most people are a mix. Nothing is saved about you.</span>
-    </section>
-  );
-}

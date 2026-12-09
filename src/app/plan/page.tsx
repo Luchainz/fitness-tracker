@@ -23,15 +23,30 @@ export default function Plan() {
 const COLORS = ["#B7F43C", "#5BA8FF", "#FF9F43", "#F38BD4", "#A98BFF", "#4FE0C2"];
 const OFFSET: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
-type Answers = { kind: string; days: number; body: string; focus: string[]; goal: string };
+type Answers = { kind: string; days: number; by: "goal" | "body"; body: string; focus: string[]; goal: string; level: 0 | 1 | 2 };
+
+// Tailor it (owner, Dec 9): build the week around your goal OR your body type, then your level.
+const GOAL_SCHEME: Record<string, { text: string; s: Scheme }> = {
+  "Build muscle": { text: "3–4 sets × 8–12 reps · rest 60–90 s · finish each set close to failure", s: { sets: 4, reps: 10, rest: 75 } },
+  "Tone up": { text: "3 sets × 12–15 reps · rest 45–60 s · plus a short HIIT finisher", s: { sets: 3, reps: 13, rest: 50 } },
+  "Lose fat": { text: "3 sets × 10–15 reps · rest 30–45 s, circuit style · plus a HIIT finisher", s: { sets: 3, reps: 12, rest: 40 } },
+  "Get stronger": { text: "4–5 sets × 3–6 reps · rest 2–3 min · add weight each week", s: { sets: 5, reps: 5, rest: 150 } },
+  Endurance: { text: "2–3 sets × 15–20 reps · rest 30–45 s", s: { sets: 3, reps: 17, rest: 40 } },
+};
+const GOAL_LABEL: Record<string, string> = { "Lose fat": "Lose weight" };
+const LEVELS = [
+  ["Beginner", "New or coming back. Lighter, slower, more reps: learn the moves first."],
+  ["Intermediate", "Training a few months. The plan as written."],
+  ["Advanced", "A year or more. One more set on the big lifts."],
+] as const;
 
 function buildWeek(a: Answers, monday: string) {
   const cyc = CYCLE[a.kind], days = WEEKDAYS[a.days];
-  let scheme = SCHEME[a.body];
-  if (a.goal === "Get stronger") scheme = "4–5 sets × 3–6 reps · rest 2–3 min · add weight each week";
-  if (a.goal === "Endurance") scheme = "2–3 sets × 15–20 reps · rest 30–45 s";
+  let scheme = a.by === "goal" ? GOAL_SCHEME[a.goal].text : SCHEME[a.body];
+  if (a.level === 0 && a.kind !== "cardio" && a.kind !== "hiit") scheme = "2–3 sets × 12–15 reps · rest about 60 s · slow: 4 s down, 2 s hold, 1 s up · light enough for perfect form";
+  if (a.level === 2 && a.kind !== "cardio" && a.kind !== "hiit") scheme += " · +1 set on the big lifts";
   if (a.kind === "cardio" || a.kind === "hiit") scheme = a.kind === "hiit" ? "Work hard for 40 s, rest 20 s; 4 rounds of each move" : "Mostly easy pace, one hard interval day";
-  const finisher = (a.goal === "Lose fat" || a.goal === "Tone up" || a.body === "endo") && !/cardio|hiit/.test(a.kind);
+  const finisher = (a.by === "goal" ? a.goal === "Lose fat" || a.goal === "Tone up" : a.body === "endo") && a.level > 0 && !/cardio|hiit/.test(a.kind);
   const week = days.map((d, i) => {
     const name = days.length === 7 && i === 6 ? "Stretch + mobility" : cyc[i % cyc.length];
     const ex = EX[name].slice();
@@ -45,8 +60,12 @@ function buildWeek(a: Answers, monday: string) {
 
 /** The logging scheme for the plan's lifting days, from the body-type plan and goal (3.18 "Your week"). */
 function liftScheme(a: Answers): Scheme {
-  if (a.goal === "Get stronger") return { sets: 5, reps: 5, rest: 150 };
-  if (a.goal === "Endurance") return { sets: 3, reps: 17, rest: 40 };
+  if (a.level === 0) return { sets: 2, reps: 13, rest: 60 };
+  const base = baseScheme(a);
+  return a.level === 2 ? { ...base, sets: base.sets + 1 } : base;
+}
+function baseScheme(a: Answers): Scheme {
+  if (a.by === "goal") return GOAL_SCHEME[a.goal].s;
   return ({ ecto: { sets: 4, reps: 7, rest: 150 }, meso: { sets: 3, reps: 10, rest: 90 }, endo: { sets: 3, reps: 12, rest: 45 }, gen: { sets: 3, reps: 10, rest: 90 } } as Record<string, Scheme>)[a.body];
 }
 
@@ -72,11 +91,11 @@ function dayWorkout(a: Answers, day: ReturnType<typeof buildWeek>["week"][number
 }
 
 function Body({ d }: { d: Data }) {
-  void d;
   const params = useSearchParams();
+  const myGoal = d.profile?.goals.find((g) => g in GOAL_SCHEME);
   const [a, setA] = useState<Answers>({
-    kind: params.get("kind") ?? "ppl", days: Number(params.get("days")) || 3, body: params.get("body") ?? "meso",
-    focus: params.get("kind") ? [] : ["Glutes"], goal: "Build muscle",
+    kind: params.get("kind") ?? "ppl", days: Number(params.get("days")) || 3, by: params.get("body") ? "body" : "goal", body: params.get("body") ?? "meso",
+    focus: params.get("kind") ? [] : ["Glutes"], goal: myGoal ?? "Build muscle", level: (d.profile?.level ?? 0) as 0 | 1 | 2,
   });
   const [saved, setSaved] = useState<string | null>(null);
   const set = (o: Partial<Answers>) => { setA((x) => ({ ...x, ...o })); setSaved(null); };
@@ -96,7 +115,7 @@ function Body({ d }: { d: Data }) {
         <BackButton />
         <div className="grow">
           <h1 className="title">Build my week</h1>
-          <span className="small muted">Answer a few questions; your week builds below.</span>
+          <span className="small muted">Tailored to you: your goal or your body type, and your level. Your week builds below.</span>
         </div>
       </div>
 
@@ -125,15 +144,42 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <section className="card">
-        <span className="card-title">Pick a plan made for a body type</span>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          {BODIES.map(([k, name, sub]) => (
-            <button key={k} style={card(a.body === k)} aria-pressed={a.body === k} onClick={() => set({ body: k })}>
-              <b style={{ fontSize: 13.5 }}>{name}</b><span className="small muted">{sub}</span>
+        <span className="card-title">Build it around…</span>
+        <div className="seg" role="group" aria-label="Build it around" style={{ alignSelf: "flex-start" }}>
+          <button className={a.by === "goal" ? "on" : ""} aria-pressed={a.by === "goal"} onClick={() => set({ by: "goal" })}>My goal</button>
+          <button className={a.by === "body" ? "on" : ""} aria-pressed={a.by === "body"} onClick={() => set({ by: "body" })}>My body type</button>
+        </div>
+        {a.by === "goal" ? (
+          <div className="stack-sm">
+            {GOALS.map((g) => (
+              <button key={g} style={card(a.goal === g)} aria-pressed={a.goal === g} onClick={() => set({ goal: g })}>
+                <b style={{ fontSize: 14.5 }}>{GOAL_LABEL[g] ?? g}</b><span className="small muted">{GOAL_SCHEME[g].text}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              {BODIES.map(([k, name, sub]) => (
+                <button key={k} style={card(a.body === k)} aria-pressed={a.body === k} onClick={() => set({ body: k })}>
+                  <b style={{ fontSize: 13.5 }}>{name}</b><span className="small muted">{sub}</span>
+                </button>
+              ))}
+            </div>
+            <span className="small muted">Pick the one that sounds closest; nothing is saved about you. Body type is a starting point, not a rule: your goal and progress matter more. <Link className="link" href="/learn?topic=body">What are body types? ›</Link></span>
+          </>
+        )}
+      </section>
+
+      <section className="card">
+        <span className="card-title">Your level</span>
+        <div className="stack-sm">
+          {LEVELS.map(([name, sub], i) => (
+            <button key={name} style={card(a.level === i)} aria-pressed={a.level === i} onClick={() => set({ level: i as 0 | 1 | 2 })}>
+              <b style={{ fontSize: 14.5 }}>{name}</b><span className="small muted">{sub}</span>
             </button>
           ))}
         </div>
-        <span className="small muted">These plans are for anyone. Pick the one that sounds closest; nothing is saved about you. <Link className="link" href="/learn?topic=body">What are body types? ›</Link></span>
       </section>
 
       <section className="card">
@@ -145,8 +191,6 @@ function Body({ d }: { d: Data }) {
           ))}
         </div>
         <span className="small muted">Each adds one extra exercise on the days that train it.</span>
-        <span className="card-title" style={{ marginTop: 6 }}>Your main goal</span>
-        <div className="chips">{GOALS.map((g) => <button key={g} className={`chip ${a.goal === g ? "on" : ""}`} aria-pressed={a.goal === g} onClick={() => set({ goal: g })}>{g}</button>)}</div>
       </section>
 
       <section className="stack-sm" aria-live="polite">
@@ -154,7 +198,7 @@ function Body({ d }: { d: Data }) {
           <span className="h2">Your week</span>
           <span className="small muted">{a.days} days · about {Math.round((total / 60) * 10) / 10} hours</span>
         </div>
-        <span className="small" style={{ color: "var(--text-2)" }}>{BODIES.find((b) => b[0] === a.body)![1]} · {a.goal}: {scheme}</span>
+        <span className="small" style={{ color: "var(--text-2)" }}>{a.by === "goal" ? GOAL_LABEL[a.goal] ?? a.goal : BODIES.find((b) => b[0] === a.body)![1]} · {LEVELS[a.level][0]}: {scheme}</span>
         {week.map((w) => (
           <div key={w.weekday} className="card" style={{ borderLeft: `5px solid ${w.color}`, gap: 6 }}>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: w.color }}>{shortDate(w.date)}</span>

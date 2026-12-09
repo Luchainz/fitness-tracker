@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useData } from "@/lib/store";
 import type { Data } from "@/lib/types";
-import { BookIcon, CalendarIcon, ChartIcon, ChevronLeft, DumbbellIcon, HomeIcon } from "./Icons";
+import { CalendarIcon, ChartIcon, ChevronLeft, DumbbellIcon, HomeIcon, PlusIcon } from "./Icons";
 
 /** GIDDIT wordmark: "GIDDI" + a T drawn as a racked barbell (section 2). */
 export function Logo() {
@@ -32,8 +32,9 @@ const TABS = [
   { href: "/workout", label: "Workouts", Icon: DumbbellIcon },
   { href: "/calendar", label: "Calendar", Icon: CalendarIcon },
   { href: "/progress", label: "Progress", Icon: ChartIcon },
-  { href: "/journal", label: "Journal", Icon: BookIcon },
 ];
+// The + tab (owner, Dec 9): Journal, Friends, Educate, Goals, Badges and Settings live behind it, so each tab does one job.
+const MORE = ["/more", "/journal", "/friends", "/learn", "/goals", "/achievements", "/profile", "/theme", "/account", "/report", "/send"];
 
 export function TabBar() {
   const path = usePathname();
@@ -48,6 +49,15 @@ export function TabBar() {
           </Link>
         );
       })}
+      {(() => {
+        const on = MORE.some((m) => path.startsWith(m));
+        return (
+          <Link href="/more" className={`plus-tab ${on ? "on" : ""}`} aria-current={path === "/more" ? "page" : undefined} aria-label="More: journal, friends, settings">
+            <span className="plus-ic"><PlusIcon size={20} /></span>
+            More
+          </Link>
+        );
+      })()}
     </nav>
   );
 }

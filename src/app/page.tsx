@@ -1,33 +1,46 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DayList } from "@/components/DayList";
 import { Logo, Screen } from "@/components/Chrome";
 import { GoalCard } from "@/components/GoalCard";
-import { WeekStrip } from "@/components/MonthGrid";
+import { ChevronRight, PlusIcon, RepeatIcon } from "@/components/Icons";
+import { LibThumb } from "@/components/LibraryCards";
+import { RepeatSheet } from "@/components/RepeatSheet";
 import { AccountLink, SentToYou } from "@/components/SentToYou";
-import { addDays, todayKey } from "@/lib/dates";
-import { settingsOf } from "@/lib/theme";
-import type { Data } from "@/lib/types";
-import { LESSONS } from "@/lib/content/learn";
+import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
+import { category, defaultFit, pickWhy, plan, todaysPick, toWorkout } from "@/lib/library";
+import { materialize, occurrences } from "@/lib/routines";
+import { update } from "@/lib/store";
+import type { Data, Workout } from "@/lib/types";
+import { countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
 
-// Home (3.1): logo, account, this week (7 days) with tap-a-day and Show calendar, Sent to you (signed in), My goals, Learn.
+// Home (3.1, changed Dec 9): one focal point, "what am I doing today?". A workout in progress → Continue. One planned
+// today → Start. Done today → Done ✓ and Do this again. Nothing yet → Today's pick with Start, plus Build your own,
+// Repeat your last workout and Plan another day. Then Coming up (next planned days). The week and month views live
+// only in the Calendar tab now, so nothing is shown twice.
 export default function Home() {
   return <Screen>{(d) => <HomeBody d={d} />}</Screen>;
 }
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 function HomeBody({ d }: { d: Data }) {
   const today = todayKey();
-  const [selected, setSelected] = useState(today);
-  const dow = new Date(`${today}T12:00:00`).getDay();
-  const weekFrom = addDays(today, -(settingsOf(d).weekStart === "sun" ? dow : (dow + 6) % 7));
-  const weekTo = addDays(weekFrom, 6);
-  const doneThisWeek = new Set(
-    Object.values(d.workouts).filter((w) => w.status === "completed" && w.date >= weekFrom && w.date <= weekTo).map((w) => w.date),
-  ).size;
   const initial = (d.profile?.firstName[0] ?? "?").toUpperCase();
-  const active = Object.values(d.workouts).find((w) => w.status === "in_progress" || w.status === "paused");
+  const first = d.profile?.firstName?.trim();
+  const all = sortedWorkouts(d);
+
+  // Coming up: planned workouts and scheduled routines after today, the next 3.
+  const coming = [
+    ...all.filter((w) => w.status === "planned" && w.date > today).map((w) => ({ key: w.id, date: w.date, name: w.name || "Workout", sub: `${countExercises(w)} exercises · about ${duration(estimateSeconds(w.blocks, w.extras))}`, href: `/workout/${w.id}` as string | null, occ: null as null | ReturnType<typeof occurrences>[number] })),
+    ...occurrences(d, addDays(today, 1), addDays(today, 14)).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, sub: "My routine", href: null, occ: o })),
+  ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
 
   return (
     <>
@@ -36,29 +49,24 @@ function HomeBody({ d }: { d: Data }) {
         <AccountLink initial={initial} />
       </div>
 
-      {active && (
-        <Link href={`/workout/${active.id}`} className="card featured">
-          <span className="label accent">{active.status === "paused" ? "Paused" : "In progress"}</span>
-          <span className="between"><span className="card-title">{active.name || "Workout"}</span><span className="link">Continue ›</span></span>
-        </Link>
-      )}
+      <div className="stack-sm" style={{ gap: 2 }}>
+        <span className="label">{WEEKDAY[new Date(`${today}T12:00:00`).getDay()]}, {shortDate(today).replace(/^\w+, /, "")}</span>
+        <h1 className="title" style={{ fontSize: 28 }}>{greeting()}{first ? `, ${first}` : ""}</h1>
+      </div>
 
-      <section className="card" aria-label="Calendar">
-        <div className="between">
-          <h2 className="h2">This week</h2>
-          <span className="small muted">{doneThisWeek} of 7 days done</span>
-        </div>
-        <WeekStrip d={d} selected={selected} onSelect={setSelected} />
-        <div className="legend">
-          <span><i style={{ background: "var(--accent)" }} />Done</span>
-          <span><i style={{ boxShadow: "inset 0 0 0 2px var(--accent)" }} />Coming up</span>
-          <span>Tap a day</span>
-        </div>
-        <div style={{ borderTop: "1px solid var(--divider)", paddingTop: 12 }}>
-          <DayList d={d} date={selected} />
-        </div>
-        <Link href="/calendar" className="btn" style={{ width: "100%" }}>Show calendar ›</Link>
-      </section>
+      <TodayCard d={d} all={all} today={today} />
+
+      {coming.length > 0 && (
+        <section className="stack-sm" aria-label="Coming up">
+          <div className="between">
+            <span className="label">Coming up</span>
+            <Link className="link small" href="/calendar">Calendar ›</Link>
+          </div>
+          <div className="card" style={{ gap: 0, padding: "4px 16px" }}>
+            {coming.map((c) => <ComingRow key={c.key} c={c} />)}
+          </div>
+        </section>
+      )}
 
       <SentToYou />
 
@@ -81,22 +89,140 @@ function HomeBody({ d }: { d: Data }) {
         )}
       </section>
 
-      <Link href="/learn" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4z" /><path d="M5 17a3 3 0 013-3h10" /></svg>
-        <span className="grow">
-          <b>Educate</b>
-          <span className="small muted" style={{ display: "block" }}>
-            {d.learn.read.length ? `${d.learn.read.length} of ${LESSONS.length} lessons read · keep going` : "New to the gym? 7 short lessons to start. All free."}
-          </span>
-        </span>
-        <span className="link">›</span>
-      </Link>
-
-      {Object.keys(d.workouts).length === 0 && (
-        <p className="small muted" style={{ margin: 0 }}>
-          Nothing logged yet. Build a workout in the Workout tab; it shows here as Coming up, then Done.
-        </p>
-      )}
     </>
+  );
+}
+
+type Coming = { key: string; date: string; name: string; sub: string; href: string | null; occ: null | ReturnType<typeof occurrences>[number] };
+function ComingRow({ c }: { c: Coming }) {
+  const router = useRouter();
+  const day = new Date(`${c.date}T12:00:00`);
+  const inner = (
+    <>
+      <span className="coming-day"><b>{day.getDate()}</b><span>{WEEKDAY[day.getDay()].slice(0, 3)}</span></span>
+      <span className="grow" style={{ minWidth: 0 }}>
+        <b style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</b>
+        <span className="small muted">{c.date === addDays(todayKey(), 1) ? "Tomorrow · " : ""}{c.sub}</span>
+      </span>
+      <ChevronRight />
+    </>
+  );
+  return c.href
+    ? <Link href={c.href} className="coming-row">{inner}</Link>
+    : <button className="coming-row" onClick={() => router.push(`/workout/${materialize(c.occ!)}`)}>{inner}</button>;
+}
+
+/** The one big card at the top of Home. */
+function TodayCard({ d, all, today }: { d: Data; all: Workout[]; today: string }) {
+  const router = useRouter();
+  const [repeating, setRepeating] = useState<Workout | null>(null);
+  const active = all.find((w) => w.status === "in_progress" || w.status === "paused");
+  const plannedToday = all.filter((w) => w.date === today && w.status === "planned");
+  const routinesToday = occurrences(d, today, today);
+  const doneToday = all.filter((w) => w.date === today && (w.status === "completed" || w.status === "incomplete"));
+  const last = [...all].reverse().find((w) => w.status === "completed");
+
+  const startPlanned = (w: Workout) => {
+    update((dd) => {
+      const x = dd.workouts[w.id];
+      if (!x) return;
+      x.status = "in_progress"; x.startedAt ??= Date.now(); x.runningSince = Date.now();
+    });
+    router.push(`/workout/${w.id}`);
+  };
+
+  // 1. In progress
+  if (active) {
+    const done = active.blocks.reduce((n, b) => n + b.exercises.reduce((m, e) => m + e.sets.filter((s) => s.done).length, 0), 0);
+    return (
+      <section className="today-card">
+        <span className="label accent">{active.status === "paused" ? "Paused" : "In progress"}</span>
+        <h2 className="today-name">{active.name || "Workout"}</h2>
+        <span className="muted">{done} of {countSets(active)} sets done · {duration(elapsedSeconds(active))} so far</span>
+        <Link href={`/workout/${active.id}`} className="btn primary block big">Continue</Link>
+      </section>
+    );
+  }
+
+  // 2. Planned for today
+  const next = plannedToday[0];
+  if (next || routinesToday.length) {
+    const more = plannedToday.length + routinesToday.length - 1;
+    if (!next) {
+      const o = routinesToday[0];
+      return (
+        <section className="today-card">
+          <span className="label accent">Today&apos;s workout</span>
+          <h2 className="today-name">{o.routine.name}</h2>
+          <span className="muted">My routine{o.routine.kind ? ` · ${o.routine.kind}` : ""}</span>
+          <button className="btn primary block big" onClick={() => router.push(`/workout/${materialize(o)}`)}>Open</button>
+        </section>
+      );
+    }
+    const names = next.blocks.flatMap((b) => b.exercises.map((e) => e.name));
+    return (
+      <section className="today-card">
+        <span className="label accent">Today&apos;s workout</span>
+        <h2 className="today-name">{next.name || "Workout"}</h2>
+        <span className="muted">{countExercises(next)} exercises · about {duration(estimateSeconds(next.blocks, next.extras))}{next.kind ? ` · ${next.kind}` : ""}</span>
+        {names.length > 0 && <span className="small faint">{names.slice(0, 3).join(" · ")}{names.length > 3 ? ` · +${names.length - 3} more` : ""}</span>}
+        <div className="row" style={{ gap: 10 }}>
+          <Link href={`/workout/${next.id}`} className="btn grow">View &amp; edit</Link>
+          <button className="btn primary grow big" onClick={() => startPlanned(next)}>Start</button>
+        </div>
+        {more > 0 && <Link className="link small" href="/calendar">+{more} more planned today ›</Link>}
+      </section>
+    );
+  }
+
+  // 3. Done today
+  if (doneToday.length) {
+    const w = doneToday[doneToday.length - 1];
+    return (
+      <section className="today-card done">
+        <span className="label accent">Done today ✓</span>
+        <h2 className="today-name">{w.name || "Workout"}</h2>
+        <span className="muted">{countSets(w, true)} sets · {duration(elapsedSeconds(w))}. Nice work. Rest up or stretch.</span>
+        <div className="row" style={{ gap: 10 }}>
+          <Link href={`/day/${w.id}`} className="btn grow">Summary</Link>
+          <button className="btn primary grow" onClick={() => setRepeating(w)}><RepeatIcon size={16} /> Do this again</button>
+        </div>
+        {repeating && <RepeatSheet d={d} w={repeating} onClose={() => setRepeating(null)} />}
+      </section>
+    );
+  }
+
+  // 4. Nothing yet: Today's pick, plus the other ways in.
+  const fit = defaultFit(d);
+  const pick = todaysPick(d, today);
+  const mins = plan(pick, fit).minutes;
+  const startPick = () => {
+    const nw = toWorkout(pick, fit, today, "in_progress");
+    update((dd) => { dd.workouts[nw.id] = nw; });
+    router.push(`/workout/${nw.id}`);
+  };
+  return (
+    <section className="today-card">
+      <span className="label">Nothing planned today</span>
+      <Link href={`/workout/browse/${pick.key}`} className="row" style={{ gap: 14, alignItems: "center", color: "inherit" }}>
+        <LibThumb w={pick} size={84} />
+        <span className="grow" style={{ minWidth: 0 }}>
+          <span className="label accent">Today&apos;s pick</span>
+          <span className="today-name" style={{ display: "block", fontSize: 22 }}>{pick.name}</span>
+          <span className="small muted">{mins} min · {category(pick.cat)!.name}</span>
+          <span className="small" style={{ display: "block", color: "var(--accent)" }}>{pickWhy(d, today, pick)}</span>
+        </span>
+      </Link>
+      <div className="row" style={{ gap: 10 }}>
+        <Link href={`/workout/browse/${pick.key}`} className="btn grow">See it</Link>
+        <button className="btn primary grow big" onClick={startPick}>Start · {mins} min</button>
+      </div>
+      <div className="today-ways">
+        <Link href="/workout/new"><PlusIcon size={20} /><span>Build your own</span></Link>
+        {last && <Link href={`/workout/new?from=${last.id}`}><RepeatIcon size={20} /><span>Repeat {last.name.length > 14 ? "last workout" : last.name}</span></Link>}
+        <Link href="/workout/browse"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" /></svg><span>All workouts</span></Link>
+      </div>
+      <Link className="link small" href="/calendar" style={{ alignSelf: "center" }}>Plan another day ›</Link>
+    </section>
   );
 }
