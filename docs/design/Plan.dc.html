@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build my week</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.btn{height:48px;border:none;border-radius:14px;font:800 15px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:#B7F43C;color:#0C1400;font:800 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
+.q{font-size:15px;font-weight:800}
+.tip{font-size:12px;line-height:1.5;color:#C9CDC6;background:#0F120F;border-radius:12px;padding:10px 12px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 2500px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Builder.dc.html" aria-label="Back" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F1F5EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="lbl" style="color: #C9FF66">Build my week</span>
+      <h1 class="h" style="font-size: 22px">Let's plan your week</h1>
+    </div>
+  </div>
+  <span style="font-size: 13px; color: #9AA396; line-height: 1.45">Five quick questions. Your week builds below as you answer, and you can change anything after.</span>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 10px; align-items: center"><span class="num">1</span><span class="q">What kind of week?</span></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="7"><button onClick="{{ k.pick }}" style="{{ k.style }}"><span style="font-weight: 800; font-size: 13px">{{ k.name }}</span><span style="font-size: 11px; opacity: .8">{{ k.sub }}</span></button></sc-for>
+    </div>
+    <span class="tip">{{ kindTip }}</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 10px; align-items: center"><span class="num">2</span><span class="q">How many days this week?</span></div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ dayOpts }}" as="d" hint-placeholder-count="6"><button onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.n }}</button></sc-for>
+    </div>
+    <span style="font-size: 12px; color: #9AA396">{{ daysTip }}</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 10px; align-items: center"><span class="num">3</span><span class="q">Pick a plan made for a body type</span></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ bodies }}" as="b" hint-placeholder-count="4"><button onClick="{{ b.pick }}" style="{{ b.style }}"><span style="font-weight: 800; font-size: 13px">{{ b.name }}</span><span style="font-size: 11px; opacity: .8">{{ b.sub }}</span></button></sc-for>
+    </div>
+    <span style="font-size: 12px; color: #9AA396; line-height: 1.45">These plans are for anyone. Pick the one that sounds closest; nothing is saved about you. <a href="Learn.dc.html" style="font-weight: 700; text-decoration: none">What are body types? ›</a></span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 10px; align-items: center"><span class="num">4</span><span class="q">What do you want to work on?</span></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ focus }}" as="f" hint-placeholder-count="8"><button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.name }}</button></sc-for>
+    </div>
+    <span style="font-size: 12px; color: #9AA396">Pick any. We add an extra exercise for each one.</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 10px; align-items: center"><span class="num">5</span><span class="q">Your main goal</span></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ goals }}" as="g" hint-placeholder-count="5"><button onClick="{{ g.pick }}" style="{{ g.style }}">{{ g.name }}</button></sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 6px">
+    <span class="h" style="font-size: 20px">Your week</span>
+    <span style="font-size: 12px; color: #C9FF66; font-weight: 700">{{ weekLine }}</span>
+  </div>
+  <span class="tip" style="background: #151915">{{ schemeLine }}</span>
+
+  <sc-for list="{{ week }}" as="w" hint-placeholder-count="3">
+    <div class="c" style="{{ w.box }}">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="{{ w.dayStyle }}">{{ w.day }}</span>
+          <span style="font-size: 16px; font-weight: 800">{{ w.name }}</span>
+        </span>
+        <span style="font-size: 12px; color: #9AA396; white-space: nowrap">{{ w.meta }}</span>
+      </div>
+      <span style="font-size: 13px; color: #C9CDC6; line-height: 1.5">{{ w.list }}</span>
+      <sc-if value="{{ w.hasExtra }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #C9FF66">{{ w.extra }}</span></sc-if>
+    </div>
+  </sc-for>
+
+  <button class="btn" onClick="{{ save }}" style="{{ saveStyle }}">{{ saveLabel }}</button>
+  <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+    <span style="font-size: 13px; color: #9AA396; text-align: center">Each day shows as Coming up on your calendar. Open a day to start it, or change it in the builder. <a href="Main.dc.html" style="font-weight: 700; text-decoration: none">Go to my calendar ›</a></span>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2500}}'>
+const KINDS = [
+  ['ppl', 'Push / Pull / Legs', 'Split by movement'], ['ul', 'Upper / Lower', 'Top half, bottom half'], ['full', 'Full body', 'Everything, every day'],
+  ['hiit', 'HIIT', 'Short and hard'], ['cardio', 'Cardio', 'Heart and lungs'], ['cross', 'Cross-training', 'Boxing, Pilates, stretch'], ['mix', 'A bit of everything', 'Lift + HIIT + boxing'],
+];
+const TIPS = {
+  ppl: 'Push day: chest, shoulders and triceps, the muscles that push things away. Pull day: back and biceps, the muscles that pull things in. Legs day: quads, hamstrings, glutes and calves. Each group rests while you train the others.',
+  ul: 'Upper day trains chest, back, shoulders and arms. Lower day trains legs, glutes and core. Simple, and each half gets trained twice in 4 days.',
+  full: 'Every workout hits your whole body with a few big moves. Best for beginners and for 2–3 days a week.',
+  hiit: 'Short bursts of hard work with short rests (like 40 s on, 20 s off). Great for fitness and burning energy in less time. Keep a rest day between hard sessions.',
+  cardio: 'Steady and interval cardio: running, biking, rowing, rope. Builds your heart and lungs and helps with fat loss.',
+  cross: 'Mixes boxing or kickboxing for conditioning, Pilates for core control, stretching for mobility, and one strength day.',
+  mix: 'A little of everything: lifting for strength, HIIT for fitness, boxing for fun, and a stretch day to recover.',
+};
+const CYCLE = { ppl: ['Push day', 'Pull day', 'Leg day'], ul: ['Upper body', 'Lower body'], full: ['Full body A', 'Full body B'], hiit: ['HIIT: full body', 'HIIT: legs + core', 'Strength + HIIT'],
+  cardio: ['Intervals: run or bike', 'Steady cardio', 'Rope + rower'], cross: ['Boxing', 'Pilates + core', 'Strength: full body', 'Kickboxing', 'Stretch + mobility'], mix: ['Push day', 'Leg day', 'HIIT: full body', 'Pull day', 'Boxing', 'Stretch + mobility'] };
+const EX = {
+  'Push day': ['Barbell bench press', 'Dumbbell incline press', 'Dumbbell shoulder press', 'Lateral raise', 'Triceps pushdown'],
+  'Pull day': ['Lat pulldown', 'One-arm dumbbell row', 'Cable seated row', 'Face pull', 'Hammer curl'],
+  'Leg day': ['Barbell back squat', 'Romanian deadlift', 'Walking lunge', 'Leg curl', 'Calf raise'],
+  'Upper body': ['Dumbbell bench press', 'Lat pulldown', 'Shoulder press', 'Cable row', 'Curl + pushdown superset'],
+  'Lower body': ['Goblet squat', 'Romanian deadlift', 'Hip thrust', 'Split squat', 'Plank'],
+  'Full body A': ['Goblet squat', 'Push-up', 'Dumbbell row', 'Glute bridge', 'Plank'],
+  'Full body B': ['Romanian deadlift', 'Shoulder press', 'Lat pulldown', 'Walking lunge', 'Dead bug'],
+  'HIIT: full body': ['Burpee', 'Kettlebell swing', 'Mountain climber', 'Jump squat', '4 rounds · 40 s on / 20 s off'],
+  'HIIT: legs + core': ['Jump lunge', 'Squat thrust', 'Bicycle crunch', 'High knees', '4 rounds · 40 / 20'],
+  'Strength + HIIT': ['Goblet squat', 'Push-up', 'Dumbbell row', 'then 10-min HIIT: swings + burpees'],
+  'Intervals: run or bike': ['5 min easy', '8 × 1 min hard / 1 min easy', '5 min easy'],
+  'Steady cardio': ['30–40 min at a pace you can talk', 'Then 5 min stretch'],
+  'Rope + rower': ['Jump rope 5 × 2 min', 'Row 10 min', 'Battle ropes 4 × 30 s'],
+  'Boxing': ['Jump rope', 'Shadowboxing', 'Heavy bag rounds', 'Focus pads', 'Core: plank + twists'],
+  'Kickboxing': ['Jump rope', 'Kick pads: round kicks', 'Bag: punch-kick combos', 'Knees + teeps', 'Stretch'],
+  'Pilates + core': ['The hundred', 'Roll-up', 'Single-leg stretch', 'Side-lying leg series', 'Swimming'],
+  'Strength: full body': ['Goblet squat', 'Dumbbell bench press', 'One-arm row', 'Hip thrust'],
+  'Stretch + mobility': ['Hip flexor stretch', 'Hamstring stretch', 'Thoracic rotations', 'Cat-cow', 'Child’s pose'],
+};
+const BODIES = [['ecto', 'Ectomorph plan', 'Lean, finds it hard to gain'], ['meso', 'Mesomorph plan', 'Athletic, gains easily'], ['endo', 'Endomorph plan', 'Wider build, gains easily'], ['gen', 'General plan', 'Not sure / any body']];
+const SCHEME = { ecto: '3–4 sets × 6–8 reps · rest 2–3 min · heavy compound lifts · little cardio', meso: '3–4 sets × 8–12 reps · rest 1–2 min · mix the tempo', endo: '3 sets × 10–15 reps · rest 30–60 s, circuit style · plus a short HIIT finisher', gen: '3 sets × 8–12 reps · rest 1–2 min' };
+const GOALS = ['Build muscle', 'Lose fat', 'Get stronger', 'Tone up', 'Endurance'];
+const FOCUS = { Chest: 'Cable fly', Back: 'Pull-up or assisted pull-up', Shoulders: 'Rear delt raise', Arms: 'Curl + pushdown superset', Legs: 'Leg press', Glutes: 'Hip thrust', Core: 'Hanging knee raise', 'Cardio fitness': '10 min bike intervals' };
+const FOCUS_DAY = { Chest: /Push|Upper|Full|Strength/, Back: /Pull|Upper|Full|Strength/, Shoulders: /Push|Upper|Full/, Arms: /Pull|Push|Upper/, Legs: /Leg|Lower|Full|Strength/, Glutes: /Leg|Lower|Full|Strength/, Core: /./, 'Cardio fitness': /./ };
+const WEEKDAYS = { 2: ['Mon', 'Thu'], 3: ['Mon', 'Wed', 'Fri'], 4: ['Mon', 'Tue', 'Thu', 'Fri'], 5: ['Mon', 'Tue', 'Wed', 'Fri', 'Sat'], 6: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], 7: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+const DATE = { Mon: 'Dec 14', Tue: 'Dec 15', Wed: 'Dec 16', Thu: 'Dec 17', Fri: 'Dec 18', Sat: 'Dec 19', Sun: 'Dec 20' };
+const COLORS = ['#B7F43C', '#5BA8FF', '#FF9F43', '#F38BD4', '#A98BFF', '#4FE0C2'];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 'ppl', days: 3, body: 'meso', focus: ['Glutes'], goal: 'Build muscle', saved: false }; }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState({ ...o, saved: false });
+    const card = (on) => 'display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-family: Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#26330F' : '#0F120F') + '; color: ' + (on ? '#C9FF66' : '#F1F5EE');
+    const chip = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: 700 13px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#C9CDC6');
+    const cyc = CYCLE[s.kind], days = WEEKDAYS[s.days];
+    let scheme = SCHEME[s.body];
+    if (s.goal === 'Get stronger') scheme = '4–5 sets × 3–6 reps · rest 2–3 min · add weight each week';
+    if (s.goal === 'Endurance') scheme = '2–3 sets × 15–20 reps · rest 30–45 s';
+    if (s.kind === 'cardio' || s.kind === 'hiit') scheme = s.kind === 'hiit' ? 'Work hard for 40 s, rest 20 s; 4 rounds of each move' : 'Mostly easy pace, one hard interval day';
+    const finisher = (s.goal === 'Lose fat' || s.goal === 'Tone up' || s.body === 'endo') && !/cardio|hiit/.test(s.kind);
+    const week = days.map((d, i) => {
+      const name = (days.length === 7 && i === 6) ? 'Stretch + mobility' : cyc[i % cyc.length], ex = EX[name].slice();
+      const extras = s.focus.filter((f) => FOCUS_DAY[f].test(name) && (name.indexOf('Stretch') < 0 || f === 'Core')).slice(0, 2).map((f) => FOCUS[f]);
+      if (finisher && /Push|Pull|Leg|Upper|Lower|Full|Strength/.test(name)) extras.push('10-min HIIT finisher');
+      const mins = /Stretch/.test(name) ? 20 : /Steady/.test(name) ? 40 : 35 + (ex.length + extras.length) * 4;
+      return { day: d + ', ' + DATE[d], name, list: ex.join(' · '), hasExtra: extras.length > 0, extra: '+ ' + extras.join(' · '),
+        meta: (ex.length + extras.length) + ' parts · ~' + mins + ' min',
+        dayStyle: 'font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: ' + COLORS[i % COLORS.length],
+        box: 'display: flex; flex-direction: column; gap: 8px; padding: 14px; border-left: 5px solid ' + COLORS[i % COLORS.length], mins };
+    });
+    const total = week.reduce((n, w) => n + w.mins, 0);
+    return {
+      kinds: KINDS.map(([k, name, sub]) => ({ name, sub, style: card(s.kind === k), pick: () => set({ kind: k }) })),
+      kindTip: TIPS[s.kind],
+      dayOpts: [2, 3, 4, 5, 6, 7].map((n) => ({ n, style: chip(s.days === n) + '; padding: 0; height: 44px; font-size: 16px', pick: () => set({ days: n }) })),
+      daysTip: s.days <= 3 ? 'Great for starting out: a rest day between each.' : s.days <= 4 ? 'A solid week with time to recover.' : s.days === 7 ? 'Every day, but Sunday is an easy recovery day (stretch + mobility). Muscles grow while they rest.' : 'A big week. Sleep and food matter even more.',
+      bodies: BODIES.map(([k, name, sub]) => ({ name, sub, style: card(s.body === k), pick: () => set({ body: k }) })),
+      focus: Object.keys(FOCUS).map((f) => ({ name: f, style: chip(s.focus.includes(f)), pick: () => set({ focus: s.focus.includes(f) ? s.focus.filter((x) => x !== f) : s.focus.concat(f) }) })),
+      goals: GOALS.map((g) => ({ name: g, style: chip(s.goal === g), pick: () => set({ goal: g }) })),
+      week, weekLine: s.days + ' days · about ' + Math.round(total / 60 * 10) / 10 + ' hours',
+      schemeLine: (BODIES.find((b) => b[0] === s.body)[1]) + ' · ' + s.goal + ': ' + scheme,
+      saved: s.saved, save: () => this.setState({ saved: true }),
+      saveLabel: s.saved ? 'On your calendar ✓ Dec 14–' + DATE[days[days.length - 1]].slice(4) : 'Put my week on the calendar',
+      saveStyle: s.saved ? 'background: #26330F; color: #C9FF66' : 'background: #B7F43C; color: #0C1400',
+    };
+  }
+}
+</script>
+</body>
+</html>

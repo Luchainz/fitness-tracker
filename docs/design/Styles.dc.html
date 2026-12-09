@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Color and layout options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9EAEC}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;border-radius:28px;font-family:Inter,sans-serif;padding:18px 16px 0;display:flex;flex-direction:column;gap:10px}
+.rowc{display:flex;align-items:center;gap:8px}
+.ib{flex:none;width:40px;height:40px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chip{height:32px;border-radius:999px;padding:0 10px;font:600 12px Inter,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.pill{flex:1;height:40px;border-radius:10px;font:700 13px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+</style>
+</helmet>
+<div style="width: 1760px; height: 960px; box-sizing: border-box; padding: 40px; display: flex; gap: 40px; background: #E9EAEC">
+  <sc-for list="{{ themes }}" as="t" hint-placeholder-count="4">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: baseline; gap: 10px; font-family: Inter, sans-serif; color: #1A1C20">
+        <span class="h" style="font-size: 22px">{{ t.label }}</span>
+        <span style="font-size: 13px; color: #555B64">{{ t.note }}</span>
+      </div>
+      <div class="ph" style="{{ t.phone }}">
+        <div class="rowc" style="justify-content: space-between">
+          <div role="img" aria-label="GIDDIT" style="display: flex; align-items: flex-end; gap: 1px; height: 28px">
+            <span aria-hidden="true" style="font: 800 26px/1 'Space Grotesk', sans-serif; letter-spacing: .02em">GIDDI</span>
+            <svg aria-hidden="true" width="28" height="24" viewBox="0 0 30 26" style="margin: 0 0 4px -1px">
+              <rect x="13" y="7" width="4" height="19" rx="1" style="{{ t.svgFg }}"/>
+              <rect x="10" y="6" width="10" height="3" rx="1" style="{{ t.svgMuted }}"/>
+              <rect x="1" y="3.5" width="28" height="2.6" rx="1.3" style="{{ t.svgFg }}"/>
+              <rect x="2" y="0" width="3.4" height="9.6" rx="1" style="{{ t.svgAcc }}"/>
+              <rect x="24.6" y="0" width="3.4" height="9.6" rx="1" style="{{ t.svgAcc }}"/>
+              <rect x="5.6" y="1.4" width="2" height="6.8" rx=".8" style="{{ t.svgAcc }}"/>
+              <rect x="22.4" y="1.4" width="2" height="6.8" rx=".8" style="{{ t.svgAcc }}"/>
+            </svg>
+          </div>
+          <button class="ib" aria-label="Delete workout" style="{{ t.ibDanger }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+        </div>
+        <div class="rowc" style="gap: 8px; margin-top: -4px">
+          <button class="ib" aria-label="Back" style="{{ t.ib }}; width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <span class="h" style="font-size: 18px">Legs + Core</span>
+          <span style="{{ t.muted }}">Tue, Dec 8</span>
+        </div>
+
+        <div style="{{ t.status }}">
+          <div class="rowc" style="justify-content: space-between">
+            <span style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px"><span style="{{ t.dot }}"></span>{{ statusText }}</span>
+            <span class="h" style="font-size: 18px">24:14</span>
+          </div>
+          <div style="{{ t.track }}"><div style="{{ t.bar }}"></div></div>
+        </div>
+
+        <div class="rowc" style="flex-wrap: wrap; gap: 6px">
+          <span style="{{ t.section }}">Warm-up</span>
+          <button class="chip" style="{{ t.chipOn }}">✓ Treadmill 10m</button>
+          <button class="chip" style="{{ t.chipOff }}">Stretch 10m</button>
+          <button class="chip" aria-label="Add to warm-up" style="{{ t.chipAdd }}">+</button>
+        </div>
+
+        <sc-for list="{{ t.groups }}" as="g" hint-placeholder-count="2">
+          <span style="{{ t.section }}">{{ g.name }}</span>
+          <sc-for list="{{ g.items }}" as="x" hint-placeholder-count="2">
+            <div style="{{ t.card }}">
+              <div class="rowc" style="gap: 10px">
+                <div style="{{ t.thumb }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><span style="font-size: 8px; font-weight: 700; letter-spacing: .06em">PHOTO</span></div>
+                <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0">
+                  <span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ x.name }}</span>
+                  <div class="rowc" style="gap: 6px">
+                    <span style="{{ x.tag }}">{{ x.kind }}</span>
+                    <span style="{{ t.muted }}">{{ x.meta }}</span>
+                  </div>
+                </div>
+                <button class="ib" aria-label="Options for {{ x.name }}" style="{{ t.more }}">⋯</button>
+              </div>
+              <div class="rowc" style="gap: 6px">
+                <sc-for list="{{ x.sets }}" as="s" hint-placeholder-count="3">
+                  <button class="pill" onClick="{{ s.toggle }}" aria-label="{{ s.aria }}" style="{{ s.style }}">{{ s.text }}</button>
+                </sc-for>
+                <button class="pill" aria-label="Add set" style="{{ t.addSet }}">+</button>
+              </div>
+            </div>
+          </sc-for>
+        </sc-for>
+
+        <div class="rowc" style="flex-wrap: wrap; gap: 6px">
+          <span style="{{ t.section }}">After</span>
+          <button class="chip" style="{{ t.chipOff }}">Protein shake</button>
+          <button class="chip" style="{{ t.chipOff }}">Stretch 10m</button>
+          <button class="chip" aria-label="Add to after" style="{{ t.chipAdd }}">+</button>
+        </div>
+
+        <div style="{{ t.foot }}">
+          <button style="{{ t.primary }}">Finish workout</button>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1760,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: { 's0-0': true, 's0-1': true } }; }
+  renderVals() {
+    const T = [
+      { label: 'Black + red', note: 'like the chest-press poster', bg: '#0A0A0B', fg: '#F5F5F5', muted: '#A1A1A6', s1: '#17171A', s2: '#242428', line: '#2C2C31', acc: '#E5322D', on: '#FFFFFF', soft: '#3A1513', accText: '#FF6B66' },
+      { label: 'Light + blue', note: 'clean, like Hevy', bg: '#F3F5F8', fg: '#12161C', muted: '#5B6573', s1: '#FFFFFF', s2: '#EBEFF4', line: '#E1E6ED', acc: '#2563EB', on: '#FFFFFF', soft: '#DCE8FF', accText: '#1D4FC4' },
+      { label: 'Black + neon green', note: 'high energy', bg: '#0A0C0A', fg: '#F1F5EE', muted: '#9AA396', s1: '#151915', s2: '#212721', line: '#2A312A', acc: '#B7F43C', on: '#0C1400', soft: '#26330F', accText: '#C9FF66' },
+      { label: 'Graphite + orange', note: 'warm, softer dark', bg: '#16181C', fg: '#F3F1EE', muted: '#A7A39D', s1: '#1F2228', s2: '#2B2F36', line: '#333840', acc: '#FF7A1A', on: '#1A0B00', soft: '#3A2413', accText: '#FF9A50' },
+    ];
+    const ex = [
+      { g: 'Legs', name: 'Dumbbell goblet squat', kind: 'Reps', meta: '3 × 10 · 35 lb', sets: ['10', '10', '10'], timed: false },
+      { g: 'Legs', name: 'Walking lunge', kind: 'Reps', meta: '3 × 12 · body', sets: ['12', '12', '12'], timed: false },
+      { g: 'Core', name: 'Plank', kind: 'Timed', meta: '3 × 0:45 · body', sets: ['0:45', '0:45', '0:45'], timed: true },
+    ];
+    const d = this.state.done;
+    const total = ex.reduce((n, e) => n + e.sets.length, 0);
+    const done = Object.values(d).filter(Boolean).length;
+    const themes = T.map((c) => {
+      const groups = ['Legs', 'Core'].map((g) => ({
+        name: g,
+        items: ex.map((e, ei) => ({ e, ei })).filter((o) => o.e.g === g).map(({ e, ei }) => ({
+          name: e.name, kind: e.kind, meta: e.meta,
+          tag: 'font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 6px; border-radius: 5px; background: ' + (e.timed ? c.soft : c.s2) + '; color: ' + (e.timed ? c.accText : c.muted),
+          sets: e.sets.map((txt, si) => {
+            const k = 's' + ei + '-' + si, on = !!d[k];
+            return {
+              text: on ? '✓ ' + txt : (e.timed ? '▶ ' + txt : txt + ' reps'),
+              aria: (on ? 'Undo set ' : 'Check off set ') + (si + 1) + ' of ' + e.name,
+              toggle: () => this.setState({ done: { ...d, [k]: !on } }),
+              style: on ? 'border: none; background: ' + c.acc + '; color: ' + c.on : 'border: 1px solid ' + c.line + '; background: ' + c.s2 + '; color: ' + c.fg,
+            };
+          }),
+        })),
+      }));
+      return {
+        label: c.label, note: c.note, groups,
+        svgFg: 'fill: ' + c.fg, svgMuted: 'fill: ' + c.muted, svgAcc: 'fill: ' + c.acc,
+        phone: 'background: ' + c.bg + '; color: ' + c.fg + '; box-shadow: 0 8px 30px rgba(0,0,0,.18)',
+        ib: 'background: ' + c.s1 + '; color: ' + c.fg,
+        ibDanger: 'background: ' + c.s1 + '; color: ' + (c.label === 'Black + red' ? c.accText : '#E5484D'),
+        muted: 'font-size: 12px; color: ' + c.muted,
+        status: 'display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 14px; background: ' + c.soft,
+        dot: 'width: 8px; height: 8px; border-radius: 50%; background: ' + c.acc,
+        track: 'height: 6px; border-radius: 3px; background: ' + c.s2,
+        bar: 'height: 6px; border-radius: 3px; background: ' + c.acc + '; width: ' + Math.round(done / total * 100) + '%',
+        section: 'font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: ' + c.accText + '; margin-right: 2px',
+        chipOn: 'border: none; background: ' + c.acc + '; color: ' + c.on,
+        chipOff: 'border: 1px solid ' + c.line + '; background: ' + c.s1 + '; color: ' + c.fg,
+        chipAdd: 'width: 32px; justify-content: center; padding: 0; border: 1px dashed ' + c.muted + '; background: transparent; color: ' + c.fg,
+        card: 'display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 16px; background: ' + c.s1 + (c.label === 'Light + blue' ? '; box-shadow: 0 1px 3px rgba(16,24,40,.08)' : ''),
+        thumb: 'flex: none; width: 56px; height: 56px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: ' + c.s2 + '; color: ' + c.muted,
+        more: 'width: 36px; height: 36px; border-radius: 10px; background: ' + c.s2 + '; color: ' + c.fg + '; font: 700 16px Inter, sans-serif',
+        addSet: 'flex: none; width: 40px; border: 1px dashed ' + c.line + '; background: transparent; color: ' + c.muted,
+        foot: 'position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; background: ' + c.bg + '; border-top: 1px solid ' + c.line,
+        primary: 'width: 100%; height: 52px; border: none; border-radius: 14px; font: 800 16px Inter, sans-serif; cursor: pointer; background: ' + c.acc + '; color: ' + c.on,
+      };
+    });
+    return { themes, statusText: 'In progress · ' + done + ' of ' + total + ' sets' };
+  }
+}
+</script>
+</body>
+</html>

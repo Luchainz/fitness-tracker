@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monthly report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+button{cursor:pointer}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.t{font-weight:700;font-size:15px}
+.k{font:700 24px/1 'Space Grotesk',sans-serif}
+.s{font-size:11px;color:#9BA1AB}
+.bar{height:8px;border-radius:4px;background:#212721;overflow:hidden;flex:1}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1900px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+  <a href="Progress.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">‹ Progress</a>
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <button onClick="{{ prev }}" aria-label="Previous month" style="{{ prevStyle }}">‹</button>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+      <span class="s" style="font-weight: 700; letter-spacing: .06em; text-transform: uppercase">Monthly report</span>
+      <h1 class="h" style="font-size: 24px">{{ month }}</h1>
+    </div>
+    <button onClick="{{ next }}" aria-label="Next month" style="{{ nextStyle }}">›</button>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 6px; background: linear-gradient(140deg, #26330F, #151915 70%)">
+    <span style="font: 700 20px/1.25 'Space Grotesk', sans-serif">{{ headline }}</span>
+    <span style="font-size: 13px; color: #C9CDD3; line-height: 1.45">{{ blurb }}</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+      <div class="c" style="display: flex; flex-direction: column; gap: 4px; padding: 14px">
+        <span class="s">{{ k.label }}</span>
+        <span class="k">{{ k.value }}</span>
+        <span style="{{ k.deltaStyle }}">{{ k.delta }}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="t">Days you trained</span><span class="s">{{ daysLine }}</span></div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; font-size: 10px; color: #6F786E; text-align: center; font-weight: 700">
+      <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{ cells }}" as="d" hint-placeholder-count="35"><span style="{{ d.style }}">{{ d.n }}</span></sc-for>
+    </div>
+    <span class="s">Busiest day: {{ busiest }}</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span class="t">What you did</span>
+    <div style="display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px">
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4"><span style="{{ k.seg }}"></span></sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 14px">
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px"><span style="{{ k.dot }}"></span>{{ k.name }} · {{ k.n }}</span></sc-for>
+    </div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span class="t">Muscles you worked most</span>
+    <sc-for list="{{ muscles }}" as="m" hint-placeholder-count="5">
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+        <span style="width: 80px">{{ m.name }}</span>
+        <span class="bar"><span style="{{ m.fill }}"></span></span>
+        <span class="s" style="width: 44px; text-align: right">{{ m.sets }}</span>
+      </div>
+    </sc-for>
+    <span class="s">{{ musclesTip }}</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span class="t">Records</span>
+    <sc-for list="{{ prs }}" as="p" hint-placeholder-count="3">
+      <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>{{ p.name }}</span><span style="font-weight: 700; color: #B7F43C">{{ p.v }}</span></div>
+    </sc-for>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <a href="Weight.dc.html" class="c" style="display: flex; flex-direction: column; gap: 4px; padding: 14px; text-decoration: none; color: #F2F3F5">
+      <span class="s">Body weight</span><span class="k" style="font-size: 20px">{{ weight }}</span><span style="font-size: 12px; color: #B7F43C; font-weight: 700">{{ weightDelta }}</span>
+    </a>
+    <a href="Journal.dc.html" class="c" style="display: flex; flex-direction: column; gap: 4px; padding: 14px; text-decoration: none; color: #F2F3F5">
+      <span class="s">Sleep (journal)</span><span class="k" style="font-size: 20px">{{ sleep }}</span><span style="font-size: 12px; color: #C9B8FF; font-weight: 700">{{ mood }}</span>
+    </a>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 6px">
+    <span class="t">Badges this month</span>
+    <span style="font-size: 13px; color: #C9CDD3">{{ badges }}</span>
+    <a href="Awards.dc.html" style="font-size: 12px; font-weight: 700; text-decoration: none">All achievements ›</a>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 6px; border-left: 5px solid #5BA8FF">
+    <span class="t">For next month</span>
+    <span style="font-size: 13px; color: #C9CDD3; line-height: 1.45">{{ nextTip }}</span>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <button onClick="{{ share }}" style="flex: 1; height: 48px; border-radius: 14px; border: 0; background: #B7F43C; color: #0C1400; font: 800 14px Inter, sans-serif">{{ shareText }}</button>
+    <button onClick="{{ save }}" style="flex: 1; height: 48px; border-radius: 14px; border: 1px solid #2A312A; background: #151915; color: #F2F3F5; font: 700 14px Inter, sans-serif">{{ saveText }}</button>
+  </div>
+  <span class="s" style="text-align: center">Sharing makes a picture of the top numbers only, never your weight or journal.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+const KCOL = { Strength: '#B7F43C', HIIT: '#FF9F43', Boxing: '#FF5A4E', Pilates: '#F38BD4', Stretch: '#4FE0C2' };
+const MONTHS = [
+  { month: 'October 2026', start: 3, len: 31, days: [2, 6, 9, 13, 16, 20, 23, 27, 29], headline: 'A solid start: 9 workouts.', blurb: 'Mostly full-body lifting, twice a week. Your first month in GIDDIT.',
+    k: [['Workouts', '9', ''], ['Time', '6.8 h', ''], ['Best streak', '3 days', ''], ['Badges', '1', '']],
+    kinds: [['Strength', 8], ['Stretch', 1]], muscles: [['Legs', 24], ['Chest', 18], ['Back', 18], ['Shoulders', 9], ['Core', 6]],
+    prs: [['Goblet squat', '35 lb × 10'], ['Push-up', '15 in a row']], weight: '200 lb', wd: 'starting point', sleep: '6.6 h', mood: 'Mood 3.4 / 5',
+    badges: 'First workout ✓', tip: 'Add a third day. Even a 20-minute HIIT counts toward your streak.' },
+  { month: 'November 2026', start: 6, len: 30, days: [2, 3, 5, 6, 9, 11, 13, 16, 17, 18, 19, 20, 24, 26, 27], headline: 'Your best month yet: 15 workouts.', blurb: '+6 more than October, and you tried HIIT and boxing for the first time.',
+    k: [['Workouts', '15', '▲ 6 vs Oct'], ['Time', '11.5 h', '▲ 4.7 h'], ['Best streak', '12 days', '▲ 9'], ['Badges', '4', '▲ 3']],
+    kinds: [['Strength', 10], ['HIIT', 3], ['Boxing', 1], ['Stretch', 1]], muscles: [['Legs', 38], ['Back', 34], ['Chest', 28], ['Shoulders', 20], ['Arms', 16], ['Core', 12]],
+    prs: [['Squat', '135 lb (first time)'], ['Bench press', '115 lb · +10'], ['Deadlift', '185 lb · +20']], weight: '192.5 lb', wd: '−7.5 lb this month', sleep: '7.1 h', mood: 'Mood 3.9 / 5',
+    badges: '3 in a row · 10 workouts · Full week · Early bird', tip: 'Core got the fewest sets. Try the Pilates Core Builder alongside your lifting, or add planks to leg day.' },
+];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 1, shared: false, saved: false }; }
+  renderVals() {
+    const s = this.state, M = MONTHS[s.i], set = (o) => this.setState({ shared: false, saved: false, ...o });
+    const nav = (on) => 'width: 40px; height: 40px; border-radius: 12px; border: 0; font-size: 20px; background: ' + (on ? '#151915' : 'transparent') + '; color: ' + (on ? '#F2F3F5' : '#2A312A');
+    const cells = [];
+    for (let b = 0; b < M.start; b++) cells.push({ n: '', style: 'height: 30px' });
+    for (let d = 1; d <= M.len; d++) {
+      const on = M.days.includes(d);
+      cells.push({ n: d, style: 'height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; ' + (on ? 'background: #B7F43C; color: #0C1400' : 'background: #0F120F; color: #6F786E') });
+    }
+    const dow = [0, 0, 0, 0, 0, 0, 0];
+    M.days.forEach((d) => { dow[(M.start + d - 1) % 7]++; });
+    const top = M.muscles[0][1];
+    return {
+      month: M.month, prev: () => s.i > 0 && set({ i: s.i - 1 }), next: () => s.i < MONTHS.length - 1 && set({ i: s.i + 1 }),
+      prevStyle: nav(s.i > 0), nextStyle: nav(s.i < MONTHS.length - 1),
+      headline: M.headline, blurb: M.blurb,
+      kpis: M.k.map(([label, value, delta]) => ({ label, value, delta: delta || ' ', deltaStyle: 'font-size: 11px; font-weight: 700; color: #B7F43C' })),
+      cells, daysLine: M.days.length + ' of ' + M.len + ' days',
+      busiest: ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'][dow.indexOf(Math.max(...dow))],
+      kinds: M.kinds.map(([name, n]) => ({ name, n, seg: 'flex: ' + n + '; background: ' + KCOL[name], dot: 'width: 10px; height: 10px; border-radius: 3px; background: ' + KCOL[name] })),
+      muscles: M.muscles.map(([name, n]) => ({ name, sets: n + ' sets', fill: 'display: block; height: 100%; width: ' + Math.round(n / top * 100) + '%; background: #5BA8FF' })),
+      musclesTip: 'Counted from your logged sets. Least: ' + M.muscles[M.muscles.length - 1][0].toLowerCase() + '.',
+      prs: M.prs.map(([name, v]) => ({ name, v })),
+      weight: M.weight, weightDelta: M.wd, sleep: M.sleep, mood: M.mood, badges: M.badges, nextTip: M.tip,
+      share: () => this.setState({ shared: true }), shareText: s.shared ? 'Picture ready ✓' : 'Share my month',
+      save: () => this.setState({ saved: true }), saveText: s.saved ? 'Saved PDF ✓' : 'Save as PDF',
+    };
+  }
+}
+</script>
+</body>
+</html>

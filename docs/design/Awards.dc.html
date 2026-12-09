@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Achievements</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+button{cursor:pointer}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.q{font-size:11px;font-weight:700;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.bar{height:6px;border-radius:3px;background:#2A312A;overflow:hidden}
+.in{height:42px;border-radius:12px;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;padding:0 12px;font:500 14px Inter,sans-serif;box-sizing:border-box;min-width:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1760px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+  <a href="Progress.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">‹ Progress</a>
+  <h1 class="h" style="font-size: 26px">Achievements</h1>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 12px; background: linear-gradient(140deg, #3A250F, #151915 65%)">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#FF9F43"/><path d="M12 13c.6 1.6 2 2.2 2 4a2 2 0 0 1-4 0c0-1.2.7-1.8 1.2-2.4.2.8.5 1 .8 1 0-1-.4-1.7 0-2.6z" fill="#FFD84D"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font: 700 30px/1 'Space Grotesk', sans-serif">5 days</span>
+        <span style="font-size: 13px; color: #FFCFA0">in a row · your best is 12</span>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center">
+      <sc-for list="{{ strip }}" as="d" hint-placeholder-count="7">
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #9BA1AB; font-weight: 700"><span style="{{ d.style }}">{{ d.mark }}</span>{{ d.n }}</span>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; color: #C9CDD3; line-height: 1.45">Rest days you planned don’t break your streak. A missed workout day does, but you can make it up the same week.</span>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.name }}</button></sc-for>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+    <sc-for list="{{ badges }}" as="b" hint-placeholder-count="12">
+      <button onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="{{ b.style }}">
+        <span style="position: relative; width: 64px; height: 64px; display: block">
+          <svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ b.shape }}" fill="{{ b.fill }}" stroke="{{ b.stroke }}" stroke-width=".8"/></svg>
+          <span aria-hidden="true" style="{{ b.markStyle }}">{{ b.mark }}</span>
+        </span>
+        <span style="font-size: 12px; font-weight: 700; line-height: 1.25">{{ b.name }}</span>
+        <span style="font-size: 10px; color: #9BA1AB">{{ b.sub }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div class="c" style="{{ pickBox }}">
+    <span style="font: 700 18px 'Space Grotesk', sans-serif">{{ pick.name }}</span>
+    <span style="font-size: 13px; color: #C9CDD3; line-height: 1.45">{{ pick.how }}</span>
+    <div class="bar"><span style="{{ pick.fillStyle }}"></span></div>
+    <span style="font-size: 12px; color: #9BA1AB">{{ pick.status }}</span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px">
+    <span style="font-weight: 700; font-size: 16px">Milestones</span>
+    <a href="Weight.dc.html" style="font-size: 12px; font-weight: 700; text-decoration: none">Weight goal ›</a>
+  </div>
+  <div class="c" style="display: flex; flex-direction: column; gap: 14px">
+    <sc-for list="{{ miles }}" as="m" hint-placeholder-count="6">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px">
+          <span style="font-weight: 700">{{ m.name }}</span><span style="{{ m.rightStyle }}">{{ m.right }}</span>
+        </div>
+        <div class="bar"><span style="{{ m.fillStyle }}"></span></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <span style="font-weight: 700; font-size: 16px; margin-top: 4px">My own goals</span>
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 12px; color: #9BA1AB">Give yourself an achievement for anything. Tick it when you get there.</span>
+    <sc-for list="{{ mine }}" as="g" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button onClick="{{ g.toggle }}" aria-pressed="{{ g.doneAria }}" aria-label="{{ g.tickLabel }}" style="{{ g.tick }}">{{ g.check }}</button>
+        <span style="{{ g.textStyle }}">{{ g.name }}</span>
+        <button onClick="{{ g.remove }}" aria-label="Remove goal" style="width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #8A9099; font-size: 18px">×</button>
+      </div>
+    </sc-for>
+    <sc-if value="{{ hasUndo }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 10px; background: #212721; font-size: 12px">
+        <span>Removed “{{ undoName }}”</span><button onClick="{{ undo }}" style="border: 0; background: transparent; color: #B7F43C; font: 700 12px Inter, sans-serif">Undo</button>
+      </div>
+    </sc-if>
+    <div style="display: flex; gap: 8px">
+      <input class="in" style="flex: 1" placeholder="e.g. Run a mile without stopping" value="{{ draft }}" onInput="{{ setDraft }}" aria-label="New goal">
+      <button onClick="{{ add }}" style="height: 42px; padding: 0 14px; border-radius: 12px; border: 0; background: #B7F43C; color: #0C1400; font: 700 14px Inter, sans-serif">Add</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1760}}'>
+const SHAPE = {
+  hex: 'M12 1.5l9 5.2v10.6L12 22.5l-9-5.2V6.7z',
+  shield: 'M12 1.5l8.5 3v6.5c0 5.5-3.8 9.5-8.5 11.5-4.7-2-8.5-6-8.5-11.5V4.5z',
+  circle: 'M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21z',
+  diamond: 'M12 1l11 11-11 11L1 12z',
+};
+// [name, shape, mark, colour, have, need, how, earned date]
+const BADGES = [
+  ['First workout', 'circle', '1st', '#B7F43C', 1, 1, 'Finish your first workout in GIDDIT.', 'Nov 2'],
+  ['3 in a row', 'hex', '3', '#FF9F43', 3, 3, 'Work out 3 planned days in a row.', 'Nov 6'],
+  ['7-day streak', 'hex', '7', '#FF9F43', 5, 7, 'Keep your streak going for 7 days. Planned rest days count.', ''],
+  ['30-day streak', 'hex', '30', '#FF5A4E', 5, 30, 'A whole month without breaking your streak.', ''],
+  ['10 workouts', 'shield', '10', '#5BA8FF', 10, 10, 'Finish 10 workouts.', 'Nov 19'],
+  ['25 workouts', 'shield', '25', '#5BA8FF', 25, 25, 'Finish 25 workouts.', 'Dec 5'],
+  ['50 workouts', 'shield', '50', '#A98BFF', 27, 50, 'Finish 50 workouts.', ''],
+  ['Full week', 'diamond', 'WK', '#4FE0C2', 1, 1, 'Do every workout you planned in one week.', 'Nov 29'],
+  ['Early bird', 'circle', 'AM', '#FFD84D', 1, 1, 'Finish a workout before 7 AM.', 'Nov 24'],
+  ['Night owl', 'circle', 'PM', '#A98BFF', 0, 1, 'Finish a workout after 9 PM.', ''],
+  ['Try 5 kinds', 'diamond', '5', '#F38BD4', 3, 5, 'Try 5 kinds of training: you’ve done strength, HIIT and boxing.', ''],
+  ['Program done', 'shield', 'PRO', '#B7F43C', 0, 1, 'Finish every week of a program.', ''],
+  ['Journal week', 'diamond', 'J7', '#A98BFF', 4, 7, 'Write in your journal 7 days in a row.', ''],
+  ['Birthday', 'circle', 'B-DAY', '#F38BD4', 0, 1, 'Work out on your birthday. We use the birthday from sign-up, and only for this.', ''],
+];
+const MILES = [
+  ['Lost 5 lb', 5, 5, 'Nov 20'], ['Lost 10 lb', 7.5, 10, ''], ['Goal weight: 185 lb', 7.5, 15, '', 'at 192.5 lb'],
+  ['Squat 135 lb', 135, 135, 'Dec 1'], ['Bench 135 lb', 115, 135, '', 'best 115 lb'], ['Deadlift 225 lb', 185, 225, '', 'best 185 lb'],
+];
+const STRIP = [['M', 'done'], ['T', 'done'], ['W', 'rest'], ['T', 'done'], ['F', 'done'], ['S', 'done'], ['S', 'today']];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { filter: 'All', pick: '7-day streak', mine: [{ n: 'Run a mile without stopping', d: false }, { n: '10 push-ups in a row', d: true }], draft: '', undo: null }; }
+  renderVals() {
+    const s = this.state;
+    const earned = BADGES.filter((b) => b[4] >= b[5]);
+    const shown = BADGES.filter((b) => s.filter === 'All' || (s.filter === 'Earned' ? b[4] >= b[5] : b[4] < b[5] && b[4] / b[5] >= 0.5));
+    const P = BADGES.find((b) => b[0] === s.pick) || BADGES[0], pDone = P[4] >= P[5];
+    const fill = (x, c) => 'display: block; height: 100%; width: ' + Math.round(Math.min(1, x) * 100) + '%; background: ' + c;
+    const chip = (on) => 'height: 34px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+    const set = (o) => this.setState(o);
+    return {
+      strip: STRIP.map(([n, k]) => ({ n, mark: k === 'done' ? '✓' : k === 'rest' ? 'R' : '', style: 'width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; ' +
+        (k === 'done' ? 'background: #FF9F43; color: #2A1500' : k === 'rest' ? 'border: 1.5px dashed #6B5A45; color: #C9A27A' : 'border: 2px solid #FF9F43') })),
+      filters: [['All', 'All ' + BADGES.length], ['Earned', 'Earned ' + earned.length], ['Close', 'Almost there']].map(([k, name]) => ({ name, style: chip(s.filter === k), pick: () => set({ filter: k }) })),
+      badges: shown.map(([name, shape, mark, c, have, need, , date]) => {
+        const got = have >= need, on = name === s.pick;
+        return { name, mark, shape: SHAPE[shape], markStyle: "position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 " + (mark.length > 3 ? 11 : mark.length > 2 ? 14 : 18) + "px 'Space Grotesk', sans-serif; color: " + (got ? '#0A0C0A' : '#5E665E'), on: on ? 'true' : 'false',
+          fill: got ? c : '#1B201B', stroke: got ? c : '#3A423A', ink: got ? '#0A0C0A' : '#5E665E',
+          sub: got ? 'Earned ' + date : have + ' of ' + need, pick: () => set({ pick: name }),
+          style: 'display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; font-family: Inter, sans-serif; color: ' + (got ? '#F2F3F5' : '#9BA1AB') + '; border: 1px solid ' + (on ? '#B7F43C' : '#1F251F') + '; background: ' + (on ? '#151915' : 'transparent') };
+      }),
+      pick: { name: P[0], how: P[6], status: pDone ? 'Earned ' + P[7] + ' ✓' : P[4] + ' of ' + P[5] + ' · ' + (P[5] - P[4]) + ' to go', fillStyle: fill(P[4] / P[5], P[3]) },
+      pickBox: 'display: flex; flex-direction: column; gap: 8px; border-left: 5px solid ' + P[3],
+      miles: MILES.map(([name, have, need, date, note]) => {
+        const got = have >= need;
+        return { name, right: got ? '✓ ' + date : (note || have + ' of ' + need), rightStyle: 'font-size: 12px; font-weight: 700; color: ' + (got ? '#B7F43C' : '#9BA1AB'), fillStyle: fill(have / need, got ? '#B7F43C' : '#5BA8FF') };
+      }),
+      mine: s.mine.map((g, i) => ({ name: g.n, check: g.d ? '✓' : '', doneAria: g.d ? 'true' : 'false', tickLabel: g.d ? 'Mark not done' : 'Mark done',
+        tick: 'width: 30px; height: 30px; flex: none; border-radius: 8px; font: 800 14px Inter, sans-serif; ' + (g.d ? 'border: 0; background: #B7F43C; color: #0C1400' : 'border: 1.5px solid #3A423A; background: transparent; color: transparent'),
+        textStyle: 'flex: 1; font-size: 14px; ' + (g.d ? 'color: #9BA1AB; text-decoration: line-through' : 'color: #F2F3F5'),
+        toggle: () => set({ mine: s.mine.map((x, j) => j === i ? { ...x, d: !x.d } : x) }),
+        remove: () => set({ mine: s.mine.filter((_, j) => j !== i), undo: { g, i } }) })),
+      hasUndo: !!s.undo, undoName: s.undo ? s.undo.g.n : '',
+      undo: () => { const u = s.undo, m = s.mine.slice(); m.splice(u.i, 0, u.g); set({ mine: m, undo: null }); },
+      draft: s.draft, setDraft: (e) => set({ draft: e.target.value }),
+      add: () => { const n = s.draft.trim(); if (n) set({ mine: s.mine.concat({ n, d: false }), draft: '', undo: null }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

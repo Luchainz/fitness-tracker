@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.in{height:42px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:12px;padding:0 12px;font:600 14px Inter,sans-serif}
+.btn{height:44px;border:none;border-radius:12px;font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8A9389;text-decoration:none;min-width:56px}
+.sub{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-top:4px}
+.li{font-size:14px;line-height:1.45;color:#DDE3D9;margin:0;padding-left:18px}
+.li li{margin:2px 0}
+.src{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0F120F;border:1px solid #2A312A;text-decoration:none;color:#F1F5EE}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 2800px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Back to home" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F1F5EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+      <h1 class="h" style="font-size: 24px">Learn</h1>
+      <span style="font-size: 13px; color: #9AA396">Gym basics in plain words. All free.</span>
+    </div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px; border: 1px solid #3A4A1C; background: linear-gradient(160deg, #1B2410, #151915)">
+    <span class="lbl" style="color: #C9FF66">New to the gym? Start here</span>
+    <span class="h" style="font-size: 18px">{{ pathTitle }}</span>
+    <div style="display: flex; gap: 4px">
+      <sc-for list="{{ pathDots }}" as="d" hint-placeholder-count="7"><span style="{{ d }}"></span></sc-for>
+    </div>
+    <span style="font-size: 13px; color: #9AA396">{{ pathLine }}</span>
+    <button class="btn" onClick="{{ openNext }}" style="background: #B7F43C; color: #0C1400">{{ nextLabel }}</button>
+  </div>
+
+  <sc-if value="{{ showGuide }}" hint-placeholder-val="{{ true }}">
+    <div class="c" style="display: flex; flex-direction: column; gap: 12px; border: 1px solid #5A2A50; background: linear-gradient(165deg, #241321, #151915 55%)">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span class="lbl" style="color: #F38BD4">Guide · from Lamar</span>
+        <span style="font-size: 11px; font-weight: 700; color: #9AA396">{{ guidePartLine }}</span>
+      </div>
+      <span class="h" style="font-size: 20px; line-height: 1.2">Train smarter for your body type</span>
+      <span style="font-size: 13px; color: #9AA396; line-height: 1.4">How your build shapes metabolism, muscle growth, fat loss and what you eat.</span>
+
+      <span class="sub" style="color: #F38BD4">Highlight a type to compare</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ myTypes }}" as="m" hint-placeholder-count="4"><button onClick="{{ m.pick }}" style="{{ m.style }}">{{ m.name }}</button></sc-for>
+      </div>
+
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{ guideTabs }}" as="g" hint-placeholder-count="5"><button onClick="{{ g.pick }}" style="{{ g.style }}">{{ g.name }}</button></sc-for>
+      </div>
+
+      <span style="font-size: 15px; font-weight: 800">{{ guideTitle }}</span>
+      <sc-if value="{{ isMacros }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 12px; font-size: 11px; font-weight: 700; color: #C9CDC6">
+          <span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #FFD84D"></span> Carbs</span>
+          <span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #FF8A5C"></span> Protein</span>
+          <span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #5BA8FF"></span> Healthy fats</span>
+        </div>
+      </sc-if>
+      <sc-for list="{{ guideRows }}" as="r" hint-placeholder-count="3">
+        <div style="{{ r.box }}">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+            <span style="font-size: 14px; font-weight: 800; color: #F1F5EE">{{ r.name }}</span>
+            <span style="{{ r.tagStyle }}">{{ r.tag }}</span>
+          </div>
+          <sc-for list="{{ r.lines }}" as="ln" hint-placeholder-count="3">
+            <div style="display: flex; gap: 8px; font-size: 13px; line-height: 1.4"><span style="flex: none; width: 86px; color: #9AA396; font-weight: 700">{{ ln.k }}</span><span style="color: #DDE3D9">{{ ln.v }}</span></div>
+          </sc-for>
+          <sc-if value="{{ r.hasBar }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; height: 26px; border-radius: 8px; overflow: hidden; font-size: 11px; font-weight: 800; color: #0C1400">
+              <sc-for list="{{ r.bar }}" as="b" hint-placeholder-count="3"><span style="{{ b.style }}">{{ b.pct }}</span></sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ hasGuideTip }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; line-height: 1.45; color: #C9FF66; background: #26330F; border-radius: 10px; padding: 10px 12px">{{ guideTip }}</span>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button class="btn" onClick="{{ guidePrev }}" style="{{ prevStyle }}">← Back</button>
+        <button class="btn" onClick="{{ guideNext }}" style="background: #F38BD4; color: #2A0B24">{{ nextGuideLabel }}</button>
+      </div>
+
+      <sc-if value="{{ isLastPart }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #2A312A">
+          <span class="h" style="font-size: 17px">Your body is a starting point</span>
+          <span style="font-size: 13px; color: #9AA396">Consistency beats genetics. Want a plan made for you?</span>
+          <button class="btn" onClick="{{ askCheck }}" style="{{ checkStyle }}">{{ checkLabel }}</button>
+        </div>
+      </sc-if>
+      <span style="font-size: 11px; line-height: 1.45; color: #B98AAE">Body types are a handy way to talk about shape, not a medical test. Most people are a mix: use the closest one as a starting point and adjust to how your body responds.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showGuide }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span class="lbl" style="color: #F38BD4">Ready-made weeks by body type</span>
+        <span style="font-size: 11px; color: #9AA396">For anyone</span>
+      </div>
+      <sc-for list="{{ plans }}" as="pl" hint-placeholder-count="3">
+        <div class="c" style="display: flex; flex-direction: column; gap: 8px; border-left: 4px solid #F38BD4; padding: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+            <span style="font-size: 15px; font-weight: 800">{{ pl.name }}</span>
+            <span style="font-size: 11px; font-weight: 800; color: #F38BD4; white-space: nowrap">{{ pl.days }}</span>
+          </div>
+          <span style="font-size: 12px; color: #9AA396">{{ pl.how }}</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{ pl.week }}" as="d" hint-placeholder-count="4"><span style="font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px; background: #0F120F; color: #DDE3D9">{{ d }}</span></sc-for>
+          </div>
+          <a href="Plan.dc.html" style="font-size: 13px; font-weight: 800; text-decoration: none">Use this plan ›</a>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <input class="in" placeholder="Search: protein, body types, chest…" value="{{ q }}" onInput="{{ setQ }}" aria-label="Search lessons">
+
+  <div style="display: flex; gap: 6px; flex-wrap: wrap">
+    <sc-for list="{{ chips }}" as="t" hint-placeholder-count="9"><button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.name }}</button></sc-for>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9AA396; font-weight: 700">Body part
+      <select class="in" style="height: 38px; padding: 0 8px; font-size: 12px" value="{{ bodyPart }}" onChange="{{ setBodyPart }}"><sc-for list="{{ bodyParts }}" as="o" hint-placeholder-count="9"><option value="{{ o }}">{{ o }}</option></sc-for></select>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9AA396; font-weight: 700">Goal
+      <select class="in" style="height: 38px; padding: 0 8px; font-size: 12px" value="{{ goal }}" onChange="{{ setGoal }}"><sc-for list="{{ goalOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o }}">{{ o }}</option></sc-for></select>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9AA396; font-weight: 700">Sort
+      <select class="in" style="height: 38px; padding: 0 8px; font-size: 12px" value="{{ sort }}" onChange="{{ setSort }}"><option value="start">Beginner first</option><option value="short">Quickest read</option><option value="az">A to Z</option><option value="unread">Unread first</option></select>
+    </label>
+  </div>
+
+  <span style="font-size: 12px; color: #9AA396">{{ countLine }}</span>
+
+  <sc-for list="{{ cards }}" as="k" hint-placeholder-count="6">
+    <div style="{{ k.box }}">
+      <button onClick="{{ k.toggle }}" style="all: unset; cursor: pointer; display: flex; gap: 12px; align-items: flex-start">
+        <span style="{{ k.icon }}">{{ k.emoji }}</span>
+        <span style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0">
+          <span style="{{ k.tag }}">{{ k.topicName }} · {{ k.mins }} min read{{ k.readMark }}</span>
+          <span style="font-size: 16px; font-weight: 700; line-height: 1.25">{{ k.title }}</span>
+          <span style="font-size: 13px; color: #9AA396; line-height: 1.4">{{ k.short }}</span>
+        </span>
+        <span style="{{ k.moreStyle }}">{{ k.arrow }}</span>
+      </button>
+
+      <sc-if value="{{ k.open }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid #2A312A">
+          <span class="sub" style="{{ k.subColor }}">Why it matters</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #DDE3D9">{{ k.why }}</span>
+          <span class="sub" style="{{ k.subColor }}">Do this</span>
+          <ul class="li"><sc-for list="{{ k.dos }}" as="d" hint-placeholder-count="3"><li>{{ d }}</li></sc-for></ul>
+          <sc-if value="{{ k.hasMuscles }}" hint-placeholder-val="{{ false }}">
+            <span class="sub" style="{{ k.subColor }}">Works these muscles</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{ k.muscles }}" as="m" hint-placeholder-count="3"><a href="Exercise.dc.html" style="font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #2A1410; color: #FF9F7A; text-decoration: none">{{ m }}</a></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ k.hasTry }}" hint-placeholder-val="{{ false }}">
+            <span class="sub" style="{{ k.subColor }}">Try these exercises</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{ k.tryList }}" as="e" hint-placeholder-count="3"><a href="Exercise.dc.html" style="font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #212721; color: #F1F5EE; text-decoration: none">{{ e }} ›</a></sc-for>
+            </div>
+          </sc-if>
+          <span class="sub" style="{{ k.subColor }}">Free reading</span>
+          <sc-for list="{{ k.links }}" as="l" hint-placeholder-count="2">
+            <a class="src" href="{{ l.url }}" target="_blank" rel="noopener">
+              <span style="flex: none; width: 34px; height: 34px; border-radius: 10px; background: #212721; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #C9FF66">{{ l.abbr }}</span>
+              <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+                <span style="font-size: 13px; font-weight: 700">{{ l.title }}</span>
+                <span style="font-size: 11px; color: #9AA396">{{ l.site }} · free</span>
+              </span>
+              <span style="color: #9AA396">↗</span>
+            </a>
+          </sc-for>
+          <sc-if value="{{ k.hasNote }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 12px; line-height: 1.45; color: #F38BD4; background: #2A1527; border-radius: 10px; padding: 10px 12px">{{ k.note }}</span>
+          </sc-if>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px">
+            <button class="btn" onClick="{{ k.markRead }}" style="{{ k.readBtn }}">{{ k.readLabel }}</button>
+            <button class="btn" onClick="{{ k.save }}" style="{{ k.saveBtn }}">{{ k.saveLabel }}</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+
+  <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="text-align: center; color: #9AA396; font-size: 14px">Nothing matches “{{ q }}” yet. <button onClick="{{ clearQ }}" style="all: unset; cursor: pointer; color: #B7F43C; font-weight: 700">Show everything</button></div>
+  </sc-if>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lbl">Want a lesson we don't have?</span>
+    <div style="display: flex; gap: 8px">
+      <input class="in" placeholder="e.g. How to train with bad knees" value="{{ ask }}" onInput="{{ setAsk }}" aria-label="Suggest a lesson">
+      <button class="btn" onClick="{{ sendAsk }}" style="flex: none; background: #212721; color: #F1F5EE">Ask</button>
+    </div>
+    <span style="font-size: 12px; color: #9AA396">{{ askLine }}</span>
+  </div>
+
+  <span style="font-size: 11px; line-height: 1.5; color: #6F786C">Lessons are written by GIDDIT in our own words and checked against free public sources (CDC, NHS, MedlinePlus, MyPlate and others). They're general tips, not medical advice. If you have an injury or a health condition, check with a doctor first.</span>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #0F120F; border-top: 1px solid #222822; display: flex; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a class="tab" href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="tab" href="Routines.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
+    <a class="tab" href="Calendar.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="tab" href="Progress.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a class="tab" href="Journal.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Journal</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2800}}'>
+const TOPICS = {
+  basics: { name: 'Basics', color: '#B7F43C', bg: '#26330F' },
+  muscles: { name: 'Muscles', color: '#5BA8FF', bg: '#16243A' },
+  goals: { name: 'Goals', color: '#FF9F43', bg: '#3A250F' },
+  body: { name: 'Body types', color: '#F38BD4', bg: '#2A1527' },
+  food: { name: 'Nutrition', color: '#FFD84D', bg: '#332A0C' },
+  rest: { name: 'Recovery', color: '#A98BFF', bg: '#221A3A' },
+  myths: { name: 'Myths', color: '#4FE0C2', bg: '#0F2E28' },
+};
+const SRC = {
+  cdc: { site: 'CDC', abbr: 'CDC', url: 'https://www.cdc.gov/physical-activity-basics/' },
+  nhsEx: { site: 'NHS', abbr: 'NHS', url: 'https://www.nhs.uk/live-well/exercise/' },
+  nhsEat: { site: 'NHS', abbr: 'NHS', url: 'https://www.nhs.uk/live-well/eat-well/' },
+  nhsSleep: { site: 'NHS', abbr: 'NHS', url: 'https://www.nhs.uk/live-well/sleep-and-tiredness/' },
+  medEx: { site: 'MedlinePlus (US National Library of Medicine)', abbr: 'NLM', url: 'https://medlineplus.gov/exerciseandphysicalfitness.html' },
+  medFood: { site: 'MedlinePlus (US National Library of Medicine)', abbr: 'NLM', url: 'https://medlineplus.gov/nutrition.html' },
+  plate: { site: 'MyPlate (USDA)', abbr: 'USDA', url: 'https://www.myplate.gov/' },
+  exrx: { site: 'ExRx.net', abbr: 'ExRx', url: 'https://exrx.net/Lists/Directory' },
+  ace: { site: 'ACE Fitness', abbr: 'ACE', url: 'https://www.acefitness.org/resources/everyone/blog/' },
+  examine: { site: 'Examine', abbr: 'EX', url: 'https://examine.com/' },
+  guide: { site: 'US Physical Activity Guidelines', abbr: 'HHS', url: 'https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines' },
+};
+const L = (k, title) => ({ ...SRC[k], title });
+
+const LESSONS = [
+  { id: 'sets', topic: 'basics', emoji: '🔢', mins: 2, title: 'Sets, reps and rest', short: 'The three words every workout is written in.',
+    why: 'A rep is one lift. A set is a group of reps in a row. Rest is the break between sets. Change these three and you change what the workout builds.',
+    dos: ['8–12 reps a set is a great place to start.', 'Do 2–4 sets of each exercise.', 'Rest 1–2 min between sets; 2–3 min for heavy lifts.'],
+    links: [L('nhsEx', 'Exercise guidelines for adults'), L('exrx', 'Exercise and muscle directory')] },
+  { id: 'warm', topic: 'basics', emoji: '🔥', mins: 2, title: 'Why you warm up first', short: 'Five to ten minutes that make the rest feel easier.',
+    why: 'Warm muscles and joints move better and are less likely to get hurt. A warm-up also gets your heart ready, so your first real set isn’t a shock.',
+    dos: ['5 min of easy cardio: bike, fast walk, jump rope.', 'Move the joints you’ll use: arm circles, leg swings.', 'Do 1–2 light sets of your first exercise.'],
+    links: [L('nhsEx', 'How to warm up before exercising')] },
+  { id: 'form', topic: 'basics', emoji: '🎯', mins: 2, title: 'Form before weight', short: 'Do it right with less, then add more.',
+    why: 'Good form puts the work on the muscle you’re training instead of your joints and back. It also means the weight you add later is real progress.',
+    dos: ['Learn each move with a light weight or just your body.', 'Move slowly and in control, especially on the way down.', 'If your form breaks, that set is over.'],
+    tryList: ['Push-up', 'Goblet squat', 'Dumbbell row'], links: [L('exrx', 'Exercise technique library')] },
+  { id: 'overload', topic: 'basics', emoji: '📈', mins: 3, title: 'Progressive overload: how you improve', short: 'Ask your body for a little more, a little at a time.',
+    why: 'Muscles grow and get stronger when they’re asked to do a bit more than last time. If every workout is the same, your body has no reason to change.',
+    dos: ['Add one rep, or 5 lb, when the last set feels easy.', 'Write it down: GIDDIT remembers last time for you.', 'Small steps every week beat big jumps.'],
+    links: [L('ace', 'Training basics from ACE')] },
+  { id: 'often', topic: 'basics', emoji: '🗓', mins: 2, title: 'How often should I train?', short: 'What health experts recommend each week.',
+    why: 'US health guidelines suggest about 150 minutes of moderate activity a week (like brisk walking) plus muscle-strengthening work on 2 or more days.',
+    dos: ['Start with 3 workouts a week, full body.', 'Train each muscle about twice a week.', 'Walk on the days in between.'],
+    links: [L('guide', 'Physical Activity Guidelines for Americans'), L('cdc', 'Physical activity basics')] },
+  { id: 'groups', topic: 'muscles', emoji: '💪', mins: 3, title: 'Your muscle groups, front and back', short: 'What each big muscle does, in one line.',
+    why: 'Knowing what a muscle does tells you which exercise trains it: muscles that push, pull, or straighten your legs are trained by exercises that do the same.',
+    dos: ['Chest and triceps push things away.', 'Back and biceps pull things in.', 'Quads straighten the knee; hamstrings and glutes drive the hips.', 'Core keeps your middle steady.'],
+    muscles: ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Glutes', 'Core'], links: [L('exrx', 'Muscle directory with pictures')] },
+  { id: 'why', topic: 'muscles', emoji: '❓', mins: 2, title: 'Why a push-up works your chest', short: 'How to tell which muscles a move hits.',
+    why: 'In a push-up you push the floor away. Pushing is the chest’s job, so it does most of the work; the shoulders and triceps help. Every exercise card in GIDDIT shows the main muscle in red and the helpers in orange.',
+    dos: ['Look at what the move does: push, pull, squat, hinge or carry.', 'Main muscle = the one that does that job.', 'Feel it: the main muscle should get tired first.'],
+    muscles: ['Chest', 'Shoulders', 'Triceps'], tryList: ['Push-up', 'Bench press'], links: [L('exrx', 'Exercise directory by muscle')] },
+  { id: 'split', topic: 'muscles', emoji: '🧩', mins: 2, title: 'Push, pull, legs: ways to split your week', short: 'Leg day, push day and other names, explained.',
+    why: 'A "split" is how you share muscles across the week. PUSH day trains the muscles that push things away from you: chest, shoulders and triceps (bench press, push-ups, overhead press). PULL day trains the muscles that pull things toward you: back, biceps and rear shoulders (rows, pull-ups, curls). LEG day trains quads, hamstrings, glutes and calves (squats, lunges, deadlifts). Each group rests while you train the others, so you can train often without overdoing it.',
+    dos: ['New: full body, 3 days a week.', 'Next: upper / lower, 4 days.', 'Then: push / pull / legs, 3 or 6 days.', 'Not sure? Use Build my week in the Workout tab and we\u2019ll lay it out for you.'],
+    tryList: ['Bench press', 'Dumbbell row', 'Goblet squat'],
+    links: [L('ace', 'Building a workout plan')] },
+  { id: 'build', topic: 'goals', emoji: '🏗', mins: 3, title: 'How to build muscle', short: 'Lift close to your limit, eat protein, sleep.',
+    why: 'Muscle grows when you train it hard enough, give it the protein to repair, and rest long enough to rebuild. Miss any one of the three and growth slows down.',
+    dos: ['6–15 reps a set, stopping 1–3 reps before you can’t do another.', 'About 10 or more hard sets per muscle each week.', 'Eat protein at every meal (see "How much protein").', 'Sleep 7–9 hours.'],
+    links: [L('ace', 'Muscle-building basics'), L('examine', 'What the research says')] },
+  { id: 'tone', topic: 'goals', emoji: '✨', mins: 2, title: 'What "toning" really means', short: 'Tone = a bit more muscle + a bit less fat.',
+    why: 'There’s no special "toning" workout. A toned look comes from having some muscle and low enough body fat to see it. So: lift weights, and eat to lose a little fat.',
+    dos: ['Lift 3 times a week: the same way you’d build muscle.', 'Eat slightly less than you burn if you want to lose fat.', 'Be patient: it takes months, not weeks.'],
+    links: [L('nhsEx', 'Strength exercises')] },
+  { id: 'fat', topic: 'goals', emoji: '⚖️', mins: 3, title: 'Losing fat without losing muscle', short: 'Eat a little less, keep lifting, keep protein high.',
+    why: 'Fat loss happens when you take in a little less energy than you use. Keep lifting while you do it, so your body keeps its muscle and loses fat instead.',
+    dos: ['Aim to lose about 0.5–1% of your body weight a week.', 'Keep protein high and keep lifting.', 'Walk more: steps add up.'],
+    links: [L('cdc', 'Healthy weight and losing weight'), L('plate', 'Plan your plate')] },
+  { id: 'strong', topic: 'goals', emoji: '🏋️', mins: 2, title: 'Stronger vs bigger', short: 'Why lifters change reps for different goals.',
+    why: 'Heavy sets of 3–6 reps mostly train your strength. Moderate sets of 6–15 reps are great for size. Both build muscle and strength; the mix depends on your goal.',
+    dos: ['Strength: 3–6 reps, rest 2–3 min.', 'Size: 6–15 reps, rest 1–2 min.', 'Endurance: 15+ reps or timed sets.'],
+    links: [L('exrx', 'Training guides')] },
+  { id: 'hiit', topic: 'goals', emoji: '⚡', mins: 2, title: 'HIIT: hard work, short rest', short: 'What high-intensity intervals are good for.',
+    why: 'HIIT means short bursts of very hard work with short rests, like 40 seconds on and 20 off. It trains your heart and lungs in less time.',
+    dos: ['Start with 4 rounds of 40/20.', '1–2 HIIT sessions a week is plenty.', 'Keep it after lifting, or on another day.'],
+    tryList: ['Burpees', 'Jumping jacks', 'Mountain climbers'], links: [L('ace', 'HIIT for beginners')] },
+  { id: 'types', topic: 'body', emoji: '🧍', mins: 3, title: 'The three body types', short: 'Ectomorph, mesomorph, endomorph: what they mean.',
+    why: 'These are common names for body shapes. Ectomorph: naturally lean and narrow, finds it hard to gain. Mesomorph: naturally muscular, gains fairly easily. Endomorph: wider build, gains muscle and fat more easily.',
+    dos: ['Pick the one that sounds most like you, then read its card.', 'Most people are a mix of two.', 'Training and food change your shape over time.'],
+    note: 'Honest note: body types are a handy way to talk about shape, not a science test. Your genes matter, but anyone can build muscle and lose fat with the basics.',
+    links: [L('ace', 'Body types and training')] },
+  { id: 'ecto', topic: 'body', emoji: '🥢', mins: 2, title: 'Naturally lean (ectomorph)', short: 'Hard to gain? Eat more and lift heavy.',
+    why: 'If you stay thin whatever you eat, you probably need more food than you think to build muscle.',
+    dos: ['Eat a little more than you burn, every day.', 'Focus on big lifts: squat, press, row, deadlift.', 'Keep cardio light so it doesn’t eat your gains.'],
+    tryList: ['Squat', 'Bench press', 'Deadlift'], links: [L('plate', 'Building balanced meals')] },
+  { id: 'meso', topic: 'body', emoji: '🏈', mins: 2, title: 'Naturally muscular (mesomorph)', short: 'You gain easily: train with variety and plan.',
+    why: 'You may see results fast, which makes it easy to skip the boring parts. Good form and a plan keep you improving for years.',
+    dos: ['Mix strength and size work.', 'Change your program every 6–8 weeks.', 'Don’t skip legs or mobility.'],
+    links: [L('ace', 'Planning your training')] },
+  { id: 'endo', topic: 'body', emoji: '🛡', mins: 2, title: 'Gains easily (endomorph)', short: 'Strength plus movement every day.',
+    why: 'If you gain weight easily, lifting helps you build muscle that uses more energy, and daily movement helps you control body fat.',
+    dos: ['Lift 3–4 times a week.', 'Add walks or 1–2 HIIT sessions.', 'Build meals around protein and vegetables.'],
+    links: [L('cdc', 'Healthy weight'), L('plate', 'Plan your plate')] },
+  { id: 'protein', topic: 'food', emoji: '🍗', mins: 2, title: 'How much protein do I need?', short: 'The building block muscles repair with.',
+    why: 'Training breaks muscle down a little; protein is what it rebuilds with. People who lift usually do well with more than the basic minimum.',
+    dos: ['Aim for about 0.7–1 g per lb of your goal body weight a day.', 'Spread it out: some at every meal.', 'Easy sources: chicken, fish, eggs, Greek yogurt, beans, tofu.'],
+    links: [L('medFood', 'Nutrition basics'), L('examine', 'Protein: what the research says')] },
+  { id: 'macros', topic: 'food', emoji: '🍚', mins: 2, title: 'Carbs and fats are fuel', short: 'Neither one is the enemy.',
+    why: 'Carbs are your muscles’ favourite fuel for hard workouts. Fats help your hormones and help you absorb vitamins. You need both; the amount depends on your goal.',
+    dos: ['Choose mostly whole foods: rice, oats, potatoes, fruit.', 'Healthy fats: olive oil, nuts, avocado, fish.', 'Half your plate: vegetables and fruit.'],
+    links: [L('plate', 'MyPlate food groups'), L('nhsEat', 'Eat well')] },
+  { id: 'cal', topic: 'food', emoji: '🔋', mins: 2, title: 'Calories in plain words', short: 'Energy in vs energy out.',
+    why: 'Calories are the energy in food. Eat more than you use and you gain weight; less and you lose it. What you eat decides whether that weight is muscle or fat.',
+    dos: ['Gain: eat a little more, lift hard.', 'Lose: eat a little less, keep lifting.', 'Stay: keep things the same and watch the trend.'],
+    links: [L('cdc', 'Healthy weight'), L('medFood', 'Nutrition')] },
+  { id: 'water', topic: 'food', emoji: '💧', mins: 1, title: 'Water and workouts', short: 'Drink before you’re thirsty.',
+    why: 'Even a little dehydration makes workouts feel harder. You lose more water when you sweat.',
+    dos: ['Bring a bottle to every workout.', 'Sip between sets.', 'Pale yellow pee = you’re doing fine.'],
+    links: [L('nhsEat', 'Water and drinks')] },
+  { id: 'timing', topic: 'food', emoji: '⏰', mins: 2, title: 'What to eat before and after', short: 'Simple meals that help you train.',
+    why: 'A meal with carbs and protein 1–3 hours before gives you energy. Protein after helps you recover. What you eat all day matters more than the exact minute.',
+    dos: ['Before: oats and yogurt, or a sandwich.', 'After: a meal with protein within a few hours.', 'Training early? A banana is fine.'],
+    links: [L('ace', 'Eating for exercise')] },
+  { id: 'sleep', topic: 'rest', emoji: '😴', mins: 2, title: 'Sleep is where you grow', short: 'Your muscles rebuild while you rest.',
+    why: 'Training is the signal; growth happens while you recover. Poor sleep makes you weaker, hungrier and slower to recover.',
+    dos: ['Aim for 7–9 hours.', 'Same bedtime most nights.', 'Screens off a little before bed.'],
+    links: [L('nhsSleep', 'Sleep and tiredness')] },
+  { id: 'sore', topic: 'rest', emoji: '🩹', mins: 2, title: 'Sore or hurt? Know the difference', short: 'Normal soreness vs a warning sign.',
+    why: 'Feeling stiff and achy a day or two after a new workout is normal. Sharp pain, pain in a joint, or pain that gets worse is not: stop and get it checked.',
+    dos: ['Normal: dull ache, both sides, fades in 2–3 days.', 'Stop: sharp, sudden, one-sided or in a joint.', 'Light movement helps soreness go away.'],
+    links: [L('medEx', 'Exercise and physical fitness')] },
+  { id: 'restday', topic: 'rest', emoji: '🛋', mins: 1, title: 'Why rest days matter', short: 'Rest is part of the program.',
+    why: 'Muscles need about 48 hours to recover after hard work. Rest days are when you come back stronger.',
+    dos: ['Give each muscle a day or two between hard sessions.', 'Rest days can be walks or stretching.', 'Feeling run down all week? Take an extra day.'],
+    links: [L('nhsEx', 'Exercise')] },
+  { id: 'spot', topic: 'myths', emoji: '🚫', mins: 1, title: 'Myth: crunches burn belly fat', short: 'You can’t pick where fat comes off.',
+    why: 'Training a muscle makes that muscle stronger, but your body decides where it loses fat from. Belly fat goes with overall fat loss.',
+    dos: ['Train your core for strength.', 'Lose fat with food, lifting and moving more.'],
+    links: [L('ace', 'Common fitness myths')] },
+  { id: 'bulky', topic: 'myths', emoji: '🙅', mins: 1, title: 'Myth: lifting makes women bulky', short: 'It builds strength and shape.',
+    why: 'Building big muscle takes years of focused training and eating for it. For most women, lifting makes them stronger and more defined, not bulky.',
+    dos: ['Lift with the same basics as anyone.', 'Track strength, not just the scale.'],
+    links: [L('nhsEx', 'Strength exercises')] },
+];
+const TAGS = {
+  sets: [['Full body'], ['Build muscle', 'Get stronger']], warm: [['Full body'], ['Recovery']], form: [['Full body'], ['Build muscle', 'Get stronger']],
+  overload: [['Full body'], ['Build muscle', 'Get stronger']], often: [['Full body'], ['Fitness']], groups: [['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Glutes', 'Core'], ['Build muscle']],
+  why: [['Chest', 'Shoulders', 'Arms'], ['Build muscle']], split: [['Chest', 'Back', 'Shoulders', 'Arms', 'Legs'], ['Build muscle', 'Get stronger']],
+  build: [['Full body'], ['Build muscle']], tone: [['Full body'], ['Tone up', 'Lose fat']], fat: [['Full body'], ['Lose fat']], strong: [['Full body'], ['Get stronger']],
+  hiit: [['Legs', 'Core', 'Full body'], ['Lose fat', 'Fitness']], types: [['Full body'], ['Build muscle', 'Lose fat']], ecto: [['Full body'], ['Build muscle']],
+  meso: [['Full body'], ['Build muscle']], endo: [['Full body'], ['Lose fat']], protein: [['Full body'], ['Build muscle']], macros: [['Full body'], ['Build muscle', 'Lose fat']],
+  cal: [['Full body'], ['Lose fat', 'Build muscle']], water: [['Full body'], ['Fitness', 'Recovery']], timing: [['Full body'], ['Build muscle', 'Fitness']],
+  sleep: [['Full body'], ['Recovery']], sore: [['Full body'], ['Recovery']], restday: [['Full body'], ['Recovery']], spot: [['Core'], ['Lose fat', 'Tone up']], bulky: [['Full body'], ['Tone up', 'Build muscle']],
+};
+const PLANS = [
+  { name: 'Ectomorph week', days: '3 days', how: 'Heavy compound lifts, 6–8 reps, long rests, little cardio, eat a bit more.', week: ['Mon · Push', 'Wed · Pull', 'Fri · Legs'] },
+  { name: 'Mesomorph week', days: '4 days', how: 'Moderate-heavy, 8–12 reps, mix the tempo, 1–2 short cardio sessions.', week: ['Mon · Upper', 'Tue · Lower', 'Thu · Upper', 'Fri · Lower'] },
+  { name: 'Endomorph week', days: '5 days', how: 'Full-body circuits, 10–15 reps, short rests, plus HIIT and daily walks.', week: ['Mon · Full body', 'Tue · HIIT', 'Wed · Full body', 'Fri · Full body', 'Sat · HIIT'] },
+];
+const PATH = ['sets', 'warm', 'form', 'overload', 'often', 'why', 'build'];
+
+const GUIDE = [
+  { key: 'types', name: 'The 3 types', title: 'The three body types', rows: {
+    Ectomorph: { tag: 'The hardgainer', lines: [['Frame', 'Narrow shoulders, long limbs, light joints'], ['Metabolism', 'Burns calories fast, even at rest'], ['Challenge', 'Building muscle and keeping weight on'], ['Advantage', 'Stays lean easily']] },
+    Mesomorph: { tag: 'The natural athlete', lines: [['Frame', 'Broad shoulders, narrow waist'], ['Metabolism', 'Gains muscle fast, loses fat easily'], ['Watch out', 'Extra calories still add body fat']] },
+    Endomorph: { tag: 'The powerhouse', lines: [['Frame', 'Wider hips, thicker joints, strong lower body'], ['Metabolism', 'Slower, and more sensitive to carbs'], ['Strength', 'Builds muscle and raw power quickly'], ['Goal', 'Steady calorie control and daily movement']] } } },
+  { key: 'build', name: 'Build muscle', title: 'How to build muscle, by body type', tip: 'Everyone: stop each set 1–3 reps before you can\u2019t do another, and add a little weight or a rep each week.', rows: {
+    Ectomorph: { tag: '6–8 reps', lines: [['Lifts', 'Heavy compound lifts: squat, bench, row, deadlift'], ['Reps', '6–8 a set'], ['Rest', 'Long: 2–3 min']] },
+    Mesomorph: { tag: '8–12 reps', lines: [['Lifts', 'Moderate to heavy weights'], ['Reps', '8–12 a set'], ['Tempo', 'Mix it up: slow lowers, pauses']] },
+    Endomorph: { tag: '10–15 reps', lines: [['Lifts', 'Full-body circuits'], ['Reps', '10–15 a set'], ['Rest', 'Short: 30–60 sec']] } } },
+  { key: 'lose', name: 'Lose fat', title: 'How to lose weight, by body type', tip: 'Eat a little less than you burn, keep lifting, and keep protein high so the weight you lose is fat, not muscle.', rows: {
+    Ectomorph: { tag: 'Small deficit', lines: [['Cardio', '1–2 short sessions a week'], ['Eat less by', 'About 250 calories a day'], ['Focus', 'Keep the muscle you worked for']] },
+    Mesomorph: { tag: 'Moderate deficit', lines: [['Cardio', '2–3 mixed sessions a week'], ['Eat less by', 'About 400 calories a day'], ['Focus', 'Steady conditioning plus lifting']] },
+    Endomorph: { tag: 'Structured deficit', lines: [['Cardio', '3–4 HIIT sessions plus walks'], ['Eat less by', 'About 500 calories a day'], ['Focus', 'A high daily step count']] } } },
+  { key: 'macros', name: 'Macros', title: 'Daily fuel: carbs, protein and fats', tip: 'These are starting splits of your daily calories, not rules. Hit your protein first; adjust carbs and fats to how you feel and train.', rows: {
+    Ectomorph: { tag: 'High-carb fuel', bar: [55, 25, 20] },
+    Mesomorph: { tag: 'Balanced split', bar: [40, 30, 30] },
+    Endomorph: { tag: 'More protein and fat', bar: [25, 35, 40] } } },
+  { key: 'eat', name: 'Eating habits', title: 'Smart eating habits for every goal', tip: 'Everyone: about 0.7–1 g of protein per lb of body weight a day (1.6–2.2 g per kg).', rows: {
+    Ectomorph: { tag: 'Eat more often', lines: [['Habit', '5–6 filling meals a day'], ['Carbs', 'Whole grains: oats, rice, whole-wheat bread']] },
+    Mesomorph: { tag: 'Build the plate', lines: [['Habit', 'Start every plate with lean protein'], ['Then', 'Fill the rest with vegetables and fruit']] },
+    Endomorph: { tag: 'Time your carbs', lines: [['Habit', 'Eat most carbs around your workouts'], ['Fibre', 'Vegetables, beans and whole grains keep you full']] } } },
+];
+const TYPES = ['Ectomorph', 'Mesomorph', 'Endomorph'];
+const SHORT = { Ectomorph: 'Ecto', Mesomorph: 'Meso', Endomorph: 'Endo' };
+const MACRO_COL = ['#FFD84D', '#FF8A5C', '#5BA8FF'];
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { gPart: 0, myType: 'unsure', bodyPart: 'Any', goal: 'Any', sort: 'start', checkAsked: false, topic: 'all', q: '', openId: null, read: ['sets', 'warm'], saved: ['protein'], ask: '', askLine: 'We’ll write it from free, trusted sources and add it here.' };
+  }
+  renderVals() {
+    const s = this.state;
+    const has = (arr, id) => arr.indexOf(id) >= 0;
+    const toggleIn = (arr, id) => has(arr, id) ? arr.filter((x) => x !== id) : arr.concat(id);
+    const q = s.q.trim().toLowerCase();
+    let list = LESSONS.filter((l) => s.topic === 'all' || (s.topic === 'saved' ? has(s.saved, l.id) : l.topic === s.topic));
+    const tg = (l) => TAGS[l.id] || [['Full body'], []];
+    if (s.bodyPart !== 'Any') list = list.filter((l) => tg(l)[0].includes(s.bodyPart) || (s.bodyPart !== 'Full body' && (l.muscles || []).some((m) => m === s.bodyPart)));
+    if (s.goal !== 'Any') list = list.filter((l) => tg(l)[1].includes(s.goal));
+    const order = LESSONS.map((l) => l.id);
+    if (s.sort === 'short') list = list.slice().sort((a, b) => a.mins - b.mins || order.indexOf(a.id) - order.indexOf(b.id));
+    if (s.sort === 'az') list = list.slice().sort((a, b) => a.title.localeCompare(b.title));
+    if (s.sort === 'unread') list = list.slice().sort((a, b) => (has(s.read, a.id) ? 1 : 0) - (has(s.read, b.id) ? 1 : 0));
+    if (q) list = list.filter((l) => (l.title + ' ' + l.short + ' ' + l.why + ' ' + (l.dos || []).join(' ') + ' ' + (l.muscles || []).join(' ') + ' ' + TOPICS[l.topic].name).toLowerCase().indexOf(q) >= 0);
+    const chipStyle = (on, c, bg) => 'height: 34px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (on ? c : '#2A312A') + '; background: ' + (on ? bg : '#0F120F') + '; color: ' + (on ? c : '#C9CDC6');
+    const chips = [{ k: 'all', name: 'All', color: '#F1F5EE', bg: '#212721' }]
+      .concat(Object.keys(TOPICS).map((k) => ({ k, name: TOPICS[k].name, color: TOPICS[k].color, bg: TOPICS[k].bg })))
+      .concat([{ k: 'saved', name: '★ Saved (' + s.saved.length + ')', color: '#FFD84D', bg: '#332A0C' }])
+      .map((c) => ({ name: c.name, style: chipStyle(s.topic === c.k, c.color, c.bg), pick: () => this.setState({ topic: c.k, openId: null }) }));
+    const done = PATH.filter((id) => has(s.read, id)).length;
+    const nextId = PATH.find((id) => !has(s.read, id));
+    const next = LESSONS.find((l) => l.id === nextId);
+    const G = GUIDE[s.gPart], last = s.gPart === GUIDE.length - 1;
+    const gChip = (on) => 'flex: none; height: 32px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (on ? '#F38BD4' : '#2A312A') + '; background: ' + (on ? '#F38BD4' : '#0F120F') + '; color: ' + (on ? '#2A0B24' : '#C9CDC6');
+    const guide = {
+      showGuide: !q && (s.topic === 'all' || s.topic === 'body'),
+      guidePartLine: 'Part ' + (s.gPart + 1) + ' of ' + GUIDE.length,
+      myTypes: TYPES.map((n) => ({ n, name: SHORT[n] })).concat([{ n: 'unsure', name: 'All' }]).map((m) => ({ name: m.name, style: gChip(s.myType === m.n) + '; width: 100%; padding: 0', pick: () => this.setState({ myType: m.n }) })),
+      guideTabs: GUIDE.map((g, i) => ({ name: g.name, style: gChip(s.gPart === i), pick: () => this.setState({ gPart: i }) })),
+      guideTitle: G.title, isMacros: G.key === 'macros',
+      guideRows: TYPES.map((n) => {
+        const r = G.rows[n], mine = s.myType === n, dim = s.myType !== 'unsure' && !mine;
+        return {
+          name: n, tag: r.tag,
+          tagStyle: 'font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: ' + (mine ? '#F38BD4' : '#9AA396'),
+          box: 'display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: ' + (mine ? '#2A1527' : '#0F120F') + '; border: 1px solid ' + (mine ? '#F38BD4' : '#2A312A') + '; opacity: ' + (dim ? '0.6' : '1'),
+          lines: (r.lines || []).map((l) => ({ k: l[0], v: l[1] })),
+          hasBar: !!r.bar,
+          bar: (r.bar || []).map((v, i) => ({ pct: v + '%', style: 'width: ' + v + '%; background: ' + MACRO_COL[i] + '; display: flex; align-items: center; justify-content: center' })),
+        };
+      }),
+      hasGuideTip: !!G.tip, guideTip: G.tip || '',
+      guidePrev: () => s.gPart > 0 && this.setState({ gPart: s.gPart - 1 }),
+      prevStyle: 'background: #212721; color: ' + (s.gPart > 0 ? '#F1F5EE' : '#5C645A'),
+      guideNext: () => this.setState({ gPart: last ? 0 : s.gPart + 1 }),
+      nextGuideLabel: last ? 'Start over' : 'Next: ' + GUIDE[s.gPart + 1].name + ' →',
+      isLastPart: last,
+      askCheck: () => this.setState({ checkAsked: true }),
+      checkLabel: s.checkAsked ? 'Asked ✓ Lamar will set up your plan' : 'Ask Lamar for a 1-on-1 goal check',
+      checkStyle: s.checkAsked ? 'background: #26330F; color: #C9FF66' : 'background: #B7F43C; color: #0C1400',
+    };
+    return {
+      ...guide,
+      q: s.q, ask: s.ask, askLine: s.askLine,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      clearQ: () => this.setState({ q: '', topic: 'all', bodyPart: 'Any', goal: 'Any' }),
+      setAsk: (e) => this.setState({ ask: e.target.value }),
+      sendAsk: () => s.ask.trim() && this.setState({ ask: '', askLine: 'Thanks! “' + s.ask.trim() + '” is on our list.' }),
+      chips,
+      pathTitle: done === PATH.length ? 'You finished the starter path 🎉' : 'Lesson ' + (done + 1) + ' of ' + PATH.length + ': ' + next.title,
+      pathLine: done + ' of ' + PATH.length + ' read · about 15 minutes in all',
+      pathDots: PATH.map((id) => 'flex: 1; height: 6px; border-radius: 3px; background: ' + (has(s.read, id) ? '#B7F43C' : '#2A312A')),
+      nextLabel: done === PATH.length ? 'Browse all lessons' : (done ? 'Keep going' : 'Start'),
+      openNext: () => this.setState(next ? { topic: 'all', q: '', openId: next.id } : { topic: 'all', openId: null }),
+      countLine: list.length + (list.length === 1 ? ' lesson' : ' lessons') + (s.topic === 'all' ? '' : ' in ' + (s.topic === 'saved' ? 'Saved' : TOPICS[s.topic].name)) + ' · ' + s.read.length + ' read',
+      none: list.length === 0,
+      bodyPart: s.bodyPart, goal: s.goal, sort: s.sort,
+      bodyParts: ['Any', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Glutes', 'Core', 'Full body'],
+      goalOpts: ['Any', 'Build muscle', 'Lose fat', 'Get stronger', 'Tone up', 'Fitness', 'Recovery'],
+      setBodyPart: (e) => this.setState({ bodyPart: e.target.value, openId: null }),
+      setGoal: (e) => this.setState({ goal: e.target.value, openId: null }),
+      setSort: (e) => this.setState({ sort: e.target.value }),
+      plans: PLANS,
+      cards: list.map((l) => {
+        const T = TOPICS[l.topic], open = s.openId === l.id, isRead = has(s.read, l.id), isSaved = has(s.saved, l.id);
+        return {
+          ...l, open, topicName: T.name,
+          readMark: isRead ? ' · ✓ read' : '',
+          arrow: open ? 'Close' : 'Explore ›',
+          moreStyle: 'flex: none; align-self: center; font-size: 12px; font-weight: 800; white-space: nowrap; color: ' + (open ? '#9AA396' : T.color),
+          box: 'background: #151915; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border: 1px solid ' + (open ? T.color : '#1F251F') + '; border-left: 4px solid ' + T.color,
+          icon: 'flex: none; width: 44px; height: 44px; border-radius: 12px; background: ' + T.bg + '; display: flex; align-items: center; justify-content: center; font-size: 22px',
+          tag: 'font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: ' + T.color,
+          subColor: 'color: ' + T.color,
+          dos: l.dos || [], muscles: l.muscles || [], hasMuscles: !!(l.muscles && l.muscles.length),
+          tryList: l.tryList || [], hasTry: !!(l.tryList && l.tryList.length),
+          hasNote: !!l.note, note: l.note || '',
+          toggle: () => this.setState({ openId: open ? null : l.id }),
+          markRead: () => this.setState({ read: toggleIn(s.read, l.id) }),
+          readLabel: isRead ? '✓ Read' : 'Mark as read',
+          readBtn: isRead ? 'background: #26330F; color: #C9FF66' : 'background: #B7F43C; color: #0C1400',
+          save: () => this.setState({ saved: toggleIn(s.saved, l.id) }),
+          saveLabel: isSaved ? '★ Saved' : '☆ Save',
+          saveBtn: isSaved ? 'background: #332A0C; color: #FFD84D' : 'background: #212721; color: #F1F5EE',
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

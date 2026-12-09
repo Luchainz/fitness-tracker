@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+button{cursor:pointer}
+.c{background:#151915;border-radius:18px;box-sizing:border-box;overflow:hidden}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.sec{font-size:11px;font-weight:700;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase;margin:6px 4px -4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 16px;border-bottom:1px solid #1F251F;font-size:14px;color:#F2F3F5;text-decoration:none;box-sizing:border-box}
+.row:last-child{border-bottom:0}
+.v{font-size:13px;color:#9BA1AB;display:flex;align-items:center;gap:6px;text-align:right}
+.sel{height:34px;border-radius:10px;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;padding:0 8px;font:600 13px Inter,sans-serif}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1900px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+  <a href="Main.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">‹ Home</a>
+
+  <div style="display: flex; align-items: center; gap: 14px">
+    <span style="width: 64px; height: 64px; border-radius: 50%; background: #B7F43C; color: #0C1400; display: flex; align-items: center; justify-content: center; font: 800 26px 'Space Grotesk', sans-serif">L</span>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="h" style="font-size: 22px">Lamar</span>
+      <span style="font-size: 13px; color: #9BA1AB">you@example.com · Admin</span>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <a href="Calendar.dc.html" class="c" style="padding: 12px; text-decoration: none; color: #F2F3F5; display: flex; flex-direction: column; gap: 2px"><span style="font: 700 22px 'Space Grotesk', sans-serif">27</span><span style="font-size: 11px; color: #9BA1AB">workouts</span></a>
+    <a href="Awards.dc.html" class="c" style="padding: 12px; text-decoration: none; color: #F2F3F5; display: flex; flex-direction: column; gap: 2px"><span style="font: 700 22px 'Space Grotesk', sans-serif; color: #FF9F43">5</span><span style="font-size: 11px; color: #9BA1AB">day streak</span></a>
+    <a href="Awards.dc.html" class="c" style="padding: 12px; text-decoration: none; color: #F2F3F5; display: flex; flex-direction: column; gap: 2px"><span style="font: 700 22px 'Space Grotesk', sans-serif">6</span><span style="font-size: 11px; color: #9BA1AB">badges</span></a>
+  </div>
+
+  <span class="sec">People</span>
+  <div class="c">
+    <a href="Friends.dc.html" class="row"><span>Friends</span><span class="v">4 · 2 requests ›</span></a>
+    <a href="Trainer.dc.html" class="row"><span>Send a workout</span><span class="v">From “{{ sendAs }}” ›</span></a>
+    <a href="Report.dc.html" class="row"><span>Monthly report</span><span class="v">November ›</span></a>
+  </div>
+
+  <span class="sec">Account</span>
+  <div class="c">
+    <div class="row"><span>Name</span><span class="v">Lamar ›</span></div>
+    <div class="row"><span>Email</span><span class="v">you@example.com</span></div>
+    <div class="row"><span>Signed in with</span><span class="v">Google</span></div>
+    <div class="row"><span>Birthday</span><span class="v">Not set (optional) ›</span></div>
+    <div class="row"><span>“From” name when I send</span>
+      <select class="sel" onChange="{{ setSendAs }}" aria-label="From name"><sc-for list="{{ sendOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.v }}</option></sc-for></select>
+    </div>
+  </div>
+
+  <span class="sec">Training</span>
+  <div class="c">
+    <div class="row" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 16px">
+      <span>My level</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #0F120F; border-radius: 12px; padding: 3px">
+        <sc-for list="{{ levels }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+      </div>
+      <span style="font-size: 11px; color: #9BA1AB">Used for suggested programs and starting weights. Programs move you up on their own.</span>
+    </div>
+    <div class="row"><span>Units</span>
+      <div style="display: flex; gap: 4px; background: #0F120F; border-radius: 10px; padding: 3px"><sc-for list="{{ units }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    </div>
+    <div class="row"><span>Week starts on</span>
+      <div style="display: flex; gap: 4px; background: #0F120F; border-radius: 10px; padding: 3px"><sc-for list="{{ weekStart }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    </div>
+    <div class="row"><span>Rest timer to start</span>
+      <select class="sel" onChange="{{ setRest }}" aria-label="Rest timer"><sc-for list="{{ rests }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.v }}</option></sc-for></select>
+    </div>
+    <div class="row"><span>Muscle map body</span>
+      <div style="display: flex; gap: 4px; background: #0F120F; border-radius: 10px; padding: 3px"><sc-for list="{{ bodies }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    </div>
+  </div>
+
+  <span class="sec">Look</span>
+  <div class="c">
+    <a href="Theme.dc.html" class="row"><span>Theme colour</span><span class="v"><span style="width: 16px; height: 16px; border-radius: 50%; background: #B7F43C"></span>GIDDIT green ›</span></a>
+  </div>
+
+  <span class="sec">Notifications</span>
+  <div class="c">
+    <sc-for list="{{ notes }}" as="n" hint-placeholder-count="5">
+      <div class="row"><span style="display: flex; flex-direction: column; gap: 2px"><span>{{ n.name }}</span><span style="font-size: 11px; color: #9BA1AB">{{ n.sub }}</span></span>
+        <button role="switch" aria-checked="{{ n.on }}" aria-label="{{ n.name }}" onClick="{{ n.toggle }}" style="{{ n.track }}"><span style="{{ n.knob }}"></span></button>
+      </div>
+    </sc-for>
+  </div>
+
+  <span class="sec">Privacy</span>
+  <div class="c">
+    <div class="row" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 16px">
+      <span>Who can see my workouts</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #0F120F; border-radius: 12px; padding: 3px">
+        <sc-for list="{{ who }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+      </div>
+      <span style="font-size: 11px; color: #9BA1AB">{{ whoTip }}</span>
+    </div>
+    <div class="row"><span>Journal and body weight</span><span class="v">Only me, always</span></div>
+    <button onClick="{{ download }}" class="row" style="width: 100%; border: 0; background: transparent; font-family: Inter, sans-serif; text-align: left"><span>Download my data</span><span class="v">{{ downloadText }}</span></button>
+  </div>
+
+  <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
+    <span class="sec">Admin</span>
+    <div class="c"><a href="Admin.dc.html" class="row"><span>Manage users</span><span class="v" style="color: #5BA8FF">Admins only ›</span></a></div>
+  </sc-if>
+
+  <div class="c">
+    <a href="Auth.dc.html" class="row"><span>Sign out</span><span class="v">›</span></a>
+    <sc-if value="{{ notConfirm }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ askDelete }}" class="row" style="width: 100%; border: 0; background: transparent; font-family: Inter, sans-serif; color: #FF8A80">Delete my account…</button>
+    </sc-if>
+    <sc-if value="{{ confirm }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: #2A1414">
+        <span style="font-size: 13px; color: #FFB4AD; line-height: 1.45">This deletes your workouts, journal, plans and badges for good. Workouts you sent stay with the people you sent them to. Type DELETE to confirm.</span>
+        <input value="{{ typed }}" onInput="{{ setTyped }}" aria-label="Type DELETE to confirm" placeholder="DELETE" style="height: 42px; border-radius: 10px; border: 1px solid #5A2A2A; background: #1A0D0D; color: #F2F3F5; padding: 0 12px; font: 700 14px Inter, sans-serif">
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{ keep }}" style="flex: 1; height: 40px; border-radius: 10px; border: 0; background: #212721; color: #F2F3F5; font: 700 13px Inter, sans-serif">Keep my account</button>
+          <button onClick="{{ doDelete }}" style="{{ delStyle }}">Delete for good</button>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+  <span style="font-size: 11px; color: #6F786E; text-align: center">GIDDIT 1.0 · Terms · Privacy · Help</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sendAs: 'Coach Lamar', level: 1, unit: 'lb', week: 'Mon', rest: '90 s', body: 'Male', who: 'Friends', on: { remind: true, sent: true, friends: true, cheers: true, tips: false }, dl: false, confirm: false, typed: '' }; }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const seg = (on) => 'height: 32px; padding: 0 10px; border-radius: 9px; border: 0; font: 700 12px Inter, sans-serif; background: ' + (on ? '#2A312A' : 'transparent') + '; color: ' + (on ? '#F2F3F5' : '#9BA1AB');
+    const opts = (list, key) => list.map((name) => ({ name, on: s[key] === name ? 'true' : 'false', style: seg(s[key] === name), pick: () => set({ [key]: name }) }));
+    const NOTES = [['remind', 'Workout reminders', '30 min before a planned workout'], ['sent', 'Someone sent you a workout', 'Accept, pick or mix'], ['friends', 'Friend requests', ''], ['cheers', 'Cheers on my workouts', 'When a friend taps 👏'], ['tips', 'Tips and new programs by email', 'Off unless you turn it on']];
+    return {
+      sendAs: s.sendAs, sendOpts: ['Lamar', 'Coach Lamar', 'Lamar G.'].map((v) => ({ v, on: v === s.sendAs })), setSendAs: (e) => set({ sendAs: e.target.value }),
+      levels: ['Beginner', 'Intermediate', 'Advanced'].map((name, i) => ({ name, on: s.level === i ? 'true' : 'false', style: seg(s.level === i), pick: () => set({ level: i }) })),
+      units: opts(['lb', 'kg'], 'unit'), weekStart: opts(['Mon', 'Sun'], 'week'), bodies: opts(['Male', 'Female'], 'body'),
+      rests: ['45 s', '60 s', '90 s', '2 min', '3 min'].map((v) => ({ v, on: v === s.rest })), setRest: (e) => set({ rest: e.target.value }),
+      notes: NOTES.map(([k, name, sub]) => {
+        const on = s.on[k];
+        return { name, sub, on: on ? 'true' : 'false', toggle: () => set({ on: { ...s.on, [k]: !on } }),
+          track: 'width: 46px; height: 28px; flex: none; border-radius: 999px; border: 0; padding: 3px; display: flex; justify-content: ' + (on ? 'flex-end' : 'flex-start') + '; background: ' + (on ? '#B7F43C' : '#2A312A'),
+          knob: 'width: 22px; height: 22px; border-radius: 50%; background: ' + (on ? '#0C1400' : '#9BA1AB') };
+      }),
+      who: opts(['Only me', 'Friends', 'Friends + coach'], 'who'),
+      whoTip: { 'Only me': 'Nobody sees your workouts. Friends still see your name.', Friends: 'Friends see workouts you finish (not your journal or weight).', 'Friends + coach': 'Friends, plus anyone who sends you workouts, see how they went.' }[s.who],
+      download: () => set({ dl: true }), downloadText: s.dl ? 'Emailed to you ✓' : 'Spreadsheet (CSV) ›',
+      isAdmin: true,
+      notConfirm: !s.confirm, confirm: s.confirm, askDelete: () => set({ confirm: true, typed: '' }), keep: () => set({ confirm: false }),
+      typed: s.typed, setTyped: (e) => set({ typed: e.target.value }),
+      doDelete: () => { if (s.typed.trim() === 'DELETE') set({ confirm: false, typed: '' }); },
+      delStyle: 'flex: 1; height: 40px; border-radius: 10px; border: 0; font: 700 13px Inter, sans-serif; ' + (s.typed.trim() === 'DELETE' ? 'background: #FF5A4E; color: #1A0503' : 'background: #3A2020; color: #8A6A6A'),
+    };
+  }
+}
+</script>
+</body>
+</html>

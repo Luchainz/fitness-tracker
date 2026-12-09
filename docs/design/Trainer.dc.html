@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Send a workout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.in{height:40px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:12px;padding:0 10px;font:600 13px Inter,sans-serif}
+.num{width:22px;height:22px;border-radius:50%;background:#B7F43C;color:#0C1400;font:800 12px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 2150px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Back to home" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F1F5EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <span class="lbl" style="color: #5BA8FF">Anyone can send one</span>
+      <h1 class="h" style="font-size: 22px">Send a workout</h1>
+    </div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-weight: 700">Send it as</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{ fromOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.t }}</button></sc-for>
+    </div>
+    <sc-if value="{{ fromCustom }}" hint-placeholder-val="{{ false }}">
+      <input class="in" aria-label="Name they will see" value="{{ fromText }}" onChange="{{ setFromText }}" placeholder="e.g. Trainer Lamar, Lamar G., Team GIDDIT" style="font-weight: 500">
+    </sc-if>
+    <span style="font-size: 12px; color: #9AA396">They'll see <b style="color: #8FC3FF">From {{ fromName }}</b> on the workout. Saved for next time.</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span class="num">1</span>Who is it for?</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{ members }}" as="m" hint-placeholder-count="4"><button onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="{{ m.style }}">{{ m.label }}</button></sc-for>
+    </div>
+    <div style="display: flex; gap: 6px">
+      <input class="in" type="email" aria-label="Invite someone by email" value="{{ invite }}" onChange="{{ setInvite }}" placeholder="Not on GIDDIT yet? Their email" style="flex: 1; min-width: 0; font-weight: 500">
+      <button onClick="{{ addInvite }}" style="flex: none; height: 40px; padding: 0 12px; border: none; border-radius: 12px; background: #212721; color: #F1F5EE; font: 700 13px Inter, sans-serif; cursor: pointer">Invite</button>
+    </div>
+    <span style="font-size: 11px; color: #9AA396">{{ inviteNote }}</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span class="num">2</span>Which day?</span>
+    <input class="in" type="date" aria-label="Workout day" value="{{ day }}" onChange="{{ setDay }}" style="color-scheme: dark">
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span class="num">3</span>The workouts</span>
+    <span style="font-size: 12px; color: #9AA396">Pick one, or several to let them choose. They can do one, two or three, on one day or spread out.</span>
+    <sc-for list="{{ wkList }}" as="w" hint-placeholder-count="4">
+      <div style="{{ w.box }}">
+        <button onClick="{{ w.toggle }}" role="checkbox" aria-checked="{{ w.on }}" style="display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: transparent; color: #F1F5EE; padding: 0; cursor: pointer; text-align: left">
+          <span style="{{ w.check }}">{{ w.mark }}</span>
+          <span style="display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0"><span style="font: 700 14px Inter, sans-serif">{{ w.name }}</span><span style="font: 500 12px Inter, sans-serif; color: #9AA396">{{ w.sub }}</span></span>
+        </button>
+        <sc-if value="{{ w.isOn }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; padding: 4px 0 0 34px">
+            <sc-for list="{{ w.exs }}" as="x" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 5px 0; border-top: 1px solid #1B201B"><span>{{ x.n }}</span><span style="color: #9AA396; white-space: nowrap">{{ x.d }}</span></div></sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #0F120F; border-radius: 12px; padding: 10px 12px">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700">Let them mix pieces</span><span style="font-size: 11px; color: #9AA396">{{ mixHint }}</span></span>
+      <button onClick="{{ toggleMix }}" role="switch" aria-checked="{{ mixOn }}" aria-label="Let them mix pieces" style="{{ mixSwitch }}"><span style="{{ mixKnob }}"></span></button>
+    </div>
+    <a href="Scratch.dc.html" style="font-size: 13px; font-weight: 700; text-decoration: none">+ Build a new one from scratch</a>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span class="num">4</span>Meals for the day</span>
+      <button onClick="{{ toggleMeals }}" role="switch" aria-checked="{{ mealsOn }}" aria-label="Include meals" style="{{ switchStyle }}"><span style="{{ knobStyle }}"></span></button>
+    </div>
+    <span style="font-size: 12px; color: #9AA396">{{ mealsHint }}</span>
+    <sc-if value="{{ mealsOn }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ meals }}" as="m" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 6px; background: #0F120F; border: 1px solid #222822; border-radius: 12px; padding: 8px">
+            <div style="display: flex; gap: 6px">
+              <input class="in" aria-label="Meal name" value="{{ m.name }}" onChange="{{ m.setName }}" placeholder="Meal name" style="flex: 1; min-width: 0; background: #151915">
+              <input class="in" type="time" aria-label="{{ m.timeAria }}" value="{{ m.time }}" onChange="{{ m.setTime }}" style="width: 108px; flex: none; background: #151915; color-scheme: dark">
+              <button onClick="{{ m.remove }}" aria-label="{{ m.removeAria }}" style="flex: none; width: 32px; height: 40px; border: none; border-radius: 10px; background: #212721; color: #9AA396; font: 700 16px Inter, sans-serif; cursor: pointer">×</button>
+            </div>
+            <input class="in" aria-label="{{ m.textAria }}" value="{{ m.text }}" onChange="{{ m.setText }}" placeholder="What to eat or drink" style="font-weight: 500">
+          </div>
+        </sc-for>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{ quick }}" as="q" hint-placeholder-count="4"><button onClick="{{ q.add }}" style="height: 30px; padding: 0 10px; border-radius: 999px; border: 1px dashed #3A4A1C; background: transparent; color: #C9FF66; font: 600 12px Inter, sans-serif; cursor: pointer">+ {{ q.t }}</button></sc-for>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span class="num">5</span>A note (optional)</span>
+    <input class="in" aria-label="Note to members" value="{{ note }}" onChange="{{ setNote }}" placeholder="e.g. Go light on the first set" style="font-weight: 500">
+  </div>
+
+  <button onClick="{{ send }}" disabled="{{ cantSend }}" style="{{ sendStyle }}">{{ sendLabel }}</button>
+  <sc-if value="{{ hasFlash }}" hint-placeholder-val="{{ false }}"><span role="status" style="text-align: center; font-size: 13px; font-weight: 700; color: #C9FF66">{{ flash }}</span></sc-if>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 6px">
+    <h2 class="h" style="font-size: 18px">Sent workouts</h2>
+    <span style="font-size: 11px; color: #9AA396">Tap a status to preview the next</span>
+  </div>
+  <sc-for list="{{ sent }}" as="s" hint-placeholder-count="2">
+    <div class="c" style="display: flex; flex-direction: column; gap: 8px; border-left: 4px solid #5BA8FF">
+      <span style="font-size: 11px; font-weight: 700; color: #8FC3FF">From {{ s.from }}</span>
+      <div style="display: flex; justify-content: space-between; gap: 8px">
+        <span style="font-weight: 700; font-size: 15px">{{ s.wk }}</span>
+        <span style="font-size: 12px; color: #9AA396; white-space: nowrap">{{ s.when }}</span>
+      </div>
+      <span style="font-size: 12px; color: #9AA396">{{ s.optLine }}</span>
+      <sc-if value="{{ s.hasMeals }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #C9CDC6">🍽 {{ s.mealLine }}</span></sc-if>
+      <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="2">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid #212721">
+          <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px">{{ r.who }}</span><span style="font-size: 11px; color: #C9FF66">{{ r.pick }}</span></span>
+          <button onClick="{{ r.next }}" aria-label="{{ r.aria }}" style="{{ r.style }}">{{ r.status }}</button>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2150}}'>
+let uid = 20;
+let MEMBERS = ['Jordan', 'Marcus', 'Tasha', 'Kev'];
+const ME = 'Lamar';
+const WORKOUTS = {
+  'Upper body: push': [['Dumbbell bench press', '3 × 10 · 40 lb'], ['Dumbbell shoulder press', '3 × 10 · 30 lb'], ['Push-ups', '3 × 15'], ['Band triceps pushdown', '3 × 15']],
+  'Legs + Core': [['Barbell back squat', '3 × 5 · 185 lb'], ['Romanian deadlift', '3 × 8 · 135 lb'], ['Walking lunge', '3 × 12 · 25 lb'], ['Plank', '3 × 45 s']],
+  'Back + Shoulders': [['Dumbbell row', '3 × 10 · 50 lb'], ['Lat pulldown (cable)', '3 × 12 · 110 lb'], ['Lateral raise', '3 × 15 · 15 lb'], ['Band face pull', '3 × 15']],
+  'Full body, 30 min': [['Goblet squat', '3 × 12 · 35 lb'], ['Push-ups', '3 × 12'], ['Kettlebell swing', '3 × 15 · 35 lb'], ['Jumping jacks', '3 × 45 s']],
+};
+const STATUS = ['Pending', 'Accepted', 'In progress', 'Completed'];
+const COLORS = { Pending: ['#3A2A12', '#FF9F43'], Accepted: ['#16243A', '#8FC3FF'], 'In progress': ['#26330F', '#C9FF66'], Completed: ['#13281C', '#4ADE80'] };
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const nice = (iso) => { const d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? iso : DOW[d.getUTCDay()] + ', ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+const t12 = (hm) => { if (!hm) return ''; const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      from: 'Coach Lamar', fromCustom: false, fromText: '', invite: '', invited: [], who: ['Jordan'], day: '2026-12-11', wks: ['Upper body: push', 'Legs + Core', 'Full body, 30 min'], mix: true, mealsOn: true, note: '', flash: '',
+      meals: [
+        { id: 1, name: 'Breakfast', time: '07:30', text: 'Oats + 3 eggs' },
+        { id: 2, name: 'Lunch', time: '12:30', text: 'Chicken, rice + greens' },
+        { id: 3, name: 'After the workout', time: '18:30', text: 'Protein shake' },
+      ],
+      sent: [
+        { id: 10, from: 'Coach Lamar', wks: ['Upper body: push', 'Legs + Core', 'Full body, 30 min'], mix: true, day: '2026-12-11', meals: [], rows: [['Jordan', 1, 'Picked: Legs + Core (Sat) · own mix of A + C (Fri)'], ['Tasha', 0, '']] },
+        { id: 9, from: 'Lamar', wks: ['Legs + Core'], day: '2026-12-08', meals: [], rows: [['Jordan', 2], ['Marcus', 3]] },
+        { id: 8, from: 'Coach Lamar', wks: ['Full body, 30 min'], day: '2026-12-07', meals: [{ name: 'Breakfast', time: '08:00', text: 'Tea only' }], rows: [['Tasha', 3], ['Kev', 0]] },
+      ],
+    };
+  }
+  upd(id, patch) { this.setState({ meals: this.state.meals.map((m) => (m.id === id ? { ...m, ...patch } : m)) }); }
+  renderVals() {
+    const s = this.state;
+    const chip = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: 700 13px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#C9CDC6');
+    const all = s.who.length === MEMBERS.length;
+    const members = [{ label: 'Everyone', on: all, pick: () => this.setState({ who: all ? [] : MEMBERS.slice() }) }].concat(MEMBERS.map((n) => {
+      const on = s.who.includes(n);
+      return { label: (on ? '✓ ' : '') + n, on, pick: () => this.setState({ who: on ? s.who.filter((x) => x !== n) : s.who.concat(n) }) };
+    })).map((m) => ({ ...m, on: String(m.on), style: chip(m.on === true || m.on === 'true') }));
+    const have = s.meals.map((m) => m.name.toLowerCase());
+    const add = (name) => () => this.setState({ meals: s.meals.concat({ id: uid++, name, time: '', text: '' }) });
+    const quick = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Beverage'].map((t) => ({ t, add: add(t) }));
+    const mealLine = (list) => list.filter((m) => m.name || m.text).map((m) => (m.name || 'Meal') + (m.time ? ' ' + t12(m.time) : '') + (m.text ? ': ' + m.text : '')).join(' · ');
+    const n = s.who.length;
+    const fromName = s.fromCustom ? (s.fromText.trim() || ME) : s.from;
+    const fromOpts = [ME, 'Coach ' + ME, '+ Custom'].map((o) => {
+      const on = o === '+ Custom' ? s.fromCustom : !s.fromCustom && s.from === o;
+      return { t: o === '+ Custom' && s.fromCustom && s.fromText.trim() ? s.fromText.trim() : o, on: String(on), style: chip(on),
+        pick: () => this.setState(o === '+ Custom' ? { fromCustom: true } : { fromCustom: false, from: o }) };
+    });
+    const okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.invite.trim());
+    return {
+      fromOpts, fromCustom: s.fromCustom, fromText: s.fromText, fromName, setFromText: (e) => this.setState({ fromText: e.target.value }),
+      invite: s.invite, setInvite: (e) => this.setState({ invite: e.target.value }),
+      addInvite: () => { if (!okEmail) return; const em = s.invite.trim(); if (!MEMBERS.includes(em)) MEMBERS = MEMBERS.concat(em); this.setState({ invite: '', invited: s.invited.concat(em), who: s.who.concat(em) }); },
+      inviteNote: s.invited.length ? s.invited[s.invited.length - 1] + ' gets an email to join GIDDIT; the workout waits for them.' : 'Friends on GIDDIT are listed above. Anyone else gets an email invite.',
+      members, day: s.day, setDay: (e) => this.setState({ day: e.target.value }),
+      wkList: Object.keys(WORKOUTS).map((name) => {
+        const i = s.wks.indexOf(name), on = i >= 0;
+        return { name, on: String(on), isOn: on, mark: on ? 'ABCD'[i] : '',
+          sub: WORKOUTS[name].length + ' exercises' + (on && s.wks.length > 1 ? ' · option ' + 'ABCD'[i] : ''),
+          exs: WORKOUTS[name].map(([a, b]) => ({ n: a, d: b })),
+          box: 'display: flex; flex-direction: column; gap: 4px; border-radius: 12px; padding: 10px 12px; background: #0F120F; border: 1px solid ' + (on ? '#3A4A1C' : '#222822'),
+          check: 'flex: none; width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font: 800 12px Inter, sans-serif; ' + (on ? 'background: #B7F43C; color: #0C1400' : 'border: 1.5px solid #363E36'),
+          toggle: () => this.setState({ wks: on ? s.wks.filter((x) => x !== name) : s.wks.concat(name) }) };
+      }),
+      mixOn: String(s.mix), toggleMix: () => this.setState({ mix: !s.mix }),
+      mixHint: s.mix ? 'They can take blocks from any option and build their own' : 'They do the workouts as you built them',
+      mixSwitch: 'flex: none; width: 48px; height: 28px; border-radius: 14px; border: none; cursor: pointer; padding: 3px; display: flex; background: ' + (s.mix ? '#B7F43C' : '#2A312A') + '; justify-content: ' + (s.mix ? 'flex-end' : 'flex-start'),
+      mixKnob: 'width: 22px; height: 22px; border-radius: 50%; background: ' + (s.mix ? '#0C1400' : '#9AA396'),
+      mealsOn: s.mealsOn, toggleMeals: () => this.setState({ mealsOn: !s.mealsOn }),
+      mealsHint: s.mealsOn ? 'Optional. Rename, retime, add or remove any of them.' : 'Off: the member only gets the workout.',
+      switchStyle: 'width: 48px; height: 28px; border-radius: 14px; border: none; cursor: pointer; padding: 3px; display: flex; background: ' + (s.mealsOn ? '#B7F43C' : '#2A312A') + '; justify-content: ' + (s.mealsOn ? 'flex-end' : 'flex-start'),
+      knobStyle: 'width: 22px; height: 22px; border-radius: 50%; background: ' + (s.mealsOn ? '#0C1400' : '#9AA396'),
+      meals: s.meals.map((m) => ({ name: m.name, time: m.time, text: m.text,
+        timeAria: (m.name || 'Meal') + ' time', textAria: 'What to have for ' + (m.name || 'this meal'), removeAria: 'Remove ' + (m.name || 'meal'),
+        setName: (e) => this.upd(m.id, { name: e.target.value }), setTime: (e) => this.upd(m.id, { time: e.target.value }),
+        setText: (e) => this.upd(m.id, { text: e.target.value }), remove: () => this.setState({ meals: s.meals.filter((x) => x.id !== m.id) }) })),
+      quick, note: s.note, setNote: (e) => this.setState({ note: e.target.value }),
+      cantSend: n === 0 || s.wks.length === 0,
+      sendLabel: n === 0 ? 'Pick who it\'s for' : !s.wks.length ? 'Pick at least one workout' : 'Send ' + (s.wks.length > 1 ? s.wks.length + ' options' : 'it') + ' to ' + (n === MEMBERS.length ? 'everyone' : s.who.join(', ')),
+      sendStyle: 'height: 52px; border: none; border-radius: 14px; font: 800 15px Inter, sans-serif; cursor: ' + (n && s.wks.length ? 'pointer' : 'default') + '; background: ' + (n && s.wks.length ? '#B7F43C' : '#212721') + '; color: ' + (n && s.wks.length ? '#0C1400' : '#6F786E'),
+      send: () => {
+        if (!n || !s.wks.length) return;
+        const item = { id: uid++, from: fromName, wks: s.wks.slice(), mix: s.mix && s.wks.length > 1, day: s.day, meals: s.mealsOn ? s.meals.map((m) => ({ ...m })) : [], rows: s.who.map((w) => [w, 0, '']) };
+        this.setState({ sent: [item].concat(s.sent), flash: 'Sent from ' + fromName + ' ✓ It shows as Pending on ' + (n === 1 ? s.who[0] + '\'s' : 'their') + ' home screen.' });
+      },
+      hasFlash: !!s.flash, flash: s.flash,
+      sent: s.sent.map((x) => ({ from: x.from || ME, wk: x.wks.length > 1 ? x.wks.length + ' workouts to choose from' : x.wks[0], when: nice(x.day),
+        optLine: x.wks.length > 1 ? x.wks.map((w, i) => 'ABCD'[i] + ' ' + w).join(' · ') + (x.mix ? ' · mixing on' : '') : '', hasMeals: x.meals.length > 0, mealLine: mealLine(x.meals),
+        rows: x.rows.map(([who, st], i) => {
+          const name = STATUS[st], c = COLORS[name];
+          return { who, status: name, pick: (x.rows[i][2] || ''), aria: who + ': ' + name + '. Preview next status',
+            style: 'height: 28px; padding: 0 10px; border-radius: 999px; border: none; cursor: pointer; font: 700 12px Inter, sans-serif; background: ' + c[0] + '; color: ' + c[1],
+            next: () => this.setState({ sent: s.sent.map((y) => (y.id === x.id ? { ...y, rows: y.rows.map((r, j) => (j === i ? [r[0], (r[1] + 1) % 4, r[2]] : r)) } : y)) }) };
+        }) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

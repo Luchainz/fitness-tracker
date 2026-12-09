@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}a:hover{color:#C9FF66}
+button{cursor:pointer}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8A9099;text-decoration:none;min-width:56px}
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:#212721;color:#C9CDD3}
+.btn{height:34px;padding:0 12px;border-radius:10px;font:600 13px Inter,sans-serif;display:flex;align-items:center;text-decoration:none;border:0}
+.kc{position:relative;height:84px;border-radius:16px;overflow:hidden;border:1px solid #2A312A;text-align:left;padding:12px;display:flex;align-items:flex-end;font:700 15px 'Space Grotesk',sans-serif;color:#F2F3F5}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1740px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <h1 class="h" style="font-size: 26px">Workout</h1>
+    <div style="display: flex; gap: 8px">
+      <a href="Library.dc.html" aria-label="Search exercises" style="width: 40px; height: 40px; border-radius: 12px; background: #151915; border: 1px solid #2A312A; display: flex; align-items: center; justify-content: center; box-sizing: border-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+      <a href="Builder.dc.html" style="height: 40px; padding: 0 14px; border-radius: 12px; background: #B7F43C; color: #0C1400; font-weight: 700; font-size: 14px; display: flex; align-items: center; text-decoration: none">+ New</a>
+    </div>
+  </div>
+
+  <a href="Programs.dc.html" class="c" style="display: flex; gap: 12px; align-items: center; text-decoration: none; color: #F2F3F5; padding: 14px; background: linear-gradient(120deg, #26330F, #151915 70%)">
+    <span style="width: 44px; height: 44px; border-radius: 12px; background: #B7F43C; display: flex; align-items: center; justify-content: center; flex: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0C1400" stroke-width="2.4" aria-hidden="true"><path d="M4 20V14M10 20V9M16 20V4M2 20h20"/></svg></span>
+    <span style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <span style="font-weight: 700; font-size: 15px">Programs</span>
+      <span style="font-size: 12px; color: #B9C2B2">2–4 week plans that level up: beginner → advanced</span>
+    </span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <span style="font-weight: 700; font-size: 16px; margin-top: 4px">Your workouts</span>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ shelves }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ t.pick }}" style="{{ t.style }}" aria-pressed="{{ t.on }}">
+        <span style="{{ t.iconBox }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="{{ t.icon }}"/></svg></span>
+        <span style="font-size: 12px; font-weight: 700">{{ t.name }}</span>
+        <span style="font-size: 11px; color: #9BA1AB">{{ t.count }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline">
+    <span style="font-weight: 700; font-size: 15px">{{ listTitle }}</span>
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}"><a href="Awards.dc.html" style="font-size: 12px; font-weight: 700; text-decoration: none">Achievements ›</a></sc-if>
+  </div>
+  <sc-if value="{{ isMine }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{ sorts }}" as="s" hint-placeholder-count="4">
+        <button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.name }}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="font-size: 13px; color: #9BA1AB; text-align: center">Nothing saved yet. Tap the bookmark on any workout to keep it for later.</div>
+  </sc-if>
+  <sc-for list="{{ items }}" as="r" hint-placeholder-count="3">
+    <div class="c" style="display: flex; flex-direction: column; gap: 8px; padding: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-weight: 700; font-size: 15px">{{ r.name }}</span>
+        <button onClick="{{ r.toggleSave }}" aria-label="{{ r.saveLabel }}" aria-pressed="{{ r.saved }}" style="width: 32px; height: 32px; border-radius: 10px; border: 0; background: #212721; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" stroke="#B7F43C" stroke-width="2.2" fill="{{ r.fill }}" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+      </div>
+      <span style="font-size: 13px; color: #9BA1AB; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.meta }}</span>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span class="tag">{{ r.tag }}</span>
+        <div style="display: flex; gap: 8px">
+          <sc-if value="{{ r.base }}" hint-placeholder-val="{{ true }}"><a href="Builder.dc.html" class="btn" style="background: #212721; color: #F2F3F5">Use as base</a></sc-if>
+          <a href="Live.dc.html" class="btn" style="background: #B7F43C; color: #0C1400; font-weight: 700">{{ r.go }}</a>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+  <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ toggleAll }}" style="height: 38px; border-radius: 12px; border: 1px solid #2A312A; background: transparent; color: #D6D9DE; font: 700 13px Inter, sans-serif">{{ moreText }}</button>
+  </sc-if>
+
+  <span style="font-weight: 700; font-size: 16px; margin-top: 6px">Browse by kind</span>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="8">
+      <button class="kc" onClick="{{ k.pick }}" style="{{ k.style }}" aria-pressed="{{ k.on }}">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="{{ k.color }}" stroke-width="1.6" aria-hidden="true" style="position: absolute; right: -6px; top: -4px; opacity: .55"><path d="{{ k.icon }}"/></svg>
+        <span style="position: relative">{{ k.name }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div class="c" style="{{ info.box }}">
+    <span style="{{ info.titleStyle }}">{{ info.name }}</span>
+    <span style="font-size: 13px; color: #C9CDD3; line-height: 1.5">{{ info.what }}</span>
+    <div style="display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 6px 10px; font-size: 12px; line-height: 1.45">
+      <span style="color: #9BA1AB">Works</span><span>{{ info.hits }}</span>
+      <span style="color: #9BA1AB">Good for</span><span>{{ info.good }}</span>
+      <span style="color: #9BA1AB">A good week</span><span>{{ info.week }}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{ info.levels }}" as="l" hint-placeholder-count="3">
+        <div style="display: flex; gap: 8px; align-items: baseline; font-size: 12px"><span style="{{ l.chip }}">{{ l.name }}</span><span style="color: #C9CDD3">{{ l.text }}</span></div>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <a href="Plan.dc.html" class="btn" style="flex: 1; justify-content: center; background: #B7F43C; color: #0C1400; font-weight: 700">Plan a {{ info.short }} week</a>
+      <a href="Programs.dc.html" class="btn" style="background: #212721; color: #F2F3F5">Programs ›</a>
+    </div>
+  </div>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #0F120F; border-top: 1px solid #222822; display: flex; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a class="tab" href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="tab" href="Routines.dc.html" style="color: #B7F43C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
+    <a class="tab" href="Calendar.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="tab" href="Progress.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a class="tab" href="Journal.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Journal</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1740}}'>
+const ROUTINES = [
+  { name: 'Upper body 1', part: 'Upper', last: 'Dec 7', d: 1207, uses: 14, list: 'Lat pulldown (cable), chest press (machine), seated row, curls' },
+  { name: 'Back + Shoulders', part: 'Back', last: 'Dec 6', d: 1206, uses: 9, list: 'Dumbbell row, shoulder press, reverse fly, face pulls' },
+  { name: 'Legs (glutes + quads)', part: 'Legs', last: 'Nov 18', d: 1118, uses: 11, list: 'Goblet squat (kettlebell), leg press, lunges, leg extension' },
+  { name: 'Arms day', part: 'Arms', last: 'Nov 11', d: 1111, uses: 6, list: 'Hammer curl, band pushdown, skull crushers, chin-ups' },
+  { name: 'Home: bands only', part: 'Full body', last: 'Oct 29', d: 1029, uses: 4, list: 'Band rows, band press, band squats, push-ups, plank' },
+];
+const EXTRA = [
+  { name: 'Pilates Core Builder · Day 1', meta: 'From Programs · 30 min · Beginner', tag: 'Pilates' },
+  { name: 'Leg burner', meta: 'Sent by Coach Andre · 45 min', tag: 'Legs' },
+  { name: 'HIIT 20', meta: 'Made by you · 20 min · no equipment', tag: 'HIIT' },
+];
+const SCHEDULED = [
+  { name: 'Legs + Core', meta: 'Today, Dec 8 · from Coach Andre · in progress', tag: 'Legs', go: 'Resume' },
+  { name: 'Stretch', meta: 'Today, Dec 8 · made by you · 15 min', tag: 'Stretch', go: 'Start' },
+  { name: 'Upper body 1', meta: 'Thu, Dec 10 · repeats weekly', tag: 'Upper', go: 'Start' },
+  { name: 'Pilates', meta: 'Sat, Dec 12 · Pilates Core Builder, week 1', tag: 'Pilates', go: 'Start' },
+  { name: 'Kickboxing', meta: 'Tue, Dec 15 · made by you', tag: 'Boxing', go: 'Start' },
+];
+const DONE = [
+  { name: 'Upper body 1', meta: 'Mon, Dec 7 · 52 min · 5 exercises', tag: 'Upper' },
+  { name: 'Back + Shoulders', meta: 'Sun, Dec 6 · 48 min', tag: 'Back' },
+  { name: 'HIIT 20', meta: 'Sat, Dec 5 · 21 min', tag: 'HIIT' },
+  { name: 'Boxing basics', meta: 'Fri, Dec 4 · 35 min · with Marcus', tag: 'Boxing' },
+];
+const ICON = {
+  bookmark: 'M6 3h12v18l-6-4-6 4z', clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', check: 'M4 12l5 5L20 6', pencil: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
+};
+const KINDS = [
+  { k: 'strength', name: 'Strength', short: 'strength', color: '#B7F43C', tint: '#26330F', icon: 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
+    what: 'Lifting weights (or your own body) for a few sets of a few reps, resting in between.', hits: 'Any muscle: it depends on the move', good: 'Building muscle, getting stronger, toning up', week: '3 days, Mon / Wed / Fri, full body',
+    lv: ['Light dumbbells, learn the move: 3 × 12', 'Heavier, 4 × 8–10, shorter rest', 'Barbell lifts, 5 × 5, heavy'] },
+  { k: 'hiit', name: 'HIIT', short: 'HIIT', color: '#FF9F43', tint: '#3A250F', icon: 'M13 2L4 14h7l-1 8 9-12h-7z',
+    what: 'Short bursts of hard work with short rests, like 40 seconds on and 20 off. Done in 20–30 minutes.', hits: 'Whole body, heart and lungs', good: 'Burning fat, fitness, short on time', week: '2–3 days with a rest day between',
+    lv: ['30 s on / 30 s off · jacks, squats', '40 / 20 · burpees, jump squats', '45 / 15 · tuck jumps, swings'] },
+  { k: 'ppl', name: 'Push / Pull', short: 'push/pull', color: '#5BA8FF', tint: '#16243A', icon: 'M4 8h13l-3-3M20 16H7l3 3',
+    what: 'Push day trains the muscles that push away (chest, shoulders, triceps). Pull day trains the ones that pull in (back, biceps). Legs get their own day.', hits: 'One group per day, so the rest recover', good: 'Building muscle, 3–6 days a week', week: '3 days: Push, Pull, Legs. 6 days: twice through',
+    lv: ['Push-ups, band rows, goblet squat', 'Dumbbell press, rows, front squat', 'Barbell bench, rows, back squat'] },
+  { k: 'pilates', name: 'Pilates', short: 'Pilates', color: '#F38BD4', tint: '#2A1527', icon: 'M12 6a2 2 0 1 0 0-.01M3 19h18M6 16c2-5 10-5 12 0',
+    what: 'Slow, controlled moves on a mat that work your deep core, posture and balance.', hits: 'Core, glutes, back, hips', good: 'Toning, posture, recovery days, sore backs', week: '2–3 days, or after a lift',
+    lv: ['Hundred with knees bent, half roll-back', 'Full hundred, roll-up, criss-cross', 'Teaser, legs low, add a band'] },
+  { k: 'yoga', name: 'Yoga + stretch', short: 'stretch', color: '#4FE0C2', tint: '#10302A', icon: 'M12 20c-4 0-8-3-9-7 4 0 7 2 9 7zm0 0c4 0 8-3 9-7-4 0-7 2-9 7zm0 0c-2-3-2-9 0-14 2 5 2 11 0 14z',
+    what: 'Holding poses and moving with your breath to loosen tight spots.', hits: 'Hips, hamstrings, back, shoulders', good: 'Recovery, flexibility, stress', week: '10–20 min most days, or one longer flow',
+    lv: ['Cat-cow, low lunge, child’s pose', 'Sun salutations, warrior II, pigeon', 'Warrior III, crow, longer holds'] },
+  { k: 'box', name: 'Boxing', short: 'boxing', color: '#FF5A4E', tint: '#2A1414', icon: 'M7 10V7a4 4 0 0 1 8 0v1h1a3 3 0 0 1 3 3v3a6 6 0 0 1-6 6h-3a3 3 0 0 1-3-3zM7 13h6',
+    what: 'Punching combos on air, a bag or pads, in rounds. Kickboxing adds kicks and knees.', hits: 'Shoulders, core, legs, heart and lungs', good: 'Conditioning, stress, coordination', week: '2–3 days, plus one strength day',
+    lv: ['3 × 2-min rounds, jab-cross', '5 rounds, 3-punch combos', '6 × 3-min rounds, slips + rolls'] },
+  { k: 'cardio', name: 'Cardio', short: 'cardio', color: '#FFD84D', tint: '#332B0C', icon: 'M3 12h4l2-4 3 8 2-4h7',
+    what: 'Keeping your heart rate up: running, biking, rowing, rope. Steady or in intervals.', hits: 'Heart, lungs, legs', good: 'Endurance, fat loss, heart health', week: '2 easy days + 1 interval day',
+    lv: ['20 min at a pace you can talk', '30 min + 6 × 1-min pushes', '40 min + 10 × 1-min hard'] },
+  { k: 'full', name: 'Full body', short: 'full-body', color: '#A98BFF', tint: '#221A3A', icon: 'M12 6a2 2 0 1 0 0-.01M6 9h12M12 9v5M8 21l4-7 4 7',
+    what: 'A few big moves that hit everything in one workout.', hits: 'Legs, back, chest, core', good: 'Beginners, busy weeks, 2–3 days', week: '3 days, a rest day between each',
+    lv: ['Squat, push-up, row, plank', 'Add weight: DB squat, press, RDL', 'Barbell: squat, bench, deadlift'] },
+];
+const LV = [['Beginner', '#4FE0C2', '#10302A'], ['Intermediate', '#5BA8FF', '#16243A'], ['Advanced', '#FF9F43', '#3A250F']];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { shelf: 'saved', all: false, sort: 'Recent', kind: 'hiit', saved: ['Pilates Core Builder · Day 1', 'Leg burner', 'HIIT 20'] }; }
+  renderVals() {
+    const s = this.state;
+    const isSaved = (n) => s.saved.includes(n);
+    const toggle = (n) => () => this.setState({ saved: isSaved(n) ? s.saved.filter((x) => x !== n) : s.saved.concat(n) });
+    const deco = (r) => ({ ...r, saved: isSaved(r.name), fill: isSaved(r.name) ? '#B7F43C' : 'none', saveLabel: isSaved(r.name) ? 'Remove from saved' : 'Save for later', toggleSave: toggle(r.name), go: r.go || 'Start', base: !!r.base });
+    const mine = ROUTINES.slice().sort((a, b) => s.sort === 'A–Z' ? a.name.localeCompare(b.name) : s.sort === 'Body part' ? a.part.localeCompare(b.part) : s.sort === 'Most used' ? b.uses - a.uses : b.d - a.d)
+      .map((r) => ({ name: r.name, meta: r.list, tag: r.part + ' · used ' + r.uses + '× · ' + r.last, base: true }));
+    const universe = EXTRA.concat(mine);
+    const lists = {
+      saved: universe.filter((r) => isSaved(r.name)),
+      sched: SCHEDULED,
+      done: DONE.map((r) => ({ ...r, go: 'Do again' })),
+      mine,
+    };
+    const SH = [['saved', 'Saved', ICON.bookmark, lists.saved.length + ''], ['sched', 'Scheduled', ICON.clock, SCHEDULED.length + ''], ['done', 'Completed', ICON.check, '27'], ['mine', 'Made by me', ICON.pencil, ROUTINES.length + '']];
+    const shelves = SH.map(([k, name, icon, count]) => {
+      const on = s.shelf === k;
+      return { name, icon, count: count + (k === 'done' ? ' total' : ''), on: on ? 'true' : 'false', pick: () => this.setState({ shelf: k, all: false }),
+        style: 'display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; font-family: Inter, sans-serif; color: #F2F3F5; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#1B240C' : '#151915'),
+        iconBox: 'width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: ' + (on ? '#0C1400' : '#B7F43C') + '; background: ' + (on ? '#B7F43C' : '#212721') };
+    });
+    const titles = { saved: 'Saved for later', sched: 'Coming up', done: 'Recently completed · 27 total', mine: 'Made by me (' + ROUTINES.length + ')' };
+    const K = KINDS.find((k) => k.k === s.kind);
+    return {
+      shelves, listTitle: titles[s.shelf], isMine: s.shelf === 'mine', isDone: s.shelf === 'done',
+      items: (s.all ? lists[s.shelf] : lists[s.shelf].slice(0, 3)).map(deco), empty: lists[s.shelf].length === 0,
+      hasMore: lists[s.shelf].length > 3, toggleAll: () => this.setState({ all: !s.all }),
+      moreText: s.all ? 'Show less' : 'Show all ' + lists[s.shelf].length,
+      sorts: ['Recent', 'Body part', 'Most used', 'A–Z'].map((name) => {
+        const on = name === s.sort;
+        return { name, pick: () => this.setState({ sort: name }),
+          style: 'height: 34px; padding: 0 12px; border-radius: 999px; font: 600 13px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#151915') + '; color: ' + (on ? '#0C1400' : '#D6D9DE') };
+      }),
+      kinds: KINDS.map((k) => {
+        const on = k.k === s.kind;
+        return { name: k.name, icon: k.icon, color: k.color, on: on ? 'true' : 'false', pick: () => this.setState({ kind: k.k }),
+          style: 'background: linear-gradient(140deg, ' + k.tint + ', #0F120F 75%); border-color: ' + (on ? k.color : '#2A312A') + (on ? '; box-shadow: inset 0 0 0 1px ' + k.color : '') };
+      }),
+      info: { name: K.name, short: K.short, what: K.what, hits: K.hits, good: K.good, week: K.week,
+        box: 'display: flex; flex-direction: column; gap: 10px; border-top: 4px solid ' + K.color,
+        titleStyle: "font: 700 18px 'Space Grotesk', sans-serif; color: " + K.color,
+        levels: K.lv.map((text, i) => ({ name: LV[i][0], text, chip: 'flex: none; width: 82px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: ' + LV[i][1] })) },
+    };
+  }
+}
+</script>
+</body>
+</html>

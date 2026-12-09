@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}a:hover{color:#C9FF66}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:600;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8A9099;text-decoration:none;min-width:56px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1500px; overflow-y: auto; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <h1 class="h" style="font-size: 26px">Progress</h1>
+    <a href="Awards.dc.html" style="height: 36px; padding: 0 12px; border-radius: 999px; background: #3A250F; color: #FFCFA0; font: 700 13px Inter, sans-serif; display: flex; align-items: center; gap: 6px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#FF9F43"/></svg>5-day streak · Achievements ›</a>
+  </div>
+  <a href="Report.dc.html" style="height: 44px; border-radius: 14px; background: #151915; border: 1px solid #2A312A; color: #F2F3F5; font: 600 14px Inter, sans-serif; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; text-decoration: none; box-sizing: border-box"><span>November report: your best month yet</span><span style="color: #B7F43C; font-weight: 700">Open ›</span></a>
+  <button style="height: 48px; border-radius: 14px; border: 1px solid #2A312A; background: #151915; color: #F2F3F5; font: 600 15px Inter, sans-serif; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">Barbell back squat<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9BA1AB" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #212721; border-radius: 12px; padding: 3px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+        <button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.name }}</button>
+      </sc-for>
+    </div>
+    <svg width="318" height="170" viewBox="0 0 318 170" role="img" aria-label="{{ aria }}">
+      <line x1="0" y1="20" x2="318" y2="20" stroke="#2A312A" stroke-dasharray="3 4"/>
+      <line x1="0" y1="80" x2="318" y2="80" stroke="#2A312A" stroke-dasharray="3 4"/>
+      <line x1="0" y1="140" x2="318" y2="140" stroke="#2A312A" stroke-dasharray="3 4"/>
+      <text x="0" y="14" fill="#8A9099" font-size="10" font-family="Inter">{{ top }}</text>
+      <text x="0" y="134" fill="#8A9099" font-size="10" font-family="Inter">{{ bottom }}</text>
+      <path d="{{ path }}" fill="none" stroke="#B7F43C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <sc-for list="{{ pts }}" as="p" hint-placeholder-count="8">
+        <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" fill="#B7F43C"/>
+      </sc-for>
+      <text x="14" y="164" fill="#8A9099" font-size="10" font-family="Inter">Sep</text>
+      <text x="108" y="164" fill="#8A9099" font-size="10" font-family="Inter">Oct</text>
+      <text x="200" y="164" fill="#8A9099" font-size="10" font-family="Inter">Nov</text>
+      <text x="290" y="164" fill="#8A9099" font-size="10" font-family="Inter">Dec</text>
+    </svg>
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 14px; font-weight: 700; color: #4ADE80">↑ {{ change }} since Sep</span>
+      <span style="font-size: 13px; color: #9BA1AB">latest <span style="color: #F2F3F5; font-weight: 700">{{ latest }}</span></span>
+    </div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between"><span class="lbl">Sets per muscle · December</span><span style="font-size: 12px; color: #9BA1AB">Tap one to see every workout</span></div>
+    <sc-for list="{{ muscles }}" as="m" hint-placeholder-count="6">
+      <button onClick="{{ m.pick }}" aria-expanded="{{ m.open }}" style="{{ m.row }}">
+        <span>{{ m.name }}</span>
+        <span style="height: 10px; border-radius: 5px; background: #212721; display: block"><span style="{{ m.bar }}"></span></span>
+        <span style="text-align: right; color: #9BA1AB">{{ m.sets }}</span>
+        <span style="{{ m.chev }}">›</span>
+      </button>
+    </sc-for>
+
+    <sc-if value="{{ hasPick }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #2A312A; padding-top: 12px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span class="h" style="font-size: 18px">{{ pickTitle }}</span>
+          <span style="font-size: 12px; color: #9BA1AB">{{ pickSub }}</span>
+        </div>
+        <select aria-label="Exercise" value="{{ exPick }}" onChange="{{ setEx }}" style="height: 40px; border-radius: 12px; border: 1px solid #2A312A; background: #0F120F; color: #F2F3F5; padding: 0 10px; font: 600 13px Inter, sans-serif">
+          <sc-for list="{{ exOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for>
+        </select>
+        <sc-for list="{{ months }}" as="mo" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <button onClick="{{ mo.toggle }}" aria-expanded="{{ mo.open }}" style="display: flex; justify-content: space-between; align-items: center; height: 38px; border: none; border-radius: 10px; background: #212721; color: #F2F3F5; padding: 0 12px; font: 700 13px Inter, sans-serif; cursor: pointer">
+              <span>{{ mo.name }}</span><span style="color: #9BA1AB; font-weight: 600">{{ mo.count }} {{ mo.arrow }}</span>
+            </button>
+            <sc-if value="{{ mo.open }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ mo.weeks }}" as="w" hint-placeholder-count="2">
+                <div style="display: flex; flex-direction: column; gap: 4px; padding-left: 4px">
+                  <span style="font-size: 11px; font-weight: 700; color: #C9FF66; letter-spacing: .04em; text-transform: uppercase; padding-top: 4px">{{ w.name }}</span>
+                  <sc-for list="{{ w.days }}" as="d" hint-placeholder-count="2">
+                    <a href="Day.dc.html" style="display: grid; grid-template-columns: 46px minmax(0, 1fr) 14px; gap: 8px; align-items: center; text-decoration: none; color: #F2F3F5; background: #0F120F; border: 1px solid #222822; border-radius: 12px; padding: 8px 10px">
+                      <span style="display: flex; flex-direction: column; align-items: center; line-height: 1.1"><span style="font-size: 10px; color: #9BA1AB; font-weight: 700">{{ d.dow }}</span><span class="h" style="font-size: 17px">{{ d.dn }}</span></span>
+                      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                        <span style="font-size: 13px; font-weight: 700">{{ d.name }}<span style="{{ d.firstStyle }}">{{ d.first }}</span></span>
+                        <span style="font-size: 12px; color: #9BA1AB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.lines }}</span>
+                      </span>
+                      <span style="color: #9BA1AB">›</span>
+                    </a>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="lbl">New personal records</span><span class="h" style="font-size: 18px; color: #B7F43C">5 this month</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Barbell back squat</span><span style="color: #9BA1AB">225 lb × 5</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Dumbbell row</span><span style="color: #9BA1AB">55 lb × 10</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Push-ups</span><span style="color: #9BA1AB">20 reps</span></div>
+  </div>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #0F120F; border-top: 1px solid #222822; display: flex; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a class="tab" href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="tab" href="Builder.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
+    <a class="tab" href="Calendar.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="tab" href="Progress.dc.html" style="color: #B7F43C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a class="tab" href="Journal.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Journal</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MON3 = MONTHS.map((m) => m.slice(0, 3));
+const DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+// Sample history: Sep 3 (first workout) to Dec 7, newest first. Weights climb a little each week.
+const PLAN = {
+  1: ['Legs + Core', (k) => ({ Legs: [['Barbell back squat', '3×5 · ' + (185 + 5 * Math.floor(k / 2)) + ' lb'], ['Romanian deadlift', '3×8 · ' + (135 + 5 * Math.floor(k / 3)) + ' lb'], ['Walking lunge', '3×12 · ' + (20 + 5 * Math.floor(k / 5)) + ' lb']], Core: [['Plank', '3×45 s'], ['Hanging knee raise', '3×12']] })],
+  2: ['Upper body: push', (k) => ({ Chest: [['Dumbbell bench press', '3×10 · ' + (25 + 5 * Math.floor(k / 3)) + ' lb'], ['Push-ups', '3×' + (12 + Math.floor(k / 2))]], Shoulders: [['Dumbbell shoulder press', '3×10 · ' + (25 + 5 * Math.floor(k / 4)) + ' lb']], Arms: [['Band triceps pushdown', '3×15']] })],
+  4: ['Back + Shoulders', (k) => ({ Back: [['Dumbbell row', '3×10 · ' + (40 + 5 * Math.floor(k / 3)) + ' lb'], ['Lat pulldown (cable)', '3×12 · ' + (90 + 10 * Math.floor(k / 4)) + ' lb']], Shoulders: [['Lateral raise', '3×15 · 15 lb'], ['Band face pull', '3×15']], Arms: [['Dumbbell biceps curl', '3×12 · ' + (20 + 5 * Math.floor(k / 5)) + ' lb']] })],
+  6: ['Legs: glutes', (k) => ({ Legs: [['Barbell hip thrust', '3×10 · ' + (135 + 10 * Math.floor(k / 2)) + ' lb'], ['Goblet squat', '3×12 · ' + (35 + 5 * Math.floor(k / 4)) + ' lb']], Core: [['Dead bug', '3×10']] })],
+};
+const HISTORY = [];
+for (let t = Date.UTC(2026, 11, 7); t >= Date.UTC(2026, 8, 3); t -= 86400000) {
+  const d = new Date(t), p = PLAN[d.getUTCDay()];
+  const k = Math.floor((t - Date.UTC(2026, 8, 3)) / 604800000);
+  if (!p || (d.getUTCDate() * 7 + d.getUTCMonth()) % 9 === 0) continue; // a few skipped days
+  HISTORY.push({ d, name: p[0], parts: p[1](k) });
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Est. 1RM', muscle: 'Legs', ex: 'All', openMonths: { 'December 2026': true } }; }
+  renderVals() {
+    const sets = {
+      'Est. 1RM': { d: [215, 220, 218, 232, 238, 236, 248, 255], unit: ' lb' },
+      'Top weight': { d: [185, 195, 195, 205, 205, 215, 215, 225], unit: ' lb' },
+      'Reps': { d: [12, 15, 15, 15, 15, 18, 15, 15], unit: '' },
+    };
+    const cur = sets[this.state.tab], d = cur.d;
+    const lo = Math.min(...d), hi = Math.max(...d), span = (hi - lo) || 1;
+    const pts = d.map((v, i) => ({ x: Math.round(14 + i * 40), y: Math.round(130 - ((v - lo) / span) * 105) }));
+    const path = pts.map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ');
+    const fmt = (v) => v.toLocaleString('en-US') + cur.unit;
+    const tabs = Object.keys(sets).map((name) => {
+      const on = name === this.state.tab;
+      return { name, pick: () => this.setState({ tab: name }),
+        style: 'height: 34px; border: none; border-radius: 10px; font: 600 13px Inter, sans-serif; background: ' + (on ? '#363E36' : 'transparent') + '; color: ' + (on ? '#F2F3F5' : '#9BA1AB') };
+    });
+    const s = this.state;
+    const ms = [['Back', 22], ['Chest', 18], ['Legs', 16], ['Shoulders', 14], ['Arms', 12], ['Core', 6]];
+    const muscles = ms.map(([name, n]) => {
+      const on = s.muscle === name;
+      return { name, sets: n, open: on ? 'true' : 'false',
+        pick: () => this.setState({ muscle: on ? null : name, ex: 'All', openMonths: { 'December 2026': true } }),
+        row: 'display: grid; grid-template-columns: 80px minmax(0, 1fr) 28px 12px; gap: 10px; align-items: center; font: 500 13px Inter, sans-serif; color: #F2F3F5; text-align: left; border: none; border-radius: 10px; padding: 6px 8px; margin: 0 -8px; cursor: pointer; background: ' + (on ? '#26330F' : 'transparent'),
+        chev: 'color: ' + (on ? '#C9FF66' : '#5F675E') + '; font-weight: 700; display: inline-block; transform: rotate(' + (on ? 90 : 0) + 'deg)',
+        bar: 'display: block; height: 10px; border-radius: 5px; background: #B7F43C; width: ' + Math.round(n / 22 * 100) + '%' };
+    });
+    const hist = HISTORY.filter((w) => w.parts[s.muscle]);
+    const exOpts = ['All'].concat([...new Set(hist.flatMap((w) => w.parts[s.muscle].map((x) => x[0])))]);
+    const shown = hist.filter((w) => s.ex === 'All' || w.parts[s.muscle].some((x) => x[0] === s.ex));
+    const first = shown[shown.length - 1];
+    const groups = [];
+    shown.forEach((w) => {
+      const mName = MONTHS[w.d.getUTCMonth()] + ' ' + w.d.getUTCFullYear();
+      let g = groups.find((x) => x.name === mName);
+      if (!g) { g = { name: mName, weeks: [], n: 0 }; groups.push(g); }
+      const mon = new Date(w.d); mon.setUTCDate(w.d.getUTCDate() - ((w.d.getUTCDay() + 6) % 7));
+      const wName = 'Week of ' + MON3[mon.getUTCMonth()] + ' ' + mon.getUTCDate();
+      let wk = g.weeks.find((x) => x.name === wName);
+      if (!wk) { wk = { name: wName, days: [] }; g.weeks.push(wk); }
+      const isFirst = w === first;
+      const list = w.parts[s.muscle].filter((x) => s.ex === 'All' || x[0] === s.ex);
+      wk.days.push({ dow: DOW[w.d.getUTCDay()], dn: w.d.getUTCDate(), name: w.name,
+        first: isFirst ? (s.ex === 'All' ? 'First ' + s.muscle.toLowerCase().replace(/s$/, '') + ' workout' : 'First time') : '',
+        firstStyle: isFirst ? 'margin-left: 6px; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #B7F43C; color: #0C1400' : 'display: none',
+        lines: list.map((x) => x[0] + ' ' + x[1]).join(' · ') });
+      g.n++;
+    });
+    const months = groups.map((g) => {
+      const open = !!s.openMonths[g.name];
+      return { name: g.name, weeks: g.weeks, open, count: g.n + (g.n === 1 ? ' workout' : ' workouts'), arrow: open ? '▴' : '▾',
+        toggle: () => this.setState({ openMonths: { ...s.openMonths, [g.name]: !open } }) };
+    });
+    const pickTitle = s.muscle ? (s.ex === 'All' ? 'Every ' + s.muscle.toLowerCase().replace(/s$/, '') + ' workout' : s.ex) : '';
+    const pickSub = first ? shown.length + ' workouts since ' + MON3[first.d.getUTCMonth()] + ' ' + first.d.getUTCDate() + ', your first · tap a day to open it' : 'Nothing logged yet';
+    return { tabs, pts, path, top: fmt(hi), bottom: fmt(lo), latest: fmt(d[d.length - 1]),
+      change: Math.round((d[d.length - 1] - d[0]) / d[0] * 1000) / 10 + '%',
+      aria: this.state.tab + ' for barbell back squat, September to December', muscles,
+      hasPick: !!s.muscle, pickTitle, pickSub, exOpts, exPick: s.ex, setEx: (e) => this.setState({ ex: e.target.value }), months };
+  }
+}
+</script>
+</body>
+</html>

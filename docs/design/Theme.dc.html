@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.btn{height:46px;border:none;border-radius:12px;font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;border-radius:14px;outline:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #0A0C0A;box-shadow:0 0 0 2px #fff}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #0A0C0A}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1300px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Back to home" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F1F5EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 class="h" style="font-size: 24px">Theme colour</h1>
+      <span style="font-size: 13px; color: #9AA396">Pick a colour, then fine-tune it. Change it any time.</span>
+    </div>
+  </div>
+
+  <div style="{{ phone }}">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span class="h" style="font-size: 20px; letter-spacing: .02em">GIDD<span style="{{ accText }}">I</span>T</span>
+      <span style="{{ avatar }}">L</span>
+    </div>
+    <div style="background: #151915; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 700">December 2026</span>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="21"><span style="{{ d.style }}">{{ d.n }}</span></sc-for>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <span style="{{ primary }}">Build a workout</span>
+      <span style="height: 40px; border-radius: 10px; background: #151915; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">New goal</span>
+    </div>
+    <div style="background: #151915; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="font-weight: 700">DB press · 40 → 75 lb</span><span style="{{ accText }}">30%</span></div>
+      <div style="height: 6px; border-radius: 3px; background: #212721"><div style="{{ bar }}"></div></div>
+      <div style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: #9AA396"><span style="{{ check }}">✓</span>Set 1 · 45 lb × 10 <span style="{{ chip }}">Leg day</span></div>
+    </div>
+    <div style="display: flex; justify-content: space-around; padding-top: 6px; border-top: 1px solid #222822; font-size: 10px; font-weight: 600; color: #8A9389">
+      <span style="{{ accText }}">● Home</span><span>Workout</span><span>Calendar</span><span>Progress</span><span>Journal</span>
+    </div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 12px">
+    <span class="lbl">Quick picks</span>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="10">
+        <button onClick="{{ w.pick }}" style="all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: #C9CDC6">
+          <span style="{{ w.dot }}"></span>{{ w.name }}
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 14px">
+    <span class="lbl">Colour strength</span>
+    <input type="range" min="0" max="100" step="1" value="{{ sat }}" onInput="{{ setSat }}" onChange="{{ setSat }}" aria-label="Colour strength" style="{{ satTrack }}">
+    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9AA396"><span>Grey</span><span>Bold</span></div>
+    <span class="lbl">Brightness</span>
+    <input type="range" min="45" max="75" step="1" value="{{ light }}" onInput="{{ setLight }}" onChange="{{ setLight }}" aria-label="Brightness" style="{{ lightTrack }}">
+    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9AA396"><span>Deeper</span><span>Brighter</span></div>
+  </div>
+
+  <span style="font-size: 12px; line-height: 1.5; color: #9AA396">Your colour changes buttons, the calendar, checkmarks, progress bars and the tab bar. Colours that mean something stay the same everywhere: workout options A, B, C, muscle highlights (red and orange) and lesson topics.</span>
+
+  <button class="btn" onClick="{{ save }}" style="{{ saveStyle }}">{{ saveLabel }}</button>
+  <button class="btn" onClick="{{ reset }}" style="background: #151915; color: #F1F5EE">Back to GIDDIT green</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+const SW = [
+  ['Green', 80, 89, 60], ['Pink', 322, 85, 68], ['Purple', 268, 85, 68], ['Blue', 212, 95, 62], ['Teal', 168, 70, 55],
+  ['Orange', 28, 100, 60], ['Red', 2, 90, 62], ['Gold', 46, 95, 55], ['Ice', 195, 60, 72], ['Grey', 0, 0, 68],
+];
+function hsl2rgb(h, s, l) {
+  s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)].map((v) => Math.round(v * 255));
+}
+const hex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+const lum = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+// Every theme colour comes from one hue + strength + brightness.
+function themeFrom(h, s, l) {
+  const accent = hex(hsl2rgb(h, s, l));
+  const text = hex(hsl2rgb(h, Math.min(100, s + 5), Math.min(82, l + 10)));
+  const soft = hex(hsl2rgb(h, Math.round(s * 0.45), 13));
+  const on = lum(hsl2rgb(h, s, l)) > 0.18 ? hex(hsl2rgb(h, Math.min(100, s), 5)) : '#FFFFFF';
+  return { accent, text, soft, on };
+}
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { hue: 322, sat: 85, light: 68, saved: false, name: 'Pink' };
+  }
+  renderVals() {
+    const s = this.state, T = themeFrom(s.hue, s.sat, s.light);
+    const set = (o) => this.setState({ ...o, saved: false, name: o.name || 'Custom' });
+    const done = [1, 2, 4, 7, 8, 9, 11, 14, 15], planned = [16, 18];
+    return {
+      hue: s.hue, sat: s.sat, light: s.light, hex: T.accent,
+      setHue: (e) => set({ hue: +e.target.value, sat: s.sat < 15 ? 85 : s.sat }),
+      setSat: (e) => set({ sat: +e.target.value }),
+      setLight: (e) => set({ light: +e.target.value }),
+      satTrack: 'background: linear-gradient(90deg, hsl(' + s.hue + ',0%,' + s.light + '%), hsl(' + s.hue + ',100%,' + s.light + '%))',
+      lightTrack: 'background: linear-gradient(90deg, hsl(' + s.hue + ',' + s.sat + '%,45%), hsl(' + s.hue + ',' + s.sat + '%,75%))',
+      hexChip: 'font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: ' + T.accent + '; color: ' + T.on,
+      phone: 'background: #0A0C0A; border: 1px solid #2A312A; border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 6px #151915, 0 18px 40px -12px ' + T.accent + '55',
+      accText: 'color: ' + T.accent + '; font-weight: 800',
+      avatar: 'width: 30px; height: 30px; border-radius: 50%; background: ' + T.accent + '; color: ' + T.on + '; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px',
+      days: Array.from({ length: 21 }, (_, i) => {
+        const n = i + 1, d = done.indexOf(n) >= 0, p = planned.indexOf(n) >= 0, today = n === 15;
+        return { n, style: 'height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; '
+          + (d ? 'background: ' + T.accent + '; color: ' + T.on : p ? 'border: 2px solid ' + T.accent + '; color: #F1F5EE' : 'background: #212721; color: #9AA396')
+          + (today ? '; box-shadow: 0 0 0 2px #F1F5EE' : '') };
+      }),
+      primary: 'height: 40px; border-radius: 10px; background: ' + T.accent + '; color: ' + T.on + '; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800',
+      bar: 'width: 30%; height: 6px; border-radius: 3px; background: ' + T.accent,
+      check: 'width: 20px; height: 20px; border-radius: 6px; background: ' + T.accent + '; color: ' + T.on + '; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900',
+      chip: 'margin-left: auto; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: ' + T.soft + '; color: ' + T.text,
+      swatches: SW.map(([name, h, sa, l]) => {
+        const on = s.hue === h && s.sat === sa && s.light === l, c = hex(hsl2rgb(h, sa, l));
+        return { name, pick: () => set({ hue: h, sat: sa, light: l, name }),
+          dot: 'width: 44px; height: 44px; border-radius: 50%; background: ' + c + '; box-shadow: ' + (on ? '0 0 0 3px #0A0C0A, 0 0 0 5px ' + c : 'none') };
+      }),
+      save: () => this.setState({ saved: true }),
+      saveLabel: s.saved ? 'Saved ✓ ' + s.name + ' is your theme' : 'Use this colour',
+      saveStyle: 'background: ' + T.accent + '; color: ' + T.on,
+      reset: () => set({ hue: 80, sat: 89, light: 60, name: 'Green' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

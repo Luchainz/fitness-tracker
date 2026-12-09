@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exercise how-to</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}a:hover{color:#C9FF66}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:600;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4}
+.n{flex:none;width:24px;height:24px;border-radius:50%;background:#B7F43C;color:#0C1400;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.cell{height:36px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#212721;color:#F2F3F5;border-radius:10px;padding:0 6px;font:700 13px Inter,sans-serif;text-align:center}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#9BA1AB}
+.sq{width:30px;height:36px;border:none;background:transparent;color:#F2F3F5;font:700 16px Inter,sans-serif;cursor:pointer}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) 64px 56px 36px;gap:8px;align-items:center;font-size:14px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1700px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Builder.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F2F3F5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="lbl">Exercise 3 of 6 · Chest</span>
+      <h1 class="h" style="font-size: 24px">Push-ups</h1>
+    </div>
+  </div>
+
+  <div data-picture-slot style="position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 18px; background: #1B201B; display: flex; align-items: center; justify-content: center; color: #9BA1AB; font-size: 13px">Animated demo</div>
+  <div style="display: flex; gap: 6px; margin-top: -6px">
+    <span style="flex: 1; height: 4px; border-radius: 2px; background: #B7F43C"></span>
+    <span style="flex: 1; height: 4px; border-radius: 2px; background: #B7F43C"></span>
+    <span style="flex: 1; height: 4px; border-radius: 2px; background: #363E36"></span>
+    <span style="flex: 1; height: 4px; border-radius: 2px; background: #363E36"></span>
+    <span style="flex: 1; height: 4px; border-radius: 2px; background: #363E36"></span>
+  </div>
+  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9BA1AB; margin-top: -8px">
+    <span>Stand</span><span>Kneel</span><span>Plank</span><span>Lower</span><span>Push up</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span class="lbl">Muscles worked</span>
+      <div style="display: flex; background: #212721; border-radius: 999px; padding: 3px">
+        <button onClick="{{ pickMale }}" style="{{ maleStyle }}">Male</button>
+        <button onClick="{{ pickFemale }}" style="{{ femaleStyle }}">Female</button>
+      </div>
+    </div>
+    <div style="display: flex; gap: 4px; border-radius: 16px; padding: 12px 6px 8px; background: radial-gradient(ellipse at 50% 35%, #4E534E 0%, #2E322E 70%, #252825 100%)">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1">
+        <svg viewBox="0 0 200 420" width="148" height="311" role="img" aria-label="{{ frontAria }}">
+          <defs>
+            <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E928D"/><stop offset=".5" stop-color="#C9CCC7"/><stop offset="1" stop-color="#8E928D"/></linearGradient>
+            <linearGradient id="gIdle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE0DB"/><stop offset="1" stop-color="#A3A7A1"/></linearGradient>
+            <linearGradient id="gMain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A5C"/><stop offset="1" stop-color="#D42E17"/></linearGradient>
+            <linearGradient id="gSec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD0B0"/><stop offset="1" stop-color="#F08A5C"/></linearGradient>
+            <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="{{ fig.body }}" fill="url(#gBody)" stroke="#555A54" stroke-width="1"/>
+          <path d="{{ fig.body }}" transform="matrix(-1 0 0 1 200 0)" fill="url(#gBody)" stroke="#555A54" stroke-width="1"/>
+          <ellipse cx="100" cy="32" rx="{{ fig.hx }}" ry="{{ fig.hy }}" fill="url(#gIdle)" stroke="#555A54" stroke-width="1"/>
+          <sc-for list="{{ fig.front }}" as="m" hint-placeholder-count="20">
+            <path d="{{ m.d }}" transform="{{ m.tf }}" fill="{{ m.fill }}" stroke="{{ m.stroke }}" stroke-width=".8" filter="{{ m.filter }}"/>
+            <path d="{{ m.f }}" transform="{{ m.tf }}" fill="none" stroke="{{ m.fs }}" stroke-width=".6" stroke-linecap="round"/>
+          </sc-for>
+          <path d="{{ fig.frontExtra }}" fill="none" stroke="#6A6F69" stroke-width=".8"/>
+        </svg>
+        <span style="font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #B9BDB8">FRONT</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1">
+        <svg viewBox="0 0 200 420" width="148" height="311" role="img" aria-label="{{ backAria }}">
+          
+          <path d="{{ fig.body }}" fill="url(#gBody)" stroke="#555A54" stroke-width="1"/>
+          <path d="{{ fig.body }}" transform="matrix(-1 0 0 1 200 0)" fill="url(#gBody)" stroke="#555A54" stroke-width="1"/>
+          <ellipse cx="100" cy="32" rx="{{ fig.hx }}" ry="{{ fig.hy }}" fill="url(#gIdle)" stroke="#555A54" stroke-width="1"/>
+          <sc-for list="{{ fig.back }}" as="m" hint-placeholder-count="20">
+            <path d="{{ m.d }}" transform="{{ m.tf }}" fill="{{ m.fill }}" stroke="{{ m.stroke }}" stroke-width=".8" filter="{{ m.filter }}"/>
+            <path d="{{ m.f }}" transform="{{ m.tf }}" fill="none" stroke="{{ m.fs }}" stroke-width=".6" stroke-linecap="round"/>
+          </sc-for>
+          <path d="{{ fig.backExtra }}" fill="none" stroke="#6A6F69" stroke-width=".8"/>
+        </svg>
+        <span style="font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #B9BDB8">BACK</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{ legend }}" as="l" hint-placeholder-count="3">
+        <button onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" style="{{ l.style }}"><span style="{{ l.dot }}"></span>{{ l.t }}</button>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; color: #9BA1AB">{{ legendNote }}</span>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 12px">
+    <span class="lbl">How to do it</span>
+    <div class="step"><span class="n">1</span>Hands on the floor a little wider than your shoulders.</div>
+    <div class="step"><span class="n">2</span>Step back into a plank: straight line from head to heels.</div>
+    <div class="step"><span class="n">3</span>Lower until your chest is just above the floor, elbows at about 45°.</div>
+    <div class="step"><span class="n">4</span>Push the floor away until your arms are straight. Breathe out on the way up.</div>
+    <div style="font-size: 13px; color: #C9FF66; background: #26330F; border-radius: 12px; padding: 10px 12px; line-height: 1.4">Tip: control the way down. Don't let your hips sag.</div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+      <span class="lbl">Log sets</span>
+      <span style="font-size: 12px; color: #9BA1AB; flex: 1">{{ restLine }}</span>
+      <button onClick="{{ toggleEdit }}" style="{{ editBtn }}">{{ editLabel }}</button>
+    </div>
+    <sc-if value="{{ hasSuper }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #8FC3FF; background: #16243A; border-radius: 8px; padding: 6px 10px">Superset with {{ superWith }}: do one set of each, then rest</span></sc-if>
+    <div class="row" style="font-size: 11px; color: #9BA1AB; font-weight: 600"><span>SET</span><span>LAST TIME</span><span>{{ lbHead }}</span><span>REPS</span><span></span></div>
+    <sc-for list="{{ sets }}" as="st" hint-placeholder-count="2">
+      <div class="row"><span>{{ st.n }}</span><span style="color: #9BA1AB">{{ st.last }}</span>
+        <input class="cell" value="{{ st.lb }}" onChange="{{ st.setLb }}" aria-label="Weight for set {{ st.n }}">
+        <input class="cell" inputmode="numeric" value="{{ st.reps }}" onChange="{{ st.setReps }}" aria-label="Reps for set {{ st.n }}">
+        <button onClick="{{ st.tick }}" aria-label="Set {{ st.n }} done" style="{{ st.box }}">{{ st.mark }}</button></div>
+    </sc-for>
+    <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px; background: #0F120F; border-radius: 14px; padding: 12px">
+        <span style="font-size: 12px; color: #9BA1AB">Change anything, even mid-workout. Last time stays as it was.</span>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <label class="fl">Sets
+            <div style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #2A312A; border-radius: 10px; height: 38px">
+              <button class="sq" onClick="{{ setsDown }}" aria-label="Fewer sets">−</button><span style="font-weight: 700; color: #F2F3F5">{{ setCount }}</span><button class="sq" onClick="{{ setsUp }}" aria-label="More sets">+</button>
+            </div>
+          </label>
+          <label class="fl">Rest between sets
+            <select class="cell" value="{{ rest }}" onChange="{{ setRest }}"><sc-for list="{{ restOpts }}" as="ro" hint-placeholder-count="8"><option value="{{ ro.v }}">{{ ro.t }}</option></sc-for></select>
+          </label>
+        </div>
+        <label class="fl">Equipment
+          <select class="cell" value="{{ gear }}" onChange="{{ setGear }}"><sc-for list="{{ gearOpts }}" as="g" hint-placeholder-count="8"><option value="{{ g }}">{{ g }}</option></sc-for></select>
+        </label>
+        <sc-if value="{{ gearOther }}" hint-placeholder-val="{{ false }}">
+          <input class="cell" style="text-align: left" placeholder="Type the equipment" value="{{ gearText }}" onInput="{{ setGearText }}" aria-label="Other equipment">
+        </sc-if>
+        <label class="fl">Superset
+          <select class="cell" value="{{ superWith }}" onChange="{{ setSuper }}"><sc-for list="{{ superOpts }}" as="so" hint-placeholder-count="4"><option value="{{ so }}">{{ so }}</option></sc-for></select>
+        </label>
+        <sc-if value="{{ notConfirm }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ askDelete }}" style="height: 40px; border-radius: 10px; border: 1px solid #4A2626; background: transparent; color: #FF8A80; font: 700 13px Inter, sans-serif; cursor: pointer">Delete this exercise from today…</button>
+        </sc-if>
+        <sc-if value="{{ confirm }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 8px; align-items: center; background: #2A1414; border-radius: 10px; padding: 8px 10px">
+            <span style="font-size: 12px; color: #FFB3AD; flex: 1">Take push-ups out of today's workout?</span>
+            <button onClick="{{ cancelDelete }}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #2A312A; background: #151915; color: #F2F3F5; font: 700 12px Inter, sans-serif">Keep</button>
+            <a href="Live.dc.html" style="height: 32px; padding: 0 12px; border-radius: 999px; background: #FF5A4E; color: #1A0503; font: 800 12px Inter, sans-serif; display: flex; align-items: center; text-decoration: none">Delete</a>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button onClick="{{ addSet }}" style="height: 44px; border-radius: 12px; border: none; background: #212721; color: #F2F3F5; font: 600 14px Inter, sans-serif; cursor: pointer">+ Add set</button>
+      <a href="Live.dc.html" style="height: 44px; border-radius: 12px; background: #212721; color: #F2F3F5; font: 600 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">+ Add exercise after</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+// Right half of the body, drawn as absolute "x,y" pairs so it can be reshaped and mirrored (centre line x = 100).
+const BODY = 'M100,58 L110,58 C112,64 118,69 130,71 C146,73 155,80 157,94 C159,112 157,132 153,150 C151,160 153,170 151,180 C149,200 147,214 143,228 C148,236 150,250 145,262 C141,268 134,265 133,256 L135,232 C135,216 137,200 137,186 C137,172 139,160 139,150 C139,136 135,122 133,114 C131,140 129,160 129,176 C133,190 135,200 135,214 C135,242 133,270 129,298 C127,312 129,330 127,350 C125,370 121,386 119,398 C121,406 123,413 116,415 L103,415 C103,405 106,396 106,388 C104,370 102,350 104,330 C104,316 106,306 104,298 C104,270 104,245 102,226 L100,224 Z';
+const DELT = 'M131,73 C146,73 156,81 157,95 C157,108 153,118 149,124 C145,114 141,104 139,93 C137,85 134,78 131,73 Z';
+const DELT_F = 'M136,78 C144,88 147,104 148,118 M141,76 C149,86 152,100 152,112';
+const FORE = 'M141,172 C150,176 152,190 149,208 C147,218 143,226 141,228 C138,214 137,198 138,184 Z';
+const FORE_F = 'M144,180 C146,196 145,210 142,222';
+// [group, path, fibre lines]
+const FRONT = [
+  ['traps', 'M106,60 C112,66 120,70 130,72 C120,76 112,77 104,75 Z', ''],
+  ['shoulders', DELT, DELT_F],
+  ['chest', 'M102,80 C114,76 130,78 139,86 C143,94 142,104 138,111 C128,121 112,123 102,119 Z', 'M103,86 L137,92 M103,94 L138,99 M103,102 L136,105 M103,110 L130,112'],
+  ['biceps', 'M139,117 C146,120 150,132 150,148 C150,158 147,166 143,169 C139,160 138,146 138,132 Z', 'M144,124 C146,140 146,154 144,164'],
+  ['triceps', 'M151,112 C156,124 157,142 154,160 C153,165 152,168 150,170 C151,156 152,138 149,122 Z', ''],
+  ['forearms', FORE, FORE_F],
+  ['abs', 'M102,124 L114,124 C116,126 116,138 114,140 L102,140 Z M102,143 L115,143 C117,146 117,156 115,158 L102,158 Z M102,161 L115,161 C117,164 117,174 115,176 L102,176 Z M102,179 L114,179 C116,186 114,200 108,210 L102,214 Z', ''],
+  ['obliques', 'M118,124 C126,128 130,140 129,160 C129,176 130,188 132,198 C126,201 120,197 118,191 C119,170 119,148 118,124 Z', 'M120,132 L128,140 M120,146 L129,154 M120,160 L129,168 M120,174 L130,182'],
+  ['quads', 'M110,214 C122,205 134,214 134,236 C134,262 130,284 124,298 C118,302 112,300 110,294 C106,270 106,236 110,214 Z', 'M118,212 C120,240 120,270 118,298 M126,220 C128,246 126,272 122,296'],
+  ['adductors', 'M102,226 C106,228 109,238 108,258 C107,270 105,278 104,282 C103,264 102,242 102,226 Z', ''],
+  ['knee', 'M116,298 C121,298 122,312 116,312 C110,312 111,298 116,298 Z', ''],
+  ['calves', 'M114,314 C122,316 126,332 124,350 C122,368 118,380 116,388 C112,378 110,360 110,342 C110,328 111,318 114,314 Z', 'M117,320 C118,340 118,362 116,384'],
+];
+const BACK = [
+  ['traps', 'M100,58 L110,58 C114,64 122,70 138,75 C126,82 114,94 108,118 L100,142 Z', 'M102,70 L132,76 M102,86 L122,82 M102,104 L112,96'],
+  ['shoulders', DELT, DELT_F],
+  ['lats', 'M108,104 C120,98 134,100 136,112 C134,140 130,160 129,176 C120,181 110,179 104,170 C104,150 106,126 108,104 Z', 'M110,112 L132,108 M108,128 L133,124 M106,146 L131,142 M106,162 L129,160'],
+  ['triceps', 'M139,112 C149,114 156,130 154,150 C152,162 148,168 144,171 C140,160 138,140 138,124 Z', 'M146,118 C150,134 150,152 146,166'],
+  ['forearms', FORE, FORE_F],
+  ['lowerback', 'M101,148 C106,148 110,160 110,176 C110,190 108,200 104,204 L101,204 Z', 'M104,156 L104,200'],
+  ['glutes', 'M102,202 C116,193 134,200 135,216 C135,233 125,243 111,243 C104,241 102,235 102,227 Z', 'M104,212 L132,210 M104,224 L132,226'],
+  ['hamstrings', 'M106,247 C118,245 132,252 132,270 C130,286 124,298 116,300 C110,296 106,284 106,268 Z', 'M118,248 C120,266 120,284 116,298'],
+  ['calves', 'M108,306 C120,304 128,318 126,340 C124,356 118,366 114,370 C110,362 106,348 106,332 C106,320 106,312 108,306 Z', 'M116,308 C117,330 117,350 114,368'],
+];
+const NAMES = { chest: 'Chest', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', abs: 'Abs', obliques: 'Obliques', quads: 'Quads', adductors: 'Inner thighs', calves: 'Calves', traps: 'Traps', lats: 'Lats', lowerback: 'Lower back', glutes: 'Glutes', hamstrings: 'Hamstrings' };
+// This exercise (push-ups): main and helper muscles
+const EXERCISE = { main: ['chest'], sec: ['shoulders', 'triceps'], label: { chest: 'Chest (main)', shoulders: 'Front shoulders', triceps: 'Triceps' } };
+// Female shape: narrower shoulders and waist, wider hips (x scaled toward the centre line by height)
+const SHAPE = [[0, 0.92], [60, 0.9], [90, 0.84], [130, 0.86], [170, 0.82], [210, 1.1], [245, 1.08], [300, 1.0], [420, 0.95]];
+const kAt = (y) => { for (let i = 1; i < SHAPE.length; i++) if (y <= SHAPE[i][0]) { const [y0, k0] = SHAPE[i - 1], [y1, k1] = SHAPE[i]; return k0 + (k1 - k0) * (y - y0) / (y1 - y0); } return 1; };
+const warp = (d, female) => (female ? d.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, (_, x, y) => (100 + (x - 100) * kAt(+y)).toFixed(1) + ',' + y) : d);
+const MIRROR = 'matrix(-1 0 0 1 200 0)';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sex: 'male', focus: null, demo: null, editing: false, confirm: false, rest: '90', gear: 'Bodyweight', gearText: '', superWith: 'No superset', sets: [{ lb: 'body', reps: '20', done: true, last: 'body × 18' }, { lb: 'body', reps: '15', done: false, last: 'body × 15' }] }; }
+  renderVals() {
+    const s = this.state, fem = s.sex === 'female';
+    const pill = (on) => 'height: 32px; padding: 0 14px; border: none; border-radius: 999px; font: 600 12px Inter, sans-serif; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+    const main = s.demo ? [s.demo] : EXERCISE.main.filter((g) => !s.focus || s.focus === g);
+    const sec = s.demo ? [] : EXERCISE.sec.filter((g) => !s.focus || s.focus === g);
+    const look = (g) => main.includes(g) ? ['url(#gMain)', '#8E1E0E', 'url(#glow)', 'rgba(120,20,5,.45)'] : sec.includes(g) ? ['url(#gSec)', '#B0603A', 'none', 'rgba(140,60,20,.35)'] : g === 'knee' ? ['#B5B9B4', '#6A6F69', 'none', 'none'] : ['url(#gIdle)', '#6A6F69', 'none', 'rgba(60,64,60,.35)'];
+    const build = (list) => list.flatMap(([g, d, f]) => {
+      const [fill, stroke, filter, fs] = look(g), wd = warp(d, fem), wf = f ? warp(f, fem) : 'M0,0';
+      return [{ d: wd, f: wf, tf: 'matrix(1 0 0 1 0 0)', fill, stroke, filter, fs }, { d: wd, f: wf, tf: MIRROR, fill, stroke, filter, fs }];
+    });
+    const lit = main.concat(sec).map((g) => NAMES[g].toLowerCase());
+    const shown = (list) => lit.filter((n) => list.some(([g]) => NAMES[g] && NAMES[g].toLowerCase() === n));
+    const ariaFor = (view, list) => (fem ? 'Female' : 'Male') + ' body from the ' + view + (shown(list).length ? ', ' + shown(list).join(', ') + ' highlighted' : ', nothing highlighted on this side');
+    const all = EXERCISE.main.concat(EXERCISE.sec);
+    const REST = [['0', 'No rest timer'], ['30', '30 sec'], ['45', '45 sec'], ['60', '1 min'], ['90', '1 min 30'], ['120', '2 min'], ['180', '3 min']];
+    const updSet = (i, o) => this.setState({ sets: s.sets.map((x, j) => (j === i ? { ...x, ...o } : x)) });
+    const restT = REST.find((r) => r[0] === s.rest);
+    const gearShown = s.gear === 'Other…' ? (s.gearText || 'other') : s.gear;
+    return {
+      restLine: 'Rest ' + (s.rest === '0' ? 'off' : restT[1]) + ' · ' + gearShown,
+      editing: s.editing, toggleEdit: () => this.setState({ editing: !s.editing, confirm: false }),
+      editLabel: s.editing ? 'Done' : 'Edit',
+      editBtn: 'height: 30px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (s.editing ? '#B7F43C' : '#2A312A') + '; background: ' + (s.editing ? '#B7F43C' : '#151915') + '; color: ' + (s.editing ? '#0C1400' : '#F2F3F5'),
+      lbHead: s.gear === 'Bands' ? 'BAND' : 'LB',
+      sets: s.sets.map((x, i) => ({ n: i + 1, last: x.last, lb: x.lb, reps: x.reps,
+        setLb: (e) => updSet(i, { lb: e.target.value }), setReps: (e) => updSet(i, { reps: e.target.value }),
+        tick: () => updSet(i, { done: !x.done }), mark: x.done ? '✓' : '',
+        box: 'width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; font-weight: 800; background: ' + (x.done ? '#B7F43C' : '#212721') + '; color: #0C1400' })),
+      setCount: s.sets.length,
+      setsDown: () => s.sets.length > 1 && this.setState({ sets: s.sets.slice(0, -1) }),
+      setsUp: () => this.setState({ sets: s.sets.concat({ ...s.sets[s.sets.length - 1], done: false, last: '—' }) }),
+      addSet: () => this.setState({ sets: s.sets.concat({ ...s.sets[s.sets.length - 1], done: false, last: '—' }) }),
+      rest: s.rest, setRest: (e) => this.setState({ rest: e.target.value }), restOpts: REST.map(([v, t]) => ({ v, t })),
+      gear: s.gear, setGear: (e) => this.setState({ gear: e.target.value }),
+      gearOpts: ['Bodyweight', 'Mat', 'Dumbbells', 'Kettlebell', 'Bands', 'Barbell', 'Machine', 'Cable', 'Other…'],
+      gearOther: s.gear === 'Other…', gearText: s.gearText, setGearText: (e) => this.setState({ gearText: e.target.value }),
+      superWith: s.superWith, hasSuper: s.superWith !== 'No superset', setSuper: (e) => this.setState({ superWith: e.target.value }),
+      superOpts: ['No superset', 'Dumbbell row (next)', 'Plank', 'Band pull-apart'],
+      confirm: s.confirm, notConfirm: !s.confirm, askDelete: () => this.setState({ confirm: true }), cancelDelete: () => this.setState({ confirm: false }),
+      fig: { body: warp(BODY, fem), hx: fem ? 15 : 17, hy: fem ? 21 : 23, front: build(FRONT), back: build(BACK), frontExtra: 'M100,80 L100,120', backExtra: 'M100,142 L100,214' },
+      frontAria: ariaFor('front', FRONT), backAria: ariaFor('back', BACK),
+      maleStyle: pill(!fem), femaleStyle: pill(fem),
+      pickMale: () => this.setState({ sex: 'male' }),
+      pickFemale: () => this.setState({ sex: 'female' }),
+      legend: all.map((g) => {
+        const on = s.focus === g, isMain = EXERCISE.main.includes(g);
+        return { t: EXERCISE.label[g], on: String(on),
+          pick: () => this.setState({ focus: on ? null : g, demo: null }),
+          dot: 'display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: ' + (isMain ? '#E8482A' : '#F5A57A'),
+          style: 'height: 32px; padding: 0 10px; border-radius: 999px; font: 600 12px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; border: 1px solid ' + (on ? '#F1F5EE' : '#2A312A') + '; background: ' + (on ? '#2A312A' : 'transparent') + '; color: #F1F5EE' };
+      }),
+      legendNote: s.demo ? 'Showing ' + NAMES[s.demo] + '. Tap a name above to go back to this exercise.' : s.focus ? 'Showing only ' + EXERCISE.label[s.focus] + '. Tap it again to see all.' : 'Red = main muscle, orange = helpers. Tap a name to see just that one. Equipment: bodyweight.',
+      demo: Object.keys(NAMES).map((g) => ({ t: NAMES[g], pick: () => this.setState({ demo: s.demo === g ? null : g, focus: null }),
+        style: 'height: 30px; padding: 0 10px; border-radius: 999px; font: 600 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (s.demo === g ? '#E8482A' : '#2A312A') + '; background: ' + (s.demo === g ? '#3A1A12' : 'transparent') + '; color: ' + (s.demo === g ? '#FF9A78' : '#C9CDD3') })),
+    };
+  }
+}
+</script>
+</body>
+</html>

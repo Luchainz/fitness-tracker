@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal entry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}a:hover{color:#C9FF66}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:600;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8A9099;text-decoration:none;min-width:56px}
+.in{width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;border-radius:12px;padding:12px;font:400 14px/1.5 Inter,sans-serif;resize:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1240px; overflow-y: auto; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="lbl">Journal</span>
+      <h1 class="h" style="font-size: 24px">{{ heading }}</h1>
+    </div>
+    <sc-if value="{{ isDay }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ save }}" style="{{ saveStyle }}">{{ saveLabel }}</button>
+    </sc-if>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #151915; border-radius: 12px; padding: 3px">
+    <button onClick="{{ toDay }}" style="{{ dayTab }}">Today's entry</button>
+    <button onClick="{{ toAll }}" style="{{ allTab }}">All entries ({{ entryCount }})</button>
+  </div>
+
+  <sc-if value="{{ isDay }}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <a href="Live.dc.html" class="c" style="display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #F2F3F5; border-left: 4px solid #A98BFF">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 12px; color: #C9B8FF; font-weight: 700">From your workout · saved when you finished</span>
+        <span style="font-size: 20px">💪</span>
+      </div>
+      <span style="font-weight: 700; font-size: 15px">Legs + Core · 52 min · Leg day</span>
+      <span style="font-size: 13px; color: #C9CDD3; line-height: 1.45">“Felt strong on the goblet squats, moved up to 40 lb. Lunges were tough at the end. Swapped in push-ups when the bench was taken.”</span>
+      <span style="font-size: 12px; color: #9BA1AB">Linked to this workout · tap to open it</span>
+    </a>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div class="c" style="display: flex; flex-direction: column; gap: 8px; padding: 14px">
+        <label for="sleep" class="lbl">Sleep last night</label>
+        <input id="sleep" class="in" value="7h 20m" style="font-weight: 700; font-size: 18px; padding: 8px 10px">
+      </div>
+      <div class="c" style="display: flex; flex-direction: column; gap: 8px; padding: 14px">
+        <label for="bw" class="lbl">Body weight</label>
+        <input id="bw" class="in" value="182 lb" style="font-weight: 700; font-size: 18px; padding: 8px 10px">
+      </div>
+    </div>
+
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">How I felt waking up</span>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ moods }}" as="m" hint-placeholder-count="5">
+          <button onClick="{{ m.pick }}" aria-label="{{ m.aria }}" style="{{ m.style }}">{{ m.n }}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9BA1AB"><span>Drained</span><span>Great</span></div>
+    </div>
+
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span class="lbl">Meals</span>
+        <span style="font-size: 11px; color: #9BA1AB">All optional</span>
+      </div>
+      <sc-for list="{{ meals }}" as="m" hint-placeholder-count="2">
+        <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #222822; padding-top: 8px">
+          <div style="display: flex; gap: 8px; align-items: center">
+            <span style="{{ m.tag }}">{{ m.icon }} {{ m.cat }}</span>
+            <input class="in" type="time" aria-label="{{ m.timeAria }}" value="{{ m.time }}" onChange="{{ m.setTime }}" style="width: 104px; flex: none; padding: 6px 8px; color-scheme: dark; margin-left: auto">
+            <button onClick="{{ m.remove }}" aria-label="{{ m.removeAria }}" style="flex: none; width: 30px; height: 30px; border: none; border-radius: 8px; background: #212721; color: #9BA1AB; font: 700 15px Inter, sans-serif; cursor: pointer">×</button>
+          </div>
+          <input class="in" aria-label="{{ m.textAria }}" value="{{ m.text }}" onChange="{{ m.setText }}" placeholder="{{ m.hint }}" style="padding: 8px 10px">
+        </div>
+      </sc-for>
+      <sc-if value="{{ hasUndo }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 8px; background: #212721; border-radius: 10px; padding: 8px 12px; font-size: 13px">
+          <span style="flex: 1; color: #C9CDD3">{{ undoText }}</span>
+          <button onClick="{{ undo }}" style="border: none; background: transparent; color: #C9FF66; font: 800 13px Inter, sans-serif; cursor: pointer">Undo</button>
+        </div>
+      </sc-if>
+      <span style="font-size: 12px; color: #9BA1AB; padding-top: 4px">+ Add more</span>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.add }}" style="{{ c.style }}"><span style="font-size: 16px">{{ c.icon }}</span>{{ c.t }}</button></sc-for>
+      </div>
+    </div>
+
+    <div class="c" style="display: flex; flex-direction: column; gap: 8px">
+      <label for="feel" class="lbl">Anything else about today</label>
+      <textarea id="feel" class="in" rows="3" placeholder="Mood, stress, soreness, wins…">Lower back a little tight. Drank more water than usual and it helped.</textarea>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isAll }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.t }}</button></sc-for>
+    </div>
+    <sc-for list="{{ entries }}" as="en" hint-placeholder-count="4">
+      <button onClick="{{ en.open }}" class="c" style="all: unset; box-sizing: border-box; cursor: pointer; background: #151915; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <span style="font-size: 13px; font-weight: 800">{{ en.date }}</span>
+          <span style="font-size: 18px">{{ en.feel }}</span>
+        </div>
+        <sc-if value="{{ en.hasWorkout }}" hint-placeholder-val="{{ true }}"><span style="{{ en.wStyle }}">🏋 {{ en.workout }}</span></sc-if>
+        <span style="font-size: 13px; color: #C9CDD3; line-height: 1.45">{{ en.text }}</span>
+        <span style="font-size: 11px; color: #9BA1AB">{{ en.meta }}</span>
+      </button>
+    </sc-for>
+    <button onClick="{{ toDay }}" style="height: 48px; border-radius: 14px; border: 2px dashed #363E36; background: transparent; color: #C9CDD3; font: 700 14px Inter, sans-serif; cursor: pointer">+ New entry for today</button>
+  </div>
+  </sc-if>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #0F120F; border-top: 1px solid #222822; display: flex; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a class="tab" href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="tab" href="Builder.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
+    <a class="tab" href="Calendar.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="tab" href="Progress.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a class="tab" href="Journal.dc.html" style="color: #B7F43C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Journal</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+let uid = 10;
+const CATS = [['Breakfast', '🍳'], ['Lunch', '🥗'], ['Dinner', '🍽'], ['Snack', '🥜'], ['Beverage', '☕']];
+const ICON = Object.fromEntries(CATS);
+const ENTRIES = [
+  { date: 'Tue, Dec 8 · Today', feel: '💪', workout: 'Legs + Core · 52 min', text: 'Felt strong on the goblet squats, moved up to 40 lb. Swapped in push-ups when the bench was taken.', meta: '2 meals · slept 7h 20m · 182 lb' },
+  { date: 'Mon, Dec 7', feel: '🙂', workout: 'Pull day · 58 min', text: 'Pull-ups felt easier. Rows at 135 for all three sets.', meta: '3 meals · slept 6h 45m' },
+  { date: 'Sun, Dec 6', feel: '🔥', workout: 'Boxing: bag + pads · 45 min', text: 'Great pad rounds with Marcus. Shoulders tired by round 4.', meta: '3 meals · 1 beverage' },
+  { date: 'Sat, Dec 5', feel: '😕', workout: '', text: 'Rest day. Sore legs, long walk, stretched 15 min.', meta: '4 meals · slept 8h 10m' },
+  { date: 'Fri, Dec 4', feel: '💪', workout: 'Leg day · 1 h 5 min', text: 'Squats 225 × 5 × 3. Knees fine.', meta: '3 meals' },
+];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { view: 'day', filter: 'all', saved: false, mood: 3, undo: null, meals: [
+      { id: 1, cat: 'Breakfast', time: '07:00', text: 'Oats, banana and 3 eggs' },
+      { id: 2, cat: 'Beverage', time: '09:30', text: 'Green tea' },
+    ] };
+  }
+  upd(id, patch) { this.setState({ meals: this.state.meals.map((m) => (m.id === id ? { ...m, ...patch } : m)), saved: false }); }
+  renderVals() {
+    const s = this.state;
+    const tab = (on) => 'height: 36px; border: none; border-radius: 9px; font: 700 13px Inter, sans-serif; cursor: pointer; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+    const moods = [1, 2, 3, 4, 5].map((n) => {
+      const on = n === s.mood;
+      return { n, aria: 'Feeling ' + n + ' of 5', pick: () => this.setState({ mood: n, saved: false }),
+        style: 'height: 44px; border-radius: 12px; font: 700 16px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#D6D9DE') };
+    });
+    const meals = s.meals.map((m, i) => ({
+      cat: m.cat, icon: ICON[m.cat], time: m.time, text: m.text,
+      tag: 'font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: ' + (m.cat === 'Beverage' ? '#16243A; color: #8FC3FF' : '#26330F; color: #C9FF66'),
+      hint: m.cat === 'Beverage' ? 'What did you drink? e.g. tea, coffee, shake' : m.cat === 'Snack' ? 'e.g. a handful of nuts' : 'What did you have?',
+      timeAria: m.cat + ' time (optional)', textAria: 'What I had for ' + m.cat, removeAria: 'Remove ' + m.cat,
+      setTime: (e) => this.upd(m.id, { time: e.target.value }),
+      setText: (e) => this.upd(m.id, { text: e.target.value }),
+      remove: () => this.setState({ meals: s.meals.filter((x) => x.id !== m.id), undo: { m, i }, saved: false }),
+    }));
+    const filt = ENTRIES.filter((e) => s.filter === 'all' || (s.filter === 'workout' ? !!e.workout : !e.workout));
+    return {
+      isDay: s.view === 'day', isAll: s.view === 'all',
+      heading: s.view === 'day' ? 'Tue, Dec 8' : 'All entries',
+      toDay: () => this.setState({ view: 'day' }), toAll: () => this.setState({ view: 'all' }),
+      dayTab: tab(s.view === 'day'), allTab: tab(s.view === 'all'), entryCount: ENTRIES.length,
+      save: () => this.setState({ saved: true }), saveLabel: s.saved ? 'Saved ✓' : 'Save',
+      saveStyle: 'height: 40px; padding: 0 16px; border: none; border-radius: 12px; font: 700 14px Inter, sans-serif; cursor: pointer; ' + (s.saved ? 'background: #26330F; color: #C9FF66' : 'background: #B7F43C; color: #0C1400'),
+      moods, meals,
+      hasUndo: !!s.undo, undoText: s.undo ? s.undo.m.cat + ' removed' : '',
+      undo: () => { const u = s.undo; const ms = s.meals.slice(); ms.splice(u.i, 0, u.m); this.setState({ meals: ms, undo: null }); },
+      cats: CATS.map(([t, icon]) => ({ t, icon, add: () => this.setState({ meals: s.meals.concat({ id: uid++, cat: t, time: '', text: '' }), undo: null, saved: false }),
+        style: 'height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; border: 1px dashed #3A4A1C; background: transparent; color: #C9FF66; font: 700 10px Inter, sans-serif; cursor: pointer; padding: 0' })),
+      filters: [['all', 'All'], ['workout', 'With a workout'], ['notes', 'Notes only']].map(([k, tt]) => ({ t: tt, pick: () => this.setState({ filter: k }),
+        style: 'height: 34px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (s.filter === k ? '#B7F43C' : '#2A312A') + '; background: ' + (s.filter === k ? '#B7F43C' : '#151915') + '; color: ' + (s.filter === k ? '#0C1400' : '#C9CDD3') })),
+      entries: filt.map((e) => ({ ...e, hasWorkout: !!e.workout, open: () => this.setState({ view: 'day' }),
+        wStyle: 'align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px; background: #221A3A; color: #C9B8FF' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

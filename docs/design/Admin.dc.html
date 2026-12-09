@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: manage users</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.in{height:42px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:12px;padding:0 12px;font:500 14px Inter,sans-serif}
+.pill{height:36px;border:1px solid #2A312A;border-radius:999px;background:#0F120F;color:#F1F5EE;font:600 12px Inter,sans-serif;padding:0 12px;cursor:pointer}
+.stat{display:flex;flex-direction:column;gap:2px;background:#151915;border-radius:14px;padding:12px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1700px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Back to home" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F1F5EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <span class="lbl" style="color: #5BA8FF">Admin · only admins see this</span>
+      <h1 class="h" style="font-size: 22px">Manage users</h1>
+    </div>
+  </div>
+  <a href="Main.dc.html" style="display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: #F1F5EE; background: #151915; border: 1px solid #3A4A1C; border-radius: 14px; padding: 12px 14px">
+    <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 14px">You use GIDDIT too</span><span style="font-size: 12px; color: #9AA396">Your own calendar, workouts and plans, like everyone else</span></span>
+    <span style="color: #C9FF66; font-weight: 800">My app ›</span>
+  </a>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ stats }}" as="st" hint-placeholder-count="3"><div class="stat"><span class="lbl" style="font-size: 10px">{{ st.l }}</span><span class="h" style="font-size: 22px">{{ st.v }}</span></div></sc-for>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-weight: 700">Invite someone</span>
+    <div style="display: flex; gap: 6px">
+      <input class="in" type="email" aria-label="Email to invite" value="{{ invite }}" onChange="{{ setInvite }}" placeholder="their@email.com" style="flex: 1; min-width: 0">
+      <button onClick="{{ addInvite }}" style="flex: none; height: 42px; padding: 0 14px; border: none; border-radius: 12px; background: #B7F43C; color: #0C1400; font: 800 13px Inter, sans-serif; cursor: pointer">Invite</button>
+    </div>
+    <span style="font-size: 12px; color: #9AA396">{{ inviteNote }}</span>
+  </div>
+
+  <input class="in" type="search" aria-label="Search users" value="{{ q }}" onChange="{{ setQ }}" placeholder="Search by name or email">
+  <div style="display: flex; gap: 6px; flex-wrap: wrap">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5"><button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.t }}</button></sc-for>
+  </div>
+  <span style="font-size: 12px; color: #9AA396">{{ countLine }}</span>
+
+  <sc-for list="{{ users }}" as="u" hint-placeholder-count="6">
+    <div class="c" style="{{ u.card }}">
+      <button onClick="{{ u.toggle }}" aria-expanded="{{ u.open }}" style="display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: transparent; color: #F1F5EE; padding: 0; cursor: pointer; text-align: left">
+        <span style="{{ u.avatar }}">{{ u.initial }}</span>
+        <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+          <span style="font: 700 14px Inter, sans-serif">{{ u.name }}</span>
+          <span style="font: 500 12px Inter, sans-serif; color: #9AA396; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ u.email }}</span>
+          <span style="display: flex; gap: 4px; flex-wrap: wrap; padding-top: 2px"><sc-for list="{{ u.tags }}" as="tg" hint-placeholder-count="2"><span style="{{ tg.style }}">{{ tg.t }}</span></sc-for></span>
+        </span>
+        <span style="font: 500 11px Inter, sans-serif; color: #9AA396; text-align: right; white-space: nowrap">{{ u.last }}</span>
+      </button>
+      <sc-if value="{{ u.isOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #222822; padding-top: 12px; margin-top: 10px">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12px; color: #9AA396">
+            <span><b style="display: block; font-size: 16px; color: #F1F5EE">{{ u.workouts }}</b>workouts</span>
+            <span><b style="display: block; font-size: 16px; color: #F1F5EE">{{ u.sent }}</b>sent to others</span>
+            <span><b style="display: block; font-size: 16px; color: #F1F5EE">{{ u.joined }}</b>joined</span>
+          </div>
+          <span style="font-size: 12px; color: #9AA396">Sends workouts as <b style="color: #8FC3FF">From {{ u.fromName }}</b> · signs in with {{ u.method }}</span>
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="font-size: 13px; font-weight: 700">Role</span>
+            <div style="display: flex; background: #0F120F; border-radius: 10px; padding: 3px">
+              <button onClick="{{ u.toMember }}" disabled="{{ u.isMe }}" style="{{ u.memberTab }}">Member</button>
+              <button onClick="{{ u.toAdmin }}" disabled="{{ u.isMe }}" style="{{ u.adminTab }}">Admin</button>
+            </div>
+          </div>
+          <sc-if value="{{ u.isMe }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9AA396">This is you. Another admin has to change your role or account.</span></sc-if>
+          <sc-if value="{{ u.notMe }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <button class="pill" onClick="{{ u.reset }}">{{ u.resetText }}</button>
+              <button class="pill" onClick="{{ u.toggleDisable }}">{{ u.disableText }}</button>
+              <button class="pill" onClick="{{ u.askDelete }}" style="color: #FF8A80">Delete account</button>
+            </div>
+            <sc-if value="{{ u.confirming }}" hint-placeholder-val="{{ false }}">
+              <div role="alertdialog" aria-label="Delete account" style="display: flex; flex-direction: column; gap: 8px; background: #2A1414; border: 1px solid #5A2626; border-radius: 12px; padding: 12px">
+                <span style="font-size: 13px; line-height: 1.45">Delete {{ u.name }} and all of their workouts, plans and journal? This can't be undone. Workouts they sent to others stay with those people.</span>
+                <div style="display: flex; gap: 8px">
+                  <button onClick="{{ u.cancelDelete }}" style="flex: 1; height: 40px; border: none; border-radius: 10px; background: #212721; color: #F1F5EE; font: 700 13px Inter, sans-serif; cursor: pointer">Cancel</button>
+                  <button onClick="{{ u.doDelete }}" style="flex: 1; height: 40px; border: none; border-radius: 10px; background: #C62828; color: #FFFFFF; font: 700 13px Inter, sans-serif; cursor: pointer">Delete</button>
+                </div>
+              </div>
+            </sc-if>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+  <sc-if value="{{ hasFlash }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 700; color: #C9FF66; text-align: center">{{ flash }}</span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+const U = (id, name, email, method, role, last, workouts, sent, joined, fromName, extra) => ({ id, name, email, method, role, last, workouts, sent, joined, fromName: fromName || name, status: 'active', ...(extra || {}) });
+const COLORS = ['#B7F43C', '#5BA8FF', '#FF9F43', '#F38BD4', '#C9FF66', '#8FC3FF'];
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      q: '', filter: 'All', open: 'me', confirm: null, invite: '', flash: '',
+      users: [
+        U('me', 'Lamar', 'you@gmail.com', 'Google', 'admin', 'Now', 61, 12, 'Sep 3', 'Coach Lamar', { me: true }),
+        U('jordan', 'Jordan', 'jordan@example.com', 'Email', 'member', 'Today', 38, 0, 'Sep 20'),
+        U('andre', 'Andre', 'andre@example.com', 'Google', 'admin', 'Yesterday', 44, 27, 'Sep 5', 'Coach Andre'),
+        U('marcus', 'Marcus', 'marcus@example.com', 'Email', 'member', '2 days ago', 29, 3, 'Oct 1'),
+        U('tasha', 'Tasha', 'tasha@example.com', 'Google', 'member', 'Today', 33, 0, 'Oct 12'),
+        U('kev', 'Kev', 'kev@example.com', 'Email', 'member', '3 weeks ago', 4, 0, 'Nov 2', '', { status: 'disabled' }),
+        U('sam', 'sam@example.com', 'sam@example.com', 'Invite', 'member', 'Invited Dec 8', 0, 0, '—', '', { status: 'invited' }),
+      ],
+    };
+  }
+  upd(id, patch) { this.setState({ users: this.state.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) }); }
+  renderVals() {
+    const s = this.state, q = s.q.trim().toLowerCase();
+    const chip = (on) => 'height: 32px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#151915') + '; color: ' + (on ? '#0C1400' : '#C9CDC6');
+    const tag = (t, bg, fg) => ({ t, style: 'font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: ' + bg + '; color: ' + fg });
+    const FILTERS = { All: () => true, Admins: (u) => u.role === 'admin', Google: (u) => u.method === 'Google', Email: (u) => u.method === 'Email', 'Disabled or invited': (u) => u.status !== 'active' };
+    const list = s.users.filter(FILTERS[s.filter]).filter((u) => !q || (u.name + ' ' + u.email).toLowerCase().includes(q));
+    const seg = (on) => 'height: 30px; padding: 0 12px; border: none; border-radius: 8px; font: 700 12px Inter, sans-serif; cursor: pointer; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#9AA396');
+    const okInvite = EMAIL.test(s.invite.trim());
+    return {
+      stats: [{ l: 'Users', v: s.users.filter((u) => u.status !== 'invited').length }, { l: 'Active this week', v: s.users.filter((u) => /Now|Today|Yesterday|days ago/.test(u.last)).length }, { l: 'Workouts sent', v: s.users.reduce((n, u) => n + u.sent, 0) }],
+      invite: s.invite, setInvite: (e) => this.setState({ invite: e.target.value }),
+      addInvite: () => { if (!okInvite) { this.setState({ flash: 'Enter an email like name@example.com' }); return; } const em = s.invite.trim(); this.setState({ invite: '', flash: 'Invite sent to ' + em, users: s.users.concat(U('i' + Date.now(), em, em, 'Invite', 'member', 'Invited Dec 8', 0, 0, '—', '', { status: 'invited' })) }); },
+      inviteNote: 'They get an email with a link to sign up with Google or their email. Anyone can also sign up on their own.',
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      filters: Object.keys(FILTERS).map((t) => ({ t, on: String(s.filter === t), style: chip(s.filter === t), pick: () => this.setState({ filter: t }) })),
+      countLine: list.length + ' of ' + s.users.length + ' people · tap one to manage',
+      hasFlash: !!s.flash, flash: s.flash,
+      users: list.map((u, i) => {
+        const open = s.open === u.id, off = u.status === 'disabled', inv = u.status === 'invited';
+        const tags = [tag(u.method === 'Google' ? 'Google' : u.method === 'Email' ? 'Email' : 'Invited', '#212721', '#C9CDC6')];
+        if (u.role === 'admin') tags.push(tag('Admin', '#16243A', '#8FC3FF'));
+        if (off) tags.push(tag('Disabled', '#3A1A12', '#FF9A78'));
+        if (u.me) tags.push(tag('You', '#26330F', '#C9FF66'));
+        return {
+          name: u.name, email: u.email, initial: u.name[0].toUpperCase(), tags, last: u.last, isOpen: open, open: String(open),
+          isMe: !!u.me, notMe: !u.me, workouts: u.workouts, sent: u.sent, joined: u.joined, fromName: u.fromName, method: u.method === 'Invite' ? 'nothing yet (invite not accepted)' : u.method,
+          avatar: 'flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 16px Inter, sans-serif; color: #0A0C0A; background: ' + (off || inv ? '#363E36' : COLORS[i % COLORS.length]),
+          card: 'display: flex; flex-direction: column; padding: 12px 14px; opacity: ' + (off ? 0.7 : 1) + '; border: 1px solid ' + (open ? '#3A4A1C' : '#151915'),
+          toggle: () => this.setState({ open: open ? null : u.id, confirm: null }),
+          memberTab: seg(u.role === 'member'), adminTab: seg(u.role === 'admin'),
+          toMember: () => !u.me && this.upd(u.id, { role: 'member' }), toAdmin: () => !u.me && this.upd(u.id, { role: 'admin' }),
+          resetText: inv ? 'Resend invite' : u.method === 'Google' ? 'Signs in with Google' : 'Send password reset',
+          reset: () => this.setState({ flash: inv ? 'Invite sent again to ' + u.email : u.method === 'Google' ? u.name + ' signs in with Google, so there is no GIDDIT password to reset.' : 'Password reset link sent to ' + u.email }),
+          disableText: off ? 'Turn account back on' : 'Turn account off',
+          toggleDisable: () => { this.upd(u.id, { status: off ? 'active' : 'disabled' }); this.setState({ flash: off ? u.name + ' can sign in again.' : u.name + ' can’t sign in until you turn the account back on. Nothing is deleted.' }); },
+          confirming: s.confirm === u.id, askDelete: () => this.setState({ confirm: u.id }), cancelDelete: () => this.setState({ confirm: null }),
+          doDelete: () => this.setState({ users: s.users.filter((x) => x.id !== u.id), confirm: null, open: null, flash: u.name + '’s account was deleted.' }),
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

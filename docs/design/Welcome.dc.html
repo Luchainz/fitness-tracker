@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+button{cursor:pointer}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:28px;line-height:1.15}
+.p{font-size:14px;color:#B9C2B2;line-height:1.5;margin:0}
+.in{height:50px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:14px;padding:0 14px;font:500 16px Inter,sans-serif;min-width:0}
+.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#9AA396;min-width:0}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:#E6E9E3;text-align:left;border:0;background:transparent;padding:0;font-family:Inter,sans-serif}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1000px; overflow: hidden; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 22px 28px; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: grid; grid-template-columns: 40px 1fr 40px; align-items: center">
+    <button onClick="{{ back }}" aria-label="Back" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: #151915; color: #F1F5EE; font-size: 18px">‹</button>
+    <span style="text-align: center; font-size: 13px; font-weight: 700; color: #9AA396">{{ stepLabel }}</span>
+    <span></span>
+  </div>
+  <div style="display: flex; gap: 6px">
+    <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4"><span style="{{ d }}"></span></sc-for>
+  </div>
+
+  <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+    <h1 class="h">Check your email</h1>
+    <p class="p">We sent a 6-digit code to <b style="color: #F1F5EE">you@example.com</b>. <a href="Auth.dc.html" style="font-weight: 700">Edit</a></p>
+    <label class="f">Code
+      <input class="in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="{{ code }}" onInput="{{ setCode }}" style="font: 700 24px 'Space Grotesk', sans-serif; letter-spacing: .4em; text-align: center">
+    </label>
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9AA396">
+      <span>{{ codeHint }}</span>
+      <button onClick="{{ resend }}" style="border: 0; background: transparent; color: #C9FF66; font: 700 12px Inter, sans-serif; padding: 0">{{ resendText }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+    <h1 class="h">A bit about you</h1>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <label class="f">First name<input class="in" autocomplete="given-name" value="{{ first }}" onInput="{{ setFirst }}" placeholder="First"></label>
+      <label class="f">Last name (optional)<input class="in" autocomplete="family-name" value="{{ last }}" onInput="{{ setLast }}" placeholder="Last"></label>
+    </div>
+    <div class="f">Birthday (optional)
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px">
+        <input class="in" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Birth month" value="{{ mm }}" onInput="{{ setMm }}" style="text-align: center">
+        <input class="in" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Birth day" value="{{ dd }}" onInput="{{ setDd }}" style="text-align: center">
+        <input class="in" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Birth year" value="{{ yy }}" onInput="{{ setYy }}" style="text-align: center">
+      </div>
+      <span style="font-weight: 500; color: #8A9389">Only for your birthday badge 🎂. Nobody else sees it.</span>
+    </div>
+    <button class="chk" onClick="{{ toggleTips }}" role="checkbox" aria-checked="{{ tipsAria }}"><span style="{{ tipsBox }}">{{ tipsMark }}</span><span>Email me tips and new programs (optional, stop any time)</span></button>
+    <button class="chk" onClick="{{ toggleAgree }}" role="checkbox" aria-checked="{{ agreeAria }}"><span style="{{ agreeBox }}">{{ agreeMark }}</span><span>I agree to GIDDIT’s <a href="Auth.dc.html">Terms</a> and <a href="Auth.dc.html">Privacy Policy</a></span></button>
+  </sc-if>
+
+  <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+    <h1 class="h">How often do you work out?</h1>
+    <p class="p">We’ll use this to pick your starting level. You can change it any time.</p>
+    <sc-for list="{{ often }}" as="o" hint-placeholder-count="3">
+      <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">
+        <span style="font-weight: 700; font-size: 17px">{{ o.name }}</span>
+        <span style="font-size: 13px; color: #9AA396">{{ o.sub }}</span>
+        <span style="{{ o.lvStyle }}">Starts you at {{ o.lv }}</span>
+      </button>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+    <h1 class="h">What do you want most?</h1>
+    <p class="p">Pick as many as you like. We’ll suggest programs and lessons to match.</p>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{ goals }}" as="g" hint-placeholder-count="6"><button onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="{{ g.style }}">{{ g.name }}</button></sc-for>
+    </div>
+    <span style="font-size: 12px; font-weight: 700; color: #9AA396; letter-spacing: .06em; text-transform: uppercase; margin-top: 4px">What do you enjoy?</span>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{ likes }}" as="g" hint-placeholder-count="7"><button onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="{{ g.style }}">{{ g.name }}</button></sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+    <h1 class="h">You’re set{{ hiName }}</h1>
+    <div style="display: flex; flex-direction: column; gap: 10px; background: #151915; border-radius: 18px; padding: 16px; border-top: 4px solid #B7F43C">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #B7F43C">We suggest</span>
+      <span style="font: 700 20px 'Space Grotesk', sans-serif">{{ pickName }}</span>
+      <span style="font-size: 13px; color: #B9C2B2; line-height: 1.45">{{ pickWhy }}</span>
+      <a href="Programs.dc.html" style="height: 46px; border-radius: 12px; background: #B7F43C; color: #0C1400; font: 800 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">See this program</a>
+    </div>
+    <a href="Main.dc.html" style="height: 46px; border-radius: 12px; border: 1px solid #2A312A; color: #F1F5EE; font: 700 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">Go to Home</a>
+    <a href="Learn.dc.html" style="text-align: center; font-size: 13px; font-weight: 700; text-decoration: none">New to the gym? Start with Learn ›</a>
+  </sc-if>
+
+  <div style="flex: 1"></div>
+  <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ next }}" style="{{ nextStyle }}">{{ nextText }}</button>
+  </sc-if>
+  <sc-if value="{{ skippable }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ skip }}" style="border: 0; background: transparent; color: #9AA396; font: 600 13px Inter, sans-serif; margin-top: -8px">Skip for now</button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+const OFTEN = [['0–1 a week', 'I’m new, or a little rusty', 0], ['2–4 a week', 'I’m a regular', 1], ['5+ a week', 'I’m ready for anything', 2]];
+const LV = [['Beginner', '#4FE0C2'], ['Intermediate', '#5BA8FF'], ['Advanced', '#FF9F43']];
+const GOALS = ['Build muscle', 'Lose fat', 'Get stronger', 'Tone up', 'Move more, feel better', 'Learn the basics'];
+const LIKES = ['Lifting', 'HIIT', 'Pilates', 'Yoga + stretch', 'Boxing', 'Cardio', 'Not sure yet'];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, code: '', sent: false, first: '', last: '', mm: '', dd: '', yy: '', tips: false, agree: false, often: -1, goals: [], likes: [] }; }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), N = 4;
+    const chip = (on) => 'height: 40px; padding: 0 14px; border-radius: 999px; font: 700 13px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#D6D9DE');
+    const box = (on) => 'width: 24px; height: 24px; flex: none; border-radius: 7px; display: flex; align-items: center; justify-content: center; font: 800 14px Inter, sans-serif; ' + (on ? 'background: #B7F43C; color: #0C1400' : 'border: 1.5px solid #3A423A');
+    const tog = (key, v) => () => set({ [key]: s[key].includes(v) ? s[key].filter((x) => x !== v) : s[key].concat(v) });
+    const digits = (key, n) => (e) => set({ [key]: e.target.value.replace(/\D/g, '').slice(0, n) });
+    const ok = { 1: s.code.length === 6, 2: s.first.trim() !== '' && s.agree, 3: s.often >= 0, 4: true }[s.step];
+    const lv = Math.max(0, s.often);
+    const likesP = s.likes.includes('Pilates') || s.likes.includes('Yoga + stretch'), likesH = s.likes.includes('HIIT') || s.goals.includes('Lose fat'), likesB = s.likes.includes('Boxing');
+    const pick = likesB ? 'Boxing Basics' : likesH ? 'HIIT Burn' : likesP ? 'Pilates Core Builder' : lv === 2 ? '7-Day Strong' : 'Push/Pull Foundations';
+    return {
+      stepLabel: s.step <= N ? s.step + ' of ' + N : 'All done',
+      dots: Array.from({ length: N }, (_, i) => 'flex: 1; height: 4px; border-radius: 2px; background: ' + (i < s.step ? '#B7F43C' : '#2A312A')),
+      s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, s5: s.step === 5,
+      back: () => s.step > 1 ? set({ step: s.step - 1 }) : null,
+      code: s.code, setCode: digits('code', 6),
+      codeHint: s.code.length === 6 ? 'Looks right' : 'Didn’t get it? Check spam.', resendText: s.sent ? 'Sent again ✓' : 'Send a new code', resend: () => set({ sent: true }),
+      first: s.first, last: s.last, setFirst: (e) => set({ first: e.target.value }), setLast: (e) => set({ last: e.target.value }),
+      mm: s.mm, dd: s.dd, yy: s.yy, setMm: digits('mm', 2), setDd: digits('dd', 2), setYy: digits('yy', 4),
+      toggleTips: () => set({ tips: !s.tips }), tipsBox: box(s.tips), tipsMark: s.tips ? '✓' : '', tipsAria: s.tips ? 'true' : 'false',
+      toggleAgree: () => set({ agree: !s.agree }), agreeBox: box(s.agree), agreeMark: s.agree ? '✓' : '', agreeAria: s.agree ? 'true' : 'false',
+      often: OFTEN.map(([name, sub, l], i) => {
+        const on = s.often === i;
+        return { name, sub, lv: LV[l][0], on: on ? 'true' : 'false', pick: () => set({ often: i }),
+          lvStyle: 'font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: ' + LV[l][1],
+          style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 20px; border-radius: 22px; text-align: left; font-family: Inter, sans-serif; color: #F1F5EE; border: 1.5px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#1B240C' : '#0F120F') };
+      }),
+      goals: GOALS.map((g) => ({ name: g, on: s.goals.includes(g) ? 'true' : 'false', style: chip(s.goals.includes(g)), pick: tog('goals', g) })),
+      likes: LIKES.map((g) => ({ name: g, on: s.likes.includes(g) ? 'true' : 'false', style: chip(s.likes.includes(g)), pick: tog('likes', g) })),
+      hiName: s.first.trim() ? ', ' + s.first.trim().split(' ')[0] : '',
+      pickName: pick,
+      pickWhy: 'Starts at ' + LV[pick === '7-Day Strong' || pick === 'HIIT Burn' ? Math.max(1, lv) : lv][0].toLowerCase() + ' and levels up each week' + (s.goals.length ? ', made for: ' + s.goals.slice(0, 2).join(' + ').toLowerCase() : '') + '. Start it now or save it for later.',
+      notLast: s.step <= N, skippable: s.step === 4,
+      next: () => ok && set({ step: s.step + 1 }), skip: () => set({ step: 5 }),
+      nextText: s.step === 1 ? 'Confirm' : s.step === 4 ? 'Finish' : 'Continue',
+      nextStyle: 'height: 54px; border: 0; border-radius: 999px; font: 800 16px Inter, sans-serif; ' + (ok ? 'background: #B7F43C; color: #0C1400' : 'background: #212721; color: #6F786E'),
+    };
+  }
+}
+</script>
+</body>
+</html>

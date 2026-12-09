@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weight goal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.in{height:44px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:12px;padding:0 12px;font:600 15px Inter,sans-serif}
+.ta{width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:12px;padding:10px 12px;font:400 14px/1.5 Inter,sans-serif;resize:none}
+.btn{height:44px;border:none;border-radius:12px;font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.tr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 64px;gap:6px;align-items:center;font-size:13px;min-height:36px;border-top:1px solid #262D26}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8A9389;text-decoration:none;min-width:56px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1560px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div role="img" aria-label="GIDDIT" style="display: flex; align-items: flex-end; gap: 1px; height: 28px"><span aria-hidden="true" style="font: 800 26px/1 'Space Grotesk', sans-serif; letter-spacing: .02em">GIDDI</span><svg aria-hidden="true" width="28" height="24" viewBox="0 0 30 26" style="margin: 0 0 4px -1px"><rect x="13" y="7" width="4" height="19" rx="1" fill="#F1F5EE"/><rect x="10" y="6" width="10" height="3" rx="1" fill="#9AA396"/><rect x="1" y="3.5" width="28" height="2.6" rx="1.3" fill="#F1F5EE"/><rect x="2" y="0" width="3.4" height="9.6" rx="1" fill="#B7F43C"/><rect x="24.6" y="0" width="3.4" height="9.6" rx="1" fill="#B7F43C"/><rect x="5.6" y="1.4" width="2" height="6.8" rx=".8" fill="#B7F43C"/><rect x="22.4" y="1.4" width="2" height="6.8" rx=".8" fill="#B7F43C"/></svg></div>
+    <button onClick="{{ toggleEdit }}" class="btn" style="height: 36px; background: #212721; color: #F1F5EE; font-size: 13px">{{ editLabel }}</button>
+  </div>
+  <div style="display: flex; gap: 8px; background: #151915; border-radius: 12px; padding: 3px">
+    <a href="Progress.dc.html" style="flex: 1; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #9AA396; font-weight: 600; font-size: 13px; text-decoration: none">Lifts</a>
+    <span style="flex: 1; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #2E362E; font-weight: 700; font-size: 13px">Weight</span>
+  </div>
+
+  <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="display: flex; flex-direction: column; gap: 12px; border: 1px solid #3A4A1C">
+      <span class="lbl" style="color: #C9FF66">Set your goal</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9AA396">Starting weight (lb)<input class="in" inputmode="decimal" value="{{ startTxt }}" onChange="{{ setStart }}"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9AA396">Target weight (lb)<input class="in" inputmode="decimal" value="{{ targetTxt }}" onChange="{{ setTarget }}"></label>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9AA396">Over how long
+        <select class="in" value="{{ months }}" onChange="{{ setMonths }}">
+          <sc-for list="{{ monthOpts }}" as="m" hint-placeholder-count="12"><option value="{{ m.v }}">{{ m.t }}</option></sc-for>
+        </select>
+      </label>
+      <span style="font-size: 13px; color: #C9CDC6; line-height: 1.5">{{ planLine }}</span>
+    </div>
+  </sc-if>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Start · Oct 1</span><span class="h" style="font-size: 22px">{{ startTxt }}</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; align-items: center"><span class="lbl" style="color: #C9FF66">Now</span><span class="h" style="font-size: 26px; color: #B7F43C">{{ nowTxt }}</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-end"><span class="lbl">Target · {{ endTxt }}</span><span class="h" style="font-size: 22px">{{ targetTxt }}</span></div>
+    </div>
+    <div style="height: 10px; border-radius: 5px; background: #212721"><div style="{{ barStyle }}"></div></div>
+    <div style="display: flex; justify-content: space-between; font-size: 13px">
+      <span style="font-weight: 700">{{ lostTxt }}</span>
+      <span style="color: #9AA396">{{ leftTxt }}</span>
+    </div>
+    <div style="{{ paceStyle }}">{{ paceTxt }}</div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span class="lbl">Weight vs plan</span>
+      <span style="font-size: 11px; color: #9AA396; display: flex; gap: 10px"><span><span style="color: #B7F43C">━</span> you</span><span>┅ plan</span></span>
+    </div>
+    <svg width="318" height="150" viewBox="0 0 318 150" role="img" aria-label="Your weight since October compared with the planned line to your target">
+      <line x1="0" y1="10" x2="318" y2="10" stroke="#232923" stroke-dasharray="3 4"/>
+      <line x1="0" y1="130" x2="318" y2="130" stroke="#232923" stroke-dasharray="3 4"/>
+      <text x="0" y="8" fill="#8A9389" font-size="10" font-family="Inter">{{ yTop }}</text>
+      <text x="0" y="145" fill="#8A9389" font-size="10" font-family="Inter">{{ yBot }}</text>
+      <path d="{{ planPath }}" fill="none" stroke="#6E786C" stroke-width="2" stroke-dasharray="5 5"/>
+      <path d="{{ actualPath }}" fill="none" stroke="#B7F43C" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="{{ nowX }}" cy="{{ nowY }}" r="5" fill="#B7F43C"/>
+    </svg>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 6px">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #212721; border-radius: 10px; padding: 3px; margin-bottom: 6px">
+      <sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.pick }}" style="{{ v.style }}">{{ v.name }}</button></sc-for>
+    </div>
+    <div class="tr" style="border-top: none; font-size: 11px; font-weight: 700; color: #9AA396; letter-spacing: .04em"><span>{{ colA }}</span><span>PLAN</span><span>WEIGHED</span><span style="text-align: right">VS PLAN</span></div>
+    <span style="font-size: 12px; color: #9AA396; margin-top: -2px">Each row compares your last weigh-in in that day, week or month with where the plan says you'd be.</span>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+      <div class="tr"><span style="{{ r.aStyle }}">{{ r.a }}</span><span style="color: #9AA396">{{ r.plan }}</span><span style="font-weight: 700">{{ r.act }}</span><span style="{{ r.dStyle }}">{{ r.d }}</span></div>
+    </sc-for>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 12px">
+    <span class="lbl">Today · Tue, Dec 8</span>
+    <div style="display: flex; gap: 10px; align-items: flex-end">
+      <label style="flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9AA396">My weight this morning (lb)<input class="in" inputmode="decimal" value="{{ todayTxt }}" onChange="{{ setToday }}"></label>
+      <button class="btn" onClick="{{ save }}" style="background: #B7F43C; color: #0C1400; width: 96px">{{ saveLabel }}</button>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9AA396">Diet lately
+      <textarea class="ta" rows="3">Cut late-night snacks. ~2,300 calories, 180 g protein most days. One pizza night Saturday.</textarea>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9AA396">How I feel
+      <textarea class="ta" rows="3">More energy in the morning. Belt is a notch tighter. A little hungry before bed.</textarea>
+    </label>
+  </div>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #0F120F; border-top: 1px solid #222822; display: flex; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a class="tab" href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="tab" href="Builder.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
+    <a class="tab" href="Calendar.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="tab" href="Progress.dc.html" style="color: #B7F43C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a class="tab" href="Journal.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Journal</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+const DAY0 = Date.UTC(2026, 9, 1), TODAY = 68, MS = 86400000;
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dOf = (n) => new Date(DAY0 + n * MS);
+const fmtD = (n) => { const d = dOf(n); return MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+const LOG = (() => { const a = []; let s = 11; for (let d = 0; d <= TODAY; d++) { s = (s * 9301 + 49297) % 233280; const noise = d === 0 || d === TODAY ? 0 : (s / 233280 - 0.5) * 1.4; a.push(Math.round((195 - 0.1265 * d + noise) * 10) / 10); } return a; })();
+const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { start: '195', target: '175', months: '6', view: 'Weeks', editing: false, today: f1(LOG[TODAY]), saved: false }; }
+  renderVals() {
+    const s = this.state;
+    const start = parseFloat(s.start) || 195, target = parseFloat(s.target) || 175, months = +s.months;
+    const total = Math.round((Date.UTC(2026, 9 + months, 1) - DAY0) / MS) - 1;
+    const log = LOG.slice(); log[TODAY] = parseFloat(s.today) || log[TODAY];
+    const plan = (d) => start + (target - start) * Math.min(1, d / total);
+    const now = log[TODAY];
+    const done = start - now, need = start - target;
+    const pct = Math.max(0, Math.min(100, Math.round(done / need * 100)));
+    const perWeekNeed = (now - target) / Math.max(1, (total - TODAY) / 7);
+    const recent = (log[TODAY - 28] - now) / 4;
+    const onTrack = now <= plan(TODAY) + 0.5;
+    // chart
+    const lo = Math.min(target, ...log) - 2, hi = Math.max(start, ...log) + 1;
+    const X = (d) => Math.round(d / total * 318 * 10) / 10, Y = (w) => Math.round((10 + (hi - w) / (hi - lo) * 120) * 10) / 10;
+    const actualPath = log.map((w, d) => (d ? 'L' : 'M') + X(d) + ' ' + Y(w)).join(' ');
+    const planPath = 'M0 ' + Y(start) + ' L318 ' + Y(target);
+    // breakdown
+    const row = (a, p, act, current) => {
+      const diff = act == null ? null : act - p;
+      return { a, plan: f1(p), act: act == null ? '–' : f1(act),
+        aStyle: current ? 'font-weight: 700; color: #C9FF66' : '',
+        d: diff == null ? 'to come' : (diff <= 0.05 ? '✓ ' : '+') + f1(Math.abs(diff)),
+        dStyle: 'text-align: right; font-weight: 700; color: ' + (diff == null ? '#6E786C' : diff <= 0.3 ? '#B7F43C' : '#FF9F43') };
+    };
+    const last = (a, b) => (a > TODAY ? null : log[Math.min(TODAY, b)]);
+    const pd = (a, b) => plan(Math.min(TODAY, b) >= a && a <= TODAY ? Math.min(TODAY, b) : b);
+    let rows = [];
+    if (s.view === 'Days') {
+      for (let d = TODAY; d >= TODAY - 6; d--) rows.push(row(d === TODAY ? 'Today' : fmtD(d), plan(d), log[d], d === TODAY));
+    } else if (s.view === 'Weeks') {
+      const wNow = Math.floor(TODAY / 7);
+      for (let w = Math.max(0, wNow - 5); w <= Math.min(Math.ceil(total / 7) - 1, wNow + 2); w++) {
+        const a = w * 7, b = a + 6;
+        rows.push(row('Wk ' + (w + 1) + ' · ' + fmtD(a), pd(a, b), last(a, b), a <= TODAY && TODAY <= b));
+      }
+    } else {
+      for (let m = 0; m < months; m++) {
+        const a = Math.round((Date.UTC(2026, 9 + m, 1) - DAY0) / MS), b = Math.round((Date.UTC(2026, 10 + m, 1) - DAY0) / MS) - 1;
+        const d = dOf(a);
+        rows.push(row(MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(), pd(a, b), last(a, b), a <= TODAY && TODAY <= b));
+      }
+    }
+    const tabStyle = (on) => 'height: 34px; border: none; border-radius: 8px; font: 600 13px Inter, sans-serif; cursor: pointer; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#C9CDC6');
+    const end = dOf(total);
+    return {
+      editing: s.editing, editLabel: s.editing ? 'Done' : 'Edit goal', toggleEdit: () => this.setState({ editing: !s.editing }),
+      startTxt: s.start, targetTxt: s.target, months: s.months,
+      setStart: (e) => this.setState({ start: e.target.value }), setTarget: (e) => this.setState({ target: e.target.value }), setMonths: (e) => this.setState({ months: e.target.value }),
+      monthOpts: Array.from({ length: 12 }, (_, i) => ({ v: String(i + 1), t: (i + 1) + (i ? ' months' : ' month') + ' (' + Math.round((i + 1) * 4.35) + ' weeks)' })),
+      planLine: 'To go from ' + f1(start) + ' to ' + f1(target) + ' lb in ' + months + (months > 1 ? ' months' : ' month') + ': about ' + f1(Math.abs(need) / months) + ' lb a month, ' + f1(Math.abs(need) / (total / 7)) + ' lb a week, ' + (Math.abs(need) / total).toFixed(2) + ' lb a day. Ends ' + MON[end.getUTCMonth()] + ' ' + end.getUTCDate() + ', ' + end.getUTCFullYear() + '.',
+      nowTxt: f1(now), endTxt: MON[end.getUTCMonth()] + ' ' + end.getUTCDate(),
+      barStyle: 'height: 10px; border-radius: 5px; background: #B7F43C; width: ' + pct + '%',
+      lostTxt: f1(done) + ' lb down · ' + pct + '% there',
+      leftTxt: f1(now - target) + ' lb to go · ' + Math.max(0, Math.round((total - TODAY) / 7)) + ' weeks left',
+      paceTxt: (onTrack ? 'On track. ' : 'A little behind. ') + 'You need ' + f1(perWeekNeed) + ' lb a week from here; your last 4 weeks averaged ' + f1(recent) + ' lb a week.',
+      paceStyle: 'font-size: 13px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; ' + (onTrack ? 'background: #26330F; color: #C9FF66' : 'background: #3A2413; color: #FFB27A'),
+      actualPath, planPath, nowX: X(TODAY), nowY: Y(now), yTop: f1(hi) + ' lb', yBot: f1(lo) + ' lb',
+      views: ['Days', 'Weeks', 'Months'].map((name) => ({ name, pick: () => this.setState({ view: name }), style: tabStyle(name === s.view) })),
+      colA: s.view === 'Days' ? 'DAY' : s.view === 'Weeks' ? 'WEEK' : 'MONTH', rows,
+      todayTxt: s.today, setToday: (e) => this.setState({ today: e.target.value, saved: false }),
+      save: () => this.setState({ saved: true }), saveLabel: s.saved ? 'Saved ✓' : 'Save',
+    };
+  }
+}
+</script>
+</body>
+</html>

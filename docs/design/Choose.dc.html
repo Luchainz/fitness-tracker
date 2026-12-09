@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick or mix your coach's workouts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.in{height:36px;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:10px;padding:0 8px;font:600 12px Inter,sans-serif}
+.ib{flex:none;width:32px;height:32px;border:none;border-radius:9px;background:#212721;color:#F1F5EE;font:700 14px Inter,sans-serif;cursor:pointer}
+.ib:disabled{opacity:.35;cursor:default}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 2300px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Back to home" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F1F5EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="lbl" style="color: #5BA8FF">From Coach Andre · 3 options</span>
+      <h1 class="h" style="font-size: 22px">Pick or mix your workout</h1>
+    </div>
+  </div>
+  <div style="font-size: 13px; color: #C9CDC6; background: #16243A; border-radius: 12px; padding: 10px 12px; line-height: 1.45">“Pick what you feel like this weekend. Do one, do two, or mix the pieces. Just get 3 sessions in.”</div>
+  <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #9AA396; line-height: 1.45">
+    <span><b style="color: #F1F5EE">Whole workout:</b> “Do this one” adds it to your days. Add two or three if you want.</span>
+    <span><b style="color: #F1F5EE">Mix:</b> tap “+ Take this piece” on any block to drop it into My mix, then put the pieces in order.</span>
+  </div>
+
+  <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+    <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+          <span style="{{ o.letterStyle }}">{{ o.letter }}</span>
+          <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+            <span style="font-weight: 800; font-size: 16px">{{ o.name }}</span>
+            <span style="font-size: 12px; color: #9AA396">{{ o.sub }}</span>
+          </div>
+        </div>
+        <button onClick="{{ o.whole }}" style="{{ o.wholeStyle }}">{{ o.wholeText }}</button>
+      </div>
+      <sc-for list="{{ o.blocks }}" as="b" hint-placeholder-count="2">
+        <div style="position: relative; margin-top: 8px">
+          <span aria-hidden="true" style="{{ b.knob }}"></span>
+          <div class="c" style="{{ b.card }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <span style="font-weight: 700; font-size: 14px">{{ b.part }}</span>
+              <button onClick="{{ b.take }}" aria-pressed="{{ b.taken }}" style="{{ b.takeStyle }}">{{ b.takeText }}</button>
+            </div>
+            <sc-for list="{{ b.ex }}" as="x" hint-placeholder-count="2">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 7px 0; border-top: 1px solid #222822"><span>{{ x.n }}</span><span style="color: #9AA396; white-space: nowrap">{{ x.d }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px; border: 1px dashed #3A4A1C">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span class="h" style="font-size: 18px">My mix</span>
+      <span style="font-size: 12px; color: #9AA396">{{ mixSub }}</span>
+    </div>
+    <sc-if value="{{ mixEmpty }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; color: #6F786E; line-height: 1.5">Empty. Tap “+ Take this piece” on any block above. Pieces from different workouts snap together here.</span>
+    </sc-if>
+    <sc-if value="{{ mixHas }}" hint-placeholder-val="{{ true }}">
+      <input class="in" aria-label="Name my mix" value="{{ mixName }}" onChange="{{ setMixName }}" placeholder="Name it, e.g. Push + legs mix" style="height: 40px; font-size: 14px">
+    </sc-if>
+    <sc-for list="{{ mix }}" as="m" hint-placeholder-count="2">
+      <div style="position: relative; margin-top: 8px">
+        <span aria-hidden="true" style="{{ m.knob }}"></span>
+        <div style="{{ m.card }}">
+          <div style="display: flex; align-items: center; gap: 6px">
+            <div style="display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0">
+              <span style="font-weight: 700; font-size: 14px">{{ m.part }}</span>
+              <span style="{{ m.fromStyle }}">{{ m.from }}</span>
+            </div>
+            <button class="ib" onClick="{{ m.up }}" disabled="{{ m.first }}" aria-label="Move {{ m.part }} up">↑</button>
+            <button class="ib" onClick="{{ m.down }}" disabled="{{ m.last }}" aria-label="Move {{ m.part }} down">↓</button>
+            <button class="ib" onClick="{{ m.remove }}" aria-label="Take {{ m.part }} out of my mix" style="color: #FF8A80">×</button>
+          </div>
+          <sc-for list="{{ m.ex }}" as="x" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; border-top: 1px solid #222822">
+              <span style="flex: 1; min-width: 0">{{ x.n }}</span><span style="color: #9AA396; white-space: nowrap">{{ x.d }}</span>
+              <button onClick="{{ x.drop }}" aria-label="Remove {{ x.n }}" style="flex: none; width: 26px; height: 26px; border: none; border-radius: 8px; background: transparent; color: #6F786E; font: 700 13px Inter, sans-serif; cursor: pointer">×</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ mixHas }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ useMix }}" style="height: 46px; border: none; border-radius: 12px; background: #B7F43C; color: #0C1400; font: 800 14px Inter, sans-serif; cursor: pointer">Add my mix to my days</button>
+    </sc-if>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px; border: 1px solid #3A4A1C">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span class="h" style="font-size: 18px">My days</span>
+      <span style="font-size: 12px; color: #9AA396">{{ daysSub }}</span>
+    </div>
+    <sc-if value="{{ noPicks }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; color: #6F786E">Nothing picked yet.</span>
+    </sc-if>
+    <sc-for list="{{ dayGroups }}" as="g" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #C9FF66; letter-spacing: .04em; text-transform: uppercase; padding-top: 2px"><span>{{ g.day }}</span><span>{{ g.total }}</span></div>
+        <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 6px; background: #0F120F; border: 1px solid #222822; border-radius: 12px; padding: 10px">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <div style="display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0">
+                <span style="font-weight: 700; font-size: 14px">{{ p.name }}</span>
+                <span style="font-size: 12px; color: #9AA396">{{ p.sub }}</span>
+              </div>
+              <button class="ib" onClick="{{ p.remove }}" aria-label="Remove {{ p.name }}" style="color: #FF8A80">×</button>
+            </div>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px">
+              <select class="in" aria-label="Day for {{ p.name }}" value="{{ p.day }}" onChange="{{ p.setDay }}"><sc-for list="{{ dayOpts }}" as="d" hint-placeholder-count="5"><option value="{{ d.v }}">{{ d.t }}</option></sc-for></select>
+              <select class="in" aria-label="Time of day for {{ p.name }}" value="{{ p.slot }}" onChange="{{ p.setSlot }}"><option value="Morning">Morning</option><option value="Midday">Midday</option><option value="Evening">Evening</option><option value="Any time">Any time</option></select>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+    <button onClick="{{ save }}" disabled="{{ noPicks }}" style="{{ saveStyle }}">{{ saveText }}</button>
+    <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+      <span role="status" style="font-size: 13px; font-weight: 700; color: #C9FF66; text-align: center; line-height: 1.45">{{ savedText }}</span>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2300}}'>
+const COLORS = ['#B7F43C', '#5BA8FF', '#FF9F43'];
+const OPTIONS = [
+  { name: 'Upper body: push', blocks: [
+    { part: 'Chest', ex: [['Dumbbell bench press', '3 × 10 · 40 lb'], ['Push-ups', '3 × 15']] },
+    { part: 'Shoulders', ex: [['Dumbbell shoulder press', '3 × 10 · 30 lb'], ['Lateral raise', '3 × 15 · 15 lb']] },
+    { part: 'Arms', ex: [['Band triceps pushdown', '3 × 15']] },
+  ] },
+  { name: 'Legs + Core', blocks: [
+    { part: 'Legs', ex: [['Barbell back squat', '3 × 5 · 185 lb'], ['Romanian deadlift', '3 × 8 · 135 lb'], ['Walking lunge', '3 × 12 · 25 lb']] },
+    { part: 'Core', ex: [['Plank', '3 × 45 s'], ['Dead bug', '3 × 10']] },
+  ] },
+  { name: 'HIIT, 20 min', blocks: [
+    { part: 'Warm-up', ex: [['Jumping jacks', '2 × 45 s']] },
+    { part: 'HIIT', ex: [['Burpee', '4 × 40 s on / 20 off'], ['Kettlebell swing', '4 × 40 s on / 20 off'], ['Mountain climber', '4 × 40 s on / 20 off']] },
+  ] },
+];
+const DAYS = [['2026-12-11', 'Fri, Dec 11'], ['2026-12-12', 'Sat, Dec 12'], ['2026-12-13', 'Sun, Dec 13'], ['2026-12-14', 'Mon, Dec 14'], ['2026-12-15', 'Tue, Dec 15']];
+const SLOTS = ['Morning', 'Midday', 'Evening', 'Any time'];
+// estimate: "3 × 10" → sets × reps × 4 s + rests of 90 s; "3 × 45 s" → sets × secs + rests of 60 s; "4 × 40 s on / 20 off" → rounds × 60 s
+const secsOf = (d) => {
+  let m = /(\d+) × (\d+) s on \/ (\d+) off/.exec(d); if (m) return m[1] * (+m[2] + +m[3]);
+  m = /(\d+) × (\d+) s/.exec(d); if (m) return m[1] * m[2] + (m[1] - 1) * 60;
+  m = /(\d+) × (\d+)/.exec(d); if (m) return m[1] * m[2] * 4 + (m[1] - 1) * 90;
+  return 120;
+};
+const blockSecs = (b) => b.ex.reduce((n, x) => n + secsOf(x[1]) + 60, 0);
+const mins = (s) => Math.round(s / 60) + ' min';
+let uid = 1;
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    // sample start: they picked Legs + Core for Saturday and started a mix (chest from A + HIIT from C)
+    this.state = {
+      picks: [{ id: uid++, name: 'Legs + Core', src: [1], blocks: OPTIONS[1].blocks, day: '2026-12-12', slot: 'Morning', whole: 1 }],
+      mix: [{ id: uid++, o: 0, b: 0, part: 'Chest', ex: OPTIONS[0].blocks[0].ex }, { id: uid++, o: 2, b: 1, part: 'HIIT', ex: OPTIONS[2].blocks[1].ex }],
+      mixName: '', saved: false,
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const tag = (c) => 'font-size: 11px; font-weight: 700; color: ' + c;
+    const knob = (c) => 'position: absolute; top: -8px; left: 24px; width: 30px; height: 16px; border-radius: 16px 16px 0 0; background: ' + c + '; z-index: 1';
+    const options = OPTIONS.map((o, oi) => {
+      const c = COLORS[oi], chosen = s.picks.find((p) => p.whole === oi);
+      const total = o.blocks.reduce((n, b) => n + blockSecs(b), 0);
+      return {
+        letter: 'ABC'[oi], name: o.name, sub: o.blocks.length + ' pieces · ' + o.blocks.reduce((n, b) => n + b.ex.length, 0) + ' exercises · about ' + mins(total),
+        letterStyle: 'flex: none; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 800 14px Inter, sans-serif; background: ' + c + '; color: #0C1400',
+        wholeText: chosen ? '✓ Picked' : 'Do this one',
+        wholeStyle: 'flex: none; height: 36px; padding: 0 12px; border-radius: 10px; font: 800 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + c + '; background: ' + (chosen ? c : 'transparent') + '; color: ' + (chosen ? '#0C1400' : c),
+        whole: () => this.setState({ saved: false, picks: chosen ? s.picks.filter((p) => p !== chosen) : s.picks.concat({ id: uid++, name: o.name, src: [oi], blocks: o.blocks, day: DAYS[Math.min(s.picks.length, 4)][0], slot: 'Any time', whole: oi }) }),
+        blocks: o.blocks.map((b, bi) => {
+          const inMix = s.mix.find((m) => m.o === oi && m.b === bi);
+          return {
+            part: b.part, ex: b.ex.map(([n, d]) => ({ n, d })), taken: String(!!inMix),
+            knob: knob(c), card: 'position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 12px 6px 14px; border-left: 5px solid ' + c + '; border-top: 2px solid ' + c,
+            takeText: inMix ? '✓ In my mix' : '+ Take this piece',
+            takeStyle: 'flex: none; height: 30px; padding: 0 10px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px ' + (inMix ? 'solid ' + c : 'dashed #3A4A1C') + '; background: ' + (inMix ? '#0F120F' : 'transparent') + '; color: ' + (inMix ? c : '#C9FF66'),
+            take: () => this.setState({ saved: false, mix: inMix ? s.mix.filter((m) => m !== inMix) : s.mix.concat({ id: uid++, o: oi, b: bi, part: b.part, ex: b.ex }) }),
+          };
+        }),
+      };
+    });
+    const move = (i, d) => { const m = s.mix.slice(); const [x] = m.splice(i, 1); m.splice(i + d, 0, x); this.setState({ mix: m }); };
+    const mix = s.mix.map((m, i) => {
+      const c = COLORS[m.o];
+      return {
+        part: m.part, from: 'From ' + 'ABC'[m.o] + ' · ' + OPTIONS[m.o].name, fromStyle: tag(c),
+        knob: knob(c), card: 'position: relative; display: flex; flex-direction: column; gap: 4px; background: #0F120F; border-radius: 14px; padding: 10px 10px 6px 12px; border-left: 5px solid ' + c + '; border-top: 2px solid ' + c,
+        first: i === 0, last: i === s.mix.length - 1,
+        up: () => i > 0 && move(i, -1), down: () => i < s.mix.length - 1 && move(i, 1),
+        remove: () => this.setState({ mix: s.mix.filter((y) => y !== m) }),
+        ex: m.ex.map(([n, d], j) => ({ n, d, drop: () => this.setState({ mix: s.mix.map((y) => (y === m ? { ...y, ex: y.ex.filter((_, k) => k !== j) } : y)).filter((y) => y.ex.length) }) })),
+      };
+    });
+    const mixSecs = s.mix.reduce((n, m) => n + blockSecs(m), 0);
+    const srcs = [...new Set(s.mix.map((m) => m.o))];
+    const picks = s.picks.map((p) => ({ ...p, secs: p.blocks.reduce((n, b) => n + blockSecs(b), 0) }));
+    const dayGroups = DAYS.filter(([v]) => picks.some((p) => p.day === v)).map(([v, label]) => {
+      const items = picks.filter((p) => p.day === v).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
+      return {
+        day: label, total: items.length + (items.length === 1 ? ' workout · ' : ' workouts · ') + mins(items.reduce((n, p) => n + p.secs, 0)),
+        items: items.map((p) => ({
+          name: p.name, day: p.day, slot: p.slot,
+          sub: (p.whole !== undefined ? 'Whole workout ' + 'ABC'[p.whole] : 'My mix from ' + p.src.map((o) => 'ABC'[o]).join(' + ')) + ' · about ' + mins(p.secs),
+          setDay: (e) => this.setState({ saved: false, picks: s.picks.map((y) => (y.id === p.id ? { ...y, day: e.target.value } : y)) }),
+          setSlot: (e) => this.setState({ saved: false, picks: s.picks.map((y) => (y.id === p.id ? { ...y, slot: e.target.value } : y)) }),
+          remove: () => this.setState({ saved: false, picks: s.picks.filter((y) => y.id !== p.id) }),
+        })),
+      };
+    });
+    const nDays = dayGroups.length, n = picks.length;
+    return {
+      options, mix, mixEmpty: s.mix.length === 0, mixHas: s.mix.length > 0,
+      mixSub: s.mix.length ? s.mix.length + ' pieces from ' + srcs.length + (srcs.length === 1 ? ' workout' : ' workouts') + ' · about ' + mins(mixSecs) : '',
+      mixName: s.mixName, setMixName: (e) => this.setState({ mixName: e.target.value }),
+      useMix: () => this.setState({ saved: false, mix: [], mixName: '', picks: s.picks.concat({ id: uid++, name: s.mixName.trim() || 'My mix', src: srcs, blocks: s.mix.map((m) => ({ part: m.part, ex: m.ex })), day: DAYS[0][0], slot: 'Any time' }) }),
+      dayOpts: DAYS.map(([v, t]) => ({ v, t })), dayGroups, noPicks: n === 0,
+      daysSub: n ? n + (n === 1 ? ' workout' : ' workouts') + ' over ' + nDays + (nDays === 1 ? ' day' : ' days') : '',
+      saveText: n ? 'Put ' + (n === 1 ? 'it' : 'them') + ' on my calendar' : 'Pick a workout or a mix first',
+      saveStyle: 'height: 50px; border: none; border-radius: 14px; font: 800 15px Inter, sans-serif; cursor: ' + (n ? 'pointer' : 'default') + '; background: ' + (n ? '#B7F43C' : '#212721') + '; color: ' + (n ? '#0C1400' : '#6F786E'),
+      save: () => n && this.setState({ saved: true }),
+      saved: s.saved, savedText: 'On your calendar ✓ Coach Andre sees what you picked: ' + dayGroups.map((g) => g.day.split(',')[0] + ' ' + g.items.map((p) => p.name).join(' + ')).join(' · ') + '.',
+    };
+  }
+}
+</script>
+</body>
+</html>

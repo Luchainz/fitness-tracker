@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My goals</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.in{height:42px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F1F5EE;border-radius:12px;padding:0 12px;font:600 14px Inter,sans-serif}
+.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#9AA396;min-width:0}
+.btn{height:44px;border:none;border-radius:12px;font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8A9389;text-decoration:none;min-width:56px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1500px; overflow-y: auto; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Back to home" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F1F5EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1 class="h" style="font-size: 24px">My goals</h1>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px; border: 1px solid #3A4A1C">
+    <span class="lbl" style="color: #C9FF66">Set a goal</span>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{ types }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.name }}</button></sc-for>
+    </div>
+    <span style="font-size: 12px; color: #9AA396">{{ typeHint }}</span>
+
+    <sc-if value="{{ isStrength }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <label class="f">Exercise
+          <select class="in" value="{{ ex }}" onChange="{{ setEx }}"><sc-for list="{{ exList }}" as="e" hint-placeholder-count="5"><option value="{{ e }}">{{ e }}</option></sc-for></select>
+        </label>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <label class="f">Now (lb)<input class="in" inputmode="numeric" value="{{ now }}" onChange="{{ setNow }}"></label>
+          <label class="f">Goal (lb)<input class="in" inputmode="numeric" value="{{ goal }}" onChange="{{ setGoal }}"></label>
+          <label class="f">Step (lb)<input class="in" inputmode="numeric" value="{{ step }}" onChange="{{ setStep }}"></label>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isFitness }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <label class="f">What do you want to do?<input class="in" value="{{ what }}" onChange="{{ setWhat }}" placeholder="e.g. Push-ups in a row"></label>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <label class="f">Now<input class="in" inputmode="numeric" value="{{ now }}" onChange="{{ setNow }}"></label>
+          <label class="f">Goal<input class="in" inputmode="numeric" value="{{ goal }}" onChange="{{ setGoal }}"></label>
+          <label class="f">Unit<select class="in" value="{{ unit }}" onChange="{{ setUnit }}"><option value="reps">reps</option><option value="min">minutes</option><option value="miles">miles</option><option value="lb">lb</option></select></label>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isCustom }}" hint-placeholder-val="{{ false }}">
+      <label class="f">Your goal, in your words<input class="in" value="{{ what }}" onChange="{{ setWhat }}" placeholder="e.g. Train 4 days a week until summer"></label>
+    </sc-if>
+    <sc-if value="{{ isWeight }}" hint-placeholder-val="{{ false }}">
+      <a href="Weight.dc.html" style="height: 44px; border-radius: 12px; background: #212721; color: #F1F5EE; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">Open the weight goal →</a>
+    </sc-if>
+
+    <sc-if value="{{ showTime }}" hint-placeholder-val="{{ true }}">
+      <label class="f">Over how long
+        <select class="in" value="{{ months }}" onChange="{{ setMonths }}"><sc-for list="{{ monthOpts }}" as="m" hint-placeholder-count="12"><option value="{{ m.v }}">{{ m.t }}</option></sc-for></select>
+      </label>
+    </sc-if>
+    <sc-if value="{{ showPreview }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 6px; background: #0F120F; border-radius: 12px; padding: 12px">
+        <span style="font-size: 13px; font-weight: 700; color: #C9FF66">{{ previewTitle }}</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ ladder }}" as="l" hint-placeholder-count="6"><span style="font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 8px; background: #212721">{{ l }}</span></sc-for>
+        </div>
+      </div>
+      <button class="btn" onClick="{{ save }}" style="background: #B7F43C; color: #0C1400">Save goal</button>
+    </sc-if>
+  </div>
+
+  <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span class="lbl">{{ g.kind }} · by {{ g.by }}</span>
+        <span style="font-size: 12px; font-weight: 700; color: #C9FF66">{{ g.pct }}%</span>
+      </div>
+      <span class="h" style="font-size: 18px">{{ g.title }}</span>
+      <div style="height: 8px; border-radius: 4px; background: #212721"><div style="{{ g.bar }}"></div></div>
+      <span style="font-size: 13px; color: #C9CDC6">{{ g.line }}</span>
+      <sc-if value="{{ g.hasSteps }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ g.steps }}" as="s" hint-placeholder-count="8"><span style="{{ s.style }}">{{ s.t }}</span></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ g.isWeight }}" hint-placeholder-val="{{ false }}"><a href="Weight.dc.html" style="font-size: 13px; font-weight: 700; text-decoration: none">Open weight tracking →</a></sc-if>
+    </div>
+  </sc-for>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #0F120F; border-top: 1px solid #222822; display: flex; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a class="tab" href="Main.dc.html" style="color: #B7F43C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="tab" href="Routines.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
+    <a class="tab" href="Calendar.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="tab" href="Progress.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a class="tab" href="Journal.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Journal</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const endOf = (months) => { const d = new Date(Date.UTC(2026, 11, 8 + Math.round(months * 30.44))); return MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+const dateIn = (days) => { const d = new Date(Date.UTC(2026, 11, 8 + Math.round(days))); return MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      type: 'Strength', ex: 'Dumbbell bench press', now: '25', goal: '75', step: '5', unit: 'reps', what: '', months: '6',
+      goals: [
+        { kind: 'Strength', title: 'Dumbbell bench press: 25 → 75 lb', by: 'Jun 30', start: 25, goal: 75, cur: 40, step: 5, unit: 'lb', line: 'Now 40 lb. Next: 45 lb, aim for Dec 22.' },
+        { kind: 'Weight', title: 'Body weight: 195 → 175 lb', by: 'Mar 31', start: 195, goal: 175, cur: 186.4, unit: 'lb', line: '186.4 lb today · 11.4 lb to go · on track.' },
+        { kind: 'Fitness', title: 'Push-ups in a row: 22 → 50', by: 'Feb 28', start: 22, goal: 50, cur: 31, unit: 'reps', line: 'Best so far 31. About 3 more every week.' },
+      ],
+    };
+  }
+  renderVals() {
+    const s = this.state, T = s.type;
+    const now = parseFloat(s.now), goal = parseFloat(s.goal), step = Math.max(1, parseFloat(s.step) || 5), months = +s.months;
+    const days = months * 30.44;
+    let ladder = [], previewTitle = '';
+    if (T === 'Strength' && goal > now) {
+      const n = Math.ceil((goal - now) / step), every = days / n;
+      for (let i = 1; i <= n; i++) ladder.push(Math.min(goal, now + i * step) + ' lb · ' + dateIn(every * i));
+      previewTitle = n + ' steps of ' + step + ' lb, one about every ' + Math.max(1, Math.round(every / 7)) + (Math.round(every / 7) === 1 ? ' week' : ' weeks') + ':';
+    } else if (T === 'Fitness' && goal > now) {
+      const weeks = Math.max(1, Math.round(days / 7)), per = (goal - now) / weeks;
+      for (let w = 4; w <= weeks; w += 4) ladder.push(Math.round(now + per * w) + ' ' + s.unit + ' · ' + dateIn(w * 7));
+      if (!ladder.length || !ladder[ladder.length - 1].startsWith(String(goal))) ladder.push(goal + ' ' + s.unit + ' · ' + endOf(months));
+      previewTitle = 'About ' + (Math.round(per * 10) / 10) + ' ' + s.unit + ' more each week. Checkpoints:';
+    } else if (T === 'Custom') {
+      previewTitle = 'Check in every week until ' + endOf(months) + '.';
+    }
+    const typeStyle = (on) => 'height: 38px; border-radius: 10px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#C9CDC6');
+    const hints = { Strength: 'Lift heavier: from what you use now to a goal weight.', Weight: 'Lose or gain body weight by a date.', Fitness: 'More reps, a faster time, a longer run.', Custom: 'Anything else you want to work toward.' };
+    const set = (k) => (e) => this.setState({ [k]: e.target.value });
+    return {
+      types: ['Strength', 'Weight', 'Fitness', 'Custom'].map((name) => ({ name, style: typeStyle(name === T), pick: () => this.setState({ type: name, now: name === 'Fitness' ? '22' : '25', goal: name === 'Fitness' ? '50' : '75', what: '' }) })),
+      typeHint: hints[T],
+      isStrength: T === 'Strength', isFitness: T === 'Fitness', isCustom: T === 'Custom', isWeight: T === 'Weight',
+      showTime: T !== 'Weight', showPreview: T !== 'Weight' && !!previewTitle,
+      exList: ['Dumbbell bench press', 'Dumbbell seated shoulder press', 'Barbell back squat', 'Barbell deadlift', 'Dumbbell biceps curl'],
+      ex: s.ex, now: s.now, goal: s.goal, step: s.step, unit: s.unit, what: s.what, months: s.months,
+      setEx: set('ex'), setNow: set('now'), setGoal: set('goal'), setStep: set('step'), setUnit: set('unit'), setWhat: set('what'), setMonths: set('months'),
+      monthOpts: Array.from({ length: 12 }, (_, i) => ({ v: String(i + 1), t: (i + 1) + (i ? ' months' : ' month') + ' (until ' + endOf(i + 1) + ')' })),
+      previewTitle, ladder,
+      save: () => {
+        const g = T === 'Strength' ? { kind: 'Strength', title: s.ex + ': ' + now + ' → ' + goal + ' lb', start: now, goal, cur: now, step, unit: 'lb', line: 'Just started. First step: ' + (now + step) + ' lb.' }
+          : T === 'Fitness' ? { kind: 'Fitness', title: (s.what || 'Fitness goal') + ': ' + now + ' → ' + goal + ' ' + s.unit, start: now, goal, cur: now, unit: s.unit, line: 'Just started.' }
+          : { kind: 'Custom', title: s.what || 'My goal', start: 0, goal: 1, cur: 0, unit: '', line: 'Weekly check-ins until ' + endOf(months) + '.' };
+        this.setState({ goals: [{ ...g, by: endOf(months) }].concat(s.goals) });
+      },
+      goals: s.goals.map((g) => {
+        const pct = Math.max(0, Math.min(100, Math.round((g.cur - g.start) / (g.goal - g.start) * 100))) || 0;
+        const steps = [];
+        if (g.step) for (let v = g.start; v <= g.goal; v += g.step) steps.push({ t: (v <= g.cur ? '✓ ' : '') + v, style: 'font-size: 11px; font-weight: 800; padding: 5px 8px; border-radius: 8px; ' + (v < g.cur ? 'background: #26330F; color: #C9FF66' : v === g.cur ? 'background: #B7F43C; color: #0C1400' : 'background: #212721; color: #9AA396') });
+        return { ...g, pct, steps, hasSteps: steps.length > 0, isWeight: g.kind === 'Weight', bar: 'height: 8px; border-radius: 4px; background: #B7F43C; width: ' + pct + '%' };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

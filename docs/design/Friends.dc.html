@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Friends</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+button{cursor:pointer}
+.c{background:#151915;border-radius:18px;padding:14px;box-sizing:border-box}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.in{height:46px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;border-radius:14px;padding:0 14px;font:500 15px Inter,sans-serif;min-width:0}
+.btn{height:36px;padding:0 12px;border-radius:10px;border:0;font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.av{width:42px;height:42px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 16px Inter,sans-serif}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1600px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+  <a href="Profile.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">‹ Profile</a>
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <h1 class="h" style="font-size: 26px">Friends</h1>
+    <button onClick="{{ toggleAdd }}" class="btn" style="{{ addBtnStyle }}">{{ addBtnText }}</button>
+  </div>
+
+  <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px; border: 1px solid #B7F43C">
+      <input class="in" placeholder="Name or email" value="{{ q }}" onInput="{{ setQ }}" aria-label="Find a friend">
+      <sc-for list="{{ found }}" as="f" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span class="av" style="{{ f.av }}">{{ f.initial }}</span>
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700">{{ f.name }}</span><span style="font-size: 12px; color: #9BA1AB">{{ f.sub }}</span></span>
+          <button onClick="{{ f.add }}" class="btn" style="{{ f.style }}">{{ f.label }}</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noFound }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ invite }}" class="btn" style="background: #212721; color: #F2F3F5">{{ inviteText }}</button>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #6F786E"><span style="flex: 1; height: 1px; background: #2A312A"></span>or<span style="flex: 1; height: 1px; background: #2A312A"></span></div>
+      <button onClick="{{ copyLink }}" class="btn" style="background: #B7F43C; color: #0C1400; height: 44px">{{ linkText }}</button>
+      <span style="font-size: 11px; color: #9BA1AB; text-align: center">Anyone with your link can send you a friend request. You still accept it.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasReq }}" hint-placeholder-val="{{ true }}">
+    <span style="font-weight: 700; font-size: 15px">Requests ({{ reqCount }})</span>
+    <sc-for list="{{ reqs }}" as="r" hint-placeholder-count="2">
+      <div class="c" style="display: flex; align-items: center; gap: 10px">
+        <span class="av" style="{{ r.av }}">{{ r.initial }}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700">{{ r.name }}</span><span style="font-size: 12px; color: #9BA1AB">{{ r.sub }}</span></span>
+        <button onClick="{{ r.decline }}" class="btn" style="background: #212721; color: #C9CDD3">Not now</button>
+        <button onClick="{{ r.accept }}" class="btn" style="background: #B7F43C; color: #0C1400">Accept</button>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <span style="font-weight: 700; font-size: 15px">Your friends ({{ friendCount }})</span>
+  <sc-for list="{{ friends }}" as="f" hint-placeholder-count="4">
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+      <button onClick="{{ f.open }}" aria-expanded="{{ f.openAria }}" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0; text-align: left; color: #F2F3F5; font-family: Inter, sans-serif">
+        <span class="av" style="{{ f.av }}">{{ f.initial }}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-weight: 700; font-size: 15px">{{ f.name }} <span style="{{ f.tagStyle }}">{{ f.tag }}</span></span>
+          <span style="font-size: 12px; color: #9BA1AB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.last }}</span>
+        </span>
+        <span style="font-size: 12px; font-weight: 700; color: #FF9F43">{{ f.streak }}</span>
+      </button>
+      <sc-if value="{{ f.isOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #0F120F">
+          <span style="font-size: 11px; font-weight: 700; color: #9BA1AB; text-transform: uppercase; letter-spacing: .06em">Recent</span>
+          <sc-for list="{{ f.recent }}" as="w" hint-placeholder-count="3"><span style="font-size: 13px">{{ w }}</span></sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <a href="Trainer.dc.html" class="btn" style="background: #B7F43C; color: #0C1400">Send a workout</a>
+          <a href="Live.dc.html" class="btn" style="background: #212721; color: #F2F3F5">Train together</a>
+        </div>
+        <sc-if value="{{ f.notConfirm }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ f.askRemove }}" style="align-self: flex-start; border: 0; background: transparent; color: #9BA1AB; font: 600 12px Inter, sans-serif; padding: 0">Remove friend…</button>
+        </sc-if>
+        <sc-if value="{{ f.confirm }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #2A1414">
+            <span style="font-size: 12px; color: #FFB4AD">Remove {{ f.name }}? You’ll stop seeing each other’s workouts. Shared blocks you already did stay in both histories.</span>
+            <div style="display: flex; gap: 8px">
+              <button onClick="{{ f.keep }}" class="btn" style="flex: 1; background: #212721; color: #F2F3F5">Keep</button>
+              <button onClick="{{ f.remove }}" class="btn" style="flex: 1; background: #FF5A4E; color: #1A0503">Remove</button>
+            </div>
+          </div>
+        </sc-if>
+      </sc-if>
+    </div>
+  </sc-for>
+
+  <span style="font-weight: 700; font-size: 15px; margin-top: 4px">This week</span>
+  <sc-for list="{{ feed }}" as="e" hint-placeholder-count="4">
+    <div class="c" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px">
+      <span class="av" style="{{ e.av }}">{{ e.initial }}</span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; line-height: 1.4"><b>{{ e.name }}</b> {{ e.what }}</span><span style="font-size: 11px; color: #9BA1AB">{{ e.when }}</span></span>
+      <button onClick="{{ e.cheer }}" aria-pressed="{{ e.cheered }}" aria-label="Cheer" style="{{ e.style }}">👏 {{ e.count }}</button>
+    </div>
+  </sc-for>
+  <span style="font-size: 11px; color: #6F786E; text-align: center">Friends see workouts you finish, never your journal or weight. Change it in Profile → Privacy.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1600}}'>
+const COL = { M: ['#16243A', '#8FC3FF'], A: ['#26330F', '#C9FF66'], T: ['#2A1527', '#F38BD4'], D: ['#3A250F', '#FFCFA0'], J: ['#221A3A', '#C9B8FF'], K: ['#10302A', '#4FE0C2'], R: ['#332B0C', '#FFD84D'] };
+const av = (n) => { const c = COL[n[0]] || COL.M; return 'background: ' + c[0] + '; color: ' + c[1]; };
+const FRIENDS = [
+  { name: 'Marcus', last: 'Today · Leg day · 52 min · trained with you Dec 4', streak: '🔥 8', recent: ['Dec 8 · Leg day · 52 min', 'Dec 6 · Push day · 47 min', 'Dec 4 · Boxing basics · with you'] },
+  { name: 'Coach Andre', tag: 'COACH', last: 'Sent you Legs + Core for today', streak: '🔥 21', recent: ['Dec 7 · Upper body · 60 min', 'Dec 6 · Kickboxing · 45 min', 'Dec 5 · Mobility · 20 min'] },
+  { name: 'Tasha', last: 'Yesterday · Pilates Core Builder, week 2', streak: '🔥 7', recent: ['Dec 7 · Pilates · 30 min', 'Dec 5 · Pilates · 30 min', 'Dec 3 · HIIT Burn · 22 min'] },
+  { name: 'Devon', last: 'Dec 3 · Upper / Lower · 4 days ago', streak: '', recent: ['Dec 3 · Upper body · 55 min', 'Nov 30 · Lower body · 50 min'] },
+];
+const REQS = [{ name: 'Jordan', sub: 'Found you by email · 2 mutual friends' }, { name: 'Kim', sub: 'Used your invite link' }];
+const PEOPLE = [{ name: 'Riley', sub: 'riley@example.com' }, { name: 'Rashad', sub: '1 mutual friend' }];
+const FEED = [
+  { name: 'Marcus', what: 'finished Leg day · 52 min', when: 'Today, 7:10 AM', n: 2 },
+  { name: 'Tasha', what: 'earned the 7-day streak badge', when: 'Yesterday', n: 4 },
+  { name: 'Coach Andre', what: 'started the 7-Day Strong program', when: 'Dec 6', n: 1 },
+  { name: 'Tasha', what: 'set a record: plank 2:00', when: 'Dec 5', n: 3 },
+];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { adding: false, q: '', sentTo: [], invited: false, copied: false, reqs: REQS.map((r) => r.name), accepted: [], open: 'Marcus', confirm: '', removed: [], cheered: [] }; }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const q = s.q.trim().toLowerCase();
+    const found = q ? PEOPLE.filter((p) => (p.name + ' ' + p.sub).toLowerCase().includes(q)) : [];
+    const list = FRIENDS.concat(REQS.filter((r) => s.accepted.includes(r.name)).map((r) => ({ name: r.name, last: 'New friend · no workouts shared yet', streak: '', recent: ['Nothing yet'] })))
+      .filter((f) => !s.removed.includes(f.name));
+    return {
+      adding: s.adding, toggleAdd: () => set({ adding: !s.adding }),
+      addBtnText: s.adding ? 'Done' : '+ Add', addBtnStyle: s.adding ? 'background: #212721; color: #F2F3F5' : 'background: #B7F43C; color: #0C1400',
+      q: s.q, setQ: (e) => set({ q: e.target.value, invited: false }),
+      found: found.map((p) => { const sent = s.sentTo.includes(p.name); return { name: p.name, sub: p.sub, initial: p.name[0], av: av(p.name), label: sent ? 'Sent ✓' : 'Add', add: () => set({ sentTo: s.sentTo.concat(p.name) }), style: sent ? 'background: #26330F; color: #C9FF66' : 'background: #B7F43C; color: #0C1400' }; }),
+      noFound: q.length > 0 && found.length === 0,
+      inviteText: s.invited ? 'Invite sent ✓' : (q.includes('@') ? 'Invite ' + s.q.trim() + ' to GIDDIT' : 'No one found. Try their email'),
+      invite: () => q.includes('@') && set({ invited: true }),
+      copyLink: () => set({ copied: true }), linkText: s.copied ? 'Link copied ✓' : 'Share my invite link',
+      hasReq: s.reqs.length > 0, reqCount: s.reqs.length,
+      reqs: REQS.filter((r) => s.reqs.includes(r.name)).map((r) => ({ ...r, initial: r.name[0], av: av(r.name),
+        accept: () => set({ reqs: s.reqs.filter((x) => x !== r.name), accepted: s.accepted.concat(r.name) }), decline: () => set({ reqs: s.reqs.filter((x) => x !== r.name) }) })),
+      friendCount: list.length,
+      friends: list.map((f) => {
+        const isOpen = s.open === f.name, c = s.confirm === f.name;
+        return { name: f.name, last: f.last, streak: f.streak, recent: f.recent, initial: f.name.replace('Coach ', '')[0], av: av(f.name.replace('Coach ', '')),
+          tag: f.tag || '', tagStyle: f.tag ? 'font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: #16243A; color: #8FC3FF; vertical-align: 2px' : 'display: none',
+          isOpen, openAria: isOpen ? 'true' : 'false', open: () => set({ open: isOpen ? '' : f.name, confirm: '' }),
+          notConfirm: !c, confirm: c, askRemove: () => set({ confirm: f.name }), keep: () => set({ confirm: '' }),
+          remove: () => set({ removed: s.removed.concat(f.name), confirm: '', open: '' }) };
+      }),
+      feed: FEED.filter((e) => !s.removed.includes(e.name)).map((e, i) => {
+        const on = s.cheered.includes(i);
+        return { name: e.name, what: e.what, when: e.when, initial: e.name.replace('Coach ', '')[0], av: av(e.name.replace('Coach ', '')),
+          count: e.n + (on ? 1 : 0), cheered: on ? 'true' : 'false', cheer: () => set({ cheered: on ? s.cheered.filter((x) => x !== i) : s.cheered.concat(i) }),
+          style: 'height: 34px; padding: 0 10px; flex: none; border-radius: 999px; font: 700 12px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#1B240C' : 'transparent') + '; color: #F2F3F5' };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

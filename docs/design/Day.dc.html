@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A past workout day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}a:hover{color:#C9FF66}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:600;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.ex{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #262D26;font-size:14px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid #262D26}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1040px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Calendar.dc.html" aria-label="Back to calendar" style="width: 44px; height: 44px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F2F3F5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <span class="lbl" style="display: flex; align-items: center; gap: 8px">Sun, Dec 6 · 6:10 pm<span style="font-size: 10px; letter-spacing: .04em; padding: 3px 7px; border-radius: 6px; background: #26330F; color: #C9FF66">Pull day</span></span>
+      <h1 class="h" style="font-size: 22px">Back + Shoulders</h1>
+    </div>
+    <a href="Builder.dc.html" style="height: 36px; padding: 0 12px; border-radius: 10px; background: #212721; color: #F2F3F5; font-size: 13px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Repeat</a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+    <div class="c" style="padding: 12px; display: flex; flex-direction: column; gap: 4px"><span class="lbl">Duration</span><span class="h" style="font-size: 16px">1h 12m</span></div>
+    <div class="c" style="padding: 12px; display: flex; flex-direction: column; gap: 4px"><span class="lbl">Sets</span><span class="h" style="font-size: 16px">21</span></div>
+    <div class="c" style="padding: 12px; display: flex; flex-direction: column; gap: 4px"><span class="lbl">Reps</span><span class="h" style="font-size: 16px">214</span></div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; border-left: 6px solid #B7F43C; padding-left: 16px">
+    <span style="font-weight: 700; font-size: 15px; padding-bottom: 6px">Back</span>
+    <div class="ex"><span>Dumbbell row</span><span style="color: #9BA1AB">3 × 10 · 55 lb</span></div>
+    <div class="ex"><span>Lat pulldown (cable)</span><span style="color: #9BA1AB">3 × 12 · 120 lb</span></div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; border-left: 6px solid #B7F43C; padding-left: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px">
+      <span style="font-weight: 700; font-size: 15px">Shoulders</span>
+      <span style="font-size: 11px; font-weight: 600; color: #8FC3FF; background: #16243A; padding: 4px 8px; border-radius: 6px">Superset ×2</span>
+    </div>
+    <div class="ex"><span>Dumbbell shoulder press</span><span style="color: #9BA1AB">3 × 10 · 35 lb</span></div>
+    <div class="ex"><span>Lateral raise</span><span style="color: #9BA1AB">3 × 15 · 15 lb</span></div>
+    <div class="ex"><span>Band face pull</span><span style="color: #9BA1AB">3 × 15 · light band</span></div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 6px; border: 1px solid #22344D">
+    <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 6px">
+      <div style="display: flex">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: #B7F43C; color: #0C1400; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">You</span>
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: #5BA8FF; color: #06182E; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; margin-left: -8px; border: 2px solid #151915">M</span>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-weight: 700; font-size: 15px">Squats together</span>
+        <span style="font-size: 12px; color: #9BA1AB">Marcus joined for the last block</span>
+      </div>
+    </div>
+    <div class="cmp" style="font-size: 11px; color: #9BA1AB; font-weight: 600; border-top: none"><span>BARBELL BACK SQUAT</span><span style="color: #B7F43C">YOU</span><span style="color: #8FC3FF">MARCUS</span></div>
+    <div class="cmp"><span style="color: #9BA1AB">Sets × reps</span><span>3 × 5</span><span>2 × 10</span></div>
+    <div class="cmp"><span style="color: #9BA1AB">Weight</span><span>225 lb</span><span>185 lb</span></div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 8px">
+    <span class="lbl">Workout notes</span>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D9DE">Lower back felt tight on the last squat set. Wear the belt next time. Rows felt strong, go to 60 lb.</p>
+  </div>
+
+  <a href="Journal.dc.html" class="c" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #F2F3F5">
+    <div style="display: flex; justify-content: space-between"><span class="lbl">Journal that day</span><span style="font-size: 12px; color: #B7F43C; font-weight: 600">Open</span></div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600">
+      <span style="padding: 5px 10px; border-radius: 999px; background: #212721">Sleep 7h 20m</span>
+      <span style="padding: 5px 10px; border-radius: 999px; background: #212721">Energy 4 / 5</span>
+      <span style="padding: 5px 10px; border-radius: 999px; background: #212721">Woke up sore</span>
+    </div>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

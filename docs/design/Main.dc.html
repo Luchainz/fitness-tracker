@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:700;color:#9AA396;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0}
+.d{height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;text-decoration:none}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#8A9389;text-decoration:none;min-width:56px}
+.st{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:6px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1420px; overflow: hidden; background: #0A0C0A; color: #F1F5EE; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div role="img" aria-label="GIDDIT" style="display: flex; align-items: flex-end; gap: 1px; height: 28px"><span aria-hidden="true" style="font: 800 26px/1 'Space Grotesk', sans-serif; letter-spacing: .02em">GIDDI</span><svg aria-hidden="true" width="28" height="24" viewBox="0 0 30 26" style="margin: 0 0 4px -1px"><rect x="13" y="7" width="4" height="19" rx="1" fill="#F1F5EE"/><rect x="10" y="6" width="10" height="3" rx="1" fill="#9AA396"/><rect x="1" y="3.5" width="28" height="2.6" rx="1.3" fill="#F1F5EE"/><rect x="2" y="0" width="3.4" height="9.6" rx="1" fill="#B7F43C"/><rect x="24.6" y="0" width="3.4" height="9.6" rx="1" fill="#B7F43C"/><rect x="5.6" y="1.4" width="2" height="6.8" rx=".8" fill="#B7F43C"/><rect x="22.4" y="1.4" width="2" height="6.8" rx=".8" fill="#B7F43C"/></svg></div>
+    <div style="display: flex; gap: 8px">
+      <a href="Trainer.dc.html" style="height: 36px; padding: 0 12px; border-radius: 999px; background: #151915; border: 1px solid #2A312A; color: #F1F5EE; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B7F43C" stroke-width="2.4" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/></svg>Send</a>
+      <a href="Theme.dc.html" aria-label="Change theme colour" style="width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(#FF5A5A, #FFD84D, #B7F43C, #4FE0C2, #5BA8FF, #A98BFF, #F38BD4, #FF5A5A); display: flex; align-items: center; justify-content: center; text-decoration: none"><span style="width: 24px; height: 24px; border-radius: 50%; background: #0A0C0A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #B7F43C"></span></span></a>
+      <a href="Profile.dc.html" aria-label="My profile and settings" style="position: relative; width: 36px; height: 36px; border-radius: 50%; background: #B7F43C; color: #0C1400; display: flex; align-items: center; justify-content: center; font: 800 15px Inter, sans-serif; text-decoration: none">L<span style="position: absolute; right: -4px; bottom: -4px; font-size: 8px; font-weight: 800; padding: 1px 4px; border-radius: 5px; background: #5BA8FF; color: #0A0C0A">ADMIN</span></a>
+    </div>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px; padding: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span class="h" style="font-size: 18px">December</span>
+      <a href="Calendar.dc.html" style="font-size: 12px; font-weight: 700; text-decoration: none">7 done · Open calendar ›</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; font-size: 10px; color: #8A9389; text-align: center; font-weight: 600">
+      <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px">
+      <span></span>
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="31"><button class="d" onClick="{{ d.pick }}" aria-label="{{ d.label }}" style="{{ d.style }}">{{ d.n }}</button></sc-for>
+    </div>
+    <div style="display: flex; gap: 14px; font-size: 11px; color: #9AA396">
+      <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #B7F43C"></span>Done</span>
+      <span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; border: 2px solid #B7F43C; box-sizing: border-box"></span>Coming up</span>
+      <span style="margin-left: auto">Tap a day</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #2A312A">
+      <span style="font-size: 13px; font-weight: 800">{{ dayTitle }}</span>
+      <sc-for list="{{ dayItems }}" as="it" hint-placeholder-count="1">
+        <div style="display: flex; align-items: center; gap: 10px; background: #0F120F; border-radius: 12px; padding: 10px 12px">
+          <span style="{{ it.dot }}"></span>
+          <span style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0">
+            <span style="font-size: 14px; font-weight: 700">{{ it.name }}</span>
+            <span style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap"><span style="{{ it.srcStyle }}">{{ it.src }}</span><span style="font-size: 11px; color: #9AA396">{{ it.info }}</span></span>
+          </span>
+          <a href="{{ it.href }}" style="flex: none; font-size: 12px; font-weight: 800; text-decoration: none">{{ it.go }} ›</a>
+        </div>
+      </sc-for>
+      <sc-if value="{{ dayEmpty }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; color: #9AA396">Nothing on this day. <a href="Routines.dc.html" style="font-weight: 700; text-decoration: none">Plan a workout ›</a></span>
+      </sc-if>
+    </div>
+  </div>
+
+  <button onClick="{{ toggleSent }}" class="c" style="all: unset; box-sizing: border-box; cursor: pointer; background: #151915; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-left: 4px solid #5BA8FF">
+    <span style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <span style="font-size: 15px; font-weight: 800">Sent to you <span style="font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #16243A; color: #8FC3FF; margin-left: 4px">{{ sentCount }}</span></span>
+      <span style="font-size: 12px; color: #9AA396">{{ sentLine }}</span>
+    </span>
+    <span style="font-size: 18px; color: #9AA396">{{ sentArrow }}</span>
+  </button>
+  <sc-if value="{{ sentOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+  <sc-for list="{{ coach }}" as="w" hint-placeholder-count="2">
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px; border-left: 4px solid #5BA8FF; padding: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+          <span style="font-size: 11px; font-weight: 700; color: #8FC3FF">From {{ w.from }}</span>
+          <span style="font-weight: 700; font-size: 15px">{{ w.name }}</span>
+          <span style="font-size: 12px; color: #9AA396">{{ w.when }}</span>
+        </div>
+        <span class="st" style="{{ w.stStyle }}">{{ w.status }}</span>
+      </div>
+      <sc-if value="{{ w.hasMeal }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #C9CDC6; background: #0F120F; border-radius: 10px; padding: 8px 10px">🍽 {{ w.meal }}</span></sc-if>
+      <div style="display: flex; gap: 8px">
+        <sc-if value="{{ w.isPending }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ w.accept }}" style="flex: 1; height: 40px; border: none; border-radius: 12px; background: #212721; color: #F1F5EE; font: 700 13px Inter, sans-serif">Add to my calendar</button>
+        </sc-if>
+        <sc-if value="{{ w.isChoice }}" hint-placeholder-val="{{ false }}">
+          <a href="Choose.dc.html" style="flex: 1; height: 40px; border-radius: 12px; background: #B7F43C; color: #0C1400; font: 800 13px Inter, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">Pick or mix</a>
+        </sc-if>
+        <sc-if value="{{ w.canStart }}" hint-placeholder-val="{{ true }}">
+          <a href="Live.dc.html" style="flex: 1; height: 40px; border-radius: 12px; background: #B7F43C; color: #0C1400; font: 800 13px Inter, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">{{ w.startLabel }}</a>
+        </sc-if>
+      </div>
+    </div>
+  </sc-for>
+  </div>
+  </sc-if>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline">
+    <span class="lbl">My goals</span>
+    <a href="Goals.dc.html" style="font-size: 12px; font-weight: 700; text-decoration: none">+ New goal · See all</a>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <a href="Weight.dc.html" class="c" style="padding: 12px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #F1F5EE">
+      <span class="lbl">Weight</span>
+      <span class="h" style="font-size: 17px">186.4 → 175 lb</span>
+      <div style="height: 6px; border-radius: 3px; background: #212721"><div style="width: 43%; height: 6px; border-radius: 3px; background: #B7F43C"></div></div>
+      <span style="font-size: 11px; color: #9AA396">43% · on track</span>
+    </a>
+    <a href="Goals.dc.html" class="c" style="padding: 12px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #F1F5EE">
+      <span class="lbl">Strength</span>
+      <span class="h" style="font-size: 17px">DB press 40 → 75</span>
+      <div style="height: 6px; border-radius: 3px; background: #212721"><div style="width: 30%; height: 6px; border-radius: 3px; background: #B7F43C"></div></div>
+      <span style="font-size: 11px; color: #9AA396">started at 25 lb · 30%</span>
+    </a>
+  </div>
+
+  <a href="Learn.dc.html" class="c" style="display: flex; gap: 12px; align-items: center; text-decoration: none; color: #F1F5EE; border-left: 4px solid #5BA8FF">
+    <span style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: #16243A; display: flex; align-items: center; justify-content: center; font-size: 22px">🎓</span>
+    <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1">
+      <span class="lbl" style="color: #8FC3FF">Learn · lesson 3 of 7</span>
+      <span style="font-size: 15px; font-weight: 700">Form before weight</span>
+      <span style="font-size: 12px; color: #9AA396">Body types, nutrition, how to build muscle: all free</span>
+    </span>
+    <span style="color: #9AA396">›</span>
+  </a>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #0F120F; border-top: 1px solid #222822; display: flex; justify-content: space-around; padding-top: 12px; box-sizing: border-box">
+    <a class="tab" href="Main.dc.html" style="color: #B7F43C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="tab" href="Routines.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
+    <a class="tab" href="Calendar.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="tab" href="Progress.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a class="tab" href="Journal.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Journal</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1420}}'>
+const EV = {
+  1: [['Push day', 'me', 'done']], 2: [['Pull day', 'me', 'done']], 4: [['Leg day', 'me', 'done']],
+  5: [['HIIT: 20 min', 'me', 'done']], 6: [['Boxing: bag + pads', 'me', 'done']], 7: [['Pull day', 'me', 'done']],
+  8: [['Legs + Core', 'Coach Andre', 'inprog'], ['Stretch: 15 min', 'me', 'up']],
+  10: [['Upper body: push', 'me', 'up']], 11: [['Upper body: push', 'Marcus', 'pending']],
+  12: [['Pilates + core', 'me', 'up']], 13: [['Your pick: 3 workouts', 'Coach Andre', 'choice']], 15: [['Kickboxing', 'me', 'up']],
+};
+const MONTHDAY = (n) => ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'][(n - 1) % 7] + ', Dec ' + n;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { accepted: false, sel: 8, sentOpen: false }; }
+  renderVals() {
+    const s = this.state, TODAY = 8;
+    const evs = (n) => EV[n] || [];
+    const days = [];
+    for (let n = 1; n <= 31; n++) {
+      const list = evs(n), isDone = list.some((e) => e[2] === 'done'), isUp = !isDone && list.length > 0;
+      let st = 'background: #151915; color: #C9CDC6';
+      if (isDone) st = 'background: #B7F43C; color: #0C1400; font-weight: 800';
+      else if (isUp) st = 'border: 2px solid #B7F43C; color: #F1F5EE; font-weight: 700; background: #151915';
+      else if (n > TODAY) st = 'background: #121512; color: #5F685E';
+      if (n === TODAY) st += '; outline: 2px solid #F1F5EE; outline-offset: 1px';
+      if (n === s.sel) st += '; box-shadow: 0 0 0 3px #0A0C0A, 0 0 0 5px #5BA8FF';
+      days.push({ n, label: 'Dec ' + n, pick: () => this.setState({ sel: n }), style: 'box-sizing: border-box; border: none; cursor: pointer; font-family: Inter, sans-serif; ' + st });
+    }
+    const INFO = { done: ['Done', 'Day.dc.html', 'View'], inprog: ['In progress', 'Live.dc.html', 'Continue'], up: ['Coming up', 'Live.dc.html', 'Open'],
+      pending: [s.accepted ? 'Coming up · accepted' : 'Waiting for you to accept', 'Main.dc.html', s.accepted ? 'Open' : 'Review'], choice: ['Pick 1, 2 or 3, or mix them', 'Choose.dc.html', 'Pick'] };
+    const items = evs(s.sel).map(([name, src, st]) => {
+      const me = src === 'me', I = INFO[st];
+      return { name, src: me ? 'You made it' : 'From ' + src, info: I[0], href: I[1], go: I[2],
+        srcStyle: 'font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; ' + (me ? 'background: #26330F; color: #C9FF66' : 'background: #16243A; color: #8FC3FF'),
+        dot: 'flex: none; width: 10px; height: 10px; border-radius: 3px; box-sizing: border-box; ' + (st === 'done' ? 'background: #B7F43C' : 'border: 2px solid #B7F43C') };
+    });
+    const S = { 'Your pick': 'background: #3A2413; color: #FFB27A', Pending: 'background: #3A2413; color: #FFB27A', Accepted: 'background: #16243A; color: #8FC3FF', 'In progress': 'background: #26330F; color: #C9FF66' };
+    const list = [
+      { from: 'Coach Andre', name: 'Legs + Core', when: 'Today · 6 exercises · 50 min', status: 'In progress', meal: '', start: 'Continue' },
+      { from: 'Coach Andre', name: '3 workouts to choose from', when: 'This weekend · do 1, 2 or 3 · or mix the pieces', status: 'Your pick', meal: '', start: '', choice: true },
+      { from: 'Marcus', name: 'Upper body: push', when: 'Fri, Dec 11 · 5 exercises · 45 min', status: s.accepted ? 'Accepted' : 'Pending', meal: 'Breakfast 7:30 am: Oats + 3 eggs · Lunch 12:30 pm: Chicken, rice + greens', start: 'Start' },
+    ];
+    const need = list.filter((w) => w.status === 'Pending' || w.status === 'Your pick').length;
+    return {
+      days,
+      dayTitle: MONTHDAY(s.sel) + (s.sel === TODAY ? ' · Today' : '') + (items.length ? ' · ' + items.length + (items.length === 1 ? ' workout' : ' workouts') : ''),
+      dayItems: items, dayEmpty: items.length === 0,
+      sentOpen: s.sentOpen, sentCount: String(list.length), sentArrow: s.sentOpen ? '⌃' : '⌄',
+      sentLine: need ? need + ' need you: accept, pick or mix' : 'All accepted',
+      toggleSent: () => this.setState({ sentOpen: !s.sentOpen }),
+      coach: list.map((w) => ({
+        ...w, stStyle: S[w.status], hasMeal: !!w.meal,
+        isPending: w.status === 'Pending', isChoice: !!w.choice, canStart: w.status !== 'Pending' && !w.choice, startLabel: w.start,
+        accept: () => this.setState({ accepted: true }),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

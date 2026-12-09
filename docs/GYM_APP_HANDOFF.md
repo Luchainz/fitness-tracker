@@ -1,0 +1,1068 @@
+# GIDDIT: design and behavior handoff
+
+This file is the single source of truth for GIDDIT, the new gym app. It describes every screen exactly as it looks
+and behaves in the preview canvas, so the app built from it matches. Build what is written here; when an idea
+changes, change this file first (see the Change log at the end).
+
+Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
+Spec version: 7.3 (Dec 9, 2026): every screen is drawn
+
+---
+
+## 0. Start here (new repository)
+
+Everything in this file is drawn and clickable on the canvas. Put these in the new repository's `docs/` folder:
+- `GYM_APP_HANDOFF.md`: this file, the spec.
+- `starter-exercises.json`: the 87 starter exercises (id, name, body part, equipment, main and secondary muscles,
+  English steps). Seed the exercise table from it.
+- `design/*.dc.html`: the canvas boards. Open them as reference for exact colours, spacing, wording and sample data
+  (they are design files, not app code; each one's sample data and rules are in the `<script>` at the bottom).
+- `schema.sql`: a first database schema matching section 5 (Postgres).
+
+**Setup** (decided Dec 9 by the owner; see section 7, items 1 and 3):
+- **App**: a **web app** (Next.js + TypeScript), laid out for a phone and saved to the home screen. 5 tabs (Home,
+  Workout, Calendar, Progress, Journal) as in the canvas. (Was: React Native with Expo. A phone-store app can come
+  later.)
+- **Data for now**: saved **on the device** (the browser's local storage), so stage 1 needs no account or server.
+  Sign-in (3.15) and the email code (Welcome step 1) wait until the backend is added; Welcome asks the rest.
+- **Backend (later)**: **Supabase**: Postgres database, sign-in (Google, Apple, email with a 6-digit code), file storage for
+  pictures, row-level security so people only read their own rows (plus friends' finished workouts when allowed).
+- **Offline**: keep today's workout on the phone and sync when back online (logging in a gym with no signal).
+- **Never in the code**: API keys or passwords. They go in the build service's secret settings.
+
+**Build order** (each stage is usable on its own; draw nothing new, build what the canvas shows):
+1. Sign in + Welcome (3.15, 3.21), exercise library from `starter-exercises.json` (3.24), build and log a workout
+   (3.2, 3.9, 3.10, 3.3), the month calendar (3.5) and Home (3.1).
+2. Routines, Saved / Scheduled / Completed (3.4), plug in a past block, repeat a day.
+3. Progress (3.7), records, year view, Journal (3.8), Weight goal and plans (3.11, 3.12).
+4. Programs and Build my week (3.19, 3.18), Learn (3.17).
+5. Friends (3.23), Send a workout and Pick or mix (3.13, 3.14), Achievements (3.20), Monthly report (3.25).
+6. Profile + settings (3.22), Theme colour, Admin (3.16), animations.
+
+**Rules that apply everywhere** (owner's decisions):
+- Pounds (lb) by default; **no "volume"** anywhere.
+- **Delete only from Edit**, with a confirm; small items (a meal, a goal) use × with Undo.
+- Colour coding stays the same in every theme (section 2).
+- Nobody is asked their gender or body type; body-type plans are for anyone.
+- The journal and body weight are private, always.
+- Our own art and words: nothing copied from other apps (photos, names, badges).
+
+**Before launch**: a trainer checks the program weights and ladders (3.19); every free link in Learn is tested; Sign
+in with Apple is added on iPhone; Terms and Privacy Policy are written; an email service sends sign-up codes,
+resets and invites.
+
+---
+
+## 1. What the app is
+
+A workout tracker for men and women that lets you:
+- **Build workouts ahead of time** from body parts and the equipment you have, or reuse blocks from past workouts
+  ("puzzle pieces").
+- **Learn each exercise**: muscles highlighted on a male or female body, written steps, and an animated demo.
+- **Log every set** (weight in **lb**, reps, supersets) and see what you did last time.
+- **Train with friends**: a friend can join part of a workout, and each person's weight and reps are saved side by side.
+- **Look back**: a month calendar, a whole-year view of every day you trained, and any past day in full detail.
+- **See progress**: charts of estimated max, top weight and reps; sets per muscle, and every workout for a muscle
+  by month and week, back to the first one; personal records.
+- **Time a workout**: a rest timer between sets, a count-down / count-up timer on any exercise, and an estimate of
+  how long the workout takes (then the real time at the end).
+- **Tag the day** (Leg day, Push day, HIIT…) and build **HIIT** blocks (rounds × work / rest).
+- **Make plans**: strength goals (DB press 25 → 75 lb), body-weight goals, fitness goals, custom goals.
+- **Send a workout** (was Coach mode): anyone builds a workout (or several to choose from) for a day, with optional
+  meals, and sends it "From Lamar" / "From Coach Lamar" / any name; the receiver sees it on Home and the calendar as
+  Pending → Accepted → In progress → Completed, and can pick or mix the pieces.
+- **Learn**: free, plain-words lessons for people new to the gym: why each workout, which muscles, building muscle,
+  toning, fat loss, body types, nutrition, recovery, myths, with links to free trusted sources.
+- **Accounts**: sign up / sign in with Google or email; an admin manages users and uses the app too.
+- **Keep a journal** per day: sleep, body weight, how you felt, meals (named, timed, all optional), notes.
+
+Units: **pounds (lb) everywhere.** Weights display as whole numbers ("225 lb"). **No "volume" (sets × reps × lb)
+anywhere** (owner, Dec 8): it isn't something we track. Bodyweight exercises show "body" instead of a weight; bands show the band ("heavy band", "light band").
+
+---
+
+## 2. Look (design tokens)
+
+**Black + neon green** (picked Dec 8 from four options; the options board is artboard 11). Dark theme only, one
+green highlight color. In this file "green" means `accent` #B7F43C unless a hex is given.
+
+### Name and logo
+**GIDDIT** ("get it"), top-left on the home screen (mobile). Wordmark: "GIDDI" in Space Grotesk 800, 26px,
+letter-spacing 0.02em, `text` color, followed by a **T drawn as a racked barbell**: a 28×24 SVG (viewBox 0 0 30 26):
+upright post `rect x13 y7 w4 h19` in `text`; J-hook `rect x10 y6 w10 h3` in `text-muted`; bar `rect x1 y3.5 w28 h2.6
+rx1.3` in `text`; plates in `accent`: big `x2 y0 w3.4 h9.6` and `x24.6 y0 w3.4 h9.6`, small `x5.6 y1.4 w2 h6.8` and
+`x22.4 y1.4 w2 h6.8`. The T sits on the baseline, 4px up, tucked 1px left. role="img", aria-label "GIDDIT".
+
+### Colors
+| Token | Hex | Used for |
+|---|---|---|
+| `bg` | `#0A0C0A` | Page background |
+| `surface` | `#151915` | Cards, round icon buttons, unselected chips |
+| `surface-2` | `#212721` | Inner fields, secondary buttons, unselected day squares, tags |
+| `surface-3` | `#363E36` | Selected segment in a segmented control; dashed border; future/empty progress bars |
+| `tabbar` | `#0F120F` | Bottom tab bar, text input background |
+| `border` | `#2A312A` | Chip/input borders |
+| `divider` | `#262D26` | Lines between exercise rows; tab bar top line `#222822` |
+| `text` | `#F1F5EE` | Main text |
+| `text-2` | `#D6D9DE` | Chip text, body paragraphs |
+| `text-muted` | `#9AA396` | Labels, secondary lines |
+| `text-faint` | `#8A9099` | Tab labels, weekday letters, chart axes |
+| `accent` | `#B7F43C` | THE highlight: done days, primary buttons, selected chips, chart line, active tab |
+| `accent-hover` | `#C9FF66` | Link hover, tip text |
+| `on-accent` | `#0C1400` | Text on green |
+| `accent-soft-bg` | `#26330F` | Background of green tags ("From Wed, Nov 25") and the tip box |
+| `accent-border` | `#3A4A1C` | Border of "featured" cards (today's plan, selected day, linked workout) |
+| `accent-dim` | `#7FA82A` | Secondary muscles on the body map |
+| `friend` | `#5BA8FF` | The friend / second person, second block stripe |
+| `friend-text` | `#8FC3FF` | Text in blue tags ("Superset", "MARCUS") |
+| `friend-bg` | `#16243A` | Background of blue tags |
+| `friend-border` | `#22344D` | Border of the "together" card |
+| `warn` | `#FF9F43` | "Pending" status, "behind plan", HIIT line, third block color |
+| `up` | `#4ADE80` | "↑ 18.6% since Sep" growth text |
+| `body-neutral` | `#4A4F57` | Body-map parts that are not worked |
+
+Rule: you = green, friend = blue (they differ in lightness too, so they can be told apart without color vision).
+
+### Colour coding (keep: owner, Dec 8)
+The owner likes the colour coding and wants it kept everywhere. Things of a different kind get their own colour,
+always with a dark tint background and the bright colour for text, edges and stripes:
+- **Options / puzzle pieces** (3.14): A green `#B7F43C`, B blue `#5BA8FF`, C orange `#FF9F43`, D pink `#F38BD4`.
+  A piece keeps its source colour wherever it goes (My mix, My days).
+- **Blocks in a workout**: stripe colour by position, same order as above.
+- **Muscles on body maps**: main = red (`#FF8A5C` → `#D42E17`), helpers = orange (`#FFD0B0` → `#F08A5C`).
+- **Lesson topics** (3.17): Basics green `#B7F43C`/`#26330F`, Muscles blue `#5BA8FF`/`#16243A`, Goals orange
+  `#FF9F43`/`#3A250F`, Body types pink `#F38BD4`/`#2A1527`, Nutrition yellow `#FFD84D`/`#332A0C`, Recovery purple
+  `#A98BFF`/`#221A3A`, Myths teal `#4FE0C2`/`#0F2E28`.
+- **People**: anything sent by someone else is friend-blue.
+New kinds of things should get a colour from this set before inventing a new one.
+
+### Theme colour (owner, Dec 8; try it: artboard 19)
+Each person can change the app's main colour (`accent`) to any colour. Green is the default. Everything that uses
+`accent`, `accent-text`, `accent-soft` and `on-accent` follows it: buttons, done days on the calendar, checkmarks,
+progress bars, the active tab, the "I" in the logo, the avatar.
+- All four are made from one **hue** (0–360), **strength** (saturation 0–100; 0 = grey) and **brightness**
+  (lightness 45–75):
+  accent = hsl(h, s, l); accent-text = hsl(h, min(100, s+5), min(82, l+10)); accent-soft = hsl(h, 0.45·s, 13%);
+  on-accent = hsl(h, s, 5%) (near-black) when the accent's relative luminance is above 0.18, else white.
+- **Quick picks** (h, s, l): Green 80/89/60 (#B7F43E ≈ the brand green), Pink 322/85/68, Purple 268/85/68,
+  Blue 212/95/62, Teal 168/70/55, Orange 28/100/60, Red 2/90/62, Gold 46/95/55, Ice 195/60/72, Grey 0/0/68.
+- Screen (opened from the rainbow-ring button on Home, next to Send): a live mini Home preview, the **quick-pick**
+  circles, **Colour strength** (Grey → Bold) and **Brightness** (Deeper → Brighter) sliders, **Use this colour**
+  (→ "Saved ✓ Pink is your theme") and **Back to GIDDIT green**. Nothing else (the free rainbow slider and hex code
+  were removed, owner Dec 8): people pick a quick pick, then fine-tune it with the two sliders.
+- Saved on the user (synced across devices). Applied with CSS variables / theme tokens so it changes instantly.
+- **Colours that carry meaning do not change with the theme**: options A/B/C/D, muscle highlights (red/orange),
+  lesson topics, friend-blue, status chips.
+
+### Delete only from Edit (owner, Dec 8)
+Nothing is deleted with a single tap. Blocks, exercises, workouts and plans have an **Edit** (or ⋯) first; delete
+lives inside it as "Delete…", and then asks "Keep it / Yes, delete" inline. Small list items (a meal) can be removed
+with × only because they come back with **Undo**.
+
+### Type
+- **Headings and big numbers:** Space Grotesk, weight 600.
+- **Everything else:** Inter (400 / 500 / 600 / 700).
+- Sizes: screen title 22–28px; card title 15px bold; body 14px; secondary 12–13px;
+  **label** = 11px, weight 600, UPPERCASE, letter-spacing 0.06em, color `text-muted`.
+- Stat numbers: 18–22px Space Grotesk; the unit ("lb") smaller (12px) in `text-muted` where it sits beside the number.
+
+### Shape and spacing
+- Screen padding: 20px left/right, 20–24px top; 100px bottom on screens with the tab bar.
+- Gap between sections: 14–16px. Gap inside cards: 8–12px.
+- Card: `surface`, radius **18px**, padding 16px.
+- Buttons: primary height 48px, radius 14px; small buttons 34–40px, radius 10–12px.
+- Chips/pills: fully rounded (999px), height 34–36px.
+- Day squares: radius 10px.
+- Minimum tap target 44px for anything you press often.
+- No emoji in the interface; icons are simple line icons, 2px stroke (home, dumbbell, calendar, chart line, book).
+
+### Shared pieces
+- **Card** as above. A "featured" card adds a 1px `accent-border`.
+- **Label**: the uppercase 11px label style.
+- **Chip** (toggle): unselected = `surface` bg, `border` border, `text-2` text. Selected = green bg, green border,
+  `on-accent` text, 13px weight 600.
+- **Segmented control** (Month/Year, Male/Female): pill track `surface-2` (or `surface`), selected option green
+  with `on-accent` text, others transparent with `#C9CDD3` text. The Progress tabs are the exception: selected =
+  `surface-3` with white text (so the chart's green stays the only green there).
+- **Block card**: a card with a **6px colored stripe on the left** (green for the first block, blue for the second,
+  then repeat), block name bold 15px, an optional tag on the right, then exercise rows. Each row: exercise name on
+  the left, "3 × 10 · 50 lb" in `text-muted` on the right, a divider line above.
+- **Tags**: 11px, weight 600, radius 6px, padding 4×8. Green tag = `accent-soft-bg` + `accent`. Blue tag =
+  `friend-bg` + `friend-text` (used for "Superset").
+- **Round back button**: 44px circle, `surface`, left chevron.
+- **Bottom tab bar** (84px tall, `tabbar` bg, top border): Home · Workout · Calendar · Progress · Journal. Icon 22px
+  above an 11px label. Active tab green, others `text-faint`. Shown on Home, Builder, Routines, Calendar, Progress,
+  Journal. Not shown on Exercise or Past Day (those are detail screens with a back button).
+
+---
+
+## 3. Screens
+
+Screen width is 390px (iPhone). Screens scroll when content is longer than the phone.
+
+### 3.1 Home (tab: Home): calendar first (changed Dec 8, v5)
+Top to bottom (board height 1420):
+1. **GIDDIT logo** top-left. Top right: **Send** pill (→ 3.13), rainbow-ring **Theme** button (→ Theme colour), and the
+   green avatar with your initial; it opens **Profile + settings** (3.22). For an admin it carries a small **ADMIN** badge, and Admin (3.16) is a row in Profile.
+2. **Calendar card**: "December" and "7 done · Open calendar ›" (→ full Calendar). Mon-first grid. Only two kinds of
+   day: **Done** = filled green, **Coming up** = green 2px outline (whether you made it or someone sent it). Today =
+   white outline; the selected day = blue ring. Legend: Done · Coming up · "Tap a day".
+   **Tapping a day** shows that day under the grid: "Tue, Dec 8 · Today · 2 workouts", one row per workout with its
+   name, a **source chip** ("You made it" green-soft, or "From Coach Andre" friend-blue), its state (Done, In
+   progress, Coming up, Waiting for you to accept, Pick 1, 2 or 3, or mix them) and an action (View → Past Day,
+   Continue/Open → 3.10, Review, Pick → 3.14). An empty day says "Nothing on this day. Plan a workout ›".
+3. **No Build a workout button on Home** (owner, Dec 8): building lives in the Workout tab only.
+4. **Sent to you** folds up: a single row (blue left border) "Sent to you [3]" with "2 need you: accept, pick or mix"
+   (or "All accepted") and a chevron; closed by default. Opening it shows the cards as before: "From <name>", name,
+   when, status chip, optional 🍽 meals line, and Add to my calendar / Pick or mix / Start / Continue.
+5. **My goals**: header link "+ New goal · See all" (→ 3.12), then the Weight and Strength cards.
+6. **Learn card** (→ 3.17).
+7. Tab bar.
+
+### 3.2 Workout builder (tab: Workout)
+1. Back button, label "BUILD A WORKOUT · WED, DEC 9" (the day it's planned for), title "Chest + Arms, legs to finish".
+2. **Body parts** chips (multi-select toggles): Chest, Back, Shoulders, Arms, Legs, Glutes, Core, Full body.
+   Example selected: Chest, Arms, Legs.
+3. **Equipment I have today** chips (multi-select): Dumbbells, Kettlebell, Barbell, Bands, Machine, Cable,
+   Bodyweight. Example selected: Dumbbells, Bands, Bodyweight. The exercise picker only suggests exercises that use
+   selected equipment.
+4. "YOUR BLOCKS" label, "Tap an exercise to change it" hint on the right. Each block header has ↑ ↓ (reorder) and × (remove).
+5. Block cards (see Shared pieces). Example:
+   - **Chest** (green stripe), tag "From Wed, Nov 25" (it was plugged in from that day): Dumbbell chest press
+     3 × 10 · 50 lb; Incline dumbbell press 3 × 10 · 40 lb; Push-ups 2 × 20 · body.
+   - **Arms** (blue stripe), tag "Superset": Hammer curl 3 × 12 · 30 lb; Band triceps pushdown 3 × 15 · heavy band.
+6. **+ Add a block (pick body part)**: 52px button with a 2px dashed border.
+7. **Plug in a past block**: three cards in a row, each = block name, date + exercise count (or "with Marcus"),
+   "+ Plug in" in green. Examples: Legs · Nov 18 · 4 ex; Back + Shoulders · Nov 17 · 5 ex; Squats · Dec 6 · with Marcus.
+8. Two buttons: **Save as routine** (`surface-2`) and **Start now** (green).
+
+Behavior:
+- Chips toggle on tap (working in the preview).
+- Plugging in a block **copies** it, with the same exercises, weights and reps as last time, and tags it "From
+  <date>", with the line "Plugged in. Tap any exercise to change sets, reps, weight or make it timed." The copy is
+  fully editable without changing the original day (changed Dec 8, try it on artboard 2):
+  - Every exercise row is a button (summary "3 × 10 · 50 lb", a Timed tag when timed, › that turns down). Tapping
+    opens an editor under it: **Reps | Timed** switch (Timed starts at 45 s, Reps at 10), **Sets** (− n +, 1–10),
+    **Reps** or **Seconds**, **Weight (lb)** (number, or text like "heavy band"; empty = body), **Rest between sets**
+    (No rest timer … 5 min), and **Duplicate**, **Remove**, **Done**.
+  - Plugging in opens the first exercise's editor straight away. Removing the last exercise removes the block.
+  - Under the blocks: "N exercises · N sets · about N min with rests".
+- Build from scratch (3.9) rows also have a small **Reps | Timed** switch next to the name (not on HIIT rows).
+- Blocks can be dragged to reorder and swiped/removed.
+- Two or more exercises can be grouped as a superset; the block shows the blue "Superset" tag.
+- Suggestions under "Plug in a past block" are past blocks that match the selected body parts, newest first.
+
+**Changes Dec 8 (v5)** (artboard 2):
+- Top card **"Not sure what to do? Build my week"** (→ 3.18).
+- **Kind of training** chips: Strength, HIIT, Cardio, Stretch, Pilates, Yoga, Boxing, Kickboxing (multi-select).
+- **Equipment**: Dumbbells, Kettlebell, Barbell, Bands, Machine, Cable, Bodyweight, Mat, then "+ 17 more: boxing,
+  Pilates, ropes…" which shows Jump rope, Battle ropes, Boxing gloves, Hand wraps, Focus pads, Heavy bag, Kick pads,
+  Shin guards, Pilates ring, Reformer, Foam roller, Yoga blocks, Medicine ball, Pull-up bar, Bench, Treadmill, Bike.
+  Under it "Something else? e.g. sandbag, sled" + **Add** makes a custom chip (saved for that person).
+- **Blocks have no ×**. Each block header has **Edit**; Edit shows "Move this block ↑ ↓" and "Delete this block…",
+  which asks "Delete the Chest block and its 3 exercises? You can't undo this. Keep it / Yes, delete". In an
+  exercise's editor the button is "Delete…" with the same inline confirm.
+- **Plug in a block** has three tabs: **Ready-made** (Beginner push, Beginner pull, Beginner legs, HIIT finisher,
+  Boxing basics, Stretch + Pilates: for people who don't know what to build), **My routines** (Push day A, Leg day,
+  Kickboxing conditioning…) and **A past date** (a date picker, then that day's blocks). Each row: name, a badge
+  (Ready-made green / Routine blue / Past day orange), what's in it, **+ Plug in**. Plugged blocks stay editable.
+- **Save as routine** opens a card: name, "Just save it" or "Put it on a date" (date + Just once / Every week),
+  Save → "Saved ✓ <name> · Planned for Tue, Dec 15, then every week. It shows as Coming up on your calendar; start,
+  pause, finish, mark incomplete or delete it from that day."
+
+### 3.3 Exercise how-to and logging (no tab bar)
+1. Back button, label "EXERCISE 3 OF 6 · CHEST", title "Push-ups".
+2. **Animated demo** area: 16:10, radius 18px. Plays the full movement from standing: Stand → Kneel → Plank →
+   Lower → Push up, looping.
+   **3D version (shown Dec 8, owner asked for better-looking animations):** a real-time 3D figure (three.js on the
+   web; the same scene in react-three-fiber / expo-gl on the phone). Look: dark floor with a faint grid, a green
+   ring and a mat; a smooth grey muscular figure (`#8D948D`, slightly glossy) lit by a white key light and a green
+   rim light; the **main muscle glows red** and **helpers glow orange** (same colours as the body map), brighter as
+   the move gets harder (bottom of the push-up and the way up), with a soft red light spilling on the floor and a
+   gentle bloom. The camera slowly circles and can be dragged to any angle and pinched to zoom. A floating label
+   shows "PUSH-UP · REP 3", the current cue in green ("Lower slowly · 2 sec", "Chest near the floor", "Push up · 1
+   sec", "Arms straight · breathe") and "● Main: chest ● Helps: shoulders, triceps". Tempo: 2 s down, 0.4 s hold,
+   1 s up, 0.6 s top. Hands stay planted (arms solved with 2-bone IK, elbows back at about 45°).
+   For the real app the figure should be a proper rigged 3D body (license a rigged anatomy model or commission
+   one, glTF), with each exercise as a short animation clip; until then the primitive-shape figure from the demo
+   is fine. Fallback with no 3D: the start and end photos from free-exercise-db, flipped.
+3. A 5-part progress bar under it (green = phases played so far), with the phase names below in 11px.
+4. **Muscles worked card** (changed Dec 8: anatomical, like a muscle chart, not blocky): **Front** and **Back**
+   figures side by side on a dark radial grey panel. Each is a grey muscular human (gradient `#9BA19B` → `#5E655E`,
+   muscle outlines drawn in darker grey) with every muscle group as its own shape: front = traps, shoulders, chest,
+   biceps, triceps, forearms, abs, obliques, quads, adductors, knees, calves; back = traps, shoulders, lats, triceps,
+   forearms, lower back, glutes, hamstrings, calves. Muscles are drawn for one side and mirrored. **Main muscle =
+   red** gradient with a soft glow, **helpers = orange**, the rest grey. A **Male / Female** switch swaps the shape
+   (female: narrower waist and shoulders, wider hips). Under it, legend chips ("● Chest · main", "● Shoulders",
+   "● Triceps"); tapping a chip shows only that muscle lit. A "Try it: light up any muscle group" row lets you
+   ~~"Try it: light up any muscle group"~~ row removed (owner, Dec 8). Then "Equipment: bodyweight".
+   The figures are our own drawing (never copy a reference chart). For a richer look later: renders from an
+   open anatomy model (Z-Anatomy / BodyParts3D, CC-BY-SA: credit them) or licensed art.
+   The user's choice of Male/Female should be remembered from their profile.
+5. **How to do it** card: numbered green circles 1–4 with one sentence each:
+   1. Hands on the floor a little wider than your shoulders.
+   2. Step back into a plank: straight line from head to heels.
+   3. Lower until your chest is just above the floor, elbows at about 45°.
+   4. Push the floor away until your arms are straight. Breathe out on the way up.
+   Then a tip box (green-soft bg, green text): "Tip: control the way down. Don't let your hips sag."
+6. **Log sets** card: label left, "Rest 1:30" right. A table: SET | LAST TIME | LB | REPS | ✓.
+   "Last time" shows what was done in the same set number the last time this exercise was logged ("body × 18").
+   LB and REPS are input boxes prefilled from last time; the ✓ box turns green when the set is done.
+   Button: "+ Add set · mark as superset".
+
+Behavior: ticking a set starts the rest timer. Finishing the last set moves to the next exercise in the workout.
+**Log sets, changed Dec 8 (v5)**: the header shows "Rest 1 min 30 · Bodyweight" and an **Edit** button. Each set
+row has editable LB and REPS boxes and a ✓. Edit opens: Sets −/+, **Rest between sets**, **Equipment** (list +
+"Other…" with a text box), **Superset** (No superset / another exercise in this workout; shows a blue "Superset
+with Plank: do one set of each, then rest" line), and "Delete this exercise from today…" with Keep / Delete. Under
+the sets: **+ Add set** and **+ Add exercise after**.
+
+### 3.4 Workout tab (try it: artboard 4) (changed Dec 8, v6)
+Our own layout and art: no photos from other apps. Category cards are a colour wash plus a big line icon.
+1. Title "Workout", a search button (→ Exercise library 3.24) and **+ New** (green) → Builder.
+2. **Programs** card (green wash, chart icon): "2–4 week plans that level up: beginner → advanced" → 3.19.
+3. **Your workouts**: 4 tiles in a row, each an icon + name + count; tapping one picks what the list below shows:
+   - **Saved** (bookmark): anything kept for later. Every workout card has a bookmark button (filled = saved).
+   - **Scheduled** (clock): coming up, with date and where it's from; **Start** or **Resume**.
+   - **Completed** (check): the most recent, with "27 total" and a link to **Achievements ›** (3.20); **Do again**.
+   - **Made by me** (pencil): my routines with the sort chips (Recent / Body part / Most used / A–Z),
+     **Use as base** and **Start**.
+   The list shows 3, then **Show all N**. Empty Saved says how to save.
+4. **Browse by kind**: 8 cards in 2 columns: Strength, HIIT, Push / Pull, Pilates, Yoga + stretch, Boxing,
+   Cardio, Full body. Each has its own colour. Tapping one opens its explainer below the grid: what it is,
+   **Works** (muscles), **Good for**, **A good week**, and what **Beginner / Intermediate / Advanced** look like.
+   Buttons: **Plan a <kind> week** (→ 3.18) and **Programs ›** (→ 3.19).
+
+### 3.5 Calendar (tab: Calendar)
+1. Title "History", top right a **Month / Year** switch (working in the preview).
+2. **Month view**: "December 2026" + "7 workouts" (green). Weekday headers Mon–Sun. A 7-column grid of 40px
+   squares, Monday first, blank cells before the 1st. Trained days = green, bold, dark text. Other past days =
+   `surface` with `text-2`. Future days = dimmer text (`#5C626B`). Today has a white 2px outline.
+   Tapping a trained day opens that Past Day. Under the grid, a featured card previews the selected day
+   ("SUN, DEC 6" / "Back + Shoulders, squats with Marcus" / "1h 12m · 18,940 lb · 214 reps · journal entry").
+   Swipe or arrows to go to earlier months, back as far as the first workout.
+3. **Year view**: three stat cards: **2026** "N days lifted", **Best run** "7 days in a row", **Now** "4 day streak".
+   Then 12 rows, one per month (Jan–Dec): a 3-letter month name, then one small square (14px tall, radius 2px,
+   2px gaps, stretched to fill the row) for each day of that month. Trained = green, past untrained = `surface-2`,
+   future = `#15171A`. Footer: "Each square is a day. Tap a month to open it."
+   A year picker for earlier years (like "Multi-year" in the reference) is planned.
+
+### 3.6 Past day (no tab bar)
+1. Back button (→ Calendar), label "SUN, DEC 6 · 6:10 PM" followed by the **kind-of-day tag** ("Pull day", green tag), title "Back + Shoulders", **Repeat** button
+   (copies this workout into the Builder).
+2. Three stat cards: Duration 1h 12m, Sets 21, Reps 214.
+3. Block cards with exactly what was done (sets × reps · weight), supersets tagged "Superset ×2" (blue).
+   Example: Back (Dumbbell row 3 × 10 · 55 lb; Lat pulldown (cable) 3 × 12 · 120 lb), Shoulders (Dumbbell shoulder
+   press 3 × 10 · 35 lb; Lateral raise 3 × 15 · 15 lb; Band face pull 3 × 15 · light band).
+4. **Together card** (blue border): two overlapping avatars (green "You", blue initial), title "Squats together",
+   line "Marcus joined for the last block". A comparison table, columns: exercise name | YOU (green) | MARCUS (blue):
+   - Sets × reps: 3 × 5 | 2 × 10
+   - Weight: 225 lb | 185 lb
+5. **Workout notes** card: free text.
+6. **Journal that day** card: pills (Sleep 7h 20m, Energy 4 / 5, Woke up sore), "Open" → Journal for that day.
+
+### 3.7 Progress (tab: Progress)
+0. (v7) Next to the title: an orange pill "5-day streak · Achievements ›" (→ 3.20). Under it a row "November
+   report: your best month yet · Open ›" (→ 3.25), shown once a month has ended.
+1. Title "Progress". An exercise picker (48px button with a down chevron): "Barbell back squat".
+2. Chart card: segmented tabs **Est. 1RM / Top weight / Reps** (working in the preview). A line chart (green 3px line,
+   dots at each workout, dashed grid lines, top and bottom values labelled, months Sep–Dec along the bottom).
+   Below: "↑ 18.6% since Sep" in green on the left, "latest 255 lb" on the right.
+   Est. 1RM = estimated one-rep max (use the Epley formula: weight × (1 + reps / 30)).
+3. **Sets per muscle · December** ("Tap one to see every workout" on the right): one row per muscle: name, a green
+   bar scaled to the largest, set count, and a › that turns down when open. Example: Back 22, Chest 18, Legs 16,
+   Shoulders 14, Arms 12, Core 6. **Tapping a muscle** (tap again to close; one open at a time, Legs open by default)
+   opens its full history under the bars:
+   - Title "Every leg workout" (plural muscle names lose the s), line "26 workouts since Sep 5, your first · tap a
+     day to open it".
+   - An **exercise dropdown**: "All" plus every exercise ever done for that muscle (e.g. Barbell back squat, Romanian
+     deadlift, Walking lunge, Barbell hip thrust, Goblet squat). Picking one narrows the list to days with it and
+     the title becomes the exercise name.
+   - **Months**, newest first, as 38px bars "December 2026 · 2 workouts ▴". The current month starts open; tap to
+     open/close others. Inside: **weeks** ("WEEK OF DEC 7", green 11px caps, weeks start Monday), then one row per
+     workout: a date box (MON / 7), workout name, and that muscle's exercises from it in one line ("Barbell back
+     squat 3×5 · 215 lb · Romanian deadlift 3×8 · 155 lb"), ›. Each row opens that day (Past Day 3.6).
+   - The oldest one gets a green tag **"First leg workout"** (or "First time" when one exercise is picked), so the
+     history visibly reaches back to day one.
+4. **New personal records**: "5 this month" (green), then rows: exercise | record (e.g. "225 lb × 5", "20 reps").
+
+### 3.8 Journal (tab: Journal) (changed Dec 8, v5)
+1. Label "JOURNAL", title = the date ("Tue, Dec 8"), **Save** (→ "Saved ✓"). Tabs: **Today's entry | All entries (5)**.
+2. **From your workout** card (purple left border): "From your workout · saved when you finished", the feeling emoji,
+   "Legs + Core · 52 min · Leg day", the note written at the end of the workout, "Linked to this workout · tap to
+   open it". Every entry written at the end of a workout lands here automatically, tied to that date and workout.
+3. **Sleep last night** and **Body weight** side by side.
+4. **How I felt waking up**: 1–5, "Drained" → "Great".
+5. **Meals, simplified** (owner, Dec 8): label "MEALS · All optional". Each meal is one row: a category chip
+   (🍳 Breakfast, 🥗 Lunch, 🍽 Dinner, 🥜 Snack, ☕ Beverage; Beverage in friend-blue, the rest green-soft), an
+   optional time, × (removing shows "Breakfast removed · Undo"), and "What did you have?" (Beverage: "What did you
+   drink? e.g. tea, coffee, shake"; Snack: "e.g. a handful of nuts"). Breakfast is there to start. Under them, **+ Add
+   more** with five dashed buttons, one per category. No Ate / Drink only / Skipped and no custom names any more.
+   The Send-a-workout meals use the same five categories.
+6. **Anything else about today** text box.
+7. **All entries**: filters All / With a workout / Notes only; one card per day: date, feeling emoji, a purple
+   "🏋 Pull day · 58 min" chip when linked, the note, and "3 meals · slept 6h 45m". Tap → that day's entry.
+   "+ New entry for today". An entry can exist with no workout.
+
+### 3.9 Build a workout from scratch (try it on the canvas: artboard 9)
+The simple menu for building a workout with no routine to start from. Every control works in the preview.
+1. Back button (→ Routines), label "NEW WORKOUT · FROM SCRATCH", and the workout name as a text box you type in
+   (placeholder "Name this workout").
+2. **What kind of day?** chips (one picked, green when on): Leg day, Push day, Pull day, Upper body, Full body, HIIT,
+   Cardio, Core, **+ Custom** (opens a text box: "e.g. Glute day, Deload, Mobility"; the chip then shows what you
+   typed). This tag replaces "volume" as the day's headline: it shows on the workout, the past day and the calendar.
+   Then the **1 · Add a block** card:
+   - A **Body part dropdown** (Chest, Back, Shoulders, Arms, Legs, Glutes, Core, Full body, **HIIT**) + green **+ Add block**.
+     Adds an empty block of that body part at the bottom, opens its exercise picker, tag "New".
+   - "or plug in a block you've done before": a **past-block dropdown** ("Legs · Tue, Nov 18", "Back + Shoulders ·
+     Mon, Nov 17", "Squats with Marcus · Sun, Dec 6", "Arms · Wed, Nov 11") + **Plug in**. Copies that block with its
+     exercises, sets, reps and weights; tag "From <date>" in green. Includes "HIIT finisher · Thu, Dec 3".
+   - **HIIT blocks**: the three boxes become **Rounds** (− n +), **Work (sec)** and **Rest (sec)**; a new move starts
+     at 4 rounds × 40 s work / 20 s rest. Under the block name, in orange: "Each move: work, then rest · about N min".
+     HIIT exercises: Burpee, Jump squat, High knees, Mountain climber, Jumping jacks, Skater jumps, Plank jacks, Tuck
+     jump, Kettlebell swing, Dumbbell thruster, Battling ropes, Jump rope, Box jump, Sprint (treadmill), Bike sprint,
+     Rowing sprint.
+3. **2 · Your blocks**: when empty, a dashed box: "Pick a body part above and press Add block. Blocks stack like
+   puzzle pieces."
+4. **Block = puzzle piece**: a card with a 6px left stripe and 3px top edge in the block's color, plus a rounded tab
+   (34×18px) sticking up from its top-left, so stacked blocks look like they lock together. Colors go in order:
+   green #B7F43C, blue #5BA8FF, orange #FF9F43, pink #F38BD4, then repeat. Header: body part, tag, × to remove the block.
+5. **Exercise row** inside a block: name, equipment underneath, × to remove; then three controls in a row:
+   **Sets** (− number +, 1–10), **Reps** (number box), **Weight (lb)** (number box). The weight box is empty with a
+   hint "body" for bodyweight or custom exercises, "band" for bands. A new exercise starts at 3 × 10 and a starting
+   weight by equipment: dumbbells 25, kettlebell 35, cable 50, machine 90, barbell 95 lb.
+6. **+ Add exercise** (one block's picker open at a time) opens:
+   - An **Equipment dropdown** ("Any equipment", Dumbbells, Kettlebell, Barbell, Bands, Machine, Cable, Bodyweight,
+     Other) and a **search box** "Type an exercise…".
+   - With nothing typed: up to 6 exercises for that block's body part (and equipment, if picked).
+     Typing searches **all** exercises by name, still filtered by equipment. Each result: name · equipment, green +.
+   - If what you typed isn't in the list: **"+ Make my own: “<text>”"** adds it as a custom exercise.
+   - "Done adding" closes the picker.
+7. **Summary bar** stuck to the bottom: "N exercises · N sets", and "<kind of day> · about N min with rests"
+   (or "· add an exercise to start"), plus a green **Start** button. Estimate: per exercise, sets × reps × 4 s
+   + (sets − 1) × 90 s rest + 60 s to set up; per HIIT move, rounds × (work + rest) + 30 s.
+
+### 3.10 Workout in progress, completed, edit, delete (try it on the canvas: artboard 10)
+One screen for a day's workout through its whole life. Every control works in the preview.
+
+**States** (shown in a colored banner under the title, with a dot, a title, a line, and a clock on the right):
+| State | Banner | Bottom button(s) |
+|---|---|---|
+| Planned | grey, "Planned for today", "N sets · about 39 min with rests", 0:00 | **Start workout** |
+| In progress | green-soft bg, green dot, "In progress", "N of M sets · about 14 min left", live running clock | **Finish workout** |
+| Completed | green bg #13281C, green dot, "Completed · saved", "Took 41 min · we estimated 39 min", total time | **Edit workout** |
+| Editing a completed workout | blue bg #16243A, blue dot, "Editing a completed workout", "Changes save when you press Save changes" | **Cancel** (undoes every change since Edit) + **Save changes** |
+
+Header: back button, today's date as the label ("TUE, DEC 8, 2026") followed by the kind-of-day tag ("Leg day"),
+the workout name, and a red trash button on the
+right: **Delete plan** (Planned) or **Delete workout** (any other state). Delete always asks first:
+- Plan: "Delete this plan?" / "The plan comes off today. Your routines stay as they are." [Cancel] [Delete]
+- Workout: "Delete this workout?" / "Every set, note and the calendar day for this workout will be removed. This can't
+  be undone." [Cancel] [Delete] (red button #C62828).
+
+**Finish** always asks: "Finish and save?" with "N sets aren't checked off. They'll be saved as skipped." (or "Nice
+work. Every set is checked off.") [Keep going] [Finish & save]. Completed shows a summary card: Duration, Reps
+(checked-off sets only), Sets done / planned.
+
+**Time (added Dec 8).** Duration isn't something you set up front; the app estimates it and then shows what it
+really took.
+- **Estimate** = for each exercise: sets × (reps × 4 s, or the timed seconds) + (sets − 1) × its rest + 60 s to
+  move to it; plus every warm-up / after item's minutes ("10 min" in its details). Shown in the banner (planned,
+  minutes left while in progress, real time vs estimate when completed).
+- **Rest between sets**: each exercise has a rest (Edit → "Rest between sets (starts when you check off a set)":
+  No rest timer, 30 sec, 45 sec, 1 min, 1 min 30, 2 min, 3 min, 5 min). Defaults in the preview: goblet squat 2 min,
+  lunge 1:30, plank 1 min. It shows in the summary ("· rest 2:00").
+- **Checking off a set starts the rest countdown by itself** (only while In progress), labelled "Rest · then set 3
+  of Dumbbell goblet squat" or "Rest · next: Walking lunge". After the last set of the last exercise there's no rest.
+  A timed set that finishes on its own starts the rest too.
+- **⏱ button** on every exercise card (next to ⋯, while In progress) and a dashed **"⏱ Timer: count down or up for
+  anything"** button under the banner. Both open a small panel: **Count down | Count up** switch; for count down,
+  presets 30 s, 45 s, 1:00, 1:30, 2:00, 3:00, 5:00 (starts on that exercise's rest); **Close** and **Start**.
+  Note: "The timer runs in GIDDIT and buzzes when time's up. In the phone app it keeps going with the screen locked."
+- **Timer strip**: one timer at a time, shown full-width at the top of the bottom bar: label (11px caps), big time
+  (24px), then **−15** / **+15** (count down only), **❚❚ / ▶** pause-resume, **Skip** (count down) or **Stop**
+  (count up). At 0:00 the strip turns solid green, says "Time's up · <next thing>", and the button becomes **Done**.
+  Starting another timer replaces the current one; Finish clears it.
+- We don't hand off to the phone's own Clock app: iPhone apps can't start the Clock timer, so GIDDIT keeps its own
+  (in the native app: a local notification + vibration at 0:00 so it works when the phone is locked).
+
+**Warm-up** card (above the exercises) and **After the workout** card (below), same layout:
+- Title, "N of M done" on the right. Each item: a check box (green when done, name crossed out), name, details line
+  (e.g. "10 min · running", "10 min · band, arms + legs"), and ⋯ with **Edit** (name + details text boxes),
+  **Move to after** / **Move to warm-up** (e.g. you didn't stretch first, so it moves to after), **Remove**.
+- Quick-add chips. Warm-up: Treadmill (10 min · running), Bike (10 min), Stretching (10 min · bodyweight),
+  Jump rope (5 min). After: Stretching (10 min · rope), Protein shake, Smoothie, Foam roll (5 min).
+- A text box to type anything ("Rowing 5 min", "Sauna 15 min") + **Add**. Full freedom: anything can be added,
+  renamed, moved or removed, and checked off whenever it happened.
+- Warm-up and after items can be checked off before pressing Start.
+
+**Exercises** grouped by body part (colored uppercase heading per block, same color order as the builder).
+Each exercise card:
+- Name; a tag **Reps** (grey) or **Timed** (blue); summary "3 × 10 reps · 35 lb · 2/3 done" or "3 × 0:45 · body · 0/3".
+  The card gets a green-tinted border when every set is done.
+- One row per set: "Set 1", the target ("10 reps · 35 lb" / "0:45 · body"), and a 40px check button. Tap to check
+  off (green ✓, text crossed out); tap again to undo.
+- Timed sets also get a **▶** button: it counts down ("0:32 left") and checks the set off by itself at 0:00.
+  Tapping ✓ while it runs stops it and checks it off early.
+- **+ Add set** under the sets.
+- ⋯ menu: **Edit**, **Duplicate**, **Remove**.
+  - **Edit** opens: a Reps / Timed switch, Sets (− n +, 1–10, keeps sets already checked off), Reps or Seconds,
+    Weight (lb, empty = body), **Done**. Switching to Timed starts at 45 seconds; to Reps, 10 reps.
+  - **Duplicate** puts a copy straight under the original with no sets checked off and opens its Edit, so the same
+    exercise can be done two ways: e.g. Dumbbell goblet squat, reps, 3 × 10 at 35 lb, and Dumbbell goblet squat,
+    timed, 3 × 0:45 at 5 lb.
+- Everything is editable while Planned, In progress or Editing; nothing changes while Completed until you press Edit.
+- Checking off works only after Start (In progress or Editing).
+
+Example in the preview: Warm-up: Treadmill 10 min (done), Stretching 10 min with band. Legs: Dumbbell goblet squat
+3 × 10 at 35 lb (2 done), Walking lunge 3 × 12. Core: Plank, timed, 3 × 0:45. After: Protein shake.
+"Start this demo over" (after deleting) resets it to the Planned state.
+
+Data this adds: an exercise in a workout has a **kind** (reps or timed), a target (reps or seconds), weight, a
+**rest** in seconds, and a done flag per set; a workout has a **state** (planned, in progress, completed), start and finish times; and a list
+of **extras** (name, details, warm-up or after, done).
+
+---
+
+**Changes Dec 8 (v5)** (artboard 10):
+- The trash icon in the header is gone. Under the status banner, a row of actions: **❚❚ Pause** (banner turns
+  "Paused · the clock is stopped", yellow dot; button becomes **▶ Resume**), **Mark incomplete** (asks first; the
+  sets done are saved and the day shows as incomplete, orange banner "Marked incomplete · 2 of 15 sets saved",
+  button **Pick it back up**), and **Delete…** (asks first). A planned workout shows Start / Delete…; the lifecycle
+  is Coming up → In progress ⇄ Paused → Completed, or Incomplete, or Deleted.
+- Exercise ⋯ menu: **Edit**, **+ Add after**, **Duplicate**, **Remove…** (inline "Take X out of this workout? Keep
+  / Remove"). **+ Add after** opens "Improvise: add an exercise right after X" with idea chips (Push-up,
+  Bodyweight squat, Glute bridge, Band row, Mountain climber) or a typed name, then **Add 3 × 10**.
+- The exercise editor adds **Equipment** (with Other… + text) and **Superset with** (No superset / any other
+  exercise; picking one joins its superset or starts a new one, lettered A, B, C). Superset exercises show a pink
+  tag "Superset A · with Dead bug".
+- **Journal card at the end of every workout** (purple left border `#A98BFF`): "How did it go?" with five feelings
+  (😫 Rough, 😕 Meh, 🙂 Okay, 💪 Strong, 🔥 On fire) and a notes box. While working out it says "Saves to your
+  journal when you finish"; finishing saves it automatically if anything was written, and the done screen has
+  **Save to my journal** → "Saved to Dec 8 ✓" + "Open today's journal ›". The entry is tied to the date and this
+  workout.
+
+### 3.11 Weight goal (try it: artboard 12)
+1. Logo, **Edit goal** toggle, a Lifts | Weight segmented tab (Lifts → Progress).
+2. Edit panel: start lb, target lb, months (1–12 select), and a plan line: lb per month / week / day and the end date.
+3. Summary card: Start (Oct 1) / Now / Target (with end date), a progress bar, "% there", "N lb to go · N weeks
+   left", and a pace message ("On track" in green, or "Behind plan by N lb" in orange).
+4. Chart: weigh-ins (solid green) against the plan (dashed).
+5. **Days / Weeks / Months** table: Plan, Weighed, vs plan (✓ when at or under plan, "+N.N" when over). Months are
+   calendar months; each row compares the last weigh-in in it with the plan for that date.
+6. **Today** card: weight box + Save ("Saved ✓"), "Diet lately" and "How I feel" text boxes.
+Example: start 195 lb Oct 1, now 186.4, target 175 over 6 months (ends Mar 31).
+
+### 3.12 My goals (try it: artboard 13; "+ New goal" on Home; was "My plans", renamed Dec 8)
+1. Back, title "My goals".
+2. **Set a goal** card (featured border): four type buttons **Strength / Weight / Fitness / Custom** with a hint line.
+   - Strength: Exercise dropdown, **Now (lb)**, **Goal (lb)**, **Step (lb)** (default 5), **Over how long** (1–12
+     months, each option shows its end date). Preview: "10 steps of 5 lb, one about every 3 weeks:" and a chip per
+     step with its target date ("30 lb · Dec 26" … "75 lb · Jun 8").
+   - Fitness: "What do you want to do?" (e.g. Push-ups in a row), Now, Goal, Unit (reps / minutes / miles / lb),
+     Over how long. Preview: "About N more each week. Checkpoints:" with a chip every 4 weeks and the goal.
+   - Weight: a button "Open the weight goal →" (3.11).
+   - Custom: one text box "Your goal, in your words"; preview "Check in every week until <date>."
+   - **Save goal** adds it to the top of the list below.
+3. One card per plan: "STRENGTH · BY JUN 30", %, title ("Dumbbell bench press: 25 → 75 lb"), progress bar, a line
+   ("Now 40 lb. Next: 45 lb, aim for Dec 22."), and for strength a **step ladder** of chips: done steps "✓ 25" (soft
+   green), the current one solid green, later ones grey. Weight plans link to 3.11.
+
+### 3.13 Send a workout (try it: artboard 14; everyone; was "Coach mode")
+Renamed Dec 8: **anyone** can build workouts and send them to someone, who accepts them. Opened from the Send pill
+on Home.
+1. Back, "SEND A WORKOUT" (blue label), title.
+   **Send it as**: chips **Lamar** (your name), **Coach Lamar**, **+ Custom** (a text box: "Trainer L", "Big Bro"…).
+   A line under it: "They'll see **From Coach Lamar**". The choice is remembered for next time and can be changed
+   per send.
+2. Five numbered steps, each a card with a green number circle:
+   1. **Who is it for?** chips: Everyone, then each friend (✓ when picked; Everyone toggles all). Under them,
+      **Invite by email** (email box + Invite): sends an invite; the person gets the workout once they sign up.
+   2. **Which day?** a date picker.
+   3. **The workouts** (changed Dec 8): "Pick one, or several to let them choose. They can do one, two or three,
+      on one day or spread out." A checkbox row per saved workout (Upper body: push, Legs + Core, Back + Shoulders,
+      Full body, 30 min); the box shows the option letter in pick order (A, B, C, D) and the row "4 exercises ·
+      option A"; a picked row lists its exercises. Then a **Let them mix pieces** switch (on by default): "They can
+      take blocks from any option and build their own" / "They do the workouts as you built them". Then
+      "+ Build a new one from scratch" (→ 3.9).
+   4. **Meals for the day**: an on/off switch (on by default; off = "the member only gets the workout"). The same
+      meal cards as the Journal: name, time, what to eat or drink, ×, and + Breakfast / Brunch / Lunch / Snack /
+      Dinner / Other chips. All optional.
+   5. **A note (optional)**.
+3. **Send it to <names>** / **Send 3 options to <names>** (or "… to everyone"; greyed "Pick who it's for" or
+   "Pick at least one workout"). After sending:
+   "Sent ✓ It shows as Pending on Jordan's home screen."
+4. **Sent workouts**: one card per send (blue left border): workout (or "3 workouts to choose from" with a line
+   "A Upper body: push · B Legs + Core · C Full body, 30 min · mixing on"), day, the meals in one line ("🍽 Breakfast 7:30
+   am: Oats + 3 eggs · …"), then a row per member with a status chip: Pending → Accepted → In progress → Completed
+   (same colors as Home), and under the name what they chose, in green ("Picked: Legs + Core (Sat) · own mix of
+   A + C (Fri)"). In the preview, tapping a chip steps to the next status.
+**Receiver side**: a single workout appears on Home under "Sent to you" as Pending, "From <name>"; a send with options appears
+as "3 workouts to choose from · This weekend · do 1, 2 or 3 · or mix the pieces", status **Your pick** (orange),
+button **Pick or mix** (→ 3.14). For a single workout, "Add to my calendar" accepts it and
+marks the day; starting it makes it In progress; finishing makes it Completed, and the coach sees each change.
+
+### 3.14 Pick or mix workouts someone sent (try it: artboard 15)
+1. Back, blue label "FROM COACH ANDRE · 3 OPTIONS", title "Pick or mix your workout", the coach's note in a blue box,
+   and two help lines: **Whole workout**: "Do this one" adds it to your days (add two or three if you want).
+   **Mix**: tap "+ Take this piece" on any block to drop it into My mix, then put the pieces in order.
+2. **Each option**: a letter square in its color (A green, B blue, C orange), name, "3 pieces · 5 exercises · about
+   33 min", and a **Do this one** button (outlined in the option's color; turns solid "✓ Picked"; tap again to
+   un-pick). Under it, its blocks as **puzzle pieces** (knob on top, colored left/top edge, exercises listed), each
+   with **+ Take this piece** (dashed) → "✓ In my mix" (tap again to take it back out).
+3. **My mix** (dashed card): "3 pieces from 2 workouts · about 41 min". A name box ("Push + legs mix"). The pieces in
+   order, each keeping its source color and "From A · Upper body: push", with **↑ ↓** to reorder and **×** to remove;
+   each exercise inside has its own × (a piece with no exercises left disappears). **Add my mix to my days** moves it
+   into My days as one workout and empties the mix. Empty state: "Pieces from different workouts snap together here."
+4. **My days**: "3 workouts over 2 days". Grouped by day ("SAT, DEC 12 · 2 workouts · 61 min", green caps), and in
+   each day by time of day. Each item: name, "Whole workout B · about 28 min" or "My mix from A + C · about 34 min",
+   ×, and two dropdowns: **Day** (Fri Dec 11 … Tue Dec 15) and **Time of day** (Morning / Midday / Evening / Any
+   time). Two or three in one day is fine; so is spreading them over days.
+5. **Put them on my calendar** (greyed "Pick a workout or a mix first" when empty) → "On your calendar ✓ Coach Andre
+   sees what you picked: Fri Push + HIIT mix · Sat Legs + Core + Upper body: push."
+Estimate per exercise: "3 × 10" = sets × reps × 4 s + 90 s rests; "3 × 45 s" = sets × secs + 60 s rests;
+"4 × 40 s on / 20 off" = rounds × 60 s; plus 60 s per exercise to set up.
+
+### 3.15 Sign in / Create account (try it: artboard 16)
+1. GIDDIT logo, "Train, track and share your workouts."
+2. Tabs **Sign in | Create account**.
+3. **Continue with Google** (white button, Google "G" logo) → "Signed in with Google ✓ Welcome, Lamar".
+4. "or with email" divider. Create account: Name, Email, Password (Show / Hide). Sign in: Email, Password,
+   "Forgot password?". Checks: email must look like an email; password at least 8 characters; errors in red under
+   the box.
+5. Forgot password: email box → "Check your email: we sent a link to reset your password."
+6. Done states: a new account (email) → **Confirm my email ›** and Google → **Set up in 1 minute ›**, both to
+   Welcome (3.21). Sign in → **Go to my calendar** (→ Home).
+**App Store note**: an iPhone app that offers Google sign-in must, as far as we know, also offer **Sign in with
+Apple** (App Store guideline 4.8). Add the Apple button above Google in the iPhone app; check the current rule
+before submitting.
+
+### 3.16 Admin (try it: artboard 17; admins only)
+The admin uses GIDDIT like everyone else (link "You use GIDDIT too → My app") and also manages users.
+1. Stats: **Users**, **Active this week**, **Workouts sent**.
+2. **Invite by email**.
+3. Search box and filters: All / Admins / Google / Email / Disabled or invited.
+4. One row per user: name, email, tags (You, Admin, Google or Email, Disabled, Invited), last active. Tap to open:
+   workouts logged, sent and joined counts; "Sends workouts as From Coach Andre"; **Member / Admin** switch (not for
+   yourself); **Send password reset** (email users) or "Signs in with Google"; **Resend invite** (invited);
+   **Turn account off / on**; **Delete** (asks to confirm).
+
+### 3.17 Learn (try it: artboard 18; opened from the Learn card on Home)
+For people new to the gym: why you do each workout, which muscles it hits, how to build muscle, tone, lose fat,
+body types, nutrition, recovery. **All free.**
+1. Back, "Learn", "Gym basics in plain words. All free."
+2. **New to the gym? Start here** card (green): a 7-lesson starter path (Sets, reps and rest → Why you warm up →
+   Form before weight → Progressive overload → How often to train → Why a push-up works your chest → How to build
+   muscle), 7 progress bars, "2 of 7 read · about 15 minutes in all", button **Start / Keep going** opens the next
+   unread lesson.
+3. Search box ("protein, body types, chest…") searching titles, text and muscles.
+4. Topic chips, colour coded (see Colour coding): All, Basics, Muscles, Goals, Body types, Nutrition, Recovery,
+   Myths, ★ Saved (n).
+5. **Lesson cards**: 4px left stripe in the topic colour, emoji tile, "TOPIC · 2 MIN READ · ✓ READ", title, one-line
+   summary, + / −. Open: **Why it matters**, **Do this** (bullets), **Works these muscles** chips (red, → the
+   exercise's muscle map), **Try these exercises** chips (→ exercise how-to), **Free reading** links (source tile,
+   title, "CDC · free", ↗ opens outside the app), an optional pink honesty note, **Mark as read** and **☆ Save**.
+5b. **Lamar's body-type guide** (owner's Gemini deck "Body Types, Training & Nutrition Guide", Dec 8), shown as a
+   pink featured card under the starter path when the topic is All or Body types and nothing is searched:
+   "GUIDE · FROM LAMAR", "Part 1 of 5", "Train smarter for your body type". **Highlight a type to compare** chips
+   Ecto / Meso / Endo / All (not saved): the chosen type's row is highlighted pink, the others dimmed. Part chips: The 3 types · Build muscle · Lose fat · Macros · Eating habits, with ← Back / Next →.
+   - **The 3 types**: Ectomorph "The hardgainer": narrow shoulders, long limbs, light joints; burns calories fast,
+     even at rest; challenge: building muscle and keeping weight on; advantage: stays lean easily. Mesomorph "The
+     natural athlete": broad shoulders, narrow waist; gains muscle fast, loses fat easily; watch out: extra
+     calories still add fat. Endomorph "The powerhouse": wider hips, thicker joints, strong lower body; slower
+     metabolism, more sensitive to carbs; builds muscle and power quickly; goal: steady calorie control and
+     daily movement.
+   - **Build muscle**: Ecto heavy compound lifts, 6–8 reps, long rests (2–3 min); Meso moderate-heavy, 8–12 reps,
+     varied tempo; Endo full-body circuits, 10–15 reps, short rests (30–60 s). Tip: stop 1–3 reps short of failure,
+     add a little each week.
+   - **Lose fat**: Ecto 1–2 short cardio sessions a week, about 250 cal/day less, keep muscle; Meso 2–3 mixed
+     sessions, about 400 less, conditioning plus lifting; Endo 3–4 HIIT sessions plus walks, about 500 less, high
+     daily steps.
+   - **Macros** (share of daily calories, stacked bar carbs yellow `#FFD84D` / protein `#FF8A5C` / fats
+     `#5BA8FF`): Ecto 55/25/20, Meso 40/30/30, Endo 25/35/40. Tip: starting points, protein first.
+   - **Eating habits**: Ecto 5–6 filling meals, whole-grain carbs; Meso every plate starts with lean protein, then
+     vegetables and fruit; Endo most carbs around workouts, lots of fibre. Everyone: 0.7–1 g protein per lb
+     (1.6–2.2 g/kg).
+   - Last part ends with "Your body is a starting point. Consistency beats genetics." and **Ask Lamar for a 1-on-1
+     goal check** (→ "Asked ✓ Lamar will set up your plan"; goes to the admin as a request).
+   - Footer note: body types are a way to talk about shape, not a medical test; most people are a mix.
+   - The deck's three photos came from other websites; don't use them in the app unless licensed.
+5c. **Changes Dec 8 (v5)**:
+   - The guide's chips are now "Highlight a type to compare" (Ecto / Meso / Endo / All). People are **not** asked
+     to pick their own body type and nothing is saved about them (owner, Dec 8).
+   - **Ready-made weeks by body type** ("For anyone"), pink cards under the guide: Ectomorph week (3 days: Mon Push,
+     Wed Pull, Fri Legs; heavy 6–8 reps, long rests, little cardio, eat a bit more), Mesomorph week (4 days: Upper,
+     Lower, Upper, Lower; 8–12 reps, 1–2 short cardio), Endomorph week (5 days: Full body, HIIT, Full body, Full
+     body, HIIT; 10–15 reps circuits, short rests, daily walks). "Use this plan ›" → 3.18.
+   - Cards say **Explore ›** (in the topic colour) instead of +; open cards say Close.
+   - Under the topic chips: **Body part** (Any, Chest, Back, Shoulders, Arms, Legs, Glutes, Core, Full body),
+     **Goal** (Any, Build muscle, Lose fat, Get stronger, Tone up, Fitness, Recovery) and **Sort** (Beginner first,
+     Quickest read, A to Z, Unread first). Each lesson carries body-part and goal tags.
+   - "Push, pull, legs" lesson now explains each day: push = chest, shoulders, triceps (bench, push-ups, overhead
+     press); pull = back, biceps, rear shoulders (rows, pull-ups, curls); legs = quads, hamstrings, glutes, calves;
+     with a pointer to Build my week.
+6. **Want a lesson we don't have?** box + Ask → "Thanks! “…” is on our list." (goes to the admin).
+7. Footer: "Lessons are written by GIDDIT in our own words and checked against free public sources (CDC, NHS,
+   MedlinePlus, MyPlate and others). They're general tips, not medical advice…"
+**Lessons in the preview (27)**: Basics: Sets, reps and rest; Why you warm up first; Form before weight; Progressive
+overload; How often should I train? · Muscles: Your muscle groups, front and back; Why a push-up works your chest;
+Push, pull, legs · Goals: How to build muscle; What "toning" really means; Losing fat without losing muscle;
+Stronger vs bigger; HIIT · Body types: The three body types (with the note that they're a way to talk about
+shape, not a science test, and most people are a mix); Naturally lean (ectomorph); Naturally muscular (mesomorph);
+Gains easily (endomorph) · Nutrition: How much protein (about 0.7–1 g per lb of goal weight); Carbs and fats are
+fuel; Calories in plain words; Water; What to eat before and after · Recovery: Sleep is where you grow; Sore or
+hurt?; Why rest days matter · Myths: Crunches burn belly fat; Lifting makes women bulky. Full text is in
+`Learn.dc.html` on the canvas.
+**Where content comes from (free only)**: we do **not** copy articles or auto-pull text from Google. We write our
+own short cards from free public sources and link to them: CDC, US Physical Activity Guidelines (HHS), NHS Live
+Well, MedlinePlus (NLM), MyPlate (USDA), ExRx.net, ACE Fitness blog, Examine (free pages), Sleep Foundation.
+Check every link opens before launch (they couldn't be tested from the design session). Lessons live in the
+database so the admin can add and edit them without an app update. Later: a "lesson of the day" on Home, and a
+"Learn why" link on each exercise.
+
+### 3.18 Build my week (try it: artboard 20; from the Builder's top card and Learn's plans)
+A short consultation for people who can't build their own week. One page; the week builds live below the answers.
+1. **What kind of week?** cards: Push / Pull / Legs, Upper / Lower, Full body, HIIT, Cardio, Cross-training
+   (boxing, Pilates, stretch), A bit of everything. A grey box explains the pick (push/pull/legs explained in plain
+   words).
+2. **How many days this week?** 2 3 4 5 6 7, with a hint (7: Sunday is an easy stretch + mobility day) ("Great for starting out: a rest day between each").
+3. **Pick a plan made for a body type**: Ectomorph, Mesomorph, Endomorph, General. "These plans are for anyone.
+   Pick the one that sounds closest; nothing is saved about you. What are body types? ›".
+4. **What do you want to work on?** (multi): Chest, Back, Shoulders, Arms, Legs, Glutes, Core, Cardio fitness; each
+   adds one extra exercise on the days that train it (e.g. Glutes → Hip thrust).
+5. **Your main goal**: Build muscle, Lose fat, Get stronger, Tone up, Endurance.
+**Your week**: "3 days · about 2.8 hours", a scheme line (e.g. "Mesomorph plan · Build muscle: 3–4 sets × 8–12
+reps · rest 1–2 min · mix the tempo"; Get stronger = 4–5 × 3–6, rest 2–3 min; Endurance = 2–3 × 15–20, rest
+30–45 s; Endomorph = 3 × 10–15 circuits + HIIT finisher), then one coloured card per day (Mon, Dec 14 · Push day ·
+5 parts · ~55 min, the exercises, and green "+ Hip thrust · 10-min HIIT finisher" extras). Lose fat, Tone up or the
+Endomorph plan add a 10-min HIIT finisher to lifting days. Days: 2 = Mon Thu, 3 = Mon Wed Fri, 4 = Mon Tue Thu Fri,
+5 = Mon Tue Wed Fri Sat, 6 = Mon–Sat, 7 = every day (Sunday is stretch + mobility). Workouts per kind: PPL cycles Push, Pull, Leg day; Upper/Lower alternates;
+Full body A/B; HIIT: full body, legs + core, strength + HIIT; Cardio: intervals, steady, rope + rower;
+Cross-training: Boxing, Pilates + core, Strength full body, Kickboxing, Stretch + mobility; Mix: Push, Leg, HIIT,
+Pull, Boxing, Stretch. **Put my week on the calendar** → "On your calendar ✓ Dec 14–19" (each day = Coming up).
+
+### 3.19 Programs (try it: artboard 21; from the Workout tab)
+A program is 2, 3 or 4 weeks of workouts that get harder week by week. The app keeps a library of them built from
+the choices below, so any combination has a ready plan.
+1. If one is running: **Your program · active** card with a bar per week, "Week 1 · 0 of N done", and **End
+   program…** → inline confirm (Keep going / Yes, end it). Finished workouts stay in history.
+2. **Ready to go** (6 cards): Push/Pull Foundations (3 wks · 3 days · Beginner), Pilates Core Builder (2 · 3 ·
+   Beginner), HIIT Burn (2 · 3 · Intermediate, endomorph plan), 7-Day Strong (4 · 7 · Intermediate), Boxing Basics
+   (3 · 3 · Beginner), Lean Gainer (4 · 5 · Beginner, ectomorph plan). Tapping one fills in the choices.
+3. **Or set your own**: Kind (Push / Pull / Legs, Upper / Lower, Full body, HIIT, Pilates, Yoga + stretch, Boxing),
+   Days a week (3 / 5 / 7), Start at (Beginner / Intermediate / Advanced, with a one-line hint), How long (2 / 3 / 4
+   weeks), Made for (Any body / Ectomorph / Mesomorph / Endomorph: plans for a body type, anyone can use any).
+4. **Levels go up through the program.** It ends 1 level up for 2 weeks, 2 levels up for 3–4 weeks (never past
+   Advanced). Weeks in between mix levels: the harder days move up first (Wednesday before Monday), so a week can
+   be "Monday beginner, Wednesday intermediate". Starting at Advanced: same moves, +5 lb (or 1–2 reps) each week.
+   7 days a week: Sunday is always an easy **Recovery** day (walk or bike + mobility).
+5. The program card: name, summary, gear, a coloured **Level each week** bar, **Week 1 / 2 / 3** tabs with their
+   level, a note for that week, and each day: weekday · day name · level tag (Beginner teal, Intermediate blue,
+   Advanced orange), its moves, and its sets/reps for that level.
+6. **How one move levels up**: the first move of day 1, week by week, e.g. Incline push-up → Dumbbell bench press
+   2 × 20 lb → Barbell bench press 95 lb. Note: weights are starting points; the app moves you up when you finish
+   every set.
+7. **Edit any day** (owner, Dec 9): every day card has **Edit**. In edit mode:
+   - **Change applies to: Every week / Week N only.** "Every week" edits keep levelling up with the program (a
+     swapped-in beginner fly becomes the intermediate fly in week 2); a move you picked at a set level stays there.
+   - Each move shows its muscle and level, with **↑** (move up), **Swap** and **×** (inline "Take this out? Keep /
+     Remove").
+   - **Swap** opens suggestions: filter by muscle (**Same muscles** first by default, any other muscle, or **Any
+     muscle**) and by level (All / Beginner / Intermediate / Advanced). The easier and harder versions of the same
+     move come first, then other moves for the same muscles, then moves already used elsewhere in the program.
+     Each says why ("Harder version of this move", "Same muscles", or the muscle). Or **type your own**.
+   - **+ Add a move**: the same picker, "ideas not in it yet", starting at the day's level and any muscle.
+   - The day shows an **Edited** tag. Under the days: "Your version · N changes" with **Back to the original…**
+     (confirm: Keep / Undo all). The start button becomes **Start my version**; Save for later saves your version.
+   - Picking another program or changing the choices starts fresh from that program.
+   Suggestions come from the move ladders plus extra ladders that no program uses by default (flys, push-up
+   variations, Arnold press, chin-ups, shrugs, hammer curls, overhead extensions, leg press, hip thrust, step-ups,
+   leg curls, more core, short cardio, more yoga).
+8. **Start this program** (puts it on the calendar from the next Monday) and **Save for later** (→ Saved).
+
+**Move ladders** (beginner / intermediate / advanced) the programs use, e.g.: Goblet squat 15 lb → Dumbbell front
+squat 2 × 25 lb → Barbell back squat 95 lb; Glute bridge → Dumbbell RDL → Barbell deadlift 135 lb; Band row →
+One-arm dumbbell row 25 lb → Barbell row 85 lb; The hundred knees bent → The hundred → legs low; Jab-cross →
+1-2-3 combos → slips + rolls. Sets/reps by level: lifting 3 × 10–12 / 4 × 8–10 / 5 × 5–8; HIIT 30/30 × 3 →
+40/20 × 4 → 45/15 × 5; mat 6–8 slow reps → 10 → 12 with a band; boxing 3 × 2 min → 5 × 2 min → 6 × 3 min. The
+full table is in the canvas (Programs.dc.html, `L`, `DAYS`, `SCHEME`). Have a trainer check the weights before launch.
+
+### 3.20 Achievements (try it: artboard 22; from Progress and Completed)
+Our own badge shapes (circle, hexagon, shield, diamond) and colours, no copied art.
+1. **Streak** card: "5 days in a row · your best is 12", this week as 7 circles (done ✓, planned rest R dashed,
+   today outlined). Rule: planned rest days don't break a streak; a missed workout day does, unless made up that week.
+2. Filters: **All 14 / Earned 6 / Almost there** (at least half way).
+3. Badge grid (3 across): earned = filled in its colour with "Earned <date>"; not yet = dark with "4 of 7". Tap one
+   to see how to earn it and a progress bar. Badges: First workout, 3 in a row, 7-day and 30-day streak, 10 / 25 /
+   50 workouts, Full week (every planned workout in a week), Early bird (before 7 AM), Night owl (after 9 PM), Try 5
+   kinds, Program done, Journal week, Birthday (work out on your birthday).
+4. **Milestones** with bars: Lost 5 lb, Lost 10 lb, Goal weight, Squat / Bench / Deadlift targets; link **Weight
+   goal ›**. Lifts come from saved sets; weight from weigh-ins.
+5. **My own goals**: anyone can add their own ("Run a mile without stopping"), tick it when done, × removes it with
+   Undo.
+
+### 3.21 Welcome after sign-up (try it: artboard 23)
+A step counter "1 of 4" with a bar, ‹ back, one big button at the bottom (grey until the step is filled in).
+1. **Check your email**: a 6-digit code sent to their address (Edit → back to sign-up), "Send a new code".
+   Google sign-ups skip this step.
+2. **A bit about you**: first name, last name (optional), **birthday (optional)**, used only for the Birthday badge;
+   "Email me tips and new programs" (optional, off by default); "I agree to the Terms and Privacy Policy" (required).
+3. **How often do you work out?** 0–1 a week ("I'm new, or a little rusty") → Beginner; 2–4 ("I'm a regular") →
+   Intermediate; 5+ ("I'm ready for anything") → Advanced. Each says which level it starts you at.
+4. **What do you want most?** goals (Build muscle, Lose fat, Get stronger, Tone up, Move more, Learn the basics)
+   and **What do you enjoy?** (Lifting, HIIT, Pilates, Yoga + stretch, Boxing, Cardio, Not sure yet). Skip allowed.
+5. **You're set**: a suggested program from the answers (e.g. Boxing → Boxing Basics, Pilates → Pilates Core
+   Builder) → Programs, plus Go to Home and "New to the gym? Start with Learn".
+We don't ask for gender or body type.
+
+### 3.22 Profile + settings (try it: artboard 24; the avatar on Home)
+1. Avatar, name, email, role. Three tiles: workouts (→ Calendar), day streak and badges (→ 3.20).
+2. **People**: Friends (count + requests → 3.23), Send a workout (shows the current From name → 3.13), Monthly
+   report (→ 3.25).
+3. **Account**: name, email, signed in with (Google / email / Apple), birthday (optional), "From" name when I send
+   (my name / Coach + name / custom).
+4. **Training**: My level (Beginner / Intermediate / Advanced, set at sign-up, used for suggestions and starting
+   weights), Units **lb / kg** (default lb; the app shows lb everywhere unless changed), Week starts Mon / Sun, Rest
+   timer to start (45 s – 3 min, default 90 s), Muscle map body (Male / Female).
+5. **Look**: Theme colour (→ Theme).
+6. **Notifications** (switches): workout reminders (30 min before), someone sent you a workout, friend requests,
+   cheers, tips email (off by default).
+7. **Privacy**: Who can see my workouts: **Only me / Friends (default) / Friends + coach**. Journal and body weight
+   are always only me. **Download my data** (a spreadsheet emailed to you).
+8. **Admin** (admins only) → 3.16.
+9. **Sign out**; **Delete my account…** → a red confirm that says what goes (workouts, journal, plans, badges) and
+   what stays (workouts you sent stay with the people you sent them to); the button only works after typing DELETE.
+
+### 3.23 Friends (try it: artboard 25; from Profile)
+1. Title + **+ Add**. The add panel: search by name or email (results with **Add** → "Sent ✓"); if no one matches an
+   email, **Invite <email> to GIDDIT**; or **Share my invite link** ("Link copied ✓"). Anyone with the link can send a
+   request; you still accept it.
+2. **Requests (N)**: who, how they found you (email, invite link, mutual friends), **Not now** / **Accept**.
+3. **Your friends (N)**: avatar (initial in a colour), name (Coach tag if they've sent you workouts), their last
+   workout, streak. Tap to open: their recent workouts, **Send a workout** (→ 3.13), **Train together** (→ a shared
+   workout, 3.10), **Remove friend…** → inline confirm (shared blocks you already did stay in both histories).
+4. **This week**: friends' finished workouts, badges, programs started and records, each with a 👏 cheer button
+   and count.
+5. Footer: friends see workouts you finish, never your journal or weight (Profile → Privacy).
+
+### 3.24 Exercise library (try it: artboard 26; search button on the Workout tab, and "add exercise" anywhere)
+1. Title "Exercises" with "87 in the list" (the starter list, section 6). Search box (matches name, body part,
+   equipment and main muscle).
+2. Body-part chips (All, Chest, Back, Shoulders, Arms, Legs, Glutes, Core, Full body), an equipment picker and
+   **★ Favourites**.
+3. Rows: name, "body part · equipment · main muscle", ★ (favourite) and **+** (add to the workout being built, turns
+   ✓). Tapping the name opens the how-to (3.3). 10 at a time, **Show more (N left)**.
+4. **Make my own exercise**: name (filled in from the search if nothing matched), body part, equipment, optional
+   notes; only you see it; marked **MINE** in the list.
+5. Once something is picked, a sticky **Add N to my workout ›** button (→ Builder).
+
+### 3.25 Monthly report (try it: artboard 27; from Progress and Profile)
+1. ‹ Month › switcher (only months with data).
+2. Headline card written from the numbers ("Your best month yet: 15 workouts." + one line on what was new).
+3. Four tiles with change vs last month: Workouts, Time, Best streak, Badges.
+4. **Days you trained**: the month as a grid (trained days green), "15 of 30 days", busiest weekday.
+5. **What you did**: one bar split by kind (Strength, HIIT, Boxing, Pilates, Stretch in their colours) + legend.
+6. **Muscles you worked most**: sets per muscle (bars), and which got the least.
+7. **Records** set that month. **Body weight** (start → end, → Weight goal) and **Sleep** + mood from the journal.
+8. **Badges this month** (→ 3.20) and **For next month**: one tip from the data (e.g. least-trained muscle → a program).
+9. **Share my month** (makes a picture of the top numbers only, never weight or journal) and **Save as PDF**.
+All numbers are calculated from saved workouts, weigh-ins and journal entries.
+
+## 4. Navigation map
+- Tab bar: Home ↔ Workout (3.4: Programs, Your workouts, Browse by kind; + New → Builder) ↔ Calendar ↔ Progress ↔ Journal.
+- Workout tab: Programs → 3.19 · kind card → explainer → Plan a week (3.18) / Programs · Completed → Achievements (3.20).
+- Progress: "5-day streak · Achievements ›" → 3.20 · report row → 3.25. Workout tab search → 3.24 → Add N to my workout → Builder. Create account → Welcome (3.21) → suggested program / Home.
+- Home: calendar → Calendar · Build a workout → 3.9 · New goal → 3.12 · sent card Start/Continue → 3.10 · goals → 3.11 / 3.12 · Send → 3.13 · avatar → Profile 3.22 (→ Friends 3.23, Monthly report 3.25, Theme, Admin 3.16 for admins, Sign out) · Learn card → 3.17.
+- Not signed in → 3.15. Builder "Build my week" / Learn "Use this plan" → 3.18 → Calendar. Home rainbow ring → Theme. Learn lesson muscles / exercises → Exercise how-to.
+- Progress: a muscle → its history → a day → Past Day.
+- Home sent card "Pick or mix" → 3.14 → Put them on my calendar → Home / Calendar.
+- Builder: Back → Home · Save as routine → Routines · Start now → Exercise.
+- Routines: + New / Start an empty workout → Build from scratch (3.9) · Use as base → Builder · Start → Exercise.
+- Calendar: a trained day / the day card → Past Day.
+- Past Day: Back → Calendar · Repeat → Builder · Journal card → Journal.
+- Journal: Linked workout → Past Day.
+
+---
+
+## 5. Data (what the app saves)
+- **User**: name, email, **sign-in method** (Google or email + password; Apple on iPhone), body type for diagrams
+  (male / female), units (lb), **role** (member or admin), **status** (active, turned off, invited), **send-as
+  name** (default "From" name: their name, "Coach <name>" or custom), last active.
+- **Assignment** (one send, from anyone to anyone): sender, receiver (or an invited email), **from name** shown on it, suggested day, **options** (1–4 workouts, each a routine copy made of
+  blocks), **mixing allowed** (yes/no), meals (list), note, **status** (your pick / pending, accepted, in progress,
+  completed).
+- **Member's pick**: assignment, a name, where it came from (whole option, or a mix: the list of blocks with the
+  option each came from, in order, minus any exercises removed), day, time of day (morning / midday / evening /
+  any). An assignment can have several picks (2 or 3 workouts, same day or different days); each becomes a planned
+  workout on the calendar, and the coach sees them.
+- **Plan / goal**: user, type (strength, weight, fitness, custom), exercise (strength), start, goal, current, unit,
+  step (strength), start date, end date, notes. Weight plans also keep weigh-ins (date, lb) plus diet and feeling notes.
+- **Friendship**: two users who have added each other.
+- **Exercise** (shared library): name, main body part, main muscles, secondary muscles, equipment, steps (list),
+  tip, animation file, male and female muscle highlights.
+- **Routine**: a saved plan: name, body part tag, ordered blocks; tracks times used and last used date.
+- **Workout**: a real session: **status** (coming up, in progress, paused, completed, incomplete, deleted), paused time,
+  date, **kind of day** (Leg day, Push day, HIIT, … or custom text), start time,
+  duration, notes, the routine it came from (if any), the coach assignment it came from (if any).
+- **Block**: belongs to a workout or routine: name, order, color stripe by position, "copied from" (the block and
+  date it was plugged in from), and the people in it (you, plus any friends who joined).
+- **Set**: belongs to a block + exercise + person: set number, weight (lb, or none for bodyweight, or a band label),
+  reps, done, superset group.
+- **Lesson**: id, topic, emoji, title, summary, why, do-this list, muscles, exercises, free links (title, site, url),
+  optional note, minutes, order in the starter path, published yes/no. **Lesson progress**: user, lesson, read,
+  saved. **Lesson request**: user, text, date. User keeps no body type (removed Dec 8);
+  **theme** (hue, strength, brightness) and **1-on-1 check requests** (user, date, status).
+- **Journal entry**: user + date: sleep, body weight, wake-up feeling 1–5, **meals** (each: category breakfast /
+  lunch / dinner / snack / beverage, optional time, text), notes, **workout note** (feeling 1–5 + text, written at
+  the end of a workout), linked workout.
+- **Routine schedule**: routine, date, repeat (once / weekly).
+- **Saved for later**: user, workout / routine / program. **Program** (library): kind, days a week, start level,
+  weeks, made-for body type, days with move ladders. **Program edits** (on a program run or a saved
+  copy): day name, scope (every week or week N), the list of moves (a ladder slot with an optional fixed level, or own text). **Program run**: user, program, start date, status (active,
+  ended, finished). **Badge earned**: user, badge, date. **Own goal**: user, text, done date.
+- **Settings** (on User): units (lb / kg), week start, default rest, muscle-map body, notifications (5 switches),
+  who can see my workouts (only me / friends / friends + coach). **Friend request**: from, to, how (email, link),
+  status. **Cheer**: user, the friend's workout or badge. **Favourite exercise**: user, exercise. **Custom exercise**:
+  user, name, body part, equipment, notes. Monthly reports are calculated, not saved.
+- **User** also keeps: first / last name, birthday (optional, only for the badge), tips email yes/no, agreed to
+  terms (date), workouts a week answer, starting level, goals, kinds they enjoy. A sign-up code: email, code,
+  expires.
+- **Custom equipment**: user, name. **Set** also keeps the equipment used and a **superset letter**.
+
+Everything on Calendar, Progress, streaks and records is calculated from saved sets; nothing is typed in twice.
+A friend's sets in a shared block are saved under the friend, so their history shows them too.
+
+---
+
+## 6. Keep it small: grow as we go (decided Dec 8)
+- **Start with a starter list of about 60–80 exercises**: the ones actually used, covering every Builder body part
+  and equipment chip (push-ups, chest press, rows, squats, curls, band moves, kettlebell swings…). Not 1,324.
+- **Starter list (picked Dec 8): 87 exercises**, from the owner's exercises.json (same ids, renamed to plain
+  English, e.g. "lever chest press" → "Chest press (machine)"). Items marked * aren't in that file (plank, face pulls,
+  band pushdown, hip thrust, jumping jacks): we write their steps ourselves. The full records (id, name, body part,
+  equipment, main and secondary muscles, English steps) are in `starter-exercises.json`.
+- **Chest** (9): Push-up (Bodyweight); Incline push-up (Bodyweight); Dumbbell bench press (Dumbbells); Dumbbell incline bench press (Dumbbells); Dumbbell fly (Dumbbells); Barbell bench press (Barbell); Chest press (machine) (Machine); Cable middle fly (Cable); Band bench press (Bands)
+- **Back** (10): Pull-up (Bodyweight); Chin-up (Bodyweight); One-arm dumbbell row (Dumbbells); Barbell bent over row (Barbell); Cable seated row (Cable); Lat pulldown (cable) (Cable); Inverted row (Bodyweight); Kettlebell one arm row (Kettlebell); Band one arm standing low row (Bands); Band close-grip pulldown (Bands)
+- **Shoulders** (13): Dumbbell seated shoulder press (Dumbbells); Dumbbell standing overhead press (Dumbbells); Dumbbell lateral raise (Dumbbells); Dumbbell front raise (Dumbbells); Dumbbell rear delt raise (Dumbbells); Barbell seated overhead press (Barbell); Shoulder press (machine) (Machine); Kettlebell arnold press (Kettlebell); Band shoulder press (Bands); Band reverse fly (Bands); Dumbbell shrug (Dumbbells); Cable face pull * (Cable); Band face pull * (Bands)
+- **Arms** (13): Dumbbell biceps curl (Dumbbells); Dumbbell hammer curl (Dumbbells); Barbell curl (Barbell); EZ-bar curl (Barbell); Cable curl (Cable); Band alternating biceps curl (Bands); Triceps pushdown (cable rope) (Cable); Dumbbell seated triceps extension (Dumbbells); Triceps dip (Bodyweight); Bench dip on floor (Bodyweight); Band side triceps extension (Bands); Close-grip push-up (Bodyweight); Band triceps pushdown * (Bands)
+- **Legs** (15): Barbell back squat (Barbell); Dumbbell goblet squat (Dumbbells); Kettlebell goblet squat (Kettlebell); Leg press (machine) (Machine); Leg extension (machine) (Machine); Lying leg curl (machine) (Machine); Dumbbell lunge (Dumbbells); Walking lunge (Bodyweight); Split squat (Bodyweight); Barbell romanian deadlift (Barbell); Dumbbell romanian deadlift (Dumbbells); Barbell deadlift (Barbell); Band squat (Bands); Seated calf raise (machine) (Machine); Dumbbell standing calf raise (Dumbbells)
+- **Glutes** (8): Barbell glute bridge (Barbell); Low glute bridge on floor (Bodyweight); Cable kickback (Cable); Kettlebell swing (Kettlebell); Hip abduction (machine) (Machine); Band hip thrust (kneeling) (Bands); Cable pull through (Cable); Barbell hip thrust * (Barbell)
+- **Core** (11): Crunch (Bodyweight); Dead bug (Bodyweight); Hanging leg raise (Bodyweight); Russian twist (Bodyweight); Band bicycle crunch (Bands); Cable kneeling crunch (Cable); Mountain climber (Bodyweight); Side plank (Bodyweight); Ab wheel rollout (Other); Band horizontal pallof press (Bands); Plank * (Bodyweight)
+- **Full body** (8): Burpee (Bodyweight); Jump rope (Other); Kettlebell thruster (Kettlebell); Barbell thruster (Barbell); Run (treadmill) (Machine); Stationary bike (Machine); Battling ropes (Other); Jumping jacks * (Bodyweight)
+- **"Add exercise" in the app**: search the starter list; if it isn't there, either
+  (a) make a custom one (name, body part, equipment, own notes and steps; no picture needed), or
+  (b) later, pick it from the big list and it is added then.
+- **The big list stays outside the app** as a plain text file of names, muscles, equipment and steps (no pictures,
+  about 1–2 MB in English only). Exercises move into the database one at a time, when someone first uses them.
+- **Pictures load only when needed**: an exercise's picture or animation downloads the first time it is opened and
+  is then kept on the phone. Nothing is downloaded for exercises nobody uses.
+- **Workout data is tiny**: one set is a handful of numbers, so a person's whole year fits in well under 1 MB.
+  Storage limits come from pictures, not workouts.
+- **Build in stages**, each one usable on its own:
+  1. Log a workout (blocks, sets, lb, notes), the starter list, the month calendar.
+  2. Routines, "plug in a past block", repeat a day.
+  3. Progress charts, records, year view, journal.
+  4. Friends and shared blocks.
+  5. Animations, monthly report, export.
+
+---
+
+## 7. Still to decide
+1. ~~Phone app (React Native / Expo, both stores) or a web app saved to the home screen.~~ Decided Dec 9: **web app**
+   saved to the home screen (Next.js).
+2. Animations. No free, open-licensed library of real exercise *animations* was found (Dec 8). Free options:
+   - **free-exercise-db** (github.com/yuhonas/free-exercise-db): public domain (Unlicense), 800+ exercises in JSON
+     with photos showing each move's start and end positions. Flipping between the two makes a simple "animation".
+     Leading candidate for the library; confirm the LICENSE file before use.
+   - **wger** (wger.de): open source; exercise images are CC-BY-SA (credit the authors and share changes alike);
+     some images come from Wikipedia with their own licenses. Check each image's license field in its API.
+   - **exercemus/exercises**: code MIT, but each exercise carries its own license.
+   - Not free for an app: GIFs in exercises-dataset (owned by Gym visual), RepDB animations (paid tiers; the free
+     tier is still images with credit).
+   - A full stand-to-floor push-up animation would have to be made for us.
+   - Owner's file `exercises.json` (Dec 8): 1,324 exercises from the exercises-dataset, each with name, body part,
+     target muscle, secondary muscles, equipment, numbered steps in 7 languages, and links to a picture and a GIF.
+     Media is NOT in the file (only paths like `videos/0662-I4hDWkc.gif`), and every entry says
+     "© Gym visual". Use its fields as the template for our Exercise records; the GIFs need a license from Gym
+     visual before they go in the app. Its body parts and equipment map onto the Builder chips (e.g. "upper arms" →
+     Arms, "leverage machine" → Machine, "body weight" → Bodyweight).
+3. Storage: start with data **on the device** (decided Dec 9), then a **database**, not a spreadsheet (recommended Dec 8). Postgres, e.g. Neon (already used for the DJ
+   site) or Supabase (adds sign-in, picture storage and live updates for friends). The phone also keeps a copy of
+   today's workout so logging works with no signal in the gym, and syncs when back online. Spreadsheets only for
+   export ("download my history") and for editing the exercise list before importing it.
+4. How a friend joins: invite to a live workout, or tag them on a block afterwards (simpler to build first).
+5. "Film yourself once, and that same character does every exercise": not doable well from one 2-minute video
+   today (Dec 8). Plan: start with free-exercise-db photos; later commission or license animations, or film each
+   move you use.
+6. Sign in with Apple on iPhone (see 3.15); email sending for invites and password resets.
+7. 3D animations: license or commission a rigged 3D body and one clip per exercise (see 3.3).
+8. ~~Screens not drawn yet~~: all drawn as of v7 (Profile 3.22, Friends 3.23, Exercise library 3.24, Monthly
+   report 3.25; workout in progress is 3.10).
+
+---
+
+## 8. Change log
+Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
+
+- Dec 9, 2026 (v7.3): Owner decided: **web app** (Next.js, saved to the home screen) instead of Expo, and data
+  **saved on the device** first; Supabase sign-in and sync come later (sections 0 and 7).
+
+- Dec 9, 2026 (v7.2): Programs: **edit any day** of a ready-made or custom program: swap a move (suggestions by
+  muscle and level, or type your own), add a move, move up, delete with confirm; for every week or one week;
+  "Your version" with Back to the original (3.19).
+
+- Dec 8, 2026 (v7.1): "My plans" renamed **My goals** (Home section, screen 3.12: Set a goal, Save goal). "Plans" now
+  only means a week or program of workouts (Build my week, Programs).
+
+- Dec 8, 2026 (v7): The last screens are drawn: **Profile + settings** (3.22), **Friends** (3.23), **Exercise
+  library** with own exercises and favourites (3.24), **Monthly report** (3.25). Home's avatar opens Profile;
+  Workout tab has a search button; Progress links the report. New section 0 "Start here" for the new repository.
+
+- Dec 8, 2026 (v6): Ideas from the owner's screenshots of another training app, done in GIDDIT's own look (no
+  copied photos, names or badges). Workout tab rebuilt (3.4): Programs card, Your workouts (Saved / Scheduled /
+  Completed / Made by me), Browse by kind with explainers. New **Programs** (3.19): levels go up week by week, moves
+  change or get heavier, mixed weeks, 3 / 5 / 7 days. New **Achievements** (3.20): streak, badges, milestones, own
+  goals. New **Welcome after sign-up** (3.21): email code, name and optional birthday, opt-in, how often → level,
+  goals. Learn: "Read more" is now **Explore**. Build my week: 2–7 days (7 adds a recovery Sunday).
+
+- Dec 8, 2026 (v5): Home calendar shows only Done and Coming up; tap a day to see its workouts and who they're
+  from; Build a workout removed from Home; Sent to you folds up with a count. Builder: kinds of training,
+  cross-training equipment + "something else", delete only from Edit (with confirm), plug in from Ready-made / My
+  routines / A past date, save a routine to a date (once or weekly). New **Build my week** (3.18). Exercise: "Try it"
+  row removed, Edit for sets, reps, rest, equipment, superset. Workout in progress: Pause / Resume, Mark incomplete /
+  Pick it back up, Delete… in a row, add an exercise after any exercise, superset with any exercise, journal card
+  at the end that saves to the Journal. Journal: today + all entries linked to workouts; meals simplified to five
+  categories with + Add more. Learn: Read more, Body part / Goal / Sort, ready-made weeks by body type, push/pull
+  explained, no "pick your body type". Theme: quick picks + strength + brightness only.
+- Dec 8, 2026 (v4.1): **Theme colour**: anyone can switch the main colour to any hue (quick picks + rainbow,
+  strength and brightness sliders), from a rainbow button on Home; meaningful colours stay fixed. **Lamar's
+  body-type guide** (from the owner's Gemini deck) added to Learn: the 3 types, build muscle, lose fat, macros,
+  eating habits, "which one are you" highlighting, and a 1-on-1 goal-check request.
+- Dec 8, 2026 (v4): Anatomical **muscle map** (front + back, main red / helpers orange, Male/Female, tap any group)
+  and a **3D push-up demo** spec (3.3). **Coach mode → Send a workout**: anyone can send, with a "Send it as" name
+  (Lamar / Coach Lamar / custom) and invite by email; Home says "Sent to you" with "From <name>" and has a Send pill
+  and an admin avatar. New **Sign in / Create account** (Google or email; Apple on iPhone) 3.15, **Admin** 3.16 and
+  **Learn** 3.17 (27 free lessons: basics, muscles, goals, body types, nutrition, recovery, myths) with a Learn card
+  on Home. Colour-coding rule written down (keep it).
+- Dec 8, 2026 (v3.1): Plugged-in blocks are editable in the Builder (sets, reps or seconds, timed, weight, rest,
+  duplicate, remove, reorder blocks); Reps/Timed switch on Build-from-scratch rows.
+- Dec 8, 2026 (v3): Coach mode can send **several workouts as options** (A, B, C…) with a "Let them mix pieces"
+  switch. New member screen **3.14 Pick or mix**: do one, two or three whole workouts, or take blocks (puzzle
+  pieces) from different options into My mix and reorder them, then spread picks over days and times of day. Home
+  shows such a send as "3 workouts to choose from · Your pick" with a Pick or mix button. The coach sees each
+  member's picks.
+- Dec 8, 2026 (v2): Renamed the app **GIDDIT** with a racked-barbell T logo; palette is now **black + neon green**
+  (all tokens in section 2). **Volume removed everywhere** (Home stats, Past Day, Progress tab → "Top weight",
+  Build summary → time estimate, completed summary → Reps). New Home: calendar first, Build a workout / Make a plan,
+  coach cards, my plans (3.1). Added Weight goal (3.11), My plans (3.12), Coach mode (3.13). Journal "What I ate" →
+  customizable, timed, optional **Meals**. Progress: tap a muscle to see every workout for it by month and week,
+  back to the first. Workout in progress: rest timer per exercise, ⏱ count-down / count-up timers, estimated and
+  real duration. Build from scratch: **kind of day** chips and **HIIT** blocks (rounds × work / rest).
+
+- Dec 8, 2026: Added screen 3.10, Workout in progress: planned / in progress / completed / editing states, check off
+  each set, timed sets with a countdown, edit / duplicate / remove an exercise, finish & save, edit and save a
+  completed workout, delete a plan or workout (with a confirm), and a fully editable Warm-up and After the workout list.
+- Dec 8, 2026: Picked the 87-exercise starter list (section 6). Added screen 3.9, Build from scratch: body part and
+  equipment dropdowns, type-to-search, make your own, plug in a past block, sets / reps / lb per exercise.
+- Dec 8, 2026: Added section 6, keep it small (starter list, add exercises as needed, build in stages).
+- Dec 8, 2026: Version 1. Eight screens: Home, Builder, Exercise, Routines, Calendar, Past Day, Progress, Journal.

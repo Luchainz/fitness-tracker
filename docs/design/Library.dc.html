@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exercise library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+button{cursor:pointer}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.in{height:46px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;border-radius:14px;padding:0 14px;font:500 15px Inter,sans-serif;min-width:0}
+.sel{height:40px;border-radius:12px;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;padding:0 10px;font:600 13px Inter,sans-serif;min-width:0}
+.q{font-size:12px;font-weight:600;color:#9BA1AB}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1500px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+  <a href="Routines.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">‹ Workout</a>
+  <div style="display: flex; justify-content: space-between; align-items: baseline">
+    <h1 class="h" style="font-size: 26px">Exercises</h1>
+    <span style="font-size: 12px; color: #9BA1AB">{{ countLine }}</span>
+  </div>
+  <div style="position: relative">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="2.2" aria-hidden="true" style="position: absolute; left: 14px; top: 14px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input class="in" style="padding-left: 42px" placeholder="Search: squat, chest, bands…" value="{{ q }}" onInput="{{ setQ }}" aria-label="Search exercises">
+  </div>
+  <div style="display: flex; gap: 6px; flex-wrap: wrap">
+    <sc-for list="{{ parts }}" as="p" hint-placeholder-count="10"><button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.name }}</button></sc-for>
+  </div>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center">
+    <select class="sel" onChange="{{ setEquip }}" aria-label="Equipment">
+      <sc-for list="{{ equips }}" as="e" hint-placeholder-count="8"><option value="{{ e.v }}" selected="{{ e.on }}">{{ e.v }}</option></sc-for>
+    </select>
+    <button onClick="{{ toggleFav }}" aria-pressed="{{ favAria }}" style="{{ favStyle }}">★ Favourites</button>
+  </div>
+
+  <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px; border: 1px solid #B7F43C">
+      <span style="font-weight: 700; font-size: 15px">Make my own exercise</span>
+      <label class="q" style="display: flex; flex-direction: column; gap: 6px">Name<input class="in" value="{{ newName }}" onInput="{{ setNewName }}" placeholder="e.g. Sled push"></label>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <label class="q" style="display: flex; flex-direction: column; gap: 6px">Body part<select class="sel" onChange="{{ setNewPart }}"><sc-for list="{{ newParts }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.v }}</option></sc-for></select></label>
+        <label class="q" style="display: flex; flex-direction: column; gap: 6px">Equipment<select class="sel" onChange="{{ setNewEquip }}"><sc-for list="{{ newEquips }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.v }}</option></sc-for></select></label>
+      </div>
+      <label class="q" style="display: flex; flex-direction: column; gap: 6px">How to do it (optional)<textarea class="in" style="height: 70px; padding: 10px 14px; resize: none" placeholder="Your own notes or steps" value="{{ newNotes }}" onInput="{{ setNewNotes }}"></textarea></label>
+      <span style="font-size: 11px; color: #9BA1AB">Only you see your own exercises. No picture needed.</span>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{ cancelAdd }}" style="flex: 1; height: 42px; border-radius: 12px; border: 0; background: #212721; color: #F2F3F5; font: 700 14px Inter, sans-serif">Cancel</button>
+        <button onClick="{{ saveNew }}" style="{{ saveStyle }}">Save exercise</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #151915">
+      <a href="Exercise.dc.html" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: #F2F3F5">
+        <span style="font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</span>
+        <span style="font-size: 12px; color: #9BA1AB">{{ r.meta }}</span>
+      </a>
+      <sc-if value="{{ r.mine }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 6px; background: #221A3A; color: #C9B8FF">MINE</span></sc-if>
+      <button onClick="{{ r.fav }}" aria-label="{{ r.favLabel }}" aria-pressed="{{ r.favAria }}" style="{{ r.favStyle }}">★</button>
+      <button onClick="{{ r.add }}" aria-label="{{ r.addLabel }}" style="{{ r.addStyle }}">{{ r.addText }}</button>
+    </div>
+  </sc-for>
+  <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="display: flex; flex-direction: column; gap: 8px; text-align: center; font-size: 13px; color: #9BA1AB">
+      <span>{{ noneText }}</span>
+    </div>
+  </sc-if>
+  <sc-if value="{{ more }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ showMore }}" style="height: 40px; border-radius: 12px; border: 1px solid #2A312A; background: transparent; color: #D6D9DE; font: 700 13px Inter, sans-serif">{{ moreText }}</button>
+  </sc-if>
+  <sc-if value="{{ notAdding }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ startAdd }}" style="height: 46px; border-radius: 14px; border: 2px dashed #363E36; background: transparent; color: #C9CDD3; font: 700 14px Inter, sans-serif">{{ addOwnText }}</button>
+  </sc-if>
+  <sc-if value="{{ hasPicked }}" hint-placeholder-val="{{ false }}">
+    <a href="Builder.dc.html" style="position: sticky; bottom: 0; height: 52px; border-radius: 16px; background: #B7F43C; color: #0C1400; font: 800 15px Inter, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">{{ pickedText }}</a>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+// The starter list (87): [name, body part, equipment, main muscle]. Full records: starter-exercises.json
+const EX = [["Push-up","Chest","Bodyweight","pectorals"],["Incline push-up","Chest","Bodyweight","pectorals"],["Dumbbell bench press","Chest","Dumbbells","pectorals"],["Dumbbell incline bench press","Chest","Dumbbells","pectorals"],["Dumbbell fly","Chest","Dumbbells","pectorals"],["Barbell bench press","Chest","Barbell","pectorals"],["Chest press (machine)","Chest","Machine","pectorals"],["Cable middle fly","Chest","Cable","pectorals"],["Band bench press","Chest","Bands","pectorals"],["Pull-up","Back","Bodyweight","lats"],["Chin-up","Back","Bodyweight","lats"],["One-arm dumbbell row","Back","Dumbbells","upper back"],["Barbell bent over row","Back","Barbell","upper back"],["Cable seated row","Back","Cable","upper back"],["Lat pulldown (cable)","Back","Cable","lats"],["Inverted row","Back","Bodyweight","upper back"],["Kettlebell one arm row","Back","Kettlebell","upper back"],["Band one arm standing low row","Back","Bands","upper back"],["Band close-grip pulldown","Back","Bands","lats"],["Dumbbell seated shoulder press","Shoulders","Dumbbells","delts"],["Dumbbell standing overhead press","Shoulders","Dumbbells","delts"],["Dumbbell lateral raise","Shoulders","Dumbbells","delts"],["Dumbbell front raise","Shoulders","Dumbbells","delts"],["Dumbbell rear delt raise","Shoulders","Dumbbells","delts"],["Barbell seated overhead press","Shoulders","Barbell","delts"],["Shoulder press (machine)","Shoulders","Machine","delts"],["Kettlebell arnold press","Shoulders","Kettlebell","delts"],["Band shoulder press","Shoulders","Bands","delts"],["Band reverse fly","Shoulders","Bands","delts"],["Dumbbell shrug","Shoulders","Dumbbells","traps"],["Dumbbell biceps curl","Arms","Dumbbells","biceps"],["Dumbbell hammer curl","Arms","Dumbbells","biceps"],["Barbell curl","Arms","Barbell","biceps"],["EZ-bar curl","Arms","Barbell","biceps"],["Cable curl","Arms","Cable","biceps"],["Band alternating biceps curl","Arms","Bands","biceps"],["Triceps pushdown (cable rope)","Arms","Cable","triceps"],["Dumbbell seated triceps extension","Arms","Dumbbells","triceps"],["Triceps dip","Arms","Bodyweight","triceps"],["Bench dip on floor","Arms","Bodyweight","triceps"],["Band side triceps extension","Arms","Bands","triceps"],["Close-grip push-up","Arms","Bodyweight","triceps"],["Barbell back squat","Legs","Barbell","glutes"],["Dumbbell goblet squat","Legs","Dumbbells","quads"],["Kettlebell goblet squat","Legs","Kettlebell","glutes"],["Leg press (machine)","Legs","Machine","glutes"],["Leg extension (machine)","Legs","Machine","quads"],["Lying leg curl (machine)","Legs","Machine","hamstrings"],["Dumbbell lunge","Legs","Dumbbells","glutes"],["Walking lunge","Legs","Bodyweight","glutes"],["Split squat","Legs","Bodyweight","quads"],["Barbell romanian deadlift","Legs","Barbell","glutes"],["Dumbbell romanian deadlift","Legs","Dumbbells","glutes"],["Barbell deadlift","Legs","Barbell","glutes"],["Band squat","Legs","Bands","glutes"],["Seated calf raise (machine)","Legs","Machine","calves"],["Dumbbell standing calf raise","Legs","Dumbbells","calves"],["Barbell glute bridge","Glutes","Barbell","glutes"],["Low glute bridge on floor","Glutes","Bodyweight","glutes"],["Cable kickback","Glutes","Cable","triceps"],["Kettlebell swing","Glutes","Kettlebell","glutes"],["Hip abduction (machine)","Glutes","Machine","abductors"],["Band hip thrust (kneeling)","Glutes","Bands","glutes"],["Cable pull through","Glutes","Cable","glutes"],["Crunch","Core","Bodyweight","abs"],["Dead bug","Core","Bodyweight","abs"],["Hanging leg raise","Core","Bodyweight","abs"],["Russian twist","Core","Bodyweight","abs"],["Band bicycle crunch","Core","Bands","abs"],["Cable kneeling crunch","Core","Cable","abs"],["Mountain climber","Core","Bodyweight","cardiovascular system"],["Side plank","Core","Bodyweight","abs"],["Ab wheel rollout","Core","Other","abs"],["Band horizontal pallof press","Core","Bands","abs"],["Burpee","Full body","Bodyweight","cardiovascular system"],["Jump rope","Full body","Other","cardiovascular system"],["Kettlebell thruster","Full body","Kettlebell","delts"],["Barbell thruster","Full body","Barbell","delts"],["Run (treadmill)","Full body","Machine","cardiovascular system"],["Stationary bike","Full body","Machine","cardiovascular system"],["Battling ropes","Full body","Other","delts"],["Plank","Core","Bodyweight",null],["Cable face pull","Shoulders","Cable",null],["Band face pull","Shoulders","Bands",null],["Band triceps pushdown","Arms","Bands",null],["Barbell hip thrust","Glutes","Barbell",null],["Jumping jacks","Full body","Bodyweight",null]];
+const PARTS = ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Glutes', 'Core', 'Full body'];
+const EQUIPS = ['Any equipment', 'Bodyweight', 'Dumbbells', 'Barbell', 'Kettlebell', 'Machine', 'Cable', 'Bands', 'Other'];
+const PAGE = 10;
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', part: 'All', equip: 'Any equipment', favOnly: false, favs: ['Push-up', 'Dumbbell goblet squat', 'Plank'], picked: [], mine: [], shown: PAGE, adding: false, newName: '', newPart: 'Legs', newEquip: 'Other', newNotes: '' }; }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const chip = (on) => 'height: 32px; padding: 0 11px; border-radius: 999px; font: 700 12px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+    const all = s.mine.map((m) => [m.name, m.part, m.equip, 'your own', true]).concat(EX);
+    const q = s.q.trim().toLowerCase();
+    const hits = all.filter(([name, part, equip, target]) =>
+      (s.part === 'All' || part === s.part) && (s.equip === 'Any equipment' || equip === s.equip) && (!s.favOnly || s.favs.includes(name)) &&
+      (!q || (name + ' ' + part + ' ' + equip + ' ' + target).toLowerCase().includes(q)));
+    const tog = (key, v) => () => set({ [key]: s[key].includes(v) ? s[key].filter((x) => x !== v) : s[key].concat(v) });
+    const typed = s.q.trim();
+    return {
+      countLine: all.length + ' in the list',
+      q: s.q, setQ: (e) => set({ q: e.target.value, shown: PAGE }),
+      parts: PARTS.map((p) => ({ name: p, style: chip(s.part === p), pick: () => set({ part: p, shown: PAGE }) })),
+      equips: EQUIPS.map((v) => ({ v, on: v === s.equip })), setEquip: (e) => set({ equip: e.target.value, shown: PAGE }),
+      toggleFav: () => set({ favOnly: !s.favOnly, shown: PAGE }), favAria: s.favOnly ? 'true' : 'false',
+      favStyle: chip(s.favOnly) + '; height: 40px',
+      rows: hits.slice(0, s.shown).map(([name, part, equip, target, mine]) => {
+        const f = s.favs.includes(name), p = s.picked.includes(name);
+        return { name, mine: !!mine, meta: part + ' · ' + equip + (mine ? '' : ' · ' + target),
+          fav: tog('favs', name), favAria: f ? 'true' : 'false', favLabel: f ? 'Remove from favourites' : 'Add to favourites',
+          favStyle: 'width: 32px; height: 32px; flex: none; border-radius: 10px; border: 0; background: transparent; font-size: 17px; color: ' + (f ? '#FFD84D' : '#3A423A'),
+          add: tog('picked', name), addText: p ? '✓' : '+', addLabel: p ? 'Remove from workout' : 'Add to workout',
+          addStyle: 'width: 36px; height: 36px; flex: none; border-radius: 10px; border: 0; font: 800 18px Inter, sans-serif; ' + (p ? 'background: #B7F43C; color: #0C1400' : 'background: #212721; color: #B7F43C') };
+      }),
+      none: hits.length === 0,
+      noneText: s.favOnly && !q ? 'No favourites yet. Tap ★ on any exercise.' : 'No match' + (typed ? ' for “' + typed + '”' : '') + '. Make it your own below.',
+      more: hits.length > s.shown, moreText: 'Show more (' + (hits.length - s.shown) + ' left)', showMore: () => set({ shown: s.shown + PAGE }),
+      adding: s.adding, notAdding: !s.adding,
+      addOwnText: typed && hits.length === 0 ? '+ Make “' + typed + '” my own exercise' : '+ Make my own exercise',
+      startAdd: () => set({ adding: true, newName: hits.length === 0 ? typed : '' }), cancelAdd: () => set({ adding: false }),
+      newName: s.newName, setNewName: (e) => set({ newName: e.target.value }), newNotes: s.newNotes, setNewNotes: (e) => set({ newNotes: e.target.value }),
+      newParts: PARTS.slice(1).map((v) => ({ v, on: v === s.newPart })), setNewPart: (e) => set({ newPart: e.target.value }),
+      newEquips: EQUIPS.slice(1).map((v) => ({ v, on: v === s.newEquip })), setNewEquip: (e) => set({ newEquip: e.target.value }),
+      saveStyle: 'flex: 1; height: 42px; border-radius: 12px; border: 0; font: 800 14px Inter, sans-serif; ' + (s.newName.trim() ? 'background: #B7F43C; color: #0C1400' : 'background: #212721; color: #6F786E'),
+      saveNew: () => { const n = s.newName.trim(); if (!n) return; set({ mine: s.mine.concat({ name: n, part: s.newPart, equip: s.newEquip }), adding: false, newName: '', newNotes: '', q: '', part: 'All', equip: 'Any equipment', favOnly: false }); },
+      hasPicked: s.picked.length > 0, pickedText: 'Add ' + s.picked.length + ' to my workout ›',
+    };
+  }
+}
+</script>
+</body>
+</html>

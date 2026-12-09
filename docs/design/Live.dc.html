@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout in progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}a:hover{color:#C9FF66}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:600;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.btn{height:44px;border:none;border-radius:12px;font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.pill{height:36px;border:1px solid #2A312A;border-radius:999px;background:#0F120F;color:#F2F3F5;font:600 13px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.in{height:36px;width:100%;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;border-radius:10px;text-align:center;font:700 14px Inter,sans-serif}
+.tb{flex:none;min-width:40px;height:40px;border:none;border-radius:10px;background:#212721;color:#C9FF66;font:700 13px Inter,sans-serif;cursor:pointer;padding:0 8px}
+.sq{width:30px;height:36px;border:none;background:transparent;color:#F2F3F5;font:700 16px Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 2500px; overflow-y: auto; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px">
+
+  <sc-if value="{{ isDeleted }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin-top: 40px">
+      <h1 class="h" style="font-size: 22px">Workout deleted</h1>
+      <span style="font-size: 14px; color: #9BA1AB">Legs + Core is gone from today and from your calendar.</span>
+      <button class="btn" onClick="{{ reset }}" style="background: #B7F43C; color: #0C1400">Start this demo over</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ notDeleted }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div role="img" aria-label="GIDDIT" style="display: flex; align-items: flex-end; gap: 1px; height: 28px; color: #F1F5EE"><span aria-hidden="true" style="font: 800 26px/1 'Space Grotesk', sans-serif; letter-spacing: .02em">GIDDI</span><svg aria-hidden="true" width="28" height="24" viewBox="0 0 30 26" style="margin: 0 0 4px -1px"><rect x="13" y="7" width="4" height="19" rx="1" fill="#F1F5EE"/><rect x="10" y="6" width="10" height="3" rx="1" fill="#9AA396"/><rect x="1" y="3.5" width="28" height="2.6" rx="1.3" fill="#F1F5EE"/><rect x="2" y="0" width="3.4" height="9.6" rx="1" fill="#B7F43C"/><rect x="24.6" y="0" width="3.4" height="9.6" rx="1" fill="#B7F43C"/><rect x="5.6" y="1.4" width="2" height="6.8" rx=".8" fill="#B7F43C"/><rect x="22.4" y="1.4" width="2" height="6.8" rx=".8" fill="#B7F43C"/></svg></div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <a href="Main.dc.html" aria-label="Back to home" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F2F3F5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+        <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+          <span class="lbl" style="display: flex; align-items: center; gap: 8px">Tue, Dec 8, 2026<span style="font-size: 10px; letter-spacing: .04em; padding: 3px 7px; border-radius: 6px; background: #26330F; color: #C9FF66">Leg day</span></span>
+          <h1 class="h" style="font-size: 22px">Legs + Core</h1>
+        </div>
+      </div>
+
+      <div style="{{ bannerStyle }}">
+        <span style="{{ dotStyle }}"></span>
+        <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+          <span style="font-weight: 700; font-size: 14px">{{ bannerTitle }}</span>
+          <span style="font-size: 12px; color: #C9CDD3">{{ bannerSub }}</span>
+        </div>
+        <span class="h" style="font-size: 20px">{{ clock }}</span>
+      </div>
+      <sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <sc-if value="{{ isActive }}" hint-placeholder-val="{{ true }}"><button class="pill" onClick="{{ pause }}">❚❚ Pause</button></sc-if>
+          <sc-if value="{{ isPaused }}" hint-placeholder-val="{{ false }}"><button class="pill" onClick="{{ resume }}" style="background: #B7F43C; border-color: #B7F43C; color: #0C1400; font-weight: 800">▶ Resume</button></sc-if>
+          <sc-if value="{{ canIncomplete }}" hint-placeholder-val="{{ true }}"><button class="pill" onClick="{{ askIncomplete }}">Mark incomplete</button></sc-if>
+          <sc-if value="{{ isIncomplete }}" hint-placeholder-val="{{ false }}"><button class="pill" onClick="{{ pickUp }}" style="background: #B7F43C; border-color: #B7F43C; color: #0C1400; font-weight: 800">Pick it back up</button></sc-if>
+          <button class="pill" onClick="{{ askDelete }}" aria-label="{{ deleteLabel }}" style="color: #FF8A80; margin-left: auto">Delete…</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ canCheck }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ freeTimer.open }}" style="height: 40px; border-radius: 12px; border: 1px dashed #3A4A1C; background: transparent; color: #C9FF66; font: 700 13px Inter, sans-serif; cursor: pointer">⏱ Timer: count down or up for anything</button>
+      </sc-if>
+      <sc-if value="{{ freeTimer.isOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; background: #0F120F; border: 1px solid #2A312A; border-radius: 14px; padding: 12px">
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #212721; border-radius: 10px; padding: 3px">
+                    <button onClick="{{ freeTimer.toDown }}" style="{{ freeTimer.downTab }}">Count down</button>
+                    <button onClick="{{ freeTimer.toUp }}" style="{{ freeTimer.upTab }}">Count up</button>
+                  </div>
+                  <sc-if value="{{ freeTimer.isDown }}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                      <sc-for list="{{ freeTimer.presets }}" as="pr" hint-placeholder-count="6"><button onClick="{{ pr.pick }}" style="{{ pr.style }}">{{ pr.t }}</button></sc-for>
+                    </div>
+                  </sc-if>
+                  <div style="display: flex; gap: 8px">
+                    <button class="btn" onClick="{{ freeTimer.close }}" style="width: 90px; background: #212721; color: #F2F3F5">Close</button>
+                    <button class="btn" onClick="{{ freeTimer.go }}" style="flex: 1; background: #B7F43C; color: #0C1400">{{ freeTimer.goText }}</button>
+                  </div>
+                  <span style="font-size: 11px; color: #9BA1AB; line-height: 1.4">The timer runs in GIDDIT and buzzes when time's up. In the phone app it keeps going with the screen locked.</span>
+                </div>
+      </sc-if>
+
+      <sc-for list="{{ beforeSecs }}" as="sec" hint-placeholder-count="1">
+        <div class="c" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #C9CDD3">{{ sec.title }}</span>
+            <span style="font-size: 12px; color: #9BA1AB">{{ sec.note }}</span>
+          </div>
+          <sc-if value="{{ sec.empty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6F757E">Nothing yet. Add one below.</span></sc-if>
+          <sc-for list="{{ sec.items }}" as="e" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #262D26; padding-top: 8px">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <button onClick="{{ e.toggle }}" aria-label="{{ e.aria }}" style="{{ e.checkStyle }}">✓</button>
+                <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+                  <span style="{{ e.nameStyle }}">{{ e.name }}</span>
+                  <span style="font-size: 12px; color: #9BA1AB">{{ e.detail }}</span>
+                </div>
+                <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ e.toggleMenu }}" aria-label="Options for {{ e.name }}" style="flex: none; width: 36px; height: 36px; border-radius: 10px; border: none; background: #212721; color: #F2F3F5; font: 700 16px Inter, sans-serif; cursor: pointer">⋯</button>
+                </sc-if>
+              </div>
+              <sc-if value="{{ e.menuOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button class="pill" onClick="{{ e.edit }}">Edit</button>
+                  <button class="pill" onClick="{{ e.move }}">{{ e.moveLabel }}</button>
+                  <button class="pill" onClick="{{ e.remove }}" style="color: #FF8A80">Remove</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ e.editing }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px; background: #0F120F; border-radius: 12px; padding: 10px">
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">What
+                    <input class="in" value="{{ e.name }}" onChange="{{ e.setName }}" style="text-align: left; padding: 0 10px; font-weight: 600">
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">Details (time, gear, notes)
+                    <input class="in" value="{{ e.detail }}" onChange="{{ e.setDetail }}" placeholder="10 min · band" style="text-align: left; padding: 0 10px; font-weight: 500">
+                  </label>
+                  <button class="btn" onClick="{{ e.doneEdit }}" style="background: #B7F43C; color: #0C1400; height: 36px">Done</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #262D26; padding-top: 10px">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <sc-for list="{{ sec.chips }}" as="ch" hint-placeholder-count="4">
+                  <button class="pill" onClick="{{ ch.add }}" style="height: 32px; padding: 0 12px; font-size: 12px">+ {{ ch.name }}</button>
+                </sc-for>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <input class="in" aria-label="{{ sec.inputLabel }}" value="{{ sec.draft }}" onChange="{{ sec.setDraft }}" placeholder="{{ sec.placeholder }}" style="flex: 1; text-align: left; padding: 0 10px; font-weight: 500; height: 40px">
+                <button class="btn" onClick="{{ sec.add }}" style="height: 40px; background: #212721; color: #F2F3F5">Add</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+
+      <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="2">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="{{ b.headStyle }}">{{ b.part }}</span>
+          <sc-for list="{{ b.items }}" as="x" hint-placeholder-count="2">
+            <div class="c" style="{{ x.card }}">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+                <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                  <span style="font-weight: 700; font-size: 15px">{{ x.name }}</span>
+                  <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+                    <span style="{{ x.kindStyle }}">{{ x.kindLabel }}</span>
+                    <sc-if value="{{ x.hasSup }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #2A1527; color: #F38BD4">{{ x.supLabel }}</span></sc-if>
+                    <span style="font-size: 12px; color: #9BA1AB">{{ x.summary }}</span>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 6px; flex: none">
+                <sc-if value="{{ canCheck }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ x.tp.open }}" aria-label="Timer for {{ x.name }}" style="flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #3A4A1C; background: #151915; color: #C9FF66; font: 700 16px Inter, sans-serif; cursor: pointer">⏱</button>
+                </sc-if>
+                <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ x.toggleMenu }}" aria-label="Options for {{ x.name }}" style="flex: none; width: 40px; height: 40px; border-radius: 12px; border: none; background: #212721; color: #F2F3F5; font: 700 18px Inter, sans-serif; cursor: pointer">⋯</button>
+                </sc-if>
+                </div>
+              </div>
+
+              <sc-if value="{{ x.tp.isOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 10px; background: #0F120F; border: 1px solid #2A312A; border-radius: 14px; padding: 12px">
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #212721; border-radius: 10px; padding: 3px">
+                    <button onClick="{{ x.tp.toDown }}" style="{{ x.tp.downTab }}">Count down</button>
+                    <button onClick="{{ x.tp.toUp }}" style="{{ x.tp.upTab }}">Count up</button>
+                  </div>
+                  <sc-if value="{{ x.tp.isDown }}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                      <sc-for list="{{ x.tp.presets }}" as="pr" hint-placeholder-count="6"><button onClick="{{ pr.pick }}" style="{{ pr.style }}">{{ pr.t }}</button></sc-for>
+                    </div>
+                  </sc-if>
+                  <div style="display: flex; gap: 8px">
+                    <button class="btn" onClick="{{ x.tp.close }}" style="width: 90px; background: #212721; color: #F2F3F5">Close</button>
+                    <button class="btn" onClick="{{ x.tp.go }}" style="flex: 1; background: #B7F43C; color: #0C1400">{{ x.tp.goText }}</button>
+                  </div>
+                  <span style="font-size: 11px; color: #9BA1AB; line-height: 1.4">The timer runs in GIDDIT and buzzes when time's up. In the phone app it keeps going with the screen locked.</span>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ x.menuOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button class="pill" onClick="{{ x.edit }}">Edit</button>
+                  <button class="pill" onClick="{{ x.openAdd }}">+ Add after</button>
+                  <button class="pill" onClick="{{ x.duplicate }}">Duplicate</button>
+                  <button class="pill" onClick="{{ x.askRemove }}" style="color: #FF8A80">Remove…</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ x.confirming }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 8px; align-items: center; background: #2A1414; border-radius: 10px; padding: 8px 10px">
+                  <span style="font-size: 12px; color: #FFB3AD; flex: 1">Take {{ x.name }} out of this workout?</span>
+                  <button class="pill" onClick="{{ x.cancelRemove }}" style="height: 32px">Keep</button>
+                  <button class="pill" onClick="{{ x.remove }}" style="height: 32px; background: #FF5A4E; border-color: #FF5A4E; color: #1A0503; font-weight: 800">Remove</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ x.adding }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px; background: #0F120F; border: 1px dashed #3A4A1C; border-radius: 14px; padding: 12px">
+                  <span style="font-size: 12px; color: #9BA1AB">Improvise: add an exercise right after {{ x.name }}.</span>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                    <sc-for list="{{ addIdeas }}" as="ai" hint-placeholder-count="5"><button class="pill" onClick="{{ ai.pick }}" style="height: 32px; padding: 0 12px; font-size: 12px">{{ ai.name }}</button></sc-for>
+                  </div>
+                  <input class="in" value="{{ addName }}" onInput="{{ setAddName }}" placeholder="Or type any exercise" style="text-align: left; padding: 0 10px; font-weight: 600">
+                  <div style="display: flex; gap: 8px">
+                    <button class="btn" onClick="{{ x.closeAdd }}" style="width: 90px; height: 40px; background: #212721; color: #F2F3F5">Cancel</button>
+                    <button class="btn" onClick="{{ x.doAdd }}" style="flex: 1; height: 40px; background: #B7F43C; color: #0C1400">Add 3 × 10</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ x.editing }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 10px; background: #0F120F; border-radius: 14px; padding: 12px">
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #212721; border-radius: 10px; padding: 3px">
+                    <button onClick="{{ x.toReps }}" style="{{ x.repsTab }}">Reps</button>
+                    <button onClick="{{ x.toTime }}" style="{{ x.timeTab }}">Timed</button>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end">
+                    <div style="display: flex; flex-direction: column; gap: 4px">
+                      <span style="font-size: 11px; color: #9BA1AB">Sets</span>
+                      <div style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #2A312A; border-radius: 10px">
+                        <button class="sq" onClick="{{ x.setsDown }}" aria-label="Fewer sets">−</button><span style="font-weight: 700">{{ x.count }}</span><button class="sq" onClick="{{ x.setsUp }}" aria-label="More sets">+</button>
+                      </div>
+                    </div>
+                    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">{{ x.targetLabel }}
+                      <input class="in" inputmode="numeric" value="{{ x.target }}" onChange="{{ x.setTarget }}">
+                    </label>
+                    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">Weight (lb)
+                      <input class="in" inputmode="numeric" value="{{ x.lb }}" placeholder="body" onChange="{{ x.setLb }}">
+                    </label>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">Equipment
+                      <select class="in" value="{{ x.gear }}" onChange="{{ x.setGear }}"><sc-for list="{{ gearOpts }}" as="go" hint-placeholder-count="8"><option value="{{ go }}">{{ go }}</option></sc-for></select>
+                    </label>
+                    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">Superset with
+                      <select class="in" value="{{ x.supWith }}" onChange="{{ x.setSup }}"><sc-for list="{{ x.supOpts }}" as="so" hint-placeholder-count="3"><option value="{{ so }}">{{ so }}</option></sc-for></select>
+                    </label>
+                  </div>
+                  <sc-if value="{{ x.gearOther }}" hint-placeholder-val="{{ false }}">
+                    <input class="in" value="{{ x.gearText }}" onInput="{{ x.setGearText }}" placeholder="Type the equipment" style="text-align: left; padding: 0 10px">
+                  </sc-if>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">Rest between sets (starts when you check off a set)
+                    <select class="in" value="{{ x.rest }}" onChange="{{ x.setRest }}"><sc-for list="{{ restOpts }}" as="ro" hint-placeholder-count="8"><option value="{{ ro.v }}">{{ ro.t }}</option></sc-for></select>
+                  </label>
+                  <button class="btn" onClick="{{ x.doneEdit }}" style="background: #B7F43C; color: #0C1400; height: 40px">Done</button>
+                </div>
+              </sc-if>
+
+              <div style="display: flex; flex-direction: column">
+                <sc-for list="{{ x.sets }}" as="st" hint-placeholder-count="3">
+                  <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; border-top: 1px solid #262D26">
+                    <span style="font-size: 13px; color: #9BA1AB; font-weight: 600">Set {{ st.n }}</span>
+                    <span style="{{ st.textStyle }}">{{ st.text }}</span>
+                    <div style="display: flex; gap: 6px">
+                      <sc-if value="{{ st.showPlay }}" hint-placeholder-val="{{ false }}">
+                        <button onClick="{{ st.play }}" aria-label="Start timer for set {{ st.n }}" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #2A312A; background: transparent; color: #B7F43C; font: 700 13px Inter, sans-serif; cursor: pointer">▶</button>
+                      </sc-if>
+                      <button onClick="{{ st.toggle }}" aria-label="{{ st.aria }}" style="{{ st.checkStyle }}">✓</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ x.addSet }}" style="height: 36px; border: none; background: transparent; color: #9BA1AB; font: 600 13px Inter, sans-serif; text-align: left; padding: 0; cursor: pointer">+ Add set</button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+
+      <sc-for list="{{ afterSecs }}" as="sec" hint-placeholder-count="1">
+        <div class="c" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #C9CDD3">{{ sec.title }}</span>
+            <span style="font-size: 12px; color: #9BA1AB">{{ sec.note }}</span>
+          </div>
+          <sc-if value="{{ sec.empty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6F757E">Nothing yet. Add one below.</span></sc-if>
+          <sc-for list="{{ sec.items }}" as="e" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #262D26; padding-top: 8px">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <button onClick="{{ e.toggle }}" aria-label="{{ e.aria }}" style="{{ e.checkStyle }}">✓</button>
+                <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+                  <span style="{{ e.nameStyle }}">{{ e.name }}</span>
+                  <span style="font-size: 12px; color: #9BA1AB">{{ e.detail }}</span>
+                </div>
+                <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ e.toggleMenu }}" aria-label="Options for {{ e.name }}" style="flex: none; width: 36px; height: 36px; border-radius: 10px; border: none; background: #212721; color: #F2F3F5; font: 700 16px Inter, sans-serif; cursor: pointer">⋯</button>
+                </sc-if>
+              </div>
+              <sc-if value="{{ e.menuOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button class="pill" onClick="{{ e.edit }}">Edit</button>
+                  <button class="pill" onClick="{{ e.move }}">{{ e.moveLabel }}</button>
+                  <button class="pill" onClick="{{ e.remove }}" style="color: #FF8A80">Remove</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ e.editing }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px; background: #0F120F; border-radius: 12px; padding: 10px">
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">What
+                    <input class="in" value="{{ e.name }}" onChange="{{ e.setName }}" style="text-align: left; padding: 0 10px; font-weight: 600">
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">Details (time, gear, notes)
+                    <input class="in" value="{{ e.detail }}" onChange="{{ e.setDetail }}" placeholder="10 min · band" style="text-align: left; padding: 0 10px; font-weight: 500">
+                  </label>
+                  <button class="btn" onClick="{{ e.doneEdit }}" style="background: #B7F43C; color: #0C1400; height: 36px">Done</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #262D26; padding-top: 10px">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <sc-for list="{{ sec.chips }}" as="ch" hint-placeholder-count="4">
+                  <button class="pill" onClick="{{ ch.add }}" style="height: 32px; padding: 0 12px; font-size: 12px">+ {{ ch.name }}</button>
+                </sc-for>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <input class="in" aria-label="{{ sec.inputLabel }}" value="{{ sec.draft }}" onChange="{{ sec.setDraft }}" placeholder="{{ sec.placeholder }}" style="flex: 1; text-align: left; padding: 0 10px; font-weight: 500; height: 40px">
+                <button class="btn" onClick="{{ sec.add }}" style="height: 40px; background: #212721; color: #F2F3F5">Add</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+
+      <div class="c" style="display: flex; flex-direction: column; gap: 10px; border-left: 4px solid #A98BFF">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #C9B8FF">Journal</span>
+          <span style="font-size: 12px; color: #9BA1AB">{{ jNote }}</span>
+        </div>
+        <span style="font-size: 13px; color: #C9CDD3">How did it go?</span>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{ feels }}" as="f" hint-placeholder-count="5"><button onClick="{{ f.pick }}" aria-label="{{ f.label }}" style="{{ f.style }}">{{ f.e }}</button></sc-for>
+        </div>
+        <textarea aria-label="Journal notes" onInput="{{ setJText }}" placeholder="Energy, what felt good, what to change next time…" style="min-height: 80px; box-sizing: border-box; border: 1px solid #2A312A; background: #0F120F; color: #F2F3F5; border-radius: 12px; padding: 10px; font: 500 14px Inter, sans-serif; resize: vertical">{{ jText }}</textarea>
+        <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+          <button class="btn" onClick="{{ saveJournal }}" style="{{ jBtnStyle }}">{{ jBtn }}</button>
+        </sc-if>
+        <sc-if value="{{ jSaved }}" hint-placeholder-val="{{ false }}">
+          <a href="Journal.dc.html" style="font-size: 13px; font-weight: 700; text-decoration: none">Open today's journal ›</a>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+        <div class="c" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border: 1px solid #3A4A1C">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Duration</span><span class="h" style="font-size: 18px">{{ clock }}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Reps</span><span class="h" style="font-size: 18px">{{ reps }}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Sets</span><span class="h" style="font-size: 18px">{{ doneSets }}</span></div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <div style="flex: 1; min-height: 16px"></div>
+  <sc-if value="{{ notDeleted }}" hint-placeholder-val="{{ true }}">
+    <div style="position: sticky; bottom: 0; margin: 0 -20px; padding: 12px 20px 20px; background: #0F120F; border-top: 1px solid #222822; display: flex; flex-wrap: wrap; gap: 10px">
+      <sc-if value="{{ hasTmr }}" hint-placeholder-val="{{ true }}">
+        <div role="timer" aria-live="off" style="{{ tmrStyle }}">
+          <div style="display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #9BA1AB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ tmrLabel }}</span>
+            <span class="h" style="{{ tmrTimeStyle }}">{{ tmrTime }}</span>
+          </div>
+          <sc-if value="{{ tmrIsDown }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ tmrMinus }}" aria-label="15 seconds less" class="tb">−15</button>
+            <button onClick="{{ tmrPlus }}" aria-label="15 seconds more" class="tb">+15</button>
+          </sc-if>
+          <button onClick="{{ tmrPause }}" class="tb" aria-label="{{ tmrPauseText }}">{{ tmrPauseIcon }}</button>
+          <button onClick="{{ tmrStop }}" class="tb" style="color: #F2F3F5">{{ tmrStopText }}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isPlanned }}" hint-placeholder-val="{{ false }}">
+        <button class="btn" onClick="{{ start }}" style="flex: 1; height: 52px; background: #B7F43C; color: #0C1400; font-size: 16px">Start workout</button>
+      </sc-if>
+      <sc-if value="{{ isActive }}" hint-placeholder-val="{{ true }}">
+        <button class="btn" onClick="{{ askFinish }}" style="flex: 1; height: 52px; background: #B7F43C; color: #0C1400; font-size: 16px">Finish workout</button>
+      </sc-if>
+      <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+        <button class="btn" onClick="{{ editDone }}" style="flex: 1; height: 52px; background: #212721; color: #F2F3F5; font-size: 16px">Edit workout</button>
+      </sc-if>
+      <sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}">
+        <button class="btn" onClick="{{ cancelEdit }}" style="width: 110px; height: 52px; background: #212721; color: #F2F3F5">Cancel</button>
+        <button class="btn" onClick="{{ saveEdit }}" style="flex: 1; height: 52px; background: #B7F43C; color: #0C1400; font-size: 16px">Save changes</button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasDialog }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 5">
+      <div role="dialog" aria-modal="true" aria-label="{{ dlgTitle }}" class="c" style="position: absolute; left: 20px; right: 20px; top: 260px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #2A312A">
+        <h2 class="h" style="font-size: 20px">{{ dlgTitle }}</h2>
+        <span style="font-size: 14px; color: #C9CDD3; line-height: 1.5">{{ dlgText }}</span>
+        <div style="display: flex; gap: 10px">
+          <button class="btn" onClick="{{ closeDialog }}" style="flex: 1; background: #212721; color: #F2F3F5">{{ dlgNo }}</button>
+          <button class="btn" onClick="{{ dlgYes }}" style="{{ dlgYesStyle }}">{{ dlgYesText }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2500}}'>
+let uid = 100;
+const mk = (part, name, kind, count, target, lb, doneN, rest, gear, sup) => ({ id: uid++, part, name, kind, target: String(target), lb: lb === '' ? '' : String(lb), rest: String(rest), gear: gear || 'Dumbbells', gearText: '', sup: sup || '', sets: Array.from({ length: count }, (_, i) => i < doneN) });
+const seed = () => [
+  mk('Legs', 'Dumbbell goblet squat', 'reps', 3, 10, 35, 2, 120),
+  mk('Legs', 'Walking lunge', 'reps', 3, 12, '', 0, 90, 'Bodyweight'),
+  mk('Core', 'Plank', 'time', 3, 45, '', 0, 60, 'Mat', 'A'),
+  mk('Core', 'Dead bug', 'reps', 3, 12, '', 0, 60, 'Mat', 'A'),
+];
+let xid = 500;
+const ex = (where, name, detail, done) => ({ id: xid++, where, name, detail, done: !!done });
+const seedExtras = () => [ex('before', 'Treadmill', '10 min · running', true), ex('before', 'Stretching', '10 min · band, arms + legs', false), ex('after', 'Protein shake', '', false)];
+const CHIPS = { before: [['Treadmill', '10 min · running'], ['Bike', '10 min'], ['Stretching', '10 min · bodyweight'], ['Jump rope', '5 min']],
+  after: [['Stretching', '10 min · rope'], ['Protein shake', ''], ['Smoothie', ''], ['Foam roll', '5 min']] };
+const GEAR = ['Bodyweight', 'Dumbbells', 'Kettlebell', 'Barbell', 'Bands', 'Machine', 'Cable', 'Mat', 'Jump rope', 'Boxing gloves', 'Focus pads', 'Heavy bag', 'Other…'];
+const IDEAS = ['Push-up', 'Bodyweight squat', 'Glute bridge', 'Band row', 'Mountain climber'];
+const FEELS = [['😫', 'Rough'], ['😕', 'Meh'], ['🙂', 'Okay'], ['💪', 'Strong'], ['🔥', 'On fire']];
+const REST = [[0, 'No rest timer'], [30, '30 sec'], [45, '45 sec'], [60, '1 min'], [90, '1 min 30'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
+const SEC_PER_REP = 4, SETUP = 60; // estimate: about 4 s a rep, 1 min to move between exercises
+const minsIn = (txt) => { const m = /(\d+)\s*min/.exec(txt || ''); return m ? +m[1] : 0; };
+const estimate = (items, extras) => items.reduce((n, x) => { const c = x.sets.length, work = x.kind === 'time' ? (+x.target || 0) : (+x.target || 0) * SEC_PER_REP; return n + c * work + Math.max(0, c - 1) * (+x.rest || 0) + SETUP; }, 0) + extras.reduce((n, e) => n + minsIn(e.detail) * 60, 0);
+const mins = (sec) => { const m = Math.round(sec / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
+const mmss = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = this.fresh(); }
+  fresh() { return { phase: 'active', items: seed(), startedAt: Date.now() - 1452000, duration: 0, menu: null, editing: null, dialog: null, run: null, tmr: null, tpanel: null, tmode: 'down', tdur: 120, backup: null, extras: seedExtras(), xmenu: null, xedit: null, drafts: { before: '', after: '' }, confirmX: null, addAfter: null, addName: '', pausedAt: null, feel: 3, jText: '', jSaved: false }; }
+  componentDidMount() { this.timer = setInterval(() => this.tick(), 500); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  tick() {
+    const r = this.state.run;
+    if (r && Date.now() >= r.endsAt) { this.setDone(r.id, r.i, true); this.setState({ run: null }); this.restAfter(r.id, r.i); return; }
+    if ((this.state.phase === 'active' && !this.state.pausedAt) || this.state.tmr) this.forceUpdate();
+  }
+  startTmr(mode, dur, label) { this.setState({ tmr: { mode, dur, label, start: Date.now(), pausedAt: null }, tpanel: null }); }
+  restAfter(id, i) {
+    const s = this.state, x = s.items.find((y) => y.id === id);
+    if (!x || !(+x.rest) || s.phase !== 'active') return;
+    const xi = s.items.indexOf(x);
+    const next = i + 1 < x.sets.length ? 'Rest · then set ' + (i + 2) + ' of ' + x.name : (s.items[xi + 1] ? 'Rest · next: ' + s.items[xi + 1].name : '');
+    if (next) this.startTmr('down', +x.rest, next);
+  }
+  tmrSecs(now) { const t = this.state.tmr; if (!t) return 0; const ran = ((t.pausedAt || now) - t.start) / 1000; return t.mode === 'down' ? t.dur - ran : ran; }
+  panel(key, defSecs, label) {
+    const s = this.state, open = s.tpanel === key;
+    const tab = (on) => 'height: 34px; border: none; border-radius: 8px; font: 600 13px Inter, sans-serif; cursor: pointer; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+    return {
+      isOpen: open, isDown: s.tmode === 'down',
+      open: () => this.setState({ tpanel: open ? null : key, tmode: 'down', tdur: defSecs || 60 }),
+      close: () => this.setState({ tpanel: null }),
+      toDown: () => this.setState({ tmode: 'down' }), toUp: () => this.setState({ tmode: 'up' }),
+      downTab: tab(s.tmode === 'down'), upTab: tab(s.tmode === 'up'),
+      presets: [30, 45, 60, 90, 120, 180, 300].map((v) => ({ t: v < 60 ? v + ' s' : mmss(v), pick: () => this.setState({ tdur: v }),
+        style: 'height: 34px; padding: 0 10px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (s.tdur === v ? '#B7F43C' : '#2A312A') + '; background: ' + (s.tdur === v ? '#26330F' : 'transparent') + '; color: ' + (s.tdur === v ? '#C9FF66' : '#C9CDD3') })),
+      goText: s.tmode === 'down' ? 'Start ' + mmss(s.tdur) + ' countdown' : 'Start counting up',
+      go: () => this.startTmr(s.tmode, s.tdur, label),
+    };
+  }
+  upd(id, fn) { this.setState({ items: this.state.items.map((x) => (x.id === id ? fn(x) : x)) }); }
+  setDone(id, i, v) { this.upd(id, (x) => ({ ...x, sets: x.sets.map((d, j) => (j === i ? v : d)) })); }
+  resize(id, delta) { this.upd(id, (x) => { const n = Math.min(10, Math.max(1, x.sets.length + delta)); return { ...x, sets: Array.from({ length: n }, (_, j) => !!x.sets[j]) }; }); }
+  updX(id, fn) { this.setState({ extras: this.state.extras.map((e) => (e.id === id ? fn(e) : e)) }); }
+  secs(where, canEdit) {
+    const s = this.state;
+    const list = s.extras.filter((e) => e.where === where);
+    const add = (name, detail) => { if (!name.trim()) return; this.setState({ extras: s.extras.concat(ex(where, name.trim(), detail, false)), drafts: { ...s.drafts, [where]: '' } }); };
+    return [{
+      title: where === 'before' ? 'Warm-up' : 'After the workout',
+      note: list.filter((e) => e.done).length + ' of ' + list.length + ' done', empty: list.length === 0,
+      placeholder: where === 'before' ? 'Type anything, e.g. Rowing 5 min' : 'Type anything, e.g. Sauna 15 min',
+      inputLabel: where === 'before' ? 'Add to warm-up' : 'Add to after the workout',
+      draft: s.drafts[where], setDraft: (e) => this.setState({ drafts: { ...s.drafts, [where]: e.target.value } }),
+      add: () => add(s.drafts[where], ''),
+      chips: CHIPS[where].map(([n, d]) => ({ name: n, add: () => add(n, d) })),
+      items: list.map((e) => ({
+        name: e.name, detail: e.detail || (canEdit ? 'Tap ⋯ › Edit to add time or gear' : ''),
+        nameStyle: 'font-size: 14px; font-weight: 600; color: ' + (e.done ? '#9BA1AB' : '#F2F3F5') + (e.done ? '; text-decoration: line-through' : ''),
+        aria: (e.done ? 'Undo ' : 'Check off ') + e.name,
+        checkStyle: 'flex: none; width: 40px; height: 40px; border-radius: 10px; font: 700 16px Inter, sans-serif; cursor: pointer; border: ' + (e.done ? 'none' : '1px solid #363E36') + '; background: ' + (e.done ? '#B7F43C' : 'transparent') + '; color: ' + (e.done ? '#0C1400' : '#5C626B'),
+        toggle: () => { if (s.phase === 'done') return; this.updX(e.id, (y) => ({ ...y, done: !y.done })); },
+        menuOpen: canEdit && s.xmenu === e.id && s.xedit !== e.id, editing: canEdit && s.xedit === e.id,
+        toggleMenu: () => this.setState({ xmenu: s.xmenu === e.id ? null : e.id, xedit: null }),
+        edit: () => this.setState({ xedit: e.id, xmenu: null }),
+        move: () => { this.updX(e.id, (y) => ({ ...y, where: y.where === 'before' ? 'after' : 'before' })); this.setState({ xmenu: null }); },
+        moveLabel: where === 'before' ? 'Move to after' : 'Move to warm-up',
+        remove: () => this.setState({ extras: s.extras.filter((y) => y.id !== e.id), xmenu: null }),
+        setName: (ev) => this.updX(e.id, (y) => ({ ...y, name: ev.target.value })),
+        setDetail: (ev) => this.updX(e.id, (y) => ({ ...y, detail: ev.target.value })),
+        doneEdit: () => this.setState({ xedit: null }),
+      })),
+    }];
+  }
+  renderVals() {
+    const s = this.state, now = Date.now();
+    const canEdit = s.phase === 'active' || s.phase === 'editing' || s.phase === 'planned';
+    const canCheck = s.phase === 'active';
+    const totalSets = s.items.reduce((n, x) => n + x.sets.length, 0);
+    const doneSets = s.items.reduce((n, x) => n + x.sets.filter(Boolean).length, 0);
+    const reps = s.items.reduce((n, x) => n + (x.kind === 'reps' ? x.sets.filter(Boolean).length * (+x.target || 0) : 0), 0);
+    const elapsed = s.phase === 'active' ? ((s.pausedAt || now) - s.startedAt) / 1000 : s.phase === 'incomplete' ? (s.pausedAt - s.startedAt) / 1000 : s.duration;
+    const parts = [];
+    s.items.forEach((x) => { if (!parts.includes(x.part)) parts.push(x.part); });
+    const colors = ['#B7F43C', '#5BA8FF', '#FF9F43', '#F38BD4'];
+    const blocks = parts.map((part, bi) => ({
+      part,
+      headStyle: 'font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: ' + colors[bi % 4] + '; padding-left: 4px',
+      items: s.items.filter((x) => x.part === part).map((x) => {
+        const timed = x.kind === 'time', gearShown = x.gear === 'Other…' ? (x.gearText || 'other gear') : x.gear, lbTxt = x.lb ? x.lb + ' lb' : (gearShown === 'Bodyweight' ? 'body' : gearShown);
+        const nDone = x.sets.filter(Boolean).length, all = nDone === x.sets.length;
+        const tab = (on) => 'height: 34px; border: none; border-radius: 8px; font: 600 13px Inter, sans-serif; cursor: pointer; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+        return {
+          name: x.name, count: x.sets.length, target: x.target, lb: x.lb,
+          kindLabel: timed ? 'Timed' : 'Reps',
+          kindStyle: 'font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; ' + (timed ? 'background: #16243A; color: #8FC3FF' : 'background: #212721; color: #C9CDD3'),
+          summary: x.sets.length + ' × ' + (timed ? mmss(+x.target || 0) : (x.target || '?') + ' reps') + ' · ' + lbTxt + (+x.rest ? ' · rest ' + mmss(+x.rest) : '') + ' · ' + nDone + '/' + x.sets.length + ' done',
+          rest: x.rest, setRest: (e) => this.upd(x.id, (y) => ({ ...y, rest: e.target.value })),
+          tp: this.panel(x.id, +x.rest || 60, x.name),
+          card: 'display: flex; flex-direction: column; gap: 10px; border: 1px solid ' + (all ? '#3A4A1C' : '#151915'),
+          menuOpen: canEdit && s.menu === x.id && s.editing !== x.id,
+          editing: canEdit && s.editing === x.id,
+          toggleMenu: () => this.setState({ menu: s.menu === x.id ? null : x.id, editing: null }),
+          edit: () => this.setState({ editing: x.id, menu: null }),
+          duplicate: () => { const copy = { ...x, id: uid++, sets: x.sets.map(() => false) }; const i = s.items.findIndex((y) => y.id === x.id); const items = s.items.slice(); items.splice(i + 1, 0, copy); this.setState({ items, editing: copy.id, menu: null }); },
+          remove: () => this.setState({ items: s.items.filter((y) => y.id !== x.id), menu: null, confirmX: null }),
+          askRemove: () => this.setState({ confirmX: x.id, menu: null }), cancelRemove: () => this.setState({ confirmX: null }),
+          confirming: canEdit && s.confirmX === x.id,
+          adding: canEdit && s.addAfter === x.id,
+          openAdd: () => this.setState({ addAfter: x.id, menu: null, addName: '' }), closeAdd: () => this.setState({ addAfter: null }),
+          doAdd: () => { const n = s.addName.trim(); if (!n) return; const i = s.items.findIndex((y) => y.id === x.id); const items = s.items.slice(); items.splice(i + 1, 0, mk(x.part, n, 'reps', 3, 10, '', 0, 60, 'Bodyweight')); this.setState({ items, addAfter: null, addName: '' }); },
+          gear: x.gear, setGear: (e) => this.upd(x.id, (y) => ({ ...y, gear: e.target.value })),
+          gearOther: x.gear === 'Other…', gearText: x.gearText, setGearText: (e) => this.upd(x.id, (y) => ({ ...y, gearText: e.target.value })),
+          hasSup: !!x.sup, supLabel: 'Superset ' + x.sup + (s.items.filter((y) => y.sup === x.sup && y.id !== x.id).length ? ' · with ' + s.items.filter((y) => y.sup === x.sup && y.id !== x.id).map((y) => y.name).join(', ') : ''),
+          supWith: x.sup ? (s.items.find((y) => y.sup === x.sup && y.id !== x.id) || { name: 'No superset' }).name : 'No superset',
+          supOpts: ['No superset'].concat(s.items.filter((y) => y.id !== x.id).map((y) => y.name)),
+          setSup: (e) => {
+            const v = e.target.value;
+            if (v === 'No superset') { this.upd(x.id, (y) => ({ ...y, sup: '' })); return; }
+            const other = s.items.find((y) => y.name === v && y.id !== x.id);
+            const used = s.items.map((y) => y.sup).filter(Boolean);
+            const letter = other.sup || 'ABCDEFG'.split('').find((l) => !used.includes(l));
+            this.setState({ items: s.items.map((y) => (y.id === x.id || y.id === other.id ? { ...y, sup: letter } : y)) });
+          },
+          repsTab: tab(!timed), timeTab: tab(timed),
+          toReps: () => this.upd(x.id, (y) => ({ ...y, kind: 'reps', target: y.kind === 'reps' ? y.target : '10' })),
+          toTime: () => this.upd(x.id, (y) => ({ ...y, kind: 'time', target: y.kind === 'time' ? y.target : '45' })),
+          targetLabel: timed ? 'Seconds' : 'Reps',
+          setTarget: (e) => this.upd(x.id, (y) => ({ ...y, target: e.target.value })),
+          setLb: (e) => this.upd(x.id, (y) => ({ ...y, lb: e.target.value })),
+          setsDown: () => this.resize(x.id, -1), setsUp: () => this.resize(x.id, 1),
+          doneEdit: () => this.setState({ editing: null }),
+          addSet: () => this.resize(x.id, 1),
+          sets: x.sets.map((d, i) => {
+            const running = s.run && s.run.id === x.id && s.run.i === i;
+            return {
+              n: i + 1,
+              text: running ? mmss((s.run.endsAt - now) / 1000) + ' left · ' + lbTxt : (timed ? mmss(+x.target || 0) : (x.target || '?') + ' reps') + ' · ' + lbTxt,
+              textStyle: 'font-size: 14px; font-weight: 600; color: ' + (running ? '#B7F43C' : d ? '#9BA1AB' : '#F2F3F5') + (d ? '; text-decoration: line-through' : ''),
+              showPlay: timed && canCheck && !d && !running,
+              play: () => this.setState({ run: { id: x.id, i, endsAt: Date.now() + (+x.target || 0) * 1000 } }),
+              toggle: () => { if (s.phase !== 'active' && s.phase !== 'editing') return; this.setDone(x.id, i, !d); if (running) this.setState({ run: null }); if (!d && s.phase === 'active') this.restAfter(x.id, i); },
+              aria: (d ? 'Undo set ' : 'Check off set ') + (i + 1),
+              checkStyle: 'width: 40px; height: 40px; border-radius: 10px; font: 700 16px Inter, sans-serif; cursor: ' + (canCheck || s.phase === 'editing' ? 'pointer' : 'default') + '; border: ' + (d ? 'none' : '1px solid #363E36') + '; background: ' + (d ? '#B7F43C' : 'transparent') + '; color: ' + (d ? '#0C1400' : '#5C626B'),
+            };
+          }),
+        };
+      }),
+    }));
+    const P = s.phase, est = estimate(s.items, s.extras);
+    const banner = {
+      planned: ['#212721', '#9BA1AB', 'Planned for today', totalSets + ' sets · about ' + mins(est) + ' with rests'],
+      incomplete: ['#3A250F', '#FF9F43', 'Marked incomplete', doneSets + ' of ' + totalSets + ' sets saved · stays on Dec 8 as incomplete'],
+      active: s.pausedAt ? ['#212721', '#FFD84D', 'Paused', doneSets + ' of ' + totalSets + ' sets · the clock is stopped'] : ['#26330F', '#B7F43C', 'In progress', doneSets + ' of ' + totalSets + ' sets · about ' + mins(Math.max(0, est - elapsed)) + ' left'],
+      done: ['#13281C', '#4ADE80', 'Completed · saved', 'Took ' + mins(s.duration) + ' · we estimated ' + mins(est)],
+      editing: ['#16243A', '#5BA8FF', 'Editing a completed workout', 'Changes save when you press Save changes'],
+    }[P] || ['#212721', '#9BA1AB', '', ''];
+    const dialogs = {
+      finish: { t: 'Finish and save?', x: doneSets < totalSets ? (totalSets - doneSets) + ' sets aren’t checked off. They’ll be saved as skipped.' : 'Nice work. Every set is checked off.', no: 'Keep going', yes: 'Finish & save', danger: false,
+        go: () => this.setState({ phase: 'done', jSaved: !!s.jText, duration: ((s.pausedAt || Date.now()) - s.startedAt) / 1000, pausedAt: null, dialog: null, menu: null, editing: null, run: null, tmr: null, tpanel: null }) },
+      incomplete: { t: 'Mark as incomplete?', x: 'The ' + doneSets + ' sets you did are saved, and the day shows as incomplete on your calendar. You can pick it back up later.', no: 'Cancel', yes: 'Mark incomplete', danger: false,
+        go: () => this.setState({ phase: 'incomplete', pausedAt: s.pausedAt || Date.now(), dialog: null, run: null, tmr: null, tpanel: null }) },
+      delete: { t: P === 'planned' ? 'Delete this plan?' : 'Delete this workout?', x: P === 'planned' ? 'The plan comes off today. Your routines stay as they are.' : 'Every set, note and the calendar day for this workout will be removed. This can’t be undone.', no: 'Cancel', yes: 'Delete', danger: true,
+        go: () => this.setState({ phase: 'deleted', dialog: null }) },
+    };
+    const dl = s.dialog ? dialogs[s.dialog] : null;
+    return {
+      beforeSecs: this.secs('before', canEdit), afterSecs: this.secs('after', canEdit),
+      isDeleted: P === 'deleted', notDeleted: P !== 'deleted',
+      isPlanned: P === 'planned', isActive: P === 'active' && !s.pausedAt, isPaused: P === 'active' && !!s.pausedAt, isIncomplete: P === 'incomplete',
+      showStatus: P === 'active' || P === 'planned' || P === 'incomplete', canIncomplete: P === 'active',
+      pause: () => this.setState({ pausedAt: Date.now(), run: null, tmr: s.tmr && !s.tmr.pausedAt ? { ...s.tmr, pausedAt: Date.now() } : s.tmr }),
+      resume: () => this.setState({ startedAt: s.startedAt + (Date.now() - s.pausedAt), pausedAt: null }),
+      askIncomplete: () => this.setState({ dialog: 'incomplete', menu: null }),
+      pickUp: () => this.setState({ phase: 'active', startedAt: s.startedAt + (Date.now() - s.pausedAt), pausedAt: null }),
+      gearOpts: GEAR, addIdeas: IDEAS.map((n) => ({ name: n, pick: () => this.setState({ addName: n }) })),
+      addName: s.addName, setAddName: (e) => this.setState({ addName: e.target.value }),
+      feels: FEELS.map(([e, label], i) => ({ e, label, pick: () => this.setState({ feel: i, jSaved: false }), style: 'height: 44px; border-radius: 12px; font-size: 20px; cursor: pointer; border: 1px solid ' + (s.feel === i ? '#A98BFF' : '#2A312A') + '; background: ' + (s.feel === i ? '#221A3A' : '#0F120F') })),
+      jText: s.jText, setJText: (e) => this.setState({ jText: e.target.value, jSaved: false }),
+      jNote: P === 'done' ? (s.jSaved ? 'Saved to Dec 8 ✓' : 'Saves to Dec 8, linked to this workout') : 'Saves to your journal when you finish',
+      jSaved: s.jSaved && P === 'done',
+      saveJournal: () => this.setState({ jSaved: true }),
+      jBtn: s.jSaved ? 'Saved to your journal ✓' : 'Save to my journal',
+      jBtnStyle: s.jSaved ? 'background: #221A3A; color: #C9B8FF' : 'background: #A98BFF; color: #140B2A', isDone: P === 'done', isEditing: P === 'editing',
+      canEdit, canCheck, blocks, restOpts: REST.map(([v, t]) => ({ v: String(v), t })),
+      freeTimer: this.panel('free', 60, 'Timer'),
+      ...(() => {
+        const t = s.tmr; if (!t) return { hasTmr: false };
+        const v = this.tmrSecs(now), over = t.mode === 'down' && v <= 0;
+        return { hasTmr: true, tmrIsDown: t.mode === 'down' && !over,
+          tmrLabel: over ? 'Time’s up · ' + t.label.replace(/^Rest · /, '') : t.label + (t.mode === 'up' ? ' · counting up' : ''),
+          tmrTime: over ? '0:00' : mmss(t.mode === 'down' ? Math.ceil(v) : v),
+          tmrStyle: 'flex: 1 0 100%; display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 14px; border-radius: 14px; background: ' + (over ? '#B7F43C' : '#151915') + '; border: 1px solid ' + (over ? '#B7F43C' : '#3A4A1C'),
+          tmrTimeStyle: 'font-size: 24px; color: ' + (over ? '#0C1400' : t.pausedAt ? '#9BA1AB' : '#F2F3F5'),
+          tmrPauseIcon: t.pausedAt ? '▶' : '❚❚', tmrPauseText: t.pausedAt ? 'Resume timer' : 'Pause timer',
+          tmrPause: () => this.setState({ tmr: t.pausedAt ? { ...t, start: t.start + (Date.now() - t.pausedAt), pausedAt: null } : { ...t, pausedAt: Date.now() } }),
+          tmrMinus: () => this.setState({ tmr: { ...t, dur: Math.max(0, t.dur - 15) } }),
+          tmrPlus: () => this.setState({ tmr: { ...t, dur: t.dur + 15 } }),
+          tmrStopText: over ? 'Done' : (t.mode === 'down' ? 'Skip' : 'Stop'),
+          tmrStop: () => this.setState({ tmr: null }) };
+      })(),
+      bannerStyle: 'display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: ' + banner[0],
+      dotStyle: 'flex: none; width: 10px; height: 10px; border-radius: 50%; background: ' + banner[1],
+      bannerTitle: banner[2], bannerSub: banner[3],
+      clock: P === 'planned' ? '0:00' : mmss(elapsed),
+      reps: reps.toLocaleString('en-US'), doneSets: doneSets + ' / ' + totalSets,
+      deleteLabel: P === 'planned' ? 'Delete plan' : 'Delete workout',
+      start: () => this.setState({ phase: 'active', startedAt: Date.now() }),
+      askFinish: () => this.setState({ dialog: 'finish', menu: null }),
+      askDelete: () => this.setState({ dialog: 'delete', menu: null }),
+      editDone: () => this.setState({ phase: 'editing', backup: JSON.stringify({ items: s.items, extras: s.extras }) }),
+      cancelEdit: () => { const b = JSON.parse(s.backup); this.setState({ phase: 'done', items: b.items, extras: b.extras, editing: null, menu: null, xmenu: null, xedit: null }); },
+      saveEdit: () => this.setState({ phase: 'done', editing: null, menu: null, xmenu: null, xedit: null }),
+      reset: () => this.setState({ ...this.fresh(), phase: 'planned', items: seed().map((x) => ({ ...x, sets: x.sets.map(() => false) })), extras: seedExtras().map((e) => ({ ...e, done: false })) }),
+      hasDialog: !!dl, dlgTitle: dl ? dl.t : '', dlgText: dl ? dl.x : '', dlgNo: dl ? dl.no : '', dlgYesText: dl ? dl.yes : '',
+      dlgYes: dl ? dl.go : () => {}, closeDialog: () => this.setState({ dialog: null }),
+      dlgYesStyle: 'flex: 1; ' + (dl && dl.danger ? 'background: #C62828; color: #FFFFFF' : 'background: #B7F43C; color: #0C1400'),
+    };
+  }
+}
+</script>
+</body>
+</html>

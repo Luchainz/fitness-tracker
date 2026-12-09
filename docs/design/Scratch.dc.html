@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build a workout from scratch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}a:hover{color:#C9FF66}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.lbl{font-size:11px;font-weight:600;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.sel,.in{height:44px;box-sizing:border-box;border:1px solid #2A312A;background:#0F120F;color:#F2F3F5;border-radius:12px;padding:0 12px;font:500 14px Inter,sans-serif;min-width:0}
+.btn{height:44px;border:none;border-radius:12px;font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.sq{width:36px;height:36px;border:none;border-radius:10px;background:#212721;color:#F2F3F5;font:700 16px Inter,sans-serif;cursor:pointer}
+.res{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;border:none;border-top:1px solid #262D26;background:transparent;color:#F2F3F5;font:500 14px Inter,sans-serif;text-align:left;padding:0 4px;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1500px; overflow-y: auto; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Routines.dc.html" aria-label="Back" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #151915; display: flex; align-items: center; justify-content: center; color: #F2F3F5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0">
+      <label for="wname" class="lbl">New workout · from scratch</label>
+      <input id="wname" class="in" value="{{ name }}" onChange="{{ setName }}" placeholder="Name this workout" style="height: 40px; font: 600 18px 'Space Grotesk', sans-serif; background: transparent; border-color: #222822">
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span class="lbl">What kind of day?</span>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{ dayTypes }}" as="d" hint-placeholder-count="9"><button onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="{{ d.style }}">{{ d.t }}</button></sc-for>
+    </div>
+    <sc-if value="{{ isCustomDay }}" hint-placeholder-val="{{ false }}">
+      <input class="in" aria-label="Name the kind of day" value="{{ customDay }}" onChange="{{ setCustomDay }}" placeholder="e.g. Glute day, Deload, Mobility" style="height: 40px">
+    </sc-if>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span class="lbl">1 · Add a block</span>
+    <div style="display: flex; gap: 8px">
+      <label for="part" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Body part</label>
+      <select id="part" class="sel" style="flex: 1" value="{{ newPart }}" onChange="{{ setNewPart }}">
+        <sc-for list="{{ parts }}" as="p" hint-placeholder-count="8"><option value="{{ p }}">{{ p }}</option></sc-for>
+      </select>
+      <button class="btn" onClick="{{ addBlock }}" style="background: #B7F43C; color: #0C1400">+ Add block</button>
+    </div>
+    <span style="font-size: 12px; color: #9BA1AB">or plug in a block you've done before</span>
+    <div style="display: flex; gap: 8px">
+      <label for="past" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Past block</label>
+      <select id="past" class="sel" style="flex: 1" value="{{ pastPick }}" onChange="{{ setPast }}">
+        <sc-for list="{{ pastList }}" as="p" hint-placeholder-count="4"><option value="{{ p.i }}">{{ p.label }}</option></sc-for>
+      </select>
+      <button class="btn" onClick="{{ plugIn }}" style="background: #212721; color: #F2F3F5">Plug in</button>
+    </div>
+  </div>
+
+  <span class="lbl">2 · Your blocks</span>
+
+  <sc-if value="{{ noBlocks }}" hint-placeholder-val="{{ false }}">
+    <div style="border: 2px dashed #363E36; border-radius: 18px; padding: 24px; text-align: center; color: #9BA1AB; font-size: 14px; line-height: 1.5">Pick a body part above and press Add block. Blocks stack like puzzle pieces.</div>
+  </sc-if>
+
+  <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="2">
+    <div style="position: relative; margin-top: 8px">
+      <span aria-hidden="true" style="{{ b.knob }}"></span>
+      <div class="c" style="{{ b.card }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px">{{ b.part }}</span><sc-if value="{{ b.isHiit }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #FF9F43; font-weight: 600">{{ b.hiitLine }}</span></sc-if></div>
+          <div style="display: flex; gap: 6px; align-items: center">
+            <span style="{{ b.tagStyle }}">{{ b.tag }}</span>
+            <button onClick="{{ b.remove }}" aria-label="Remove block" class="sq" style="width: 32px; height: 32px; background: transparent; color: #9BA1AB">×</button>
+          </div>
+        </div>
+
+        <sc-for list="{{ b.rows }}" as="r" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid #262D26">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-weight: 600; font-size: 14px">{{ r.name }}</span>
+                <span style="font-size: 12px; color: #9BA1AB">{{ r.equip }}</span>
+              </div>
+              <sc-if value="{{ r.canTime }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; background: #0F120F; border-radius: 8px; padding: 2px; flex: none; margin-left: auto">
+                  <button onClick="{{ r.toReps }}" style="{{ r.repsTab }}">Reps</button>
+                  <button onClick="{{ r.toTime }}" style="{{ r.timeTab }}">Timed</button>
+                </div>
+              </sc-if>
+              <button onClick="{{ r.remove }}" aria-label="Remove exercise" class="sq" style="width: 28px; height: 28px; background: transparent; color: #6F757E; font-size: 14px">×</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 11px; color: #9BA1AB">{{ r.l1 }}</span>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: #0F120F; border-radius: 10px; height: 36px">
+                  <button onClick="{{ r.setsDown }}" aria-label="Fewer sets" class="sq" style="width: 30px; height: 36px; background: transparent">−</button>
+                  <span style="font-weight: 700">{{ r.sets }}</span>
+                  <button onClick="{{ r.setsUp }}" aria-label="More sets" class="sq" style="width: 30px; height: 36px; background: transparent">+</button>
+                </div>
+              </div>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">{{ r.l2 }}
+                <input class="in" inputmode="numeric" value="{{ r.reps }}" onChange="{{ r.setReps }}" style="height: 36px; text-align: center; font-weight: 700; padding: 0 4px">
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #9BA1AB">{{ r.l3 }}
+                <input class="in" inputmode="numeric" value="{{ r.lb }}" placeholder="{{ r.lbHint }}" onChange="{{ r.setLb }}" style="height: 36px; text-align: center; font-weight: 700; padding: 0 4px">
+              </label>
+            </div>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{ b.closed }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ b.open }}" class="btn" style="width: 100%; background: #212721; color: #F2F3F5; margin-top: 4px">+ Add exercise</button>
+        </sc-if>
+
+        <sc-if value="{{ b.isOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px; background: #0F120F; border-radius: 14px; padding: 12px">
+            <div style="display: flex; gap: 8px">
+              <label for="eq" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Equipment</label>
+              <select id="eq" class="sel" style="width: 130px; background: #151915" value="{{ equip }}" onChange="{{ setEquip }}">
+                <sc-for list="{{ equipList }}" as="e" hint-placeholder-count="8"><option value="{{ e }}">{{ e }}</option></sc-for>
+              </select>
+              <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search exercises</label>
+              <input id="q" class="in" style="flex: 1; background: #151915" value="{{ query }}" onChange="{{ setQuery }}" placeholder="Type an exercise…">
+            </div>
+            <span style="font-size: 12px; color: #9BA1AB">{{ resultNote }}</span>
+            <div style="display: flex; flex-direction: column">
+              <sc-for list="{{ results }}" as="x" hint-placeholder-count="5">
+                <button class="res" onClick="{{ x.add }}"><span>{{ x.name }} <span style="color: #9BA1AB; font-size: 12px">· {{ x.equip }}</span></span><span style="color: #B7F43C; font-weight: 700">+</span></button>
+              </sc-for>
+              <sc-if value="{{ canCustom }}" hint-placeholder-val="{{ false }}">
+                <button class="res" onClick="{{ addCustom }}" style="color: #B7F43C; font-weight: 600">+ Make my own: “{{ query }}”</button>
+              </sc-if>
+            </div>
+            <button onClick="{{ close }}" class="btn" style="background: transparent; color: #9BA1AB; height: 36px">Done adding</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-for>
+
+  <div style="flex: 1"></div>
+  <div style="position: sticky; bottom: 0; margin: 0 -20px; padding: 12px 20px 20px; background: #0F120F; border-top: 1px solid #222822; display: flex; align-items: center; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <span style="font-weight: 700; font-size: 14px">{{ sumA }}</span>
+      <span style="font-size: 12px; color: #9BA1AB">{{ sumB }}</span>
+    </div>
+    <a href="Exercise.dc.html" style="height: 48px; padding: 0 18px; border-radius: 14px; background: #B7F43C; color: #0C1400; font-weight: 700; font-size: 15px; display: flex; align-items: center; text-decoration: none">Start</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+const EX = [["Push-up","Chest","Bodyweight"],["Incline push-up","Chest","Bodyweight"],["Dumbbell bench press","Chest","Dumbbells"],["Dumbbell incline bench press","Chest","Dumbbells"],["Dumbbell fly","Chest","Dumbbells"],["Barbell bench press","Chest","Barbell"],["Chest press (machine)","Chest","Machine"],["Cable middle fly","Chest","Cable"],["Band bench press","Chest","Bands"],["Pull-up","Back","Bodyweight"],["Chin-up","Back","Bodyweight"],["One-arm dumbbell row","Back","Dumbbells"],["Barbell bent over row","Back","Barbell"],["Cable seated row","Back","Cable"],["Lat pulldown (cable)","Back","Cable"],["Inverted row","Back","Bodyweight"],["Kettlebell one arm row","Back","Kettlebell"],["Band one arm standing low row","Back","Bands"],["Band close-grip pulldown","Back","Bands"],["Dumbbell seated shoulder press","Shoulders","Dumbbells"],["Dumbbell standing overhead press","Shoulders","Dumbbells"],["Dumbbell lateral raise","Shoulders","Dumbbells"],["Dumbbell front raise","Shoulders","Dumbbells"],["Dumbbell rear delt raise","Shoulders","Dumbbells"],["Barbell seated overhead press","Shoulders","Barbell"],["Shoulder press (machine)","Shoulders","Machine"],["Kettlebell arnold press","Shoulders","Kettlebell"],["Band shoulder press","Shoulders","Bands"],["Band reverse fly","Shoulders","Bands"],["Dumbbell shrug","Shoulders","Dumbbells"],["Dumbbell biceps curl","Arms","Dumbbells"],["Dumbbell hammer curl","Arms","Dumbbells"],["Barbell curl","Arms","Barbell"],["EZ-bar curl","Arms","Barbell"],["Cable curl","Arms","Cable"],["Band alternating biceps curl","Arms","Bands"],["Triceps pushdown (cable rope)","Arms","Cable"],["Dumbbell seated triceps extension","Arms","Dumbbells"],["Triceps dip","Arms","Bodyweight"],["Bench dip on floor","Arms","Bodyweight"],["Band side triceps extension","Arms","Bands"],["Close-grip push-up","Arms","Bodyweight"],["Barbell back squat","Legs","Barbell"],["Dumbbell goblet squat","Legs","Dumbbells"],["Kettlebell goblet squat","Legs","Kettlebell"],["Leg press (machine)","Legs","Machine"],["Leg extension (machine)","Legs","Machine"],["Lying leg curl (machine)","Legs","Machine"],["Dumbbell lunge","Legs","Dumbbells"],["Walking lunge","Legs","Bodyweight"],["Split squat","Legs","Bodyweight"],["Barbell romanian deadlift","Legs","Barbell"],["Dumbbell romanian deadlift","Legs","Dumbbells"],["Barbell deadlift","Legs","Barbell"],["Band squat","Legs","Bands"],["Seated calf raise (machine)","Legs","Machine"],["Dumbbell standing calf raise","Legs","Dumbbells"],["Barbell glute bridge","Glutes","Barbell"],["Low glute bridge on floor","Glutes","Bodyweight"],["Cable kickback","Glutes","Cable"],["Kettlebell swing","Glutes","Kettlebell"],["Hip abduction (machine)","Glutes","Machine"],["Band hip thrust (kneeling)","Glutes","Bands"],["Cable pull through","Glutes","Cable"],["Crunch","Core","Bodyweight"],["Dead bug","Core","Bodyweight"],["Hanging leg raise","Core","Bodyweight"],["Russian twist","Core","Bodyweight"],["Band bicycle crunch","Core","Bands"],["Cable kneeling crunch","Core","Cable"],["Mountain climber","Core","Bodyweight"],["Side plank","Core","Bodyweight"],["Ab wheel rollout","Core","Other"],["Band horizontal pallof press","Core","Bands"],["Burpee","Full body","Bodyweight"],["Jump rope","Full body","Other"],["Kettlebell thruster","Full body","Kettlebell"],["Barbell thruster","Full body","Barbell"],["Run (treadmill)","Full body","Machine"],["Stationary bike","Full body","Machine"],["Battling ropes","Full body","Other"],["Plank","Core","Bodyweight"],["Cable face pull","Shoulders","Cable"],["Band face pull","Shoulders","Bands"],["Band triceps pushdown","Arms","Bands"],["Barbell hip thrust","Glutes","Barbell"],["Jumping jacks","Full body","Bodyweight"]];
+const PARTS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Glutes', 'Core', 'Full body', 'HIIT'];
+// HIIT: short all-out work, short rest, a few rounds. Rows are rounds × work seconds / rest seconds.
+[['Burpee', 'Bodyweight'], ['Jump squat', 'Bodyweight'], ['High knees', 'Bodyweight'], ['Mountain climber', 'Bodyweight'], ['Jumping jacks', 'Bodyweight'], ['Skater jumps', 'Bodyweight'], ['Plank jacks', 'Bodyweight'], ['Tuck jump', 'Bodyweight'], ['Kettlebell swing', 'Kettlebell'], ['Dumbbell thruster', 'Dumbbells'], ['Battling ropes', 'Other'], ['Jump rope', 'Other'], ['Box jump', 'Other'], ['Sprint (treadmill)', 'Machine'], ['Bike sprint', 'Machine'], ['Rowing sprint', 'Machine']].forEach(([n, e]) => EX.push([n, 'HIIT', e]));
+const DAY_TYPES = ['Leg day', 'Push day', 'Pull day', 'Upper body', 'Full body', 'HIIT', 'Cardio', 'Core', 'Custom'];
+const EQUIP = ['Any equipment', 'Dumbbells', 'Kettlebell', 'Barbell', 'Bands', 'Machine', 'Cable', 'Bodyweight', 'Other'];
+const COLORS = ['#B7F43C', '#5BA8FF', '#FF9F43', '#F38BD4'];
+const START_LB = { Dumbbells: 25, Barbell: 95, Kettlebell: 35, Cable: 50, Machine: 90 };
+const PAST = [
+  { label: 'Legs · Tue, Nov 18', part: 'Legs', rows: [['Dumbbell goblet squat', 3, 10, 50], ['Leg extension (machine)', 3, 12, 90], ['Lying leg curl (machine)', 3, 12, 70], ['Dumbbell standing calf raise', 3, 15, 35]] },
+  { label: 'Back + Shoulders · Mon, Nov 17', part: 'Back', rows: [['One-arm dumbbell row', 3, 10, 55], ['Lat pulldown (cable)', 3, 12, 120], ['Dumbbell seated shoulder press', 3, 10, 35]] },
+  { label: 'Squats with Marcus · Sun, Dec 6', part: 'Legs', rows: [['Barbell back squat', 3, 5, 225]] },
+  { label: 'HIIT finisher · Thu, Dec 3', part: 'HIIT', rows: [['Burpee', 4, 40, 20], ['Mountain climber', 4, 40, 20], ['Kettlebell swing', 4, 40, 20]] },
+  { label: 'Arms · Wed, Nov 11', part: 'Arms', rows: [['Dumbbell hammer curl', 3, 12, 30], ['Band triceps pushdown', 3, 15, '']] },
+];
+let uid = 10;
+const equipOf = (name) => { const e = EX.find((x) => x[0] === name); return e ? e[2] : 'Custom'; };
+const rowSecs = (r, hiit) => hiit ? r.sets * ((parseInt(r.reps, 10) || 0) + (parseInt(r.lb, 10) || 0)) + 30 : r.sets * (parseInt(r.reps, 10) || 0) * (r.kind === 'time' ? 1 : 4) + Math.max(0, r.sets - 1) * 90 + 60;
+const row = (name, sets, reps, lb, kind) => ({ id: uid++, name, equip: equipOf(name), sets, reps: String(reps), lb: lb === '' ? '' : String(lb), kind: kind || 'reps' });
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      name: 'Chest + Arms', dayType: 'Push day', customDay: '', newPart: 'Arms', pastPick: '0', equip: 'Any equipment', query: '', open: 1,
+      blocks: [{ id: 1, part: 'Chest', tag: 'New', rows: [row('Push-up', 3, 15, ''), row('Dumbbell bench press', 3, 10, 50)] }],
+    };
+  }
+  edit(bid, fn) { this.setState({ blocks: this.state.blocks.map((b) => (b.id === bid ? fn(b) : b)) }); }
+  editRow(bid, rid, fn) { this.edit(bid, (b) => ({ ...b, rows: b.rows.map((r) => (r.id === rid ? fn(r) : r)) })); }
+  addEx(bid, name) {
+    const eq = equipOf(name);
+    const hiit = (this.state.blocks.find((b) => b.id === bid) || {}).part === 'HIIT';
+    this.edit(bid, (b) => ({ ...b, rows: b.rows.concat(hiit ? row(name, 4, 40, 20) : row(name, 3, 10, START_LB[eq] || '')) }));
+    this.setState({ query: '' });
+  }
+  renderVals() {
+    const s = this.state;
+    const seg = (on) => 'height: 26px; padding: 0 8px; border: none; border-radius: 6px; font: 700 11px Inter, sans-serif; cursor: pointer; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#9BA1AB');
+    const blocks = s.blocks.map((b, i) => {
+      const color = COLORS[i % COLORS.length];
+      const isOpen = s.open === b.id, hiit = b.part === 'HIIT';
+      const hs = b.rows.reduce((n, r) => n + rowSecs(r, true), 0);
+      return {
+        part: b.part, tag: b.tag, isOpen, closed: !isOpen, isHiit: hiit,
+        hiitLine: b.rows.length ? 'Each move: work, then rest · about ' + Math.round(hs / 60) + ' min' : 'Add moves: each is rounds × work / rest',
+        knob: 'position: absolute; top: -9px; left: 28px; width: 34px; height: 18px; border-radius: 18px 18px 0 0; background: ' + color + '; z-index: 1',
+        card: 'position: relative; display: flex; flex-direction: column; gap: 4px; border-left: 6px solid ' + color + '; border-top: 3px solid ' + color + '; padding-left: 14px',
+        tagStyle: 'font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; ' + (b.tag === 'New' ? 'background: #212721; color: #C9CDD3' : 'background: #26330F; color: #B7F43C'),
+        remove: () => this.setState({ blocks: s.blocks.filter((x) => x.id !== b.id) }),
+        open: () => this.setState({ open: b.id, query: '', equip: 'Any equipment' }),
+        rows: b.rows.map((r) => ({
+          name: r.name, equip: r.equip, sets: r.sets, reps: r.reps, lb: r.lb,
+          l1: hiit ? 'Rounds' : 'Sets', l2: hiit ? 'Work (sec)' : r.kind === 'time' ? 'Seconds' : 'Reps',
+          canTime: !hiit, repsTab: seg(r.kind !== 'time'), timeTab: seg(r.kind === 'time'),
+          toReps: () => this.editRow(b.id, r.id, (x) => ({ ...x, kind: 'reps', reps: x.kind === 'time' ? '10' : x.reps })),
+          toTime: () => this.editRow(b.id, r.id, (x) => ({ ...x, kind: 'time', reps: x.kind === 'time' ? x.reps : '45' })), l3: hiit ? 'Rest (sec)' : 'Weight (lb)',
+          lbHint: hiit ? '20' : r.equip === 'Bands' ? 'band' : r.equip === 'Bodyweight' || r.equip === 'Custom' ? 'body' : '0',
+          setsDown: () => this.editRow(b.id, r.id, (x) => ({ ...x, sets: Math.max(1, x.sets - 1) })),
+          setsUp: () => this.editRow(b.id, r.id, (x) => ({ ...x, sets: Math.min(10, x.sets + 1) })),
+          setReps: (e) => this.editRow(b.id, r.id, (x) => ({ ...x, reps: e.target.value })),
+          setLb: (e) => this.editRow(b.id, r.id, (x) => ({ ...x, lb: e.target.value })),
+          remove: () => this.edit(b.id, (x) => ({ ...x, rows: x.rows.filter((y) => y.id !== r.id) })),
+        })),
+      };
+    });
+    const ob = s.blocks.find((b) => b.id === s.open);
+    const q = s.query.trim().toLowerCase();
+    let pool = EX.filter((x) => (s.equip === 'Any equipment' || x[2] === s.equip));
+    pool = q ? pool.filter((x) => x[0].toLowerCase().includes(q)) : pool.filter((x) => ob && x[1] === ob.part);
+    const results = pool.slice(0, 6).map((x) => ({ name: x[0], equip: x[2], add: () => ob && this.addEx(ob.id, x[0]) }));
+    const exact = EX.some((x) => x[0].toLowerCase() === q);
+    const all = s.blocks.flatMap((b) => b.rows);
+    const sets = all.reduce((n, r) => n + r.sets, 0);
+    const mins = Math.round(s.blocks.reduce((n, b) => n + b.rows.reduce((m, r) => m + rowSecs(r, b.part === 'HIIT'), 0), 0) / 60);
+    return {
+      dayTypes: DAY_TYPES.map((d) => { const on = s.dayType === d; return { t: d === 'Custom' ? (s.customDay && on ? s.customDay : '+ Custom') : d, on: String(on), pick: () => this.setState({ dayType: d }),
+        style: 'height: 34px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; cursor: pointer; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#151915') + '; color: ' + (on ? '#0C1400' : '#C9CDD3') }; }),
+      isCustomDay: s.dayType === 'Custom', customDay: s.customDay, setCustomDay: (e) => this.setState({ customDay: e.target.value }),
+      name: s.name, setName: (e) => this.setState({ name: e.target.value }),
+      parts: PARTS, newPart: s.newPart, setNewPart: (e) => this.setState({ newPart: e.target.value }),
+      addBlock: () => { const id = uid++; this.setState({ blocks: s.blocks.concat({ id, part: s.newPart, tag: 'New', rows: [] }), open: id, query: '', equip: 'Any equipment' }); },
+      pastList: PAST.map((p, i) => ({ i: String(i), label: p.label })), pastPick: s.pastPick,
+      setPast: (e) => this.setState({ pastPick: e.target.value }),
+      plugIn: () => { const p = PAST[+s.pastPick]; const id = uid++; this.setState({ open: null, blocks: s.blocks.concat({ id, part: p.part, tag: 'From ' + p.label.split(' · ')[1], rows: p.rows.map((r) => row(r[0], r[1], r[2], r[3])) }) }); },
+      blocks, noBlocks: s.blocks.length === 0,
+      equipList: EQUIP, equip: s.equip, setEquip: (e) => this.setState({ equip: e.target.value }),
+      query: s.query, setQuery: (e) => this.setState({ query: e.target.value }),
+      resultNote: q ? (results.length ? 'Matches in your exercise list' : 'Not in your list yet') : (ob ? ob.part + ' exercises' + (s.equip === 'Any equipment' ? '' : ' · ' + s.equip) + ' · or type to search all' : ''),
+      results, canCustom: q.length > 1 && !exact, addCustom: () => ob && this.addEx(ob.id, s.query.trim()),
+      close: () => this.setState({ open: null }),
+      sumA: all.length + ' exercises · ' + sets + ' sets',
+      sumB: (s.dayType === 'Custom' ? (s.customDay || 'Custom day') : s.dayType) + (sets ? ' · about ' + mins + ' min with rests' : ' · add an exercise to start'),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Programs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C0A}
+a{color:#B7F43C}
+button{cursor:pointer}
+.c{background:#151915;border-radius:18px;padding:16px;box-sizing:border-box}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0}
+.q{font-size:12px;font-weight:700;color:#9BA1AB;letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.lv{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:6px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 3250px; overflow: hidden; background: #0A0C0A; color: #F2F3F5; font-family: Inter, sans-serif; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+  <a href="Routines.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">‹ Workout</a>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h1 class="h" style="font-size: 26px">Programs</h1>
+    <span style="font-size: 13px; color: #9BA1AB; line-height: 1.45">A plan for 2–4 weeks that gets harder as you do. Pick one ready to go, or set your own.</span>
+  </div>
+
+  <sc-if value="{{ started }}" hint-placeholder-val="{{ false }}">
+    <div class="c" style="display: flex; flex-direction: column; gap: 10px; border: 1px solid #B7F43C">
+      <span class="q" style="color: #B7F43C">Your program · active</span>
+      <span style="font: 700 17px 'Space Grotesk', sans-serif">{{ title }}</span>
+      <div style="display: flex; gap: 4px">
+        <sc-for list="{{ segs }}" as="g" hint-placeholder-count="3"><span style="{{ g }}"></span></sc-for>
+      </div>
+      <span style="font-size: 12px; color: #9BA1AB">Week 1 · 0 of {{ days }} workouts done · on your calendar from Mon, Dec 14</span>
+      <sc-if value="{{ notEnding }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ askEnd }}" style="align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #2A312A; background: transparent; color: #C9CDD3; font: 600 13px Inter, sans-serif">End program…</button>
+      </sc-if>
+      <sc-if value="{{ ending }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #2A1414">
+          <span style="font-size: 13px; color: #FFB4AD">End this program? Workouts you finished stay in your history; the ones coming up come off your calendar.</span>
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{ keep }}" style="flex: 1; height: 36px; border-radius: 10px; border: 0; background: #212721; color: #F2F3F5; font: 700 13px Inter, sans-serif">Keep going</button>
+            <button onClick="{{ end }}" style="flex: 1; height: 36px; border-radius: 10px; border: 0; background: #FF5A4E; color: #1A0503; font: 700 13px Inter, sans-serif">Yes, end it</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <span style="font-weight: 700; font-size: 16px">Ready to go</span>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ presets }}" as="p" hint-placeholder-count="6">
+      <button onClick="{{ p.pick }}" style="{{ p.style }}">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="{{ p.color }}" stroke-width="1.6" aria-hidden="true" style="position: absolute; right: -6px; top: -6px; opacity: .5"><path d="{{ p.icon }}"/></svg>
+        <span style="position: relative; font: 700 14px 'Space Grotesk', sans-serif; color: #F2F3F5">{{ p.name }}</span>
+        <span style="position: relative; font-size: 11px; color: #B9C2B2">{{ p.sub }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 12px">
+    <span style="font-weight: 700; font-size: 16px">Or set your own</span>
+    <span class="q">Kind</span>
+    <div class="row"><sc-for list="{{ kinds }}" as="o" hint-placeholder-count="7"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    <span class="q">Days a week</span>
+    <div class="row"><sc-for list="{{ dayOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    <span class="q">Start at</span>
+    <div class="row"><sc-for list="{{ levels }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    <span style="font-size: 12px; color: #9BA1AB; margin-top: -4px">{{ levelTip }}</span>
+    <span class="q">How long</span>
+    <div class="row"><sc-for list="{{ lengths }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    <span class="q">Made for</span>
+    <div class="row"><sc-for list="{{ bodies }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></div>
+    <span style="font-size: 12px; color: #9BA1AB; margin-top: -4px">Plans built for a body type. Anyone can use any of them; nothing about you is saved.</span>
+  </div>
+
+  <div class="c" style="{{ detailBox }}">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font: 700 20px 'Space Grotesk', sans-serif">{{ title }}</span>
+      <span style="font-size: 13px; color: #9BA1AB">{{ sub }}</span>
+      <span style="font-size: 12px; color: #C9CDD3">Gear: {{ gear }}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="q">Level each week</span>
+      <div style="display: flex; gap: 4px">
+        <sc-for list="{{ weekBar }}" as="w" hint-placeholder-count="3"><span style="{{ w }}"></span></sc-for>
+      </div>
+    </div>
+    <div role="tablist" aria-label="Weeks" style="display: flex; gap: 6px">
+      <sc-for list="{{ weekTabs }}" as="t" hint-placeholder-count="3">
+        <button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}"><span style="font-weight: 800; font-size: 13px">{{ t.name }}</span><span style="font-size: 10px; font-weight: 700">{{ t.lv }}</span></button>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; color: #C9CDD3; line-height: 1.45">{{ weekNote }}</span>
+    <sc-for list="{{ week }}" as="d" hint-placeholder-count="3">
+      <div style="{{ d.box }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <span style="font-weight: 700; font-size: 14px">{{ d.day }} · {{ d.name }}</span>
+          <span style="display: flex; gap: 6px; align-items: center">
+            <sc-if value="{{ d.edited }}" hint-placeholder-val="{{ false }}"><span class="lv" style="background: #221A3A; color: #C9B8FF">Edited</span></sc-if>
+            <span class="lv" style="{{ d.lvStyle }}">{{ d.lv }}</span>
+          </span>
+        </div>
+        <sc-if value="{{ d.notEditing }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 12px; color: #C9CDD3; line-height: 1.5">{{ d.list }}</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 11px; color: #9BA1AB">{{ d.scheme }}</span>
+            <button onClick="{{ d.edit }}" style="flex: none; height: 30px; padding: 0 12px; border-radius: 9px; border: 1px solid #2A312A; background: #151915; color: #F2F3F5; font: 700 12px Inter, sans-serif">Edit</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ d.editing }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 11px; color: #9BA1AB">Change applies to</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #151915; border-radius: 10px; padding: 3px">
+              <sc-for list="{{ scopes }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+            </div>
+          </div>
+          <sc-for list="{{ d.moves }}" as="m" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; background: #151915">
+              <div style="display: flex; align-items: center; gap: 6px">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 13px; font-weight: 600">{{ m.name }}</span>
+                  <span style="{{ m.tagStyle }}">{{ m.tag }}</span>
+                </span>
+                <button onClick="{{ m.up }}" aria-label="Move up" style="{{ m.upStyle }}">↑</button>
+                <button onClick="{{ m.swap }}" aria-pressed="{{ m.swapOn }}" style="{{ m.swapStyle }}">Swap</button>
+                <button onClick="{{ m.askDel }}" aria-label="Delete move" style="width: 30px; height: 30px; flex: none; border-radius: 8px; border: 0; background: #212721; color: #9BA1AB; font: 700 14px Inter, sans-serif">×</button>
+              </div>
+              <sc-if value="{{ m.confirm }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 8px; background: #2A1414">
+                  <span style="flex: 1; font-size: 12px; color: #FFB4AD">Take this out?</span>
+                  <button onClick="{{ m.keep }}" style="height: 28px; padding: 0 10px; border-radius: 8px; border: 0; background: #212721; color: #F2F3F5; font: 700 12px Inter, sans-serif">Keep</button>
+                  <button onClick="{{ m.del }}" style="height: 28px; padding: 0 10px; border-radius: 8px; border: 0; background: #FF5A4E; color: #1A0503; font: 700 12px Inter, sans-serif">Remove</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <button onClick="{{ d.add }}" style="{{ d.addStyle }}">+ Add a move</button>
+          <sc-if value="{{ d.picking }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid #B7F43C; background: #121712">
+              <span style="font-weight: 700; font-size: 13px">{{ pickTitle }}</span>
+              <div style="display: flex; gap: 4px; flex-wrap: wrap">
+                <sc-for list="{{ pickMuscles }}" as="o" hint-placeholder-count="6"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+              </div>
+              <div style="display: flex; gap: 4px; flex-wrap: wrap">
+                <sc-for list="{{ pickLevels }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+              </div>
+              <sc-for list="{{ options }}" as="o" hint-placeholder-count="6">
+                <button onClick="{{ o.pick }}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid #2A312A; background: #0F120F; color: #F2F3F5; font: 600 13px Inter, sans-serif; text-align: left">
+                  <span style="display: flex; flex-direction: column; gap: 1px"><span>{{ o.name }}</span><span style="font-size: 10px; color: #9BA1AB">{{ o.why }}</span></span>
+                  <span style="{{ o.lvStyle }}">{{ o.lv }}</span>
+                </button>
+              </sc-for>
+              <sc-if value="{{ noOptions }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9BA1AB">Nothing new at this level for this muscle. Try another level or “Any muscle”.</span></sc-if>
+              <div style="display: flex; gap: 6px">
+                <input value="{{ own }}" onInput="{{ setOwn }}" placeholder="Or type your own" aria-label="Your own move" style="flex: 1; min-width: 0; height: 38px; border-radius: 10px; border: 1px solid #2A312A; background: #0F120F; color: #F2F3F5; padding: 0 10px; font: 500 13px Inter, sans-serif">
+                <button onClick="{{ useOwn }}" style="height: 38px; padding: 0 12px; border-radius: 10px; border: 0; background: #B7F43C; color: #0C1400; font: 700 13px Inter, sans-serif">Use</button>
+              </div>
+              <button onClick="{{ closePick }}" style="align-self: flex-end; border: 0; background: transparent; color: #9BA1AB; font: 600 12px Inter, sans-serif">Close</button>
+            </div>
+          </sc-if>
+          <button onClick="{{ d.done }}" style="height: 38px; border-radius: 10px; border: 0; background: #B7F43C; color: #0C1400; font: 800 13px Inter, sans-serif">Done editing</button>
+        </sc-if>
+      </div>
+    </sc-for>
+    <sc-if value="{{ hasEdits }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #221A3A">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <span style="font-size: 12px; color: #C9B8FF; font-weight: 700">Your version · {{ editCount }}</span>
+          <sc-if value="{{ notResetting }}" hint-placeholder-val="{{ true }}"><button onClick="{{ askReset }}" style="border: 0; background: transparent; color: #C9B8FF; font: 600 12px Inter, sans-serif; text-decoration: underline">Back to the original…</button></sc-if>
+        </div>
+        <sc-if value="{{ resetting }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 6px">
+            <span style="flex: 1; font-size: 12px; color: #F2F3F5">Undo all your changes to this program?</span>
+            <button onClick="{{ keepEdits }}" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 0; background: #151915; color: #F2F3F5; font: 700 12px Inter, sans-serif">Keep</button>
+            <button onClick="{{ reset }}" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 0; background: #FF5A4E; color: #1A0503; font: 700 12px Inter, sans-serif">Undo all</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="c" style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-weight: 700; font-size: 16px">How one move levels up</span>
+    <span style="font-size: 12px; color: #9BA1AB">Same muscles, harder version: a different move or more weight.</span>
+    <sc-for list="{{ ladder }}" as="l" hint-placeholder-count="3">
+      <div style="display: flex; gap: 10px; align-items: center">
+        <span style="{{ l.dot }}">{{ l.n }}</span>
+        <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 700; font-size: 14px">{{ l.move }}</span><span style="font-size: 11px; color: #9BA1AB">{{ l.lv }}</span></span>
+      </div>
+    </sc-for>
+    <span style="font-size: 11px; color: #9BA1AB">Weights are starting points. The app moves you up when you finish every set, and keeps you there when you don’t.</span>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <button onClick="{{ start }}" style="{{ startStyle }}">{{ startLabel }}</button>
+    <button onClick="{{ toggleSave }}" aria-pressed="{{ savedAria }}" style="height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid #2A312A; background: #151915; color: #F2F3F5; font: 700 14px Inter, sans-serif">{{ saveLabel }}</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3250}}'>
+// Each slot is a ladder: [beginner, intermediate, advanced]
+const L = {
+  squat: ['Goblet squat · 15 lb dumbbell', 'Dumbbell front squat · 2 × 25 lb', 'Barbell back squat · 95 lb'],
+  press: ['Incline push-up', 'Dumbbell bench press · 2 × 20 lb', 'Barbell bench press · 95 lb'],
+  ohp: ['Seated dumbbell press · 2 × 10 lb', 'Standing dumbbell press · 2 × 20 lb', 'Push press · 65 lb'],
+  raise: ['Lateral raise · 5 lb', 'Lateral raise · 12 lb', 'Cable lateral raise · 15 lb'],
+  tri: ['Bench dip', 'Triceps pushdown · 30 lb', 'Weighted dip · +25 lb'],
+  row: ['Band row', 'One-arm dumbbell row · 25 lb', 'Barbell row · 85 lb'],
+  vpull: ['Lat pulldown · 50 lb', 'Assisted pull-up', 'Pull-up'],
+  rear: ['Band pull-apart', 'Face pull · 30 lb', 'Rear-delt fly · 15 lb'],
+  curl: ['Dumbbell curl · 10 lb', 'Hammer curl · 20 lb', 'Barbell curl · 50 lb'],
+  hinge: ['Glute bridge', 'Dumbbell RDL · 2 × 25 lb', 'Barbell deadlift · 135 lb'],
+  lunge: ['Split squat', 'Walking lunge · 2 × 15 lb', 'Bulgarian split squat · 2 × 30 lb'],
+  calf: ['Calf raise', 'Single-leg calf raise', 'Weighted calf raise · 45 lb'],
+  core: ['Dead bug', 'Plank · 45 s', 'Hanging knee raise'],
+  h1: ['Jumping jacks', 'Burpees', 'Burpee tuck jumps'],
+  h2: ['Bodyweight squat', 'Jump squat', 'Kettlebell swing · 35 lb'],
+  h3: ['Step-back mountain climber', 'Mountain climbers', 'Plank jack + climber'],
+  h4: ['March in place', 'High knees', 'Sprint in place'],
+  h5: ['Reverse lunge', 'Jump lunge', 'Skater jumps'],
+  p1: ['The hundred, knees bent', 'The hundred', 'The hundred, legs low'],
+  p2: ['Half roll-back', 'Roll-up', 'Teaser'],
+  p3: ['Single-leg stretch', 'Double-leg stretch', 'Criss-cross'],
+  p4: ['Side-lying leg lifts', 'Side kick series', 'Side plank leg lift'],
+  p5: ['Swimming, arms only', 'Swimming', 'Swimming + leg pull'],
+  y1: ['Cat-cow', 'Sun salutation A', 'Sun salutation B'],
+  y2: ['Low lunge', 'Warrior II', 'Warrior III'],
+  y3: ['Child’s pose', 'Down dog', 'Crow pose'],
+  y4: ['Supine twist', 'Pigeon', 'Lizard + twist'],
+  b1: ['Jump rope · 3 × 1 min', 'Jump rope · 4 × 2 min', 'Jump rope · 5 × 3 min'],
+  b2: ['Shadowbox: jab-cross', 'Shadowbox: 1-2-3 combos', 'Shadowbox: slips + rolls'],
+  b3: ['Bag: jab-cross', 'Bag: 1-2-hook', 'Bag: 6-punch combos'],
+  b4: ['Kicks on pads: round kick', 'Punch-kick combos', 'Switch kicks + knees'],
+  rec: ['Easy walk · 20 min', 'Easy bike · 20 min', 'Easy row · 20 min'],
+  mob: ['Hip flexor stretch', 'Hip flexor + hamstring flow', 'Full mobility flow · 20 min'],
+  // Not in any program by default: suggestions for swaps and adds
+  fly: ['Band chest fly', 'Dumbbell fly · 15 lb', 'Cable fly · 25 lb'],
+  pushup: ['Knee push-up', 'Push-up', 'Decline push-up'],
+  arnold: ['Band shoulder press', 'Arnold press · 15 lb', 'Arnold press · 30 lb'],
+  chin: ['Band-assisted chin-up', 'Negative chin-up', 'Chin-up'],
+  shrug: ['Band shrug', 'Dumbbell shrug · 30 lb', 'Barbell shrug · 135 lb'],
+  hammer: ['Band hammer curl', 'Hammer curl · 20 lb', 'Cable rope curl · 40 lb'],
+  skull: ['Overhead band extension', 'Overhead dumbbell extension · 20 lb', 'Skull crusher · 50 lb'],
+  legpress: ['Leg press · 90 lb', 'Leg press · 180 lb', 'Leg press · 270 lb'],
+  hipthrust: ['Glute bridge, feet raised', 'Dumbbell hip thrust · 40 lb', 'Barbell hip thrust · 135 lb'],
+  stepup: ['Step-up, low box', 'Dumbbell step-up · 2 × 15 lb', 'Box jump'],
+  legcurl: ['Swiss-ball leg curl', 'Lying leg curl · 40 lb', 'Nordic curl'],
+  core2: ['Side plank · 20 s', 'Russian twist · 10 lb', 'Ab wheel rollout'],
+  core3: ['Bird dog', 'Bicycle crunch', 'Hanging leg raise'],
+  cardio1: ['Brisk walk · 10 min', 'Bike intervals · 10 min', 'Rower sprints · 8 × 30 s'],
+  y5: ['Seated forward fold', 'Bridge pose', 'Wheel pose'],
+};
+const MUSCLE = { press: 'Chest', fly: 'Chest', pushup: 'Chest', ohp: 'Shoulders', raise: 'Shoulders', arnold: 'Shoulders', rear: 'Shoulders', shrug: 'Back',
+  row: 'Back', vpull: 'Back', chin: 'Back', curl: 'Arms', hammer: 'Arms', tri: 'Arms', skull: 'Arms',
+  squat: 'Legs', lunge: 'Legs', calf: 'Legs', legpress: 'Legs', stepup: 'Legs', legcurl: 'Legs', hinge: 'Glutes', hipthrust: 'Glutes',
+  core: 'Core', core2: 'Core', core3: 'Core', p1: 'Core', p2: 'Core', p3: 'Core', p5: 'Core', p4: 'Glutes',
+  h1: 'Cardio', h2: 'Cardio', h3: 'Cardio', h4: 'Cardio', h5: 'Cardio', b1: 'Cardio', b2: 'Cardio', b3: 'Cardio', b4: 'Cardio', rec: 'Cardio', cardio1: 'Cardio',
+  y1: 'Mobility', y2: 'Mobility', y3: 'Mobility', y4: 'Mobility', y5: 'Mobility', mob: 'Mobility' };
+const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Glutes', 'Core', 'Cardio', 'Mobility'];
+const DAYS = {
+  'Push day': ['press', 'ohp', 'raise', 'tri'], 'Pull day': ['row', 'vpull', 'rear', 'curl'], 'Leg day': ['squat', 'hinge', 'lunge', 'calf'],
+  'Upper body': ['press', 'row', 'ohp', 'vpull'], 'Lower body': ['squat', 'hinge', 'lunge', 'core'], 'Full body': ['squat', 'press', 'row', 'hinge', 'core'],
+  'HIIT A': ['h1', 'h2', 'h3', 'h4'], 'HIIT B': ['h5', 'h3', 'h2', 'h1'], 'Pilates': ['p1', 'p2', 'p3', 'p4', 'p5'], 'Flow': ['y1', 'y2', 'y3', 'y4'],
+  'Boxing': ['b1', 'b2', 'b3', 'core'], 'Kickboxing': ['b1', 'b4', 'b3', 'core'], 'Recovery': ['rec', 'mob'],
+};
+const KINDS = {
+  ppl: { name: 'Push / Pull / Legs', cyc: ['Push day', 'Pull day', 'Leg day'], gear: 'dumbbells, bands, then a barbell', color: '#5BA8FF', type: 'lift', icon: 'M4 8h13l-3-3M20 16H7l3 3' },
+  ul: { name: 'Upper / Lower', cyc: ['Upper body', 'Lower body'], gear: 'dumbbells, cable or bands, barbell later', color: '#5BA8FF', type: 'lift', icon: 'M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5' },
+  full: { name: 'Full body', cyc: ['Full body'], gear: 'dumbbells, a mat', color: '#A98BFF', type: 'lift', icon: 'M12 6a2 2 0 1 0 0-.01M6 9h12M12 9v5M8 21l4-7 4 7' },
+  hiit: { name: 'HIIT', cyc: ['HIIT A', 'HIIT B'], gear: 'none, a kettlebell later', color: '#FF9F43', type: 'hiit', icon: 'M13 2L4 14h7l-1 8 9-12h-7z' },
+  pilates: { name: 'Pilates', cyc: ['Pilates'], gear: 'a mat, a band or ring later', color: '#F38BD4', type: 'mat', icon: 'M12 6a2 2 0 1 0 0-.01M3 19h18M6 16c2-5 10-5 12 0' },
+  yoga: { name: 'Yoga + stretch', cyc: ['Flow'], gear: 'a mat, a block if you have one', color: '#4FE0C2', type: 'mat', icon: 'M12 20c-4 0-8-3-9-7 4 0 7 2 9 7zm0 0c4 0 8-3 9-7-4 0-7 2-9 7zm0 0c-2-3-2-9 0-14 2 5 2 11 0 14z' },
+  box: { name: 'Boxing', cyc: ['Boxing', 'Kickboxing'], gear: 'gloves, wraps, a rope; a bag or pads', color: '#FF5A4E', type: 'box', icon: 'M7 10V7a4 4 0 0 1 8 0v1h1a3 3 0 0 1 3 3v3a6 6 0 0 1-6 6h-3a3 3 0 0 1-3-3zM7 13h6' },
+};
+const SCHEME = {
+  lift: ['3 sets × 10–12 · rest 90 s · learn the move', '4 sets × 8–10 · rest 75 s', '5 sets × 5–8 · rest 2 min · heavy'],
+  hiit: ['30 s on / 30 s off · 3 rounds', '40 s on / 20 s off · 4 rounds', '45 s on / 15 s off · 5 rounds'],
+  mat: ['6–8 slow reps each · hold 20 s', '10 reps each · hold 30 s', '12 reps each · hold 45 s, add a band'],
+  box: ['3 rounds × 2 min · 1 min rest', '5 rounds × 2 min · 1 min rest', '6 rounds × 3 min · 45 s rest'],
+};
+const BODY = { any: '', ecto: ' Ectomorph plan: fewer, heavier sets and very little extra cardio.', meso: ' Mesomorph plan: mix heavy days and quicker days.', endo: ' Endomorph plan: shorter rests and a 10-min finisher.' };
+const WD = { 3: ['Mon', 'Wed', 'Fri'], 5: ['Mon', 'Tue', 'Wed', 'Fri', 'Sat'], 7: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+const HARD = [1, 3, 5, 0, 2, 4, 6]; // which days go up a level first in a "between" week: Tue/Wed first, Mon last
+const LV = [['Beginner', '#4FE0C2', '#10302A'], ['Intermediate', '#5BA8FF', '#16243A'], ['Advanced', '#FF9F43', '#3A250F']];
+const PRESETS = [
+  ['Push/Pull Foundations', 'ppl', 3, 0, 3, 'any'], ['Pilates Core Builder', 'pilates', 3, 0, 2, 'any'], ['HIIT Burn', 'hiit', 3, 1, 2, 'endo'],
+  ['7-Day Strong', 'ppl', 7, 1, 4, 'meso'], ['Boxing Basics', 'box', 3, 0, 3, 'any'], ['Lean Gainer', 'ul', 5, 0, 4, 'ecto'],
+];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { name: 'Push/Pull Foundations', kind: 'ppl', days: 3, lv: 0, weeks: 3, body: 'any', wk: 0, started: false, ending: false, saved: false, ov: {}, edits: 0, scope: 'all', editDay: 0, pick: { mode: 'swap', idx: 0, muscle: 'same', lvf: -1 }, confirm: -1, own: '', resetting: false }; }
+  renderVals() {
+    const s = this.state, K = KINDS[s.kind];
+    const FRESH = { ov: {}, edits: 0, editDay: -1, pick: null, confirm: -1, own: '', resetting: false };
+    const set = (o) => this.setState({ name: '', wk: 0, ...FRESH, ...o });
+    const chip = (on) => 'height: 34px; padding: 0 12px; border-radius: 999px; font: 700 12px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : '#0F120F') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+    const W = s.weeks, end = Math.min(2, s.lv + (W >= 3 ? 2 : 1));
+    const wLevel = (w) => W === 1 ? s.lv : s.lv + (end - s.lv) * w / (W - 1);
+    const days = WD[s.days];
+    const dayLevels = (w) => {
+      const v = wLevel(w), lo = Math.floor(v + 1e-9), hi = Math.min(2, lo + 1), k = Math.round((v - lo) * days.length);
+      const up = HARD.filter((i) => i < days.length).slice(0, k);
+      return days.map((_, i) => up.includes(i) ? hi : lo);
+    };
+    const lvName = (v) => { const lo = Math.floor(v + 1e-9); return v - lo < 0.01 ? LV[lo][0] : LV[lo][0] + ' → ' + LV[lo + 1][0]; };
+    const wk = Math.min(s.wk, W - 1), dl = dayLevels(wk);
+    const sameAsLast = wk > 0 && dayLevels(wk - 1).join() === dl.join();
+    // Edits: ov['Push day|all'] (every week) or ov['Push day|w1'] (one week) = list of { slot, lv } or { own }
+    const listFor = (name, w) => s.ov[name + '|w' + w] || s.ov[name + '|all'] || DAYS[name].map((slot) => ({ slot, lv: null }));
+    const moveName = (it, dayLv) => it.own || L[it.slot][it.lv == null ? dayLv : it.lv];
+    const lvTag = (l, c) => 'font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: ' + LV[l][1];
+    const P = s.pick;
+    const editList = (name, fn) => {
+      const key = name + (s.scope === 'all' ? '|all' : '|w' + wk), cur = listFor(name, wk).slice();
+      const ov = { ...s.ov, [key]: fn(cur) };
+      if (s.scope === 'all') delete ov[name + '|w' + wk];
+      this.setState({ ov, edits: s.edits + 1, confirm: -1, pick: null, own: '' });
+    };
+    const week = days.map((d, i) => {
+      const name = (s.days === 7 && i === 6) ? 'Recovery' : K.cyc[i % K.cyc.length], lv = name === 'Recovery' ? 0 : dl[i];
+      const items = listFor(name, wk), editing = s.editDay === i;
+      const moves = items.map((it) => moveName(it, lv));
+      const edited = !!(s.ov[name + '|all'] || s.ov[name + '|w' + wk]);
+      return { day: d, name, lv: name === 'Recovery' ? 'Easy' : LV[lv][0], list: moves.join(' · '), edited, editing, notEditing: !editing,
+        box: 'display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #0F120F' + (editing ? '; border: 1px solid #B7F43C' : ''),
+        edit: () => this.setState({ editDay: i, pick: null, confirm: -1 }), done: () => this.setState({ editDay: -1, pick: null, confirm: -1 }),
+        picking: editing && !!P,
+        add: () => this.setState({ pick: { mode: 'add', idx: items.length, muscle: 'All', lvf: lv }, confirm: -1, own: '' }),
+        addStyle: 'height: 36px; border-radius: 10px; border: 1.5px dashed ' + (editing && P && P.mode === 'add' ? '#B7F43C' : '#363E36') + '; background: transparent; color: #C9CDD3; font: 700 12px Inter, sans-serif',
+        moves: editing ? items.map((it, j) => {
+          const shown = it.own ? null : (it.lv == null ? lv : it.lv), swapOn = !!(P && P.mode === 'swap' && P.idx === j);
+          return { name: moveName(it, lv),
+            tag: it.own ? 'Your own' : (MUSCLE[it.slot] + ' · ' + LV[shown][0] + (it.lv != null && it.lv !== lv ? ' (changed)' : '')),
+            tagStyle: it.own ? 'font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #C9B8FF' : lvTag(shown),
+            up: () => j > 0 && editList(name, (c) => { const t = c[j - 1]; c[j - 1] = c[j]; c[j] = t; return c; }),
+            upStyle: 'width: 30px; height: 30px; flex: none; border-radius: 8px; border: 0; background: #212721; font: 700 14px Inter, sans-serif; color: ' + (j > 0 ? '#F2F3F5' : '#3A423A'),
+            swap: () => this.setState({ pick: swapOn ? null : { mode: 'swap', idx: j, muscle: 'same', lvf: -1 }, confirm: -1, own: '' }), swapOn: swapOn ? 'true' : 'false',
+            swapStyle: 'height: 30px; padding: 0 10px; flex: none; border-radius: 8px; font: 700 12px Inter, sans-serif; border: 1px solid ' + (swapOn ? '#B7F43C' : '#2A312A') + '; background: ' + (swapOn ? '#B7F43C' : 'transparent') + '; color: ' + (swapOn ? '#0C1400' : '#F2F3F5'),
+            askDel: () => this.setState({ confirm: j, pick: null }), confirm: s.confirm === j, keep: () => this.setState({ confirm: -1 }),
+            del: () => editList(name, (c) => c.filter((_, k) => k !== j)) };
+        }) : [],
+        scheme: name === 'Recovery' ? 'Easy pace, then stretch. Muscles grow while they rest.' : SCHEME[K.type][lv] + (sameAsLast && lv === 2 ? ' · +5 lb from last week' : ''),
+        lvStyle: name === 'Recovery' ? 'background: #212721; color: #C9CDD3' : 'background: ' + LV[lv][2] + '; color: ' + LV[lv][1] };
+    });
+    // The picker (swap or add) for the day being edited
+    let pickVals = { pickTitle: '', pickMuscles: [], pickLevels: [], options: [], noOptions: false };
+    const ED = week[s.editDay];
+    if (P && ED) {
+      const items = listFor(ED.name, wk), dayLv = ED.name === 'Recovery' ? 0 : dl[s.editDay], cur = P.mode === 'swap' ? items[P.idx] : null;
+      const home = cur && cur.slot ? MUSCLE[cur.slot] : (MUSCLE[(items.find((x) => x.slot) || {}).slot] || 'Core');
+      const muscle = P.muscle === 'same' ? home : P.muscle;
+      const used = items.map((x) => x.slot + ':' + (x.lv == null ? dayLv : x.lv));
+      const small = (on) => 'height: 28px; padding: 0 9px; border-radius: 999px; font: 700 11px Inter, sans-serif; border: 1px solid ' + (on ? '#B7F43C' : '#2A312A') + '; background: ' + (on ? '#B7F43C' : 'transparent') + '; color: ' + (on ? '#0C1400' : '#C9CDD3');
+      const setP = (o) => this.setState({ pick: { ...P, ...o } });
+      const opts = [];
+      Object.keys(L).forEach((slot) => {
+        if (muscle !== 'All' && MUSCLE[slot] !== muscle) return;
+        [0, 1, 2].forEach((l) => {
+          if (P.lvf >= 0 && l !== P.lvf) return;
+          if (used.includes(slot + ':' + l)) return;
+          const why = cur && cur.slot === slot ? (l > (cur.lv == null ? dayLv : cur.lv) ? 'Harder version of this move' : 'Easier version of this move') : (MUSCLE[slot] === home ? 'Same muscles' : MUSCLE[slot]);
+          const rank = cur && cur.slot === slot ? 0 : (DAYS[ED.name].includes(slot) ? 2 : 1);
+          opts.push({ slot, l, why, rank });
+        });
+      });
+      opts.sort((a, b) => a.rank - b.rank || a.l - b.l);
+      const choose = (o) => () => editList(ED.name, (c) => {
+        const it = { slot: o.slot, lv: o.l === dayLv && !(cur && cur.lv != null) ? null : o.l };
+        if (P.mode === 'swap') c[P.idx] = it; else c.push(it);
+        return c;
+      });
+      pickVals = {
+        pickTitle: P.mode === 'swap' ? 'Swap “' + moveName(cur, dayLv) + '” for…' : 'Add to ' + ED.name + ': ideas not in it yet',
+        pickMuscles: [['same', (P.mode === 'swap' ? 'Same muscles (' : 'Like this day (') + home + ')']].concat(MUSCLES.filter((m) => m !== home).map((m) => [m, m]), [['All', 'Any muscle']])
+          .map(([k, n]) => ({ name: n, style: small(P.muscle === k), pick: () => setP({ muscle: k }) })),
+        pickLevels: [[-1, 'All levels']].concat(LV.map((x, i) => [i, x[0]])).map(([k, n]) => ({ name: n, style: small(P.lvf === k), pick: () => setP({ lvf: k }) })),
+        options: opts.slice(0, 8).map((o) => ({ name: L[o.slot][o.l], why: o.why, lv: LV[o.l][0], lvStyle: lvTag(o.l), pick: choose(o) })),
+        noOptions: opts.length === 0,
+      };
+    }
+    const title = s.name || (K.name + ' · ' + W + ' weeks');
+    const first = DAYS[K.cyc[0]][0];
+    const seen = [];
+    const ladder = [];
+    for (let w = 0; w < W; w++) { const lv = dayLevels(w)[0]; if (!seen.includes(lv)) { seen.push(lv); ladder.push({ w, lv }); } }
+    const bar = (w) => { const v = wLevel(w); const c = LV[Math.round(v)]; return 'flex: 1; height: 8px; border-radius: 4px; background: ' + c[1] + '; opacity: ' + (0.5 + v / 4); };
+    return {
+      ...pickVals,
+      closePick: () => this.setState({ pick: null }),
+      own: s.own, setOwn: (e) => this.setState({ own: e.target.value }),
+      useOwn: () => { const n = s.own.trim(); if (!n || !P || !ED) return; editList(ED.name, (c) => { if (P.mode === 'swap') c[P.idx] = { own: n }; else c.push({ own: n }); return c; }); },
+      scopes: [['all', 'Every week'], ['week', 'Week ' + (wk + 1) + ' only']].map(([k, n]) => ({ name: n, on: s.scope === k ? 'true' : 'false', pick: () => this.setState({ scope: k }),
+        style: 'height: 30px; border-radius: 8px; border: 0; font: 700 12px Inter, sans-serif; background: ' + (s.scope === k ? '#2A312A' : 'transparent') + '; color: ' + (s.scope === k ? '#F2F3F5' : '#9BA1AB') })),
+      hasEdits: s.edits > 0, editCount: s.edits + (s.edits === 1 ? ' change' : ' changes'),
+      notResetting: !s.resetting, resetting: s.resetting, askReset: () => this.setState({ resetting: true }), keepEdits: () => this.setState({ resetting: false }),
+      reset: () => this.setState({ ...FRESH }),
+      title, detailBox: 'display: flex; flex-direction: column; gap: 12px; border-top: 4px solid ' + K.color, gear: K.gear, days: s.days,
+      sub: s.days + ' days a week · ' + W + ' weeks · ' + LV[s.lv][0] + (end > s.lv ? ' → ' + LV[end][0] : ', heavier each week') + '.' + BODY[s.body],
+      presets: PRESETS.map(([name, kind, d, lv, w, body]) => {
+        const on = s.name === name, k = KINDS[kind];
+        return { name, color: k.color, icon: k.icon, sub: w + ' wks · ' + d + ' days · ' + LV[lv][0],
+          pick: () => this.setState({ name, kind, days: d, lv, weeks: w, body, wk: 0, ...FRESH }),
+          style: 'position: relative; overflow: hidden; height: 78px; padding: 10px 12px; border-radius: 14px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px; text-align: left; font-family: Inter, sans-serif; background: linear-gradient(140deg, ' + k.color + '33, #0F120F 70%); border: 1px solid ' + (on ? k.color : '#2A312A') };
+      }),
+      kinds: Object.keys(KINDS).map((k) => ({ name: KINDS[k].name, style: chip(s.kind === k), pick: () => set({ kind: k }) })),
+      dayOpts: [3, 5, 7].map((n) => ({ name: n + ' days', style: chip(s.days === n), pick: () => set({ days: n }) })),
+      levels: LV.map((l, i) => ({ name: l[0], style: chip(s.lv === i), pick: () => set({ lv: i }) })),
+      levelTip: ['New, or back after a break. You learn each move first.', 'You train 2–4 times a week and know the basics.', 'You train often. Heavier weights and harder moves from day one.'][s.lv],
+      lengths: [2, 3, 4].map((n) => ({ name: n + ' weeks', style: chip(s.weeks === n), pick: () => set({ weeks: n }) })),
+      bodies: [['any', 'Any body'], ['ecto', 'Ectomorph'], ['meso', 'Mesomorph'], ['endo', 'Endomorph']].map(([k, name]) => ({ name, style: chip(s.body === k), pick: () => this.setState({ body: k }) })),
+      weekBar: Array.from({ length: W }, (_, w) => bar(w)),
+      weekTabs: Array.from({ length: W }, (_, w) => {
+        const on = w === wk, v = wLevel(w), c = LV[Math.round(v)];
+        return { name: 'Week ' + (w + 1), lv: lvName(v), on: on ? 'true' : 'false', pick: () => this.setState({ wk: w, editDay: -1, pick: null, confirm: -1 }),
+          style: 'flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; font-family: Inter, sans-serif; border: 1px solid ' + (on ? c[1] : '#2A312A') + '; background: ' + (on ? c[2] : '#0F120F') + '; color: ' + (on ? c[1] : '#C9CDD3') };
+      }),
+      weekNote: sameAsLast ? 'Same moves as last week, a little heavier (or 1–2 more reps).' : wk === 0 ? 'Week 1: learn the moves and find your weights.' : dl.some((x, i) => x !== dl[0] && !(s.days === 7 && i === 6)) ? 'A between week: some days stay where you were, the harder days move up a level.' : 'New level: harder moves or more weight.',
+      week,
+      ladder: ladder.map(({ w, lv }) => ({ n: 'W' + (w + 1), move: L[first][lv], lv: LV[lv][0] + ' · week ' + (w + 1),
+        dot: 'width: 36px; height: 36px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: ' + LV[lv][2] + '; color: ' + LV[lv][1] })),
+      started: s.started, ending: s.ending, notEnding: !s.ending,
+      segs: Array.from({ length: W }, (_, w) => 'flex: 1; height: 6px; border-radius: 3px; background: ' + (w === 0 ? '#B7F43C' : '#2A312A')),
+      start: () => this.setState({ started: true, ending: false }),
+      startLabel: s.started ? 'Started ✓ on your calendar' : s.edits ? 'Start my version' : 'Start this program',
+      startStyle: 'flex: 1; height: 50px; border-radius: 14px; border: 0; font: 800 15px Inter, sans-serif; ' + (s.started ? 'background: #26330F; color: #C9FF66' : 'background: #B7F43C; color: #0C1400'),
+      askEnd: () => this.setState({ ending: true }), keep: () => this.setState({ ending: false }), end: () => this.setState({ started: false, ending: false }),
+      toggleSave: () => this.setState({ saved: !s.saved }), saveLabel: s.saved ? 'Saved ✓' : 'Save for later', savedAria: s.saved ? 'true' : 'false',
+    };
+  }
+}
+</script>
+</body>
+</html>

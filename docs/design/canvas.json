@@ -1,0 +1,288 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T12:00:00Z"
+  },
+  "title": "GIDDIT – App Previews",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1420,
+      "title": "1 · Home: calendar (tap a day), Sent to you folds up (try it)",
+      "is_interactive": true
+    },
+    "Builder.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 2300,
+      "title": "2 · Workout builder: edit to delete, plug in from anywhere, save to a date (try it)",
+      "is_interactive": true
+    },
+    "Exercise.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 1700,
+      "title": "3 · Exercise how-to: muscle map + edit mid-workout (try it)",
+      "is_interactive": true
+    },
+    "Routines.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 1740,
+      "title": "4 · Workout tab: Saved / Scheduled / Completed / Mine, browse by kind (try it)",
+      "is_interactive": true
+    },
+    "Calendar.dc.html": {
+      "x": 0,
+      "y": 1800,
+      "w": 390,
+      "h": 900,
+      "title": "5 · Calendar + year view",
+      "is_interactive": true
+    },
+    "Day.dc.html": {
+      "x": 470,
+      "y": 1800,
+      "w": 390,
+      "h": 1040,
+      "title": "6 · A past day (with a friend)",
+      "is_interactive": true
+    },
+    "Progress.dc.html": {
+      "x": 940,
+      "y": 1800,
+      "w": 390,
+      "h": 1500,
+      "title": "7 · Progress (lb)",
+      "is_interactive": true
+    },
+    "Journal.dc.html": {
+      "x": 1410,
+      "y": 1800,
+      "w": 390,
+      "h": 1240,
+      "title": "8 · Journal: today + all entries, linked to workouts (try it)",
+      "is_interactive": true
+    },
+    "Scratch.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 1500,
+      "title": "9 · Build from scratch (try it)",
+      "is_interactive": true
+    },
+    "Live.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 2500,
+      "title": "10 · Workout in progress: pause, incomplete, superset, add in between, journal (try it)",
+      "is_interactive": true
+    },
+    "Styles.dc.html": {
+      "x": 0,
+      "y": 3600,
+      "w": 1760,
+      "h": 960,
+      "title": "11 · Color options (picked: black + neon green)",
+      "is_interactive": true
+    },
+    "Weight.dc.html": {
+      "x": 1880,
+      "y": 3600,
+      "w": 390,
+      "h": 1560,
+      "title": "12 · Weight goal (try it)",
+      "is_interactive": true
+    },
+    "Goals.dc.html": {
+      "x": 2350,
+      "y": 3600,
+      "w": 390,
+      "h": 1500,
+      "title": "13 · My goals: strength, weight, fitness (try it)",
+      "is_interactive": true
+    },
+    "Trainer.dc.html": {
+      "x": 2820,
+      "y": 3600,
+      "w": 390,
+      "h": 2150,
+      "title": "14 · Send a workout: anyone, “From Lamar / Coach Lamar” (try it)",
+      "is_interactive": true
+    },
+    "Choose.dc.html": {
+      "x": 3290,
+      "y": 3600,
+      "w": 390,
+      "h": 2300,
+      "title": "15 · Pick or mix a workout someone sent (try it)",
+      "is_interactive": true
+    },
+    "Auth.dc.html": {
+      "x": 3760,
+      "y": 3600,
+      "w": 390,
+      "h": 900,
+      "title": "16 · Sign in / create account: Google or email (try it)",
+      "is_interactive": true
+    },
+    "Admin.dc.html": {
+      "x": 4230,
+      "y": 3600,
+      "w": 390,
+      "h": 1700,
+      "title": "17 · Admin: manage users (try it)",
+      "is_interactive": true
+    },
+    "Learn.dc.html": {
+      "x": 4700,
+      "y": 3600,
+      "w": 390,
+      "h": 2800,
+      "title": "18 · Learn: gym basics + Lamar’s body-type guide, Explore any lesson (try it)",
+      "is_interactive": true
+    },
+    "Theme.dc.html": {
+      "x": 5170,
+      "y": 3600,
+      "w": 390,
+      "h": 1300,
+      "title": "19 · Theme colour: any colour on the spectrum (try it)",
+      "is_interactive": true
+    },
+    "Plan.dc.html": {
+      "x": 5640,
+      "y": 3600,
+      "w": 390,
+      "h": 2500,
+      "title": "20 · Build my week: 5 questions, 2–7 days (try it)",
+      "is_interactive": true
+    },
+    "Programs.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 3250,
+      "title": "21 · Programs: level up week by week, edit any day: swap, add, delete (try it)",
+      "is_interactive": true
+    },
+    "Awards.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 1760,
+      "title": "22 · Achievements: streak, badges, milestones, my own goals (try it)",
+      "is_interactive": true
+    },
+    "Welcome.dc.html": {
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 1000,
+      "title": "23 · After sign-up: code, about you, how often, goals (try it)",
+      "is_interactive": true
+    },
+    "Profile.dc.html": {
+      "x": 4230,
+      "y": 0,
+      "w": 390,
+      "h": 1900,
+      "title": "24 · Profile + settings (try it)",
+      "is_interactive": true
+    },
+    "Friends.dc.html": {
+      "x": 4700,
+      "y": 0,
+      "w": 390,
+      "h": 1600,
+      "title": "25 · Friends: add, requests, cheer (try it)",
+      "is_interactive": true
+    },
+    "Library.dc.html": {
+      "x": 5170,
+      "y": 0,
+      "w": 390,
+      "h": 1500,
+      "title": "26 · Exercise library: search the 87, make your own (try it)",
+      "is_interactive": true
+    },
+    "Report.dc.html": {
+      "x": 5640,
+      "y": 0,
+      "w": 390,
+      "h": 1900,
+      "title": "27 · Monthly report (try it)",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Builder.dc.html",
+    "Exercise.dc.html",
+    "Routines.dc.html",
+    "Calendar.dc.html",
+    "Day.dc.html",
+    "Progress.dc.html",
+    "Journal.dc.html",
+    "Scratch.dc.html",
+    "Live.dc.html",
+    "Styles.dc.html",
+    "Weight.dc.html",
+    "Goals.dc.html",
+    "Trainer.dc.html",
+    "Choose.dc.html",
+    "Auth.dc.html",
+    "Admin.dc.html",
+    "Learn.dc.html",
+    "Theme.dc.html",
+    "Plan.dc.html",
+    "Programs.dc.html",
+    "Awards.dc.html",
+    "Welcome.dc.html",
+    "Profile.dc.html",
+    "Friends.dc.html",
+    "Library.dc.html",
+    "Report.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "GIDDIT — every screen",
+      "kind": "title1",
+      "maxW": 6030
+    },
+    "t2": {
+      "x": 0,
+      "y": 3360,
+      "text": "Color + layout options",
+      "kind": "title1",
+      "maxW": 1760
+    },
+    "shape-0g5wr6": {
+      "h": 120,
+      "kind": "rect",
+      "w": 120,
+      "x": 5640,
+      "y": 8187
+    }
+  },
+  "designSystems": [],
+  "noteOrder": [
+    "t1",
+    "t2",
+    "shape-0g5wr6"
+  ]
+}
