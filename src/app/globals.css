@@ -262,3 +262,58 @@ input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; m
 input[type="date"].sm { line-height: 36px; }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+
+/* ---------- Workout tab: ready-made workouts (3.4, Dec 9) ---------- */
+.cat-card {
+  position: relative; display: block; height: 168px; border-radius: 18px; overflow: hidden; color: #fff;
+  background: linear-gradient(135deg, var(--from), var(--to)); isolation: isolate;
+}
+.cat-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(0,0,0,.55)); z-index: 1; }
+.cat-card .fig { position: absolute; right: -18px; bottom: -22px; z-index: 0; }
+.cat-card .txt { position: absolute; left: 18px; right: 120px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 3px; }
+.cat-card .name { font-family: var(--font-head); font-weight: 700; font-size: 28px; line-height: 1.05; letter-spacing: -0.01em; }
+.cat-card .sub { font-size: 12.5px; opacity: .85; }
+.cat-card .count { position: absolute; top: 14px; left: 18px; z-index: 2; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.cat-hero { height: 200px; border-radius: 0 0 22px 22px; margin: -22px -20px 0; }
+.cat-hero .txt { right: 150px; }
+
+.lib-row { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.lib-row:last-child { border-bottom: 0; }
+.lib-thumb { display: block; position: relative; flex: none; width: 104px; height: 104px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, var(--from), var(--to)); }
+.lib-thumb .fig { position: absolute; left: -8px; top: -4px; }
+.lib-row .meta { color: var(--text-muted); font-size: 13.5px; line-height: 1.4; }
+.lib-row .nm { font-weight: 700; font-size: 16px; line-height: 1.25; margin-bottom: 3px; }
+
+.hscroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; scroll-snap-type: x mandatory; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll > * { scroll-snap-align: start; flex: none; }
+.chips.nowrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; }
+.chips.nowrap::-webkit-scrollbar { display: none; }
+.chips.nowrap .chip { flex: none; }
+
+.your-tile {
+  width: 112px; height: 112px; border-radius: 16px; background: var(--surface); border: 1px solid transparent; padding: 12px;
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: var(--text);
+}
+.your-tile[aria-pressed="true"] { border-color: var(--accent); }
+.your-tile b { font-size: 13.5px; line-height: 1.2; }
+
+.sec-card { background: var(--surface); border-radius: 18px; overflow: hidden; }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
+.sec-head h3 { margin: 0; font-family: var(--font-head); font-size: 21px; line-height: 1.15; }
+.sec-head .rounds { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 18px; white-space: nowrap; }
+.sec-line { display: flex; gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--border); }
+.sec-line:last-child { border-bottom: 0; }
+.sec-line .amt { flex: none; min-width: 34px; font-weight: 700; white-space: nowrap; }
+.sec-line .mv { font-weight: 600; }
+.sec-line .nt { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+
+.sticky-cta {
+  position: fixed; left: 50%; transform: translateX(-50%); width: 100%; bottom: 0; z-index: 20; box-sizing: border-box; padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, var(--bg) 30%); display: flex; gap: 10px; max-width: 480px;
+}
+.sticky-cta .btn { height: 54px; border-radius: 999px; font-size: 16px; }
+.seg.full { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.info-row { display: flex; gap: 14px; align-items: flex-start; font-size: 16px; line-height: 1.35; }
+.info-row svg { flex: none; margin-top: 1px; color: var(--text); }

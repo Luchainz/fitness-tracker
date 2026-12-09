@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.12 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.13 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -317,21 +317,28 @@ row has editable LB and REPS boxes and a ✓. Edit opens: Sets −/+, **Rest bet
 with Plank: do one set of each, then rest" line), and "Delete this exercise from today…" with Keep / Delete. Under
 the sets: **+ Add set** and **+ Add exercise after**.
 
-### 3.4 Workout tab (try it: artboard 4) (changed Dec 8, v6)
-Our own layout and art: no photos from other apps. Category cards are a colour wash plus a big line icon.
-1. Title "Workout", a search button (→ Exercise library 3.24) and **+ New** (green) → Builder.
-2. **Programs** card (green wash, chart icon): "2–4 week plans that level up: beginner → advanced" → 3.19.
-3. **Your workouts**: 4 tiles in a row, each an icon + name + count; tapping one picks what the list below shows:
-   - **Saved** (bookmark): anything kept for later. Every workout card has a bookmark button (filled = saved).
-   - **Scheduled** (clock): coming up, with date and where it's from; **Start** or **Resume**.
-   - **Completed** (check): the most recent, with "27 total" and a link to **Achievements ›** (3.20); **Do again**.
-   - **Made by me** (pencil): my routines with the sort chips (Recent / Body part / Most used / A–Z),
-     **Use as base** and **Start**.
-   The list shows 3, then **Show all N**. Empty Saved says how to save.
-4. **Browse by kind**: 8 cards in 2 columns: Strength, HIIT, Push / Pull, Pilates, Yoga + stretch, Boxing,
-   Cardio, Full body. Each has its own colour. Tapping one opens its explainer below the grid: what it is,
-   **Works** (muscles), **Good for**, **A good week**, and what **Beginner / Intermediate / Advanced** look like.
-   Buttons: **Plan a <kind> week** (→ 3.18) and **Programs ›** (→ 3.19).
+### 3.4 Workout tab (changed Dec 9, v7.13: workouts first)
+Our own art: a colour wash per category plus our 3D figure doing the category's move (no photos).
+The app acts as a personal trainer: every ready-made workout fits every person.
+1. Title **Workouts**; search (→ Exercise library 3.24), bookmark (shows Saved), **+** (→ Builder).
+2. **Continue** card while a workout is running or paused.
+3. **Today's pick for you**: one ready-made workout chosen from what you enjoy and your goals (Welcome), not the
+   same category as your last workout, the ones you've done least first; recovery (Mobility / Yoga) after 3 days in a
+   row. Same pick all day.
+4. **View all** → All workouts: category chips, filters (No equipment / At home / Full gym, ≤ 25 / 30–45 / 45+ min,
+   Low impact), rows with thumbnail, name, level · category, equipment, minutes, bookmark.
+5. **Browse by category**: full-width cards: HIIT, Strength (home: dumbbells, kettlebell, bands, bodyweight),
+   For the Gym, Running, Boxing & Kickboxing, Yoga, Pilates, Mobility & Recovery. Each opens its list (step 4, one
+   category, big header card).
+6. **Your workouts**: a sideways row of tiles: Saved / Scheduled / Completed / Made by me (tap to show the list below,
+   as before: 3 then Show all, sort chips, Achievements link), then Programs (→ 3.19) and Build your own (→ 3.9).
+7. **Ready-made workout page**: big card with the figure, back, bookmark; "<N>-Min <name>", By GIDDIT Coach;
+   rows: time + level, focus, equipment, format; the description; **Fitted to you** (Beginner / Intermediate /
+   Advanced, starts at Profile level; **Easy on joints**: jumping and running swapped for low-impact moves, remembered,
+   on by default at 65+; **Short on time**: fewer rounds, shorter warm-up and cooldown); sections **Prep**, each
+   circuit with its rounds (e.g. 3x) and Rest, **Cooldown**; Coach tips; sticky **Start Workout** and a calendar button
+   (plan it for a day). Start: circuits become supersets, Prep → Warm-up list, Cooldown → After list. Pages show
+   "Done 3×, last Dec 2". Content: `src/lib/content/library.ts` (30 workouts).
 
 ### 3.5 Calendar (tab: Calendar)
 1. Title "History", top right a **Month / Year** switch (working in the preview).
@@ -1044,6 +1051,10 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.13): **Workout tab rebuilt around workouts** (owner): Today's pick, View all, Browse by category
+  (8 big cards incl. Running, Boxing & Kickboxing, Mobility & Recovery), 30 ready-made workouts that fit every level,
+  with Easy on joints and Short on time. Removed duplicates from the tab: the separate Programs card and Exercise
+  library card (now a tile and the search button). "Browse by kind" explainers replaced by the category pages.
 - Dec 9, 2026 (v7.12): **Stage 6 built: Profile + settings (3.22), Theme colour, Admin (3.16), Train together,
   notifications.** Decided while building: the avatar opens **Profile** (Account stays for sign-in and sync status);
   Home's top right is Send (signed in) · rainbow ring · avatar with an ADMIN badge for admins. Units stay **lb**

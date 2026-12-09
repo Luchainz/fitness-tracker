@@ -4,14 +4,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Screen } from "@/components/Chrome";
-import { CalendarIcon, CheckIcon, PlusIcon, SearchIcon, TimerIcon } from "@/components/Icons";
+import { CalendarIcon, CheckIcon, ChevronRight, PlusIcon, SearchIcon, TimerIcon } from "@/components/Icons";
+import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb } from "@/components/LibraryCards";
+import { LIBRARY, category, defaultFit, libWorkout, plan, todaysPick } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 
-// Workout tab (3.4). Stage 2: Your workouts: Saved / Scheduled / Completed / Made by me, each card with a bookmark.
-// Programs and Browse by kind come in stage 4.
+// Workout tab (3.4, changed Dec 9): workouts first. Today's pick, View all, Browse by category (big cards), then
+// Your workouts: Saved / Scheduled / Completed / Made by me, plus Programs and Build your own.
 export default function WorkoutTab() {
   return (
     <Suspense>
@@ -23,11 +25,6 @@ export default function WorkoutTab() {
 type Tile = "saved" | "scheduled" | "completed" | "mine";
 type Sort = "recent" | "part" | "used" | "az";
 
-const BookmarkIcon = ({ on }: { on: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
-    <path d="M6 3.5h12v17l-6-4.2-6 4.2z" />
-  </svg>
-);
 const PencilIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" />
@@ -44,10 +41,13 @@ function Body({ d }: { d: Data }) {
   const upcoming = occurrences(d, today, addDays(today, 60));
   const completed = all.filter((w) => w.status === "completed" || w.status === "incomplete").reverse();
   const routines = Object.values(d.routines);
-  const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : d.routines[k.slice(2)]));
+  const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : k.startsWith("l:") ? libWorkout(k.slice(2)) : d.routines[k.slice(2)]));
+  const fit = defaultFit(d);
+  const pick = todaysPick(d, today);
+  const pickCat = category(pick.cat)!;
 
   const first = (params.get("tab") as Tile | null) ?? (planned.length || upcoming.length ? "scheduled" : completed.length ? "completed" : "scheduled");
-  const [tile, setTile] = useState<Tile>(first);
+  const [tile, setTile] = useState<Tile | null>(params.get("tab") ? first : null);
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<Sort>("recent");
 
@@ -67,7 +67,9 @@ function Body({ d }: { d: Data }) {
 
   const rows: React.ReactNode[] =
     tile === "saved"
-      ? saved.map((k) => (k.startsWith("w:")
+      ? saved.map((k) => (k.startsWith("l:")
+        ? <LibRow key={k} d={d} w={libWorkout(k.slice(2))!} fit={fit} />
+        : k.startsWith("w:")
         ? <WorkoutRow key={k} d={d} w={d.workouts[k.slice(2)]} today={today} />
         : k.startsWith("p:")
           ? <ProgramRow key={k} name={d.programs.find((p) => p.id === k.slice(2))!.name} onRemove={() => toggleSaved(k)} />
@@ -93,23 +95,28 @@ function Body({ d }: { d: Data }) {
         ].sort((a, b) => (a.date < b.date ? -1 : 1)).map((x) => x.node)
         : tile === "completed"
           ? completed.map((w) => <WorkoutRow key={w.id} d={d} w={w} today={today} />)
-          : sortedRoutines.map((r) => <RoutineRow key={r.id} d={d} r={r} onStart={(id) => router.push(`/workout/${startRoutine(id)}`)} />);
+          : tile === "mine" ? sortedRoutines.map((r) => <RoutineRow key={r.id} d={d} r={r} onStart={(id) => router.push(`/workout/${startRoutine(id)}`)} />) : [];
   const shown = showAll ? rows : rows.slice(0, 3);
 
   const empty: Record<Tile, string> = {
-    saved: "Nothing saved yet. Tap the bookmark on any workout or routine to keep it here.",
+    saved: "Nothing saved yet. Tap the bookmark on any workout to keep it here.",
     scheduled: "Nothing scheduled. Press + New and pick a day, or save a routine to a date.",
     completed: "No finished workouts yet. Start one, check off your sets, and press Finish.",
     mine: "No routines yet. Build a workout and press Save as routine.",
   };
 
+  const pickPlan = plan(pick, fit);
+  const pick1 = (t: Tile) => { setTile(tile === t ? null : t); setShowAll(false); };
+  const tileStyle = { color: "var(--text)" };
+
   return (
     <>
       <div className="between">
-        <h1 className="title">Workout</h1>
-        <div className="row">
+        <h1 className="title">Workouts</h1>
+        <div className="row" style={{ gap: 6 }}>
           <Link className="icon-btn" href="/exercises" aria-label="Search exercises"><SearchIcon /></Link>
-          <Link className="btn primary small" href="/workout/new"><PlusIcon size={18} /> New</Link>
+          <button className="icon-btn" aria-label="Saved workouts" onClick={() => pick1("saved")}><BookmarkIcon on={tile === "saved"} size={20} /></button>
+          <Link className="icon-btn" href="/workout/new" aria-label="Build your own workout"><PlusIcon /></Link>
         </div>
       </div>
 
@@ -120,53 +127,68 @@ function Body({ d }: { d: Data }) {
         </Link>
       ))}
 
-      <Link href="/programs" className="card" style={{ background: "linear-gradient(150deg, var(--accent-soft-bg), var(--surface) 70%)", border: "1px solid var(--accent-border)", flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg>
-        <span className="grow"><b>Programs</b><span className="small muted" style={{ display: "block" }}>2–4 week plans that level up: beginner → advanced</span></span>
-        <span className="link">›</span>
+      <Link href={`/workout/browse/${pick.key}`} className="card" style={{ flexDirection: "row", gap: 14, alignItems: "center", border: "1px solid var(--accent-border)" }}>
+        <LibThumb w={pick} size={88} />
+        <span className="grow">
+          <span className="label accent">Today&apos;s pick for you</span>
+          <span style={{ display: "block", fontWeight: 700, fontSize: 17, margin: "3px 0" }}>{pick.name}</span>
+          <span className="small muted">{pickPlan.minutes} min · {pickCat.name} · {["Beginner", "Intermediate", "Advanced"][fit.level]}</span>
+        </span>
+        <ChevronRight />
       </Link>
 
-      <section className="stack-sm">
-        <span className="label">Your workouts</span>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+      <Link href="/workout/browse" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "18px 16px" }}>
+        <span className="grow">
+          <span style={{ display: "block", fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 20 }}>View all</span>
+          <span className="small muted">{LIBRARY.length} workouts · every one fits your level</span>
+        </span>
+        <ChevronRight />
+      </Link>
+
+      <section className="stack">
+        <h2 className="title" style={{ fontSize: 22 }}>Browse by category</h2>
+        {CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)}
+      </section>
+
+      <section className="stack">
+        <h2 className="title" style={{ fontSize: 22 }}>Your workouts</h2>
+        <div className="hscroll">
           {tiles.map((t) => (
-            <button
-              key={t.k}
-              className="card"
-              style={{ padding: "12px 8px", alignItems: "center", gap: 4, border: tile === t.k ? "1px solid var(--accent)" : "1px solid transparent", textAlign: "center" }}
-              aria-pressed={tile === t.k}
-              onClick={() => { setTile(t.k); setShowAll(false); }}
-            >
+            <button key={t.k} className="your-tile" aria-pressed={tile === t.k} onClick={() => pick1(t.k)}>
               <span className={tile === t.k ? "accent" : "muted"}>{t.icon}</span>
-              <span style={{ fontWeight: 600, fontSize: 12.5, lineHeight: 1.2 }}>{t.name}</span>
-              <span className="small muted">{t.n}</span>
+              <span><b style={{ display: "block" }}>{t.name}</b><span className="small muted">{t.n}</span></span>
             </button>
           ))}
+          <Link href="/programs" className="your-tile" style={tileStyle}>
+            <span className="muted"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg></span>
+            <span><b style={{ display: "block" }}>Programs</b><span className="small muted">2–4 week plans</span></span>
+          </Link>
+          <Link href="/workout/new" className="your-tile" style={tileStyle}>
+            <span className="muted"><PlusIcon size={20} /></span>
+            <span><b style={{ display: "block" }}>Build your own</b><span className="small muted">From scratch</span></span>
+          </Link>
         </div>
       </section>
 
-      <section className="card" style={{ gap: 0 }}>
-        {tile === "mine" && routines.length > 1 && (
-          <div className="chips" style={{ paddingBottom: 8 }}>
-            {([["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]] as const).map(([k, l]) => (
-              <button key={k} className={`chip ${sort === k ? "on" : ""}`} style={{ height: 30 }} aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>
-            ))}
-          </div>
-        )}
-        {tile === "completed" && completed.length > 0 && (
-          <span className="between small" style={{ paddingBottom: 4 }}><span className="muted">{completed.length} total</span><Link className="link" href="/achievements">Achievements ›</Link></span>
-        )}
-        {rows.length === 0 && <span className="muted small">{empty[tile]}</span>}
-        {shown}
-        {rows.length > 3 && !showAll && (
-          <button className="link" style={{ paddingTop: 10, alignSelf: "flex-start" }} onClick={() => setShowAll(true)}>Show all {rows.length}</button>
-        )}
-      </section>
-
-      <Link href="/exercises" className="card">
-        <span className="between"><span className="card-title">Exercise library</span><span className="link">Open ›</span></span>
-        <span className="small muted">87 starter exercises with a 3D how-to. Pick some and add them to a new workout.</span>
-      </Link>
+      {tile && (
+        <section className="card" style={{ gap: 0 }}>
+          {tile === "mine" && routines.length > 1 && (
+            <div className="chips" style={{ paddingBottom: 8 }}>
+              {([["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]] as const).map(([k, l]) => (
+                <button key={k} className={`chip ${sort === k ? "on" : ""}`} style={{ height: 30 }} aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>
+              ))}
+            </div>
+          )}
+          {tile === "completed" && completed.length > 0 && (
+            <span className="between small" style={{ paddingBottom: 4 }}><span className="muted">{completed.length} total</span><Link className="link" href="/achievements">Achievements ›</Link></span>
+          )}
+          {rows.length === 0 && <span className="muted small">{empty[tile]}</span>}
+          {shown}
+          {rows.length > 3 && !showAll && (
+            <button className="link" style={{ paddingTop: 10, alignSelf: "flex-start" }} onClick={() => setShowAll(true)}>Show all {rows.length}</button>
+          )}
+        </section>
+      )}
     </>
   );
 }
