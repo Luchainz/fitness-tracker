@@ -106,6 +106,42 @@ export type Schedule = {
   skip: string[]; // days taken off (a deleted plan), or already made into a workout
 };
 
+export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
+export type Meal = { uid: string; cat: MealCategory; time: string; text: string };
+
+/** Journal entry (3.8): one per day. Body weight here is also the day's weigh-in for the weight goal (3.11). */
+export type JournalEntry = {
+  date: string;
+  sleepMin?: number;
+  weight?: number; // lb
+  wake?: number; // 1–5, Drained → Great
+  meals: Meal[];
+  notes: string;
+  diet?: string; // weight goal "Diet lately"
+  feel?: string; // weight goal "How I feel"
+  updatedAt: number;
+};
+
+/** My goals (3.12). */
+export type Goal = {
+  id: string;
+  type: "strength" | "fitness" | "custom";
+  title: string; // exercise name, "Push-ups in a row", or the custom goal text
+  exerciseId?: string;
+  start: number;
+  goal: number;
+  now: number;
+  unit: string; // lb, reps, minutes, miles
+  step: number;
+  startDate: string;
+  endDate: string;
+  done?: string; // date a custom goal was marked done
+  createdAt: number;
+};
+
+/** Weight goal (3.11). */
+export type WeightGoal = { startLb: number; startDate: string; targetLb: number; months: number };
+
 export type Data = {
   version: 1;
   profile: Profile | null;
@@ -117,4 +153,7 @@ export type Data = {
   routines: Record<string, Routine>;
   schedules: Schedule[];
   saved: string[]; // bookmarks: "w:<workout id>" or "r:<routine id>"
+  journal: Record<string, JournalEntry>;
+  goals: Goal[];
+  weightGoal?: WeightGoal;
 };

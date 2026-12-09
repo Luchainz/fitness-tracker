@@ -83,7 +83,32 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
+      <JournalThatDay d={d} date={w.date} />
+
       <Link className="btn block" href={`/workout/${w.id}`}>Open and edit this workout</Link>
     </>
+  );
+}
+
+const WAKE = ["", "Drained", "Tired", "Okay", "Good", "Great"];
+
+/** Journal that day (3.6 step 6): pills and Open. */
+function JournalThatDay({ d, date }: { d: Data; date: string }) {
+  const e = d.journal[date];
+  const pills = e ? [
+    e.sleepMin ? `Sleep ${Math.floor(e.sleepMin / 60)}h ${String(e.sleepMin % 60).padStart(2, "0")}m` : "",
+    e.wake ? `Woke up: ${WAKE[e.wake]}` : "",
+    e.meals.filter((m) => m.text.trim()).length ? `${e.meals.filter((m) => m.text.trim()).length} meals` : "",
+  ].filter(Boolean) : [];
+  return (
+    <section className="card">
+      <div className="between">
+        <span className="card-title">Journal that day</span>
+        <Link className="link" href={`/journal?date=${date}`}>Open</Link>
+      </div>
+      {pills.length ? (
+        <div className="chips" style={{ gap: 6 }}>{pills.map((p) => <span key={p} className="tag">{p}</span>)}</div>
+      ) : <span className="small muted">Nothing written for this day yet.</span>}
+    </section>
   );
 }

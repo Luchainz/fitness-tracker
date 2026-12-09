@@ -45,7 +45,13 @@ Web app (Next.js + TypeScript), data saved on the device (decided Dec 9, see the
   routines show as Coming up on the calendar.
 - **Plug in a block**: Ready-made, My routines, or A past date.
 - **Workout tab**: Saved / Scheduled / Completed / Made by me, bookmarks, sort, Use as base, Start, Do again.
-- Progress and Journal tabs say what's coming in stage 3.
+
+## Stage 3
+- **Progress**: estimated 1-rep max, top weight and reps charts per exercise; sets per muscle this month and every
+  workout for a muscle back to the first; new personal records.
+- **Journal**: sleep, body weight, how you woke up, meals (with Undo), notes, the note from each workout; All entries.
+- **My goals**: strength goals with a step ladder (updates from your logged sets), fitness and custom goals.
+- **Weight goal**: a plan, your pace, weigh-ins vs plan, and a Days / Weeks / Months table.
 
 Code: `src/app` (one folder per screen), `src/components`, `src/lib` (data types, device storage, workout maths).
 The exercise list is read straight from `docs/starter-exercises.json`.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DayList } from "@/components/DayList";
 import { Logo, Screen } from "@/components/Chrome";
+import { GoalCard } from "@/components/GoalCard";
 import { MonthGrid } from "@/components/MonthGrid";
 import { MONTHS, todayKey } from "@/lib/dates";
 import type { Data } from "@/lib/types";
@@ -54,6 +55,25 @@ function HomeBody({ d }: { d: Data }) {
         <div style={{ borderTop: "1px solid var(--divider)", paddingTop: 12 }}>
           <DayList d={d} date={selected} />
         </div>
+      </section>
+
+      <section className="stack-sm" aria-label="My goals">
+        <div className="between">
+          <span className="label">My goals</span>
+          <span className="small"><Link className="link" href="/goals">+ New goal</Link> <span className="muted">·</span> <Link className="link" href="/goals">See all</Link></span>
+        </div>
+        {d.weightGoal && (
+          <Link href="/goals/weight" className="card">
+            <span className="label">Weight</span>
+            <span className="between"><b>{d.weightGoal.startLb} → {d.weightGoal.targetLb} lb</b><span className="link">Open ›</span></span>
+          </Link>
+        )}
+        {d.goals.filter((g) => g.type === "strength").slice(0, 1).map((g) => <GoalCard key={g.id} d={d} g={g} compact />)}
+        {!d.weightGoal && d.goals.length === 0 && (
+          <Link href="/goals" className="card" style={{ border: "2px dashed var(--surface-3)", background: "transparent" }}>
+            <span className="small muted">Set a strength, weight or fitness goal, and track it here.</span>
+          </Link>
+        )}
       </section>
 
       {Object.keys(d.workouts).length === 0 && (

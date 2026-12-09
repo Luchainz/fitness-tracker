@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.7 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.8 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1044,6 +1044,13 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.8): **Stage 3 built** (no design change): Progress (3.7: exercise picker, Est. 1RM / Top weight
+  / Reps chart with hover, change since the first month, sets per muscle this month, every workout for a muscle by
+  month and week back to the first, new personal records), Journal (3.8: workout notes, sleep, body weight, wake-up
+  feeling, meals with Undo, notes with the mic, All entries with filters), My goals (3.12: strength with step
+  ladder, fitness with checkpoints, custom; strength goals update from logged sets), Weight goal (3.11: plan, pace,
+  weigh-ins vs plan chart, Days / Weeks / Months table, Today). The journal's body weight is the weigh-in, so it
+  is typed once. Home shows My goals; Past day shows Journal that day.
 - Dec 9, 2026 (v7.7): **Stage 2 built** (no design change): Save as routine (name; Just save it, or Put it on a
   date, Just once / Every week; weekly days show as Coming up and become a planned workout when opened, and a
   deleted one comes off only that day), Plug in a block with Ready-made / My routines / A past date tabs (ready-made:
