@@ -3,7 +3,7 @@
 // Exercise figures (spec 3.3): our own 3D mannequin doing the move, main muscle glowing red, helpers orange.
 // No photos of real people. Nothing is downloaded for them: the 3D code loads the first time a figure is needed,
 // a list row's still is drawn on the phone only when the row scrolls into view, then kept for the visit.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { helperMuscles, mainMuscle } from "@/lib/muscles";
 import { STARTER } from "@/lib/workouts";
 import { EXERCISE_MOVES } from "@/lib/figure3d";
@@ -62,31 +62,34 @@ function makeScene(E: Engine, who: Who) {
 
 // One hidden renderer draws every list still, one at a time.
 const stills = new Map<string, Promise<string | null>>();
-let still: { renderer: import("three").WebGLRenderer; camera: import("three").PerspectiveCamera } | null = null;
+type StillRig = { renderer: import("three").WebGLRenderer; camera: import("three").PerspectiveCamera };
+let still: StillRig | null = null;
+let heroStill: StillRig | null = null; // bigger, see-through: the figure on a coloured card
 let queue: Promise<unknown> = Promise.resolve();
-function drawStill(who: Who): Promise<string | null> {
-  const key = `${who.id}|${who.equipment ?? ""}|${who.bodyPart ?? ""}`;
+function drawStill(who: Who, hero = false): Promise<string | null> {
+  const key = `${who.id}|${who.equipment ?? ""}|${who.bodyPart ?? ""}|${hero ? "hero" : ""}`;
   let p = stills.get(key);
   if (p) return p;
   p = new Promise<string | null>((resolve) => {
     queue = queue.then(async () => {
       try {
         const E = await getEngine();
-        if (!still) {
-          const renderer = new E.THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-          renderer.setSize(192, 144, false);
-          renderer.setClearColor(0xf1f2f1);
+        const make = (w: number, h: number, clear: boolean): StillRig => {
+          const renderer = new E.THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: clear });
+          renderer.setSize(w, h, false);
+          renderer.setClearColor(0xf1f2f1, clear ? 0 : 1);
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = E.THREE.PCFSoftShadowMap;
-          still = { renderer, camera: new E.THREE.PerspectiveCamera(30, 192 / 144, 0.05, 50) };
-        }
+          return { renderer, camera: new E.THREE.PerspectiveCamera(30, w / h, 0.05, 50) };
+        };
+        const rig = hero ? (heroStill ??= make(360, 360, true)) : (still ??= make(192, 144, false));
         const s = makeScene(E, who);
         if (!s) return resolve(null);
-        frame(E, still.camera, s.f.group, s.update, s.total);
+        frame(E, rig.camera, s.f.group, s.update, s.total);
         const pose = E.fig.stillPose(s.m);
         s.f.update(pose, 0);
-        still.renderer.render(s.scene, still.camera);
-        resolve(still.renderer.domElement.toDataURL("image/webp", 0.85));
+        rig.renderer.render(s.scene, rig.camera);
+        resolve(rig.renderer.domElement.toDataURL(hero ? "image/png" : "image/webp", 0.85));
         s.f.dispose();
       } catch {
         resolve(null);
@@ -119,6 +122,31 @@ export function ExerciseThumb({ id, size = 56, equipment, bodyPart }: { id: stri
     <span ref={ref} aria-hidden style={{ width: size, height: h, borderRadius: 8, flex: "none", background: "#f1f2f1", border: "1px solid var(--border)", overflow: "hidden", display: "inline-block" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="" width={size} height={h} style={{ width: size, height: h, display: "block", objectFit: "cover" }} />}
+    </span>
+  );
+}
+
+/** The figure mid-move with no background, for the big coloured category and workout cards. */
+export function HeroFigure({ id, size, style }: { id: string; size: number; style?: CSSProperties }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let alive = true;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        drawStill({ id }, true).then((s) => alive && setSrc(s));
+      }
+    }, { rootMargin: "160px" });
+    io.observe(el);
+    return () => { alive = false; io.disconnect(); };
+  }, [id]);
+  return (
+    <span ref={ref} aria-hidden style={{ width: size, height: size, display: "block", pointerEvents: "none", ...style }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src && <img src={src} alt="" width={size} height={size} style={{ width: size, height: size, display: "block" }} />}
     </span>
   );
 }

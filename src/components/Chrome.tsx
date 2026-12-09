@@ -29,7 +29,7 @@ export function Logo() {
 
 const TABS = [
   { href: "/", label: "Home", Icon: HomeIcon },
-  { href: "/workout", label: "Workout", Icon: DumbbellIcon },
+  { href: "/workout", label: "Workouts", Icon: DumbbellIcon },
   { href: "/calendar", label: "Calendar", Icon: CalendarIcon },
   { href: "/progress", label: "Progress", Icon: ChartIcon },
   { href: "/journal", label: "Journal", Icon: BookIcon },

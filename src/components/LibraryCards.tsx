@@ -1,0 +1,81 @@
+"use client";
+
+// Ready-made workout pieces (3.4, Dec 9): big category cards, workout rows with a thumbnail, the bookmark.
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { HeroFigure } from "./ExerciseFigure";
+import { CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
+import { isSaved, toggleSaved } from "@/lib/routines";
+import type { Data } from "@/lib/types";
+import type { Category } from "@/lib/content/library";
+
+const wash = (c: Category) => ({ "--from": c.from, "--to": c.to }) as CSSProperties;
+
+export function CategoryCard({ c, hero = false }: { c: Category; hero?: boolean }) {
+  const n = inCategory(c.key).length;
+  const inner = (
+    <>
+      <span className="fig"><HeroFigure id={c.fig} size={hero ? 230 : 196} /></span>
+      <span className="txt">
+        <span className="name">{c.name}</span>
+        <span className="sub">{c.line}</span>
+      </span>
+      {!hero && <span className="count">{n} workouts →</span>}
+    </>
+  );
+  if (hero) return <div className="cat-card cat-hero" style={wash(c)}>{inner}</div>;
+  return <Link href={`/workout/browse?c=${c.key}`} className="cat-card" style={wash(c)} aria-label={`${c.name}: ${n} workouts`}>{inner}</Link>;
+}
+
+export function BookmarkIcon({ on, size = 18 }: { on: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+      <path d="M6 3.5h12v17l-6-4.2-6 4.2z" />
+    </svg>
+  );
+}
+
+export function SaveButton({ d, k, name, size = 22 }: { d: Data; k: string; name: string; size?: number }) {
+  const on = isSaved(d, k);
+  return (
+    <button className="icon-btn sm plain" style={{ color: on ? "var(--accent)" : "var(--text-muted)" }} aria-pressed={on} aria-label={`${on ? "Unsave" : "Save"} ${name}`} onClick={(e) => { e.preventDefault(); toggleSaved(k); }}>
+      <BookmarkIcon on={on} size={size} />
+    </button>
+  );
+}
+
+export function LibThumb({ w, size = 104 }: { w: LibWorkout; size?: number }) {
+  const c = category(w.cat)!;
+  return (
+    <span className="lib-thumb" style={{ ...wash(c), width: size, height: size }} aria-hidden>
+      <span className="fig"><HeroFigure id={w.fig} size={size + 16} /></span>
+    </span>
+  );
+}
+
+export function levelWord(fit: Fit) {
+  return ["Beginner", "Intermediate", "Advanced"][fit.level];
+}
+
+export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; fit: Fit; showCat?: boolean }) {
+  const c = category(w.cat)!;
+  const p = plan(w, fit);
+  return (
+    <div className="lib-row">
+      <Link href={`/workout/browse/${w.key}`} style={{ flex: "none" }}><LibThumb w={w} /></Link>
+      <Link href={`/workout/browse/${w.key}`} className="grow" style={{ minWidth: 0 }}>
+        {showCat && <div className="cat-tag" style={{ color: c.from }}>{c.name}</div>}
+        <div className="nm">{w.name}</div>
+        <div className="mini-chips">
+          <span>{p.minutes} min</span>
+          <span>{levelWord(fit)}</span>
+          <span>{w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Full gym" : w.equipment.split(",")[0]}</span>
+          {w.impact === "low" && <span>Low impact</span>}
+        </div>
+      </Link>
+      <SaveButton d={d} k={`l:${w.key}`} name={w.name} />
+    </div>
+  );
+}
+
+export { CATEGORIES };

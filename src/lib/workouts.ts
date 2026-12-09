@@ -83,26 +83,38 @@ export function plugInLabel(w: Workout): string {
   return `From ${shortDate(w.date)}`;
 }
 
-/** Seconds a workout is expected to take (3.10 Time). */
+/**
+ * Seconds a workout is expected to take (3.10 Time). One estimate for every screen: the Builder, a ready-made workout's
+ * page and the workout in progress all use this, so they agree. A rep is about 4 s; moves done "each side" count
+ * twice; moving between exercises in a superset or circuit takes about 15 s; the warm-up and after lists count too.
+ */
 export function estimateSeconds(blocks: Block[], extras: Extra[] = []): number {
   let s = 0;
   for (const b of blocks) {
     for (const e of b.exercises) {
       const n = e.sets.length;
       if (!n) continue;
+      const sides = e.perSide ? 2 : 1;
+      const move = e.superset && e.rest === 0 ? 15 : 0; // walking to the next move of the circuit
       if (b.part === "HIIT") {
-        s += n * ((e.sets[0]?.target ?? 40) + e.rest) + 30;
+        s += n * ((e.sets[0]?.target ?? 40) * sides + (e.rest || move)) + 30;
       } else {
-        const work = e.sets.reduce((t, set) => t + (e.kind === "timed" ? set.target : set.target * 4), 0);
-        s += work + (n - 1) * e.rest + 60;
+        const work = e.sets.reduce((t, set) => t + (e.kind === "timed" ? set.target : set.target * 4) * sides, 0);
+        s += work + (e.superset ? n * (e.rest || move) : (n - 1) * e.rest) + (e.superset ? 15 : 60);
       }
     }
   }
-  for (const x of extras) {
-    const m = /(\d+)\s*min/.exec(x.details);
-    if (m) s += Number(m[1]) * 60;
-  }
+  for (const x of extras) s += extraSeconds(x.details) + 10;
   return s;
+}
+
+/** "10x · Each side" → 80, "30 seconds" → 30, "3 min" → 180. */
+export function extraSeconds(details: string): number {
+  const sides = /each side|each way/i.test(details) ? 2 : 1;
+  const min = /(\d+)\s*min/.exec(details), sec = /(\d+)\s*s(ec|econds)?\b/.exec(details), reps = /(\d+)\s*x\b/.exec(details);
+  const mmss = /(\d+):(\d{2})/.exec(details);
+  const one = mmss ? Number(mmss[1]) * 60 + Number(mmss[2]) : min ? Number(min[1]) * 60 : sec ? Number(sec[1]) : reps ? Number(reps[1]) * 4 : 30;
+  return one * sides;
 }
 
 export function countSets(w: { blocks: Block[] }, onlyDone = false): number {

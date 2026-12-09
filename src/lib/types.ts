@@ -36,6 +36,7 @@ export type WorkoutExercise = {
   kind: "reps" | "timed";
   rest: number; // seconds between sets; 0 = no rest timer
   superset?: string; // letter A, B, C…
+  perSide?: boolean; // done on each side: every set is twice the work
   sets: SetEntry[];
 };
 
@@ -74,6 +75,7 @@ export type Workout = {
   routineId?: string; // the routine it came from
   scheduleId?: string; // the routine schedule it came from (once or weekly)
   programId?: string; // the program run it belongs to (3.19)
+  libraryId?: string; // the ready-made workout it came from (3.4 Browse)
   sent?: { rid: string; from: string }; // sent by someone (3.13): their send's recipient row, and "From <name>"
   withFriend?: { id: string; name: string; color: string }; // Train together: who this workout is planned with
   together?: { from: string; sharedId: string; ownerId: string; name: string }; // blocks a friend logged with you, put on your calendar
@@ -184,7 +186,7 @@ export type Data = {
   mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
   routines: Record<string, Routine>;
   schedules: Schedule[];
-  saved: string[]; // bookmarks: "w:<workout id>" or "r:<routine id>"
+  saved: string[]; // bookmarks: "w:<workout id>", "r:<routine id>", "p:<program id>" or "l:<ready-made key>"
   journal: Record<string, JournalEntry>;
   goals: Goal[];
   weightGoal?: WeightGoal;
@@ -193,5 +195,6 @@ export type Data = {
   ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
   theme?: Theme;
   settings?: Settings;
+  fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
   sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
 };
