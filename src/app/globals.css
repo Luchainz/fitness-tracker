@@ -53,7 +53,10 @@ button:disabled { cursor: default; opacity: 0.45; }
 
 /* Layout: a phone-width column, centred on bigger screens. */
 .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; position: relative; }
-.screen { padding: 22px 20px 120px; display: flex; flex-direction: column; gap: 16px; }
+/* Leave room for the phone's status bar (clock, battery) when opened from the Home Screen: the app draws
+   edge to edge (black-translucent + viewport-fit=cover), so the top inset must be added like the bottom one. */
+.screen { padding: calc(22px + env(safe-area-inset-top)) 20px 120px; display: flex; flex-direction: column; gap: 16px; }
+.float-top { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px; z-index: 5; }
 .screen.no-tabs { padding-bottom: 140px; }
 .row { display: flex; align-items: center; gap: 10px; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -274,7 +277,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 .cat-card .name { font-family: var(--font-head); font-weight: 700; font-size: 28px; line-height: 1.05; letter-spacing: -0.01em; }
 .cat-card .sub { font-size: 12.5px; opacity: .85; }
 .cat-card .count { position: absolute; bottom: 16px; left: 18px; z-index: 2; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); }
-.cat-hero { height: 200px; border-radius: 0 0 22px 22px; margin: -22px -20px 0; }
+.cat-hero { height: 200px; border-radius: 0 0 22px 22px; margin: calc(-22px - env(safe-area-inset-top)) -20px 0; box-sizing: content-box; padding-top: env(safe-area-inset-top); }
 .cat-hero .txt { right: 150px; top: auto; bottom: 18px; }
 
 .lib-row { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
@@ -345,7 +348,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 /* Bottom sheet (Swap, Switch, Place…) */
 .sheet-back { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
 .sheet {
-  width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0;
+  width: 100%; max-width: 480px; max-height: calc(88dvh - env(safe-area-inset-top)); overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0;
   padding: 18px 20px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px;
   animation: sheet-up .2s ease-out;
 }

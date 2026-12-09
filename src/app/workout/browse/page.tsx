@@ -48,7 +48,7 @@ function Body({ d }: { d: Data }) {
       ) : cat ? (
         <>
           <CategoryCard c={cat} hero />
-          <div style={{ position: "absolute", top: 14, left: 14, zIndex: 5 }}><BackButton href="/workout" /></div>
+          <div className="float-top"><BackButton href="/workout" /></div>
         </>
       ) : (
         <div className="row" style={{ gap: 8 }}>

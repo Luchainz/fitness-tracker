@@ -74,7 +74,7 @@ function Body({ d }: { d: Data }) {
       <div className="cat-card cat-hero" style={{ "--from": c.from, "--to": c.to, height: 260 } as React.CSSProperties}>
         <span className="fig" style={{ right: "50%", transform: "translateX(50%)", bottom: -30 }}><HeroFigure id={w.fig} size={290} /></span>
       </div>
-      <div style={{ position: "absolute", top: 14, left: 14, right: 14, zIndex: 5, display: "flex", justifyContent: "space-between" }}>
+      <div className="float-top" style={{ right: 14, display: "flex", justifyContent: "space-between" }}>
         <BackButton />
         <span style={{ background: "var(--surface)", borderRadius: "50%" }}><SaveButton d={d} k={`l:${w.key}`} name={w.name} /></span>
       </div>
