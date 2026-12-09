@@ -36,6 +36,7 @@ export type WorkoutExercise = {
   kind: "reps" | "timed";
   rest: number; // seconds between sets; 0 = no rest timer
   superset?: string; // letter A, B, C…
+  perSide?: boolean; // done on each side: every set is twice the work
   sets: SetEntry[];
 };
 

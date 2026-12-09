@@ -211,7 +211,7 @@ export const LIBRARY: LibWorkout[] = [
   // ---------- RUNNING ----------
   {
     key: "run-walk-starter", cat: "running", name: "Run-Walk Starter", focus: "Aerobic Base", equipment: "Running shoes", gear: "none", impact: "high",
-    format: "Intervals", fig: "0685",
+    format: "Intervals", fig: "1460",
     desc: "The friendliest way into running. Short runs, walking breaks, and every level runs a little longer.",
     prep: RUN_PREP,
     blocks: [{ name: "Run-Walk", rounds: [6, 8, 8], rest: 0, part: "Full body", items: [["Run, easy", ["60s", "2min", "4min"], "Easy enough to talk in sentences"], ["Walk", ["2min", "90s", "60s"]]] }],
@@ -227,7 +227,7 @@ export const LIBRARY: LibWorkout[] = [
   },
   {
     key: "run-speed", cat: "running", name: "Speed Intervals", focus: "Speed, VO2 Max", equipment: "Running shoes, Track or treadmill", gear: "none", impact: "high",
-    format: "Intervals", fig: "0685",
+    format: "Intervals", fig: "0630",
     desc: "Fast running with full recoveries. Makes your easy pace feel easier and your race pace faster.",
     prep: RUN_PREP,
     blocks: [
@@ -238,7 +238,7 @@ export const LIBRARY: LibWorkout[] = [
   },
   {
     key: "run-hills", cat: "running", name: "Hill Repeats", focus: "Leg Power, Speed", equipment: "Running shoes, A hill or incline", gear: "none", impact: "high",
-    format: "Intervals", fig: "0685",
+    format: "Intervals", fig: "0417",
     desc: "Strength training in disguise. Short hills build power and good form with less pounding than flat sprints.",
     prep: RUN_PREP,
     blocks: [
@@ -249,7 +249,7 @@ export const LIBRARY: LibWorkout[] = [
   },
   {
     key: "run-tempo", cat: "running", name: "Tempo Run", focus: "Endurance, Pace", equipment: "Running shoes", gear: "none", impact: "high",
-    format: "Steady", fig: "0685",
+    format: "Steady", fig: "2612",
     desc: "Comfortably hard: you could say a few words but not chat. Teaches your body to hold pace for longer.",
     prep: RUN_PREP,
     blocks: [

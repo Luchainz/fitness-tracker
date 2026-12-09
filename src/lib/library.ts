@@ -4,6 +4,7 @@ import { L } from "./content/programs";
 import { CATEGORIES, LIBRARY, type Amount, type CategoryKey, type LibItem, type LibWorkout, type Three } from "./content/library";
 import { parseMove, toExercise } from "./moves";
 import { uid } from "./store";
+import { estimateSeconds } from "./workouts";
 import type { Block, Data, Extra, Profile, Workout } from "./types";
 
 export { CATEGORIES, LIBRARY };
@@ -113,19 +114,16 @@ export function plan(w: LibWorkout, fit: Fit): Plan {
   });
   const prep = fit.quick ? w.prep.slice(0, 2).map((it) => line(it, fit)) : w.prep.map((it) => line(it, fit));
   const cool = (fit.quick ? w.cool.slice(0, 2) : w.cool).map((it) => line(it, fit));
-  const each = (l: Line) => (l.secs ?? l.reps * 4) * (l.note && /each side/i.test(l.note) ? 2 : 1);
-  let s = 0;
-  for (const l of [...prep, ...cool]) s += each(l) + 10;
-  for (const b of blocks) s += b.rounds * (b.lines.reduce((t, l) => t + each(l) + 15, 0) + b.rest);
-  return { prep, blocks, cool, minutes: Math.max(5, Math.round(s / 300) * 5) };
+  const base = { prep, blocks, cool, minutes: 0 };
+  return { ...base, minutes: Math.max(5, Math.round(estimateSeconds(buildBlocks(base, fit), buildExtras(base)) / 60)) };
 }
 
-/** A real workout to start now or put on a day. Circuits become supersets, prep and cooldown become the lists. */
-export function toWorkout(w: LibWorkout, fit: Fit, date: string, status: Workout["status"]): Workout {
-  const p = plan(w, fit);
+const sided = (note?: string) => !!note && /each side|each way/i.test(note);
+
+function buildBlocks(p: Plan, fit: Fit): Block[] {
   const letters = "ABCDEFGHIJ";
   let li = 0;
-  const blocks: Block[] = p.blocks.map((b) => {
+  return p.blocks.map((b) => {
     const circuit = b.lines.length > 1 && b.rounds > 1;
     const letter = circuit ? letters[li++ % letters.length] : undefined;
     return {
@@ -137,20 +135,27 @@ export function toWorkout(w: LibWorkout, fit: Fit, date: string, status: Workout
           sets: b.rounds, reps: l.reps || 10, rest: circuit && !last ? 0 : b.rest || (circuit ? 0 : 60),
           timed: l.secs ?? undefined, hiit: b.part === "HIIT" && l.secs !== null,
         });
-        return { ...e, superset: letter };
+        return { ...e, superset: letter, perSide: sided(l.note) || undefined };
       }),
     };
   });
+}
+
+function buildExtras(p: Plan): Extra[] {
   const extra = (l: Line, where: Extra["where"]): Extra => ({
     uid: uid(), name: l.name, details: [l.amount, l.note].filter(Boolean).join(" · "), where, done: false,
   });
+  return [...p.prep.map((l) => extra(l, "warmup")), ...p.cool.map((l) => extra(l, "after"))];
+}
+
+/** A real workout to start now or put on a day. Circuits become supersets, prep and cooldown become the lists. */
+export function toWorkout(w: LibWorkout, fit: Fit, date: string, status: Workout["status"]): Workout {
+  const p = plan(w, fit);
   const now = Date.now();
-  const cat = category(w.cat)!;
   return {
-    id: uid(), name: w.name, kind: cat.name, date, status, createdAt: now, elapsedMs: 0,
+    id: uid(), name: w.name, kind: category(w.cat)!.name, date, status, createdAt: now, elapsedMs: 0,
     startedAt: status === "in_progress" ? now : undefined, runningSince: status === "in_progress" ? now : undefined,
-    blocks, extras: [...p.prep.map((l) => extra(l, "warmup")), ...p.cool.map((l) => extra(l, "after"))],
-    note: "", libraryId: w.key,
+    blocks: buildBlocks(p, fit), extras: buildExtras(p), note: "", libraryId: w.key,
   };
 }
 
