@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { MicButton } from "@/components/MicButton";
+import { MediaStrip } from "@/components/MediaStrip";
+import { mediaWhere } from "@/lib/media";
 import { fromKey, shortDate, todayKey } from "@/lib/dates";
 import { DAY_TAGS, FEELINGS, MOODS, blankEntry, hasContent, workoutLength } from "@/lib/journal";
 import { uid, update } from "@/lib/store";
@@ -93,11 +95,13 @@ function Entry({ d, date }: { d: Data; date: string }) {
     undoTimer.current = window.setTimeout(() => setUndo(null), 6000);
   };
 
-  const [open, setOpen] = useState<null | "food" | "notes" | "body">(null);
+  const [open, setOpen] = useState<null | "food" | "notes" | "body" | "files">(null);
+  const files = mediaWhere(d, (m) => m.where === "journal" && m.date === date);
   const meals = e.meals.filter((m) => m.text.trim()).length;
   const tiles = [
     { k: "food" as const, emoji: "🍽", name: "Food", sub: meals ? `${meals} logged` : "What you ate" },
     { k: "notes" as const, emoji: "📝", name: "Notes", sub: e.notes.trim() ? "Written" : "Anything else" },
+    { k: "files" as const, emoji: "📎", name: "Photos & files", sub: files.length ? `${files.length} added` : "Optional" },
     { k: "body" as const, emoji: "😴", name: "Sleep & weight", sub: [e.sleepMin ? `${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m` : "", e.weight ? `${e.weight} lb` : ""].filter(Boolean).join(" · ") || "Optional" },
   ];
 
@@ -191,6 +195,14 @@ function Entry({ d, date }: { d: Data; date: string }) {
           <span className="label">Notes</span>
           <textarea className="textarea" autoFocus value={e.notes} placeholder="How training felt, stress, soreness, wins…" onChange={(ev) => set((x) => { x.notes = ev.target.value; })} aria-label="Notes" />
           <MicButton label="Speak a note" onText={(t) => set((x) => { x.notes = x.notes ? `${x.notes.trimEnd()} ${t}` : t; })} />
+        </section>
+      )}
+
+      {open === "files" && (
+        <section className="card">
+          <span className="label">Photos, videos &amp; files</span>
+          <MediaStrip items={files} owner={{ where: "journal", date }} accept="*/*" addLabel="📎 Add a photo, video or file" size={72} />
+          <span className="small faint">Saved on this phone only, like the rest of your journal&apos;s photos.</span>
         </section>
       )}
 

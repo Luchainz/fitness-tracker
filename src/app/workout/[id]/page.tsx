@@ -10,6 +10,8 @@ import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { ExercisePicker } from "@/components/ExercisePicker";
+import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
+import { mediaWhere } from "@/lib/media";
 import { Focus } from "@/components/workout/Focus";
 import { MusicButton } from "@/components/MusicButton";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
@@ -59,7 +61,8 @@ function WorkoutView({ d }: { d: Data }) {
   const [view, setView] = useState<"focus" | "list">("focus");
   const [switching, setSwitching] = useState(false);
   const [repeating, setRepeating] = useState(false);
-  const [pickerFor, setPickerFor] = useState<string | null>(null); // block uid with the exercise picker open
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const [mediaOpen, setMediaOpen] = useState(false); // block uid with the exercise picker open
   const [warmOpen, setWarmOpen] = useState(false);
   const [more, setMore] = useState(false);
   const deleted = useRef(false);
@@ -396,6 +399,7 @@ function WorkoutView({ d }: { d: Data }) {
               onSuperset={(o) => superset(e.uid, o)}
               onSwap={() => setSwapFor(e.uid)}
               suggestion={canCheck || w.status === "planned" ? suggestWeight(d, w, e) : null}
+              media={<ExerciseMedia d={d} w={w} name={e.name} />}
             />
             {b.partner && (
               <div style={{ padding: "0 14px 12px" }}>
@@ -464,6 +468,20 @@ function WorkoutView({ d }: { d: Data }) {
       )}
 
       <ExtrasCard where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+
+      {(() => {
+        // Optional (owner, Dec 9): progress pics or videos, the gym, anything. Folded until you want it.
+        const mine = mediaWhere(d, (m) => m.where === "workout" && m.workoutId === w.id);
+        return (
+          <section className="card" style={{ gap: 10 }}>
+            <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setMediaOpen(!mediaOpen)} aria-expanded={mediaOpen || mine.length > 0}>
+              <span><b>📷 Photos &amp; videos</b><span className="small muted" style={{ display: "block" }}>{mine.length ? `${mine.length} saved with this workout` : "Optional: progress pics, the gym, anything. They stay on this phone."}</span></span>
+              {!mine.length && <span className="link">{mediaOpen ? "Hide" : "Add"}</span>}
+            </button>
+            {(mediaOpen || mine.length > 0) && <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={72} />}
+          </section>
+        );
+      })()}
 
       <section className="card journal">
         <span className="card-title">How did it go?</span>

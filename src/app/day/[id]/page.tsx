@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { RepeatSheet } from "@/components/RepeatSheet";
+import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
+import { mediaWhere } from "@/lib/media";
 import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
 import { RepeatIcon } from "@/components/Icons";
@@ -71,15 +73,28 @@ function Body({ d }: { d: Data }) {
                 ? `${done.length} × ${t(done[0].target)} · ${weightText(done[0].weight, e.equipment)}`
                 : done.map((s) => `${t(s.target)} · ${weightText(s.weight, e.equipment)}`).join(", ");
               return (
-                <div key={e.uid} className="between ex-row" style={{ flexDirection: "row" }}>
-                  <span>{e.name}</span>
-                  <span className="small muted" style={{ textAlign: "right" }}>{text}</span>
+                <div key={e.uid} className="ex-row">
+                  <div className="between" style={{ flexDirection: "row" }}>
+                    <span>{e.name}</span>
+                    <span className="small muted" style={{ textAlign: "right" }}>{text}</span>
+                  </div>
+                  <ExerciseMedia d={d} w={w} name={e.name} canAdd={false} />
                 </div>
               );
             })}
           </div>
         );
       })}
+
+      {(() => {
+        const mine = mediaWhere(d, (m) => m.where === "workout" && m.workoutId === w.id);
+        return mine.length ? (
+          <section className="card" style={{ marginTop: 14 }}>
+            <span className="card-title">📷 Photos &amp; videos</span>
+            <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={84} />
+          </section>
+        ) : null;
+      })()}
 
       <TogetherCard w={w} />
 

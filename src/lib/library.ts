@@ -263,8 +263,13 @@ export function pickWhy(d: Data, today: string, w: LibWorkout): string {
     if (done.filter((x) => x.date >= addDaysKey(today, -3)).length >= 3) return "3 days in a row: today is for recovery.";
   }
   const fit = defaultFit(d);
-  const fresh = freshness(d, today).filter((a) => a.fresh && areaScore(w, a.key, fit) >= 2).map((a) => a.name);
-  if (fresh.length) return `${fresh.slice(0, 2).join(" and ")} ${fresh.length > 1 ? "are" : "is"} rested and ready.`;
+  // Owner, Dec 9: say what you did recently, not "X is rested and ready".
+  const when = (n: number) => (n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`);
+  const areas = freshness(d, today);
+  const recent = areas.filter((a) => a.days !== null && a.days <= 3).sort((a, b) => a.days! - b.days!);
+  if (recent.length && areaScore(w, recent[0].key, fit) < 2) return `You did ${recent[0].name.toLowerCase()} ${when(recent[0].days!)}, so this one gives ${recent.length > 1 || /s$/i.test(recent[0].name) ? "them" : "it"} a rest.`;
+  const mine = areas.filter((a) => a.days !== null && areaScore(w, a.key, fit) >= 2).sort((a, b) => a.days! - b.days!)[0];
+  if (mine) return `You last did ${mine.name.toLowerCase()} ${when(mine.days!)}.`;
   return done.length ? "Something different from last time." : "A good place to start.";
 }
 

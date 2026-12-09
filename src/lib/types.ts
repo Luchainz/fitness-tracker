@@ -202,5 +202,21 @@ export type Data = {
   place?: string; // where you are training now (a place id); unset = every move as written
   libSwaps?: Record<string, Record<string, string>>;
   music?: "spotify" | "apple"; // the music app the Music button opens // ready-made workout key → move name → the move to do instead ("Always")
+  media?: Record<string, MediaMeta>; // photos, videos and files (Dec 9); the files themselves stay on this device (IndexedDB)
   sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
+};
+
+/** A photo, video or file (owner, Dec 9). Where it belongs: one exercise in a workout (e.g. a new machine), the
+ * workout itself (progress pics after), or a journal day. The file is in IndexedDB under `id`, on this device only. */
+export type MediaMeta = {
+  id: string;
+  kind: "photo" | "video" | "file";
+  type: string; // MIME type
+  name: string;
+  size: number; // bytes, as stored
+  createdAt: number;
+  where: "exercise" | "workout" | "journal";
+  workoutId?: string;
+  exerciseName?: string; // so "your photos of this" shows again next time the exercise comes up
+  date: string; // YYYY-MM-DD it belongs to
 };

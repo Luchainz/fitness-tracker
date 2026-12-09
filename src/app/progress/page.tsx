@@ -11,7 +11,10 @@ import type { BodyPart, Data } from "@/lib/types";
 import { clock } from "@/lib/dates";
 import { weightText } from "@/lib/workouts";
 import { streaks } from "@/lib/achievements";
-import { monthReport, reportMonths } from "@/lib/report";
+import { reportMonths } from "@/lib/report";
+import { Thumb, Viewer } from "@/components/MediaStrip";
+import { mediaWhere } from "@/lib/media";
+import type { MediaMeta } from "@/lib/types";
 
 // Progress (3.7): an exercise's chart (Est. 1RM / Top weight / Reps), sets per muscle this month with every
 // workout for a muscle back to the first one, and new personal records. All from saved sets.
@@ -29,8 +32,6 @@ function Body({ d }: { d: Data }) {
   const [metric, setMetric] = useState<Metric>("est");
   const parts = setsPerPart(d, month);
   const [open, setOpen] = useState<BodyPart | null>(parts.find((p) => p.part === "Legs")?.part ?? parts[0]?.part ?? null);
-  const streak = streaks(d, today).now;
-  const lastMonth = reportMonths(d).filter((m) => m < month).pop();
   const recs = records(d);
   const recsThisMonth = recs.filter((r) => r.date.startsWith(month)).reverse();
 
@@ -48,6 +49,8 @@ function Body({ d }: { d: Data }) {
     return (
       <>
         <h1 className="title">Progress</h1>
+        <Hub d={d} />
+        <ProgressPhotos d={d} />
         <section className="card">
           <span className="card-title">Nothing to chart yet</span>
           <span className="muted small">Finish a workout with weights or reps checked off. Your charts, sets per muscle and records fill in from there.</span>
@@ -59,16 +62,9 @@ function Body({ d }: { d: Data }) {
 
   return (
     <>
-      <div className="between">
-        <h1 className="title">Progress</h1>
-        <Link href="/achievements" className="tag orange" style={{ fontSize: 12, padding: "6px 10px" }}>{streak ? `${streak}-day streak · ` : ""}Achievements ›</Link>
-      </div>
-      {lastMonth && (
-        <Link href={`/report?m=${lastMonth}`} className="card" style={{ flexDirection: "row", alignItems: "center", padding: "12px 16px" }}>
-          <span className="grow small"><b>{monthReport(d, lastMonth).label.split(" ")[0]} report</b><span className="muted">: {monthReport(d, lastMonth).headline.replace(/\.$/, "").toLowerCase()}</span></span>
-          <span className="link">Open ›</span>
-        </Link>
-      )}
+      <h1 className="title">Progress</h1>
+      <Hub d={d} />
+      <ProgressPhotos d={d} />
 
       {logged.length > 0 && (
         <>
@@ -225,5 +221,46 @@ function PartHistory({ d, part }: { d: Data; part: BodyPart }) {
         );
       })}
     </div>
+  );
+}
+
+/** Progress owns everything about "how am I doing" (owner, Dec 9): Goals, Badges, Monthly report, then the charts. */
+function Hub({ d }: { d: Data }) {
+  const today = todayKey();
+  const streak = streaks(d, today).now;
+  const goals = d.goals.length + (d.weightGoal ? 1 : 0);
+  const lastMonth = reportMonths(d).filter((m) => m < today.slice(0, 7)).pop();
+  const tiles = [
+    { href: "/goals", name: "Goals", sub: goals ? `${goals} set` : "Set one", emoji: "🎯" },
+    { href: "/achievements", name: "Badges", sub: streak ? `${streak}-day streak` : "Streaks", emoji: "🏅" },
+    { href: lastMonth ? `/report?m=${lastMonth}` : "/report", name: "Report", sub: "Your month", emoji: "📊" },
+  ];
+  return (
+    <div className="hub-tiles">
+      {tiles.map((t) => (
+        <Link key={t.name} href={t.href} className="hub-tile">
+          <span aria-hidden style={{ fontSize: 24 }}>{t.emoji}</span>
+          <b>{t.name}</b>
+          <span className="small muted">{t.sub}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** Progress photos and videos, newest first. Only shows once someone has added any: it's optional. */
+function ProgressPhotos({ d }: { d: Data }) {
+  const all = mediaWhere(d, (m) => m.where === "workout" && m.kind !== "file").reverse();
+  const [open, setOpen] = useState<MediaMeta | null>(null);
+  if (!all.length) return null;
+  return (
+    <section className="card">
+      <div className="between">
+        <span className="card-title">📷 Photos &amp; videos</span>
+        <span className="small muted">{all.length} · on this phone</span>
+      </div>
+      <div className="m-grid">{all.slice(0, 12).map((m) => <Thumb key={m.id} m={m} onOpen={() => setOpen(m)} />)}</div>
+      {open && <Viewer m={open} onClose={() => setOpen(null)} />}
+    </section>
   );
 }

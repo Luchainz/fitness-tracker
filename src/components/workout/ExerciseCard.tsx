@@ -16,8 +16,9 @@ export type SetRun = { euid: string; idx: number; endsAt: number };
 /** One exercise in a workout (3.10): set rows with checks, timed sets, + Add set, and the ⋯ menu. */
 export function ExerciseCard({
   e, hiit, others, last, canCheck, canEdit, run, now, suggestion,
-  onToggleSet, onRunSet, onChange, onDuplicate, onRemove, onAddAfter, onSuperset, onSwap,
+  onToggleSet, onRunSet, onChange, onDuplicate, onRemove, onAddAfter, onSuperset, onSwap, media,
 }: {
+  media?: React.ReactNode; // optional photos of this exercise (Dec 9)
   suggestion?: { line: string; weight: string | null } | null;
   onSwap?: () => void;
   e: WorkoutExercise;
@@ -94,6 +95,7 @@ export function ExerciseCard({
           {e.rest > 0 && !hiit && <span className="ex-chip" style={{ background: "transparent", border: "1px solid var(--border)" }}>⏱ Rest {clock(e.rest)}</span>}
         </div>
       )}
+      {media}
 
       {menu === "menu" && (
         <div className="menu">

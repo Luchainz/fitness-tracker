@@ -34,14 +34,15 @@ const TABS = [
   { href: "/progress", label: "Progress", Icon: ChartIcon },
 ];
 // The + tab (owner, Dec 9): Journal, Friends, Educate, Goals, Badges and Settings live behind it, so each tab does one job.
-const MORE = ["/more", "/journal", "/friends", "/learn", "/goals", "/achievements", "/profile", "/theme", "/account", "/report", "/send"];
+const MORE = ["/more", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send"];
+const PROGRESS = ["/progress", "/goals", "/achievements", "/report"];
 
 export function TabBar() {
   const path = usePathname();
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map(({ href, label, Icon }) => {
-        const on = href === "/" ? path === "/" : path.startsWith(href);
+        const on = href === "/" ? path === "/" : href === "/progress" ? PROGRESS.some((p) => path.startsWith(p)) : path.startsWith(href);
         return (
           <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
             <Icon />
