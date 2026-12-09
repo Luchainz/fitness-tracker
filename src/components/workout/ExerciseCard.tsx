@@ -89,6 +89,7 @@ export function ExerciseCard({
       )}
       {canEdit && onSwap && !allDone && (
         <div className="row" style={{ gap: 6 }}>
+          <button className="ex-chip" onClick={() => setMenu(menu === "edit" ? null : "edit")} aria-expanded={menu === "edit"} aria-label={`Edit ${e.name}: sets, reps, weight, rest`}>✎ Edit</button>
           <button className="ex-chip" onClick={onSwap} aria-label={`Swap ${e.name}`}>⇄ Swap</button>
           {e.rest > 0 && !hiit && <span className="ex-chip" style={{ background: "transparent", border: "1px solid var(--border)" }}>⏱ Rest {clock(e.rest)}</span>}
         </div>

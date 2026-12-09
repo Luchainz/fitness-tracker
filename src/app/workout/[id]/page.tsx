@@ -9,6 +9,7 @@ import { MicButton } from "@/components/MicButton";
 import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { SwapSheet } from "@/components/workout/SwapSheet";
+import { ExercisePicker } from "@/components/ExercisePicker";
 import { Focus } from "@/components/workout/Focus";
 import { MusicButton } from "@/components/MusicButton";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
@@ -58,6 +59,7 @@ function WorkoutView({ d }: { d: Data }) {
   const [view, setView] = useState<"focus" | "list">("focus");
   const [switching, setSwitching] = useState(false);
   const [repeating, setRepeating] = useState(false);
+  const [pickerFor, setPickerFor] = useState<string | null>(null); // block uid with the exercise picker open
   const [warmOpen, setWarmOpen] = useState(false);
   const [more, setMore] = useState(false);
   const deleted = useRef(false);
@@ -402,6 +404,12 @@ function WorkoutView({ d }: { d: Data }) {
               </div>
             )}
             </div>
+          ))}
+          {canEdit && !w.together && (pickerFor === b.uid ? (
+            <ExercisePicker d={d} part={b.part} onClose={() => setPickerFor(null)}
+              onPick={(p) => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb) bb.exercises.push(newWorkoutExercise(p, { hiit: b.part === "HIIT" })); })} />
+          ) : (
+            <button className="btn small ghost" onClick={() => setPickerFor(b.uid)}>+ Add exercise</button>
           ))}
         </section>
       ))}
