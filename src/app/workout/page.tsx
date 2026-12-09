@@ -12,6 +12,7 @@ import { LIBRARY, category, defaultFit, libWorkout, pickWhy, plan, todaysPick } 
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
+import { update } from "@/lib/store";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 
 // Workout tab (3.4, changed Dec 9): workouts first. Today's pick, View all, Browse by category (big cards), then
@@ -174,7 +175,14 @@ function Body({ d }: { d: Data }) {
             <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
           </div>
         </div>
-        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} />)}
+        {by === "part" && (
+          <div className="seg" role="group" aria-label="Body shape" style={{ alignSelf: "flex-end", marginTop: -6 }}>
+            {(["male", "female"] as const).map((x) => (
+              <button key={x} className={(d.mapBody ?? "male") === x ? "on" : ""} aria-pressed={(d.mapBody ?? "male") === x} onClick={() => update((dd) => { dd.mapBody = x; })}>{x === "male" ? "Man" : "Woman"}</button>
+            ))}
+          </div>
+        )}
+        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)}
       </section>
 
       <section className="stack">

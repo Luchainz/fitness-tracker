@@ -20,7 +20,7 @@ export const EX: Record<string, string[]> = {
   'Pull day': ['Lat pulldown', 'One-arm dumbbell row', 'Cable seated row', 'Face pull', 'Hammer curl'],
   'Leg day': ['Barbell back squat', 'Romanian deadlift', 'Walking lunge', 'Leg curl', 'Calf raise'],
   'Upper body': ['Dumbbell bench press', 'Lat pulldown', 'Shoulder press', 'Cable row', 'Curl + pushdown superset'],
-  'Lower body': ['Goblet squat', 'Romanian deadlift', 'Hip thrust', 'Split squat', 'Plank'],
+  'Lower body': ['Goblet squat', 'Romanian deadlift', 'Hip thrust', 'Split squat', 'Calf raise'],
   'Full body A': ['Goblet squat', 'Push-up', 'Dumbbell row', 'Glute bridge', 'Plank'],
   'Full body B': ['Romanian deadlift', 'Shoulder press', 'Lat pulldown', 'Walking lunge', 'Dead bug'],
   'HIIT: full body': ['Burpee', 'Kettlebell swing', 'Mountain climber', 'Jump squat', '4 rounds · 40 s on / 20 s off'],

@@ -41,7 +41,7 @@ function Body({ d }: { d: Data }) {
     <>
       {pt ? (
         <>
-          <PartCard p={pt} fit={fit} hero />
+          <PartCard p={pt} fit={fit} hero female={d.mapBody === "female"} />
           <div className="float-top"><BackButton href="/workout" /></div>
         </>
       ) : cat ? (

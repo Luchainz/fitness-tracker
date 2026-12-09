@@ -4,6 +4,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { HeroFigure } from "./ExerciseFigure";
+import { BodyFigure } from "./BodyFigure";
 import { AREAS, CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { isSaved, toggleSaved } from "@/lib/routines";
 import type { Data } from "@/lib/types";
@@ -29,12 +30,12 @@ export function CategoryCard({ c, hero = false }: { c: Category; hero?: boolean 
 }
 
 /** Same big card as a category, for a body part (owner, Dec 9: "browsing should be identical"). */
-export function PartCard({ p, fit, hero = false }: { p: PartInfo; fit: Fit; hero?: boolean }) {
+export function PartCard({ p, fit, hero = false, female = false }: { p: PartInfo; fit: Fit; hero?: boolean; female?: boolean }) {
   const n = workoutsFor(p.part, fit).length;
   const ex = exerciseCount(p.part);
   const inner = (
     <>
-      <span className="fig"><HeroFigure id={p.fig} size={hero ? 230 : 196} /></span>
+      <span className="fig body-fig"><BodyFigure part={p.part} female={female} height={hero ? 180 : 148} /></span>
       <span className="txt">
         <span className="name">{p.part}</span>
         <span className="sub">{p.line}</span>

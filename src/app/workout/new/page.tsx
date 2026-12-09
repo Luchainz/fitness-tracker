@@ -18,7 +18,7 @@ import { getData, uid, update } from "@/lib/store";
 import { BODY_PARTS, KINDS_OF_DAY, type Block, type BlockPart, type Data, type WorkoutExercise } from "@/lib/types";
 import {
   copyBlocks, countExercises, countSets, estimateSeconds, findExercise, newWorkoutExercise,
-  plugInLabel,
+  plugInLabel, STARTER,
 } from "@/lib/workouts";
 
 // Build a workout from scratch (3.9), with copy exercises from before and Repeat (?from=<workout id>).
@@ -275,6 +275,7 @@ function Builder({ d }: { d: Data }) {
                 </div>
               ))}
 
+              {b.part === "Legs" && b.exercises.length > 0 && <LegDayTip b={b} onAdd={(x) => setBlock(b.uid, (bb) => ({ ...bb, exercises: [...bb.exercises, newWorkoutExercise(x)] }))} />}
               {pickerFor === b.uid ? (
                 <ExercisePicker
                   d={d}
@@ -346,5 +347,26 @@ function Builder({ d }: { d: Data }) {
         </div>
       </div>
     </>
+  );
+}
+
+// Leg day covers the whole leg (owner, Dec 9): quads, hamstrings, glutes and calves. If a Legs section is missing
+// one, offer it in one tap. Optional, like every tip.
+const LEG_PARTS: { name: string; has: RegExp; add: string; label: string }[] = [
+  { name: "Hamstrings", has: /leg curl|romanian|rdl|nordic|deadlift|good morning|pull through|swing/i, add: "1459", label: "Romanian deadlift" },
+  { name: "Glutes", has: /glute|thrust|bridge|deadlift|lunge|squat|step-up|kickback|swing|split/i, add: "3013", label: "Glute bridge" },
+  { name: "Calves", has: /calf/i, add: "0417", label: "Calf raise" },
+];
+function LegDayTip({ b, onAdd }: { b: Block; onAdd: (x: { id: string; name: string; equipment: string }) => void }) {
+  const missing = LEG_PARTS.filter((p) => !b.exercises.some((e) => p.has.test(e.name)));
+  if (!missing.length) return null;
+  return (
+    <div className="suggest" style={{ flexWrap: "wrap" }}>
+      <span className="grow" style={{ minWidth: 160 }}>Round out leg day: nothing here works your {missing.map((m) => m.name.toLowerCase()).join(" or ")} yet.</span>
+      {missing.map((m) => {
+        const ex = STARTER.find((x) => x.id === m.add)!;
+        return <button key={m.name} className="btn tiny" onClick={() => onAdd({ id: ex.id, name: ex.name, equipment: ex.equipment })}>+ {m.label}</button>;
+      })}
+    </div>
   );
 }

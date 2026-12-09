@@ -528,3 +528,5 @@ input, select, textarea, .input, .input.sm, .select, .textarea { font-size: 16px
 .pick-on { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; }
 .piece-dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .bottombar.above-tabs { bottom: 84px; padding-bottom: 12px; border-bottom: 1px solid #222822; }
+.cat-card .fig.body-fig { right: 16px; top: 10px; bottom: auto; }
+.cat-hero .fig.body-fig { top: calc(10px + env(safe-area-inset-top)); }
