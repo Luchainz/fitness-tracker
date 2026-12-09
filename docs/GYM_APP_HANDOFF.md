@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.15 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.16 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1058,6 +1058,16 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.16, owner): **Watch the moves, big clear plan, ⟲ Nx, Music.** Each section of a workout page
+  ends with **▶ Watch the moves · N**: a full screen with one card per move (number, our 3D figure as a still; tap ▶
+  to play it live and drag to turn; name, amount, note, How-to steps). Named moves without their own figure use the
+  nearest movement pattern ("Close match shown"); moves with no honest match (child's pose, breathing, punches) say
+  "3D demo coming soon · follow the note below" instead of a wrong picture. The plan's text is bigger with roomier
+  rows (names 18.5 px, notes 15 px, section titles 25 px). Section badges are **⟲ 3x** (repeat 3 times; ⟲ 1x greyed
+  for once through) instead of "3 ROUNDS". **Music** button (round, next to Start and Finish workout): Open Spotify /
+  Open Apple Music (opens the app, or the web player if it isn't installed), remembers your app; music keeps playing
+  when you come back, controlled from the lock screen / Control Center (a web app can't control it directly).
+  Also: page tops leave room for the status bar when opened from the Home Screen.
 - Dec 9, 2026 (v7.15): **Improvise, fit and follow (phases 1–6, owner).** Rule: at any moment at most 3 buttons plus a
   short list of up to 5. (1) **Swap sheet** on every exercise (⇄): optional why (Machine taken / Don't have it / Hurts
   or too hard / Just change it) re-sorts the **best 5 swaps**, each saying why it fits (Same muscles, Easier, Harder +

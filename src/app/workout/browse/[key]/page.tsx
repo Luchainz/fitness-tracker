@@ -15,7 +15,9 @@ import { update } from "@/lib/store";
 import type { Data, Equipment } from "@/lib/types";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
-import { ChevronDown, XIcon } from "@/components/Icons";
+import { WatchMoves } from "@/components/WatchMoves";
+import { MusicButton } from "@/components/MusicButton";
+import { ChevronDown, PlayIcon, RepeatIcon, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
   return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
@@ -33,6 +35,7 @@ function Body({ d }: { d: Data }) {
   const [fit, setFit] = useState<Fit>(() => ({ ...defaultFit(d), swaps: d.libSwaps?.[key] }));
   const [sheet, setSheet] = useState<null | "level" | "time" | "place" | "switch">(null);
   const [swapAt, setSwapAt] = useState<[number, number] | null>(null); // block, line
+  const [watch, setWatch] = useState<{ title: string; lines: Line[] } | null>(null);
   const [planning, setPlanning] = useState(false);
   const [day, setDay] = useState(addDays(todayKey(), 1));
   const [more, setMore] = useState(false);
@@ -120,7 +123,7 @@ function Body({ d }: { d: Data }) {
       ].map((b, i) => {
         const bi = i - (p.prep.length ? 1 : 0);
         const swappable = bi >= 0 && bi < p.blocks.length;
-        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} />;
+        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })} />;
       })}
 
       <section className="card" style={{ gap: 8 }}>
@@ -241,15 +244,18 @@ function Body({ d }: { d: Data }) {
         );
       })()}
 
+      {watch && <WatchMoves title={watch.title} lines={watch.lines} onClose={() => setWatch(null)} />}
+
       <div className="sticky-cta">
         <button className="btn grow" style={{ flex: "0 0 30%" }} onClick={() => setPlanning(true)}>Plan</button>
         <button className="btn primary grow" onClick={start}>Start · {p.minutes} min</button>
+        <MusicButton d={d} />
       </div>
     </>
   );
 }
 
-function Section({ n, name, rounds, rest, lines, onSwap }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; onSwap?: (i: number) => void }) {
+function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; onSwap?: (i: number) => void; onWatch: () => void }) {
   return (
     <section className="sec-card">
       <div className="sec-head">
@@ -257,7 +263,7 @@ function Section({ n, name, rounds, rest, lines, onSwap }: { n: number; name: st
           <span className="sec-n">{n}</span>
           <h3>{name}</h3>
         </span>
-        {rounds > 1 && <span className="rounds-badge">{rounds} rounds</span>}
+        <span className={`rounds-badge ${rounds > 1 ? "" : "one"}`} aria-label={rounds > 1 ? `Repeat ${rounds} times` : "Once through"}><RepeatIcon size={16} /> {rounds}x</span>
       </div>
       {lines.map((l, i) => (
         <div key={i} className="sec-line">
@@ -272,6 +278,7 @@ function Section({ n, name, rounds, rest, lines, onSwap }: { n: number; name: st
       {!!rest && rounds > 1 && (
         <div className="sec-line rest"><span className="grow">Rest, then go again</span><span className="amt-pill">{clock(rest)}</span></div>
       )}
+      <button className="watch-btn" onClick={onWatch}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the moves <span className="muted">· {lines.length}</span></button>
     </section>
   );
 }

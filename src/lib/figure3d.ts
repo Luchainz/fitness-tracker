@@ -302,9 +302,46 @@ const EXTRA: Record<string, [string, Gear[]]> = {
   "move:rowing-sprint": ["seatrow", ["cable"]],
 };
 
+// Named moves in ready-made workouts (warm-ups, stretches, yoga, running…): the closest movement pattern we draw,
+// by keyword. Order matters (first match wins). Moves with no honest match (child's pose, breathing, punches) get none.
+const CLOSE: [RegExp, string, Gear[]][] = [
+  [/breath|corpse|child|forward-fold|fold|neck-roll|ankle-circle|hamstring-stretch|quad-stretch|calf-stretch|chest-stretch|shoulder-stretch|chest-opener|lat-stretch|figure-4|knee-to-chest|legs-up|shadow|punch|jab|bag|kick|knee-strike|sprawl|med-ball|seated|hang/, "", []],
+  [/farmer/, "shrug", ["db"]],
+  [/leg-swing/, "kickback", []],
+  [/run|walk|jog|march|skip|high-knee|hill|shuffle|sprint|knee-drive/, "run", []],
+  [/bike|rower|row-easy|easy-row/, "bike", []],
+  [/rdl|deadlift|hinge|good-morning/, "hinge", ["db"]],
+  [/step-up/, "lunge", []],
+  [/squat|chair-pose|wall-sit/, "squat", []],
+  [/lunge|warrior|pigeon|hip-flexor|couch|lizard|greatest|90-90|hip-opener|hip-switch/, "lunge", []],
+  [/bridge|pelvic-tilt/, "bridge", []],
+  [/climber/, "climber", []],
+  [/jack|skater|step-touch/, "jacks", []],
+  [/push-up|chaturanga|pilates-push/, "pushup", []],
+  [/dead-bug|hundred|roll-up|roll-back|roll-down|teaser|leg-stretch|criss-cross|boat|spine-stretch/, "deadbug", []],
+  [/plank|bird-dog|down-dog|inchworm|thread|cat-cow|swimming|crow|sun-salutation/, "plank", []],
+  [/twist|torso/, "twist", []],
+  [/calf/, "calf", []],
+  [/curl/, "curl", ["db"]],
+  [/arm-circle|wall-angel|halo|band-pull|face-pull/, "lateral", []],
+  [/clamshell|leg-lift|side-kick|leg-slide|leg-circle|side-lying|tree-pose/, "abduct", []],
+];
+
+/** "exact" = the move's own figure, "close" = the nearest movement pattern, null = no figure yet. */
+export function figureKind(exerciseId: string): "exact" | "close" | null {
+  if (EXERCISE_MOVES[exerciseId] || EXTRA[exerciseId]) return "exact";
+  if (!exerciseId.startsWith("move:")) return null;
+  const hit = CLOSE.find(([re]) => re.test(exerciseId.slice(5)));
+  return hit && hit[1] ? "close" : null;
+}
+
 export function moveFor(exerciseId: string, equipment?: string, bodyPart?: string): Move | null {
   const hit = EXERCISE_MOVES[exerciseId] ?? EXTRA[exerciseId];
   if (hit) return MOVES[hit[0]](hit[1]);
+  if (exerciseId.startsWith("move:")) {
+    const close = CLOSE.find(([re]) => re.test(exerciseId.slice(5)));
+    if (close) return close[1] ? MOVES[close[1]](close[2]) : null;
+  }
   // Own exercises: a sensible stand-in by body part and equipment.
   const gear: Gear[] = equipment === "Dumbbells" ? ["db"] : equipment === "Barbell" ? ["bb"] : equipment === "Kettlebell" ? ["goblet"]
     : equipment === "Cable" ? ["cable"] : equipment === "Bands" ? ["band"] : [];

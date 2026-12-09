@@ -10,6 +10,7 @@ import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { Focus } from "@/components/workout/Focus";
+import { MusicButton } from "@/components/MusicButton";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { defaultFit, libWorkout, placeOf, switchOptions, toWorkout } from "@/lib/library";
@@ -510,7 +511,10 @@ function WorkoutView({ d }: { d: Data }) {
         ) : w.status === "planned" ? (
           <button className="btn primary block" onClick={start} disabled={!total}>Start workout</button>
         ) : w.status === "in_progress" || w.status === "paused" ? (
-          <button className="btn primary block" onClick={() => setConfirm("finish")}>Finish workout</button>
+          <div className="row" style={{ gap: 10 }}>
+            <button className="btn primary block grow" onClick={() => setConfirm("finish")}>Finish workout</button>
+            <MusicButton d={d} />
+          </div>
         ) : w.status === "completed" ? (
           <div className="row">
             <Link className="btn grow" href={`/day/${w.id}`}>Day summary</Link>
