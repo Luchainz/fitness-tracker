@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.13 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.14 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -200,17 +200,19 @@ with × only because they come back with **Undo**.
 
 Screen width is 390px (iPhone). Screens scroll when content is longer than the phone.
 
-### 3.1 Home (tab: Home): calendar first (changed Dec 8, v5)
+### 3.1 Home (tab: Home): this week first (changed Dec 9, v7.14)
 Top to bottom (board height 1420):
 1. **GIDDIT logo** top-left. Top right: **Send** pill (→ 3.13), rainbow-ring **Theme** button (→ Theme colour), and the
    green avatar with your initial; it opens **Profile + settings** (3.22). For an admin it carries a small **ADMIN** badge, and Admin (3.16) is a row in Profile.
-2. **Calendar card**: "December" and "7 done · Open calendar ›" (→ full Calendar). Mon-first grid. Only two kinds of
+2. **This week card** (owner, Dec 9: 7 days, not the whole month): "This week" and "2 of 7 days done", then one row of
+   the 7 days of the current week (Mon-first, or Sun-first if Profile says so). Only two kinds of
    day: **Done** = filled green, **Coming up** = green 2px outline (whether you made it or someone sent it). Today =
    white outline; the selected day = blue ring. Legend: Done · Coming up · "Tap a day".
    **Tapping a day** shows that day under the grid: "Tue, Dec 8 · Today · 2 workouts", one row per workout with its
    name, a **source chip** ("You made it" green-soft, or "From Coach Andre" friend-blue), its state (Done, In
    progress, Coming up, Waiting for you to accept, Pick 1, 2 or 3, or mix them) and an action (View → Past Day,
    Continue/Open → 3.10, Review, Pick → 3.14). An empty day says "Nothing on this day. Plan a workout ›".
+   At the bottom of the card, a full-width **Show calendar ›** button → the full Calendar (3.5) for other weeks.
 3. **No Build a workout button on Home** (owner, Dec 8): building lives in the Workout tab only.
 4. **Sent to you** folds up: a single row (blue left border) "Sent to you [3]" with "2 need you: accept, pick or mix"
    (or "All accepted") and a chevron; closed by default. Opening it shows the cards as before: "From <name>", name,
@@ -1056,6 +1058,8 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.14): **Home shows this week (7 days)** instead of the month, with a **Show calendar ›** button to the
+  full Calendar (owner).
 - Dec 9, 2026 (v7.13): **Workout tab rebuilt around workouts** (owner): Today's pick, View all, Browse by category
   (8 big cards incl. Running, Boxing & Kickboxing, Mobility & Recovery), 30 ready-made workouts that fit every level,
   with Easy on joints and Short on time. Removed duplicates from the tab: the separate Programs card and Exercise

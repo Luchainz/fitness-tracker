@@ -5,24 +5,25 @@ import { useState } from "react";
 import { DayList } from "@/components/DayList";
 import { Logo, Screen } from "@/components/Chrome";
 import { GoalCard } from "@/components/GoalCard";
-import { MonthGrid } from "@/components/MonthGrid";
+import { WeekStrip } from "@/components/MonthGrid";
 import { AccountLink, SentToYou } from "@/components/SentToYou";
-import { MONTHS, todayKey } from "@/lib/dates";
+import { addDays, todayKey } from "@/lib/dates";
+import { settingsOf } from "@/lib/theme";
 import type { Data } from "@/lib/types";
 
-// Home (3.1): logo, account, the calendar card with tap-a-day, Sent to you (signed in), My goals, Learn.
+// Home (3.1): logo, account, this week (7 days) with tap-a-day and Show calendar, Sent to you (signed in), My goals, Learn.
 export default function Home() {
   return <Screen>{(d) => <HomeBody d={d} />}</Screen>;
 }
 
 function HomeBody({ d }: { d: Data }) {
-  const now = new Date();
-  const [selected, setSelected] = useState(todayKey());
-  const y = now.getFullYear();
-  const m = now.getMonth();
-  const prefix = `${y}-${String(m + 1).padStart(2, "0")}`;
-  const doneThisMonth = new Set(
-    Object.values(d.workouts).filter((w) => w.status === "completed" && w.date.startsWith(prefix)).map((w) => w.date),
+  const today = todayKey();
+  const [selected, setSelected] = useState(today);
+  const dow = new Date(`${today}T12:00:00`).getDay();
+  const weekFrom = addDays(today, -(settingsOf(d).weekStart === "sun" ? dow : (dow + 6) % 7));
+  const weekTo = addDays(weekFrom, 6);
+  const doneThisWeek = new Set(
+    Object.values(d.workouts).filter((w) => w.status === "completed" && w.date >= weekFrom && w.date <= weekTo).map((w) => w.date),
   ).size;
   const initial = (d.profile?.firstName[0] ?? "?").toUpperCase();
   const active = Object.values(d.workouts).find((w) => w.status === "in_progress" || w.status === "paused");
@@ -43,10 +44,10 @@ function HomeBody({ d }: { d: Data }) {
 
       <section className="card" aria-label="Calendar">
         <div className="between">
-          <h2 className="h2">{MONTHS[m]}</h2>
-          <Link href="/calendar" className="small muted">{doneThisMonth} done · <span className="accent">Open calendar ›</span></Link>
+          <h2 className="h2">This week</h2>
+          <span className="small muted">{doneThisWeek} of 7 days done</span>
         </div>
-        <MonthGrid d={d} year={y} month={m} selected={selected} onSelect={setSelected} />
+        <WeekStrip d={d} selected={selected} onSelect={setSelected} />
         <div className="legend">
           <span><i style={{ background: "var(--accent)" }} />Done</span>
           <span><i style={{ boxShadow: "inset 0 0 0 2px var(--accent)" }} />Coming up</span>
@@ -55,6 +56,7 @@ function HomeBody({ d }: { d: Data }) {
         <div style={{ borderTop: "1px solid var(--divider)", paddingTop: 12 }}>
           <DayList d={d} date={selected} />
         </div>
+        <Link href="/calendar" className="btn" style={{ width: "100%" }}>Show calendar ›</Link>
       </section>
 
       <SentToYou />
