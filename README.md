@@ -37,11 +37,9 @@ Web app (Next.js + TypeScript), data saved on the device (decided Dec 9, see the
   supersets, finish & save, mark incomplete, edit a finished workout (with Cancel), delete with confirm,
   "How did it go?" note.
 - **Calendar** (3.5): month and year views, streaks. **Past day** (3.6) with Repeat.
-- **Exercise library** (3.24) and **how-to** (3.3: muscles, steps, your history; no animation yet).
+- **Exercise library** (3.24) and **how-to** (3.3): our own animated 3D figure for every exercise (main muscle red,
+  helpers orange), the front/back muscle map, steps, other ways to work the muscle, your history.
 - Progress and Journal tabs say what's coming in stage 3.
 
 Code: `src/app` (one folder per screen), `src/components`, `src/lib` (data types, device storage, workout maths).
 The exercise list is read straight from `docs/starter-exercises.json`.
-
-## Credits
-Exercise photos: [free-exercise-db](https://github.com/yuhonas/free-exercise-db), public domain (Unlicense).

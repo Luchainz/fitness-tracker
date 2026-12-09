@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { ExerciseThumb } from "@/components/ExercisePhoto";
+import { ExerciseThumb } from "@/components/ExerciseFigure";
 import { CheckIcon, PlusIcon, StarIcon } from "@/components/Icons";
 import { uid, update } from "@/lib/store";
 import { BODY_PARTS, EQUIPMENT, type BodyPart, type Data, type Equipment } from "@/lib/types";
@@ -83,7 +83,7 @@ function Body({ d }: { d: Data }) {
           const fav = d.favourites.includes(e.id);
           return (
             <div key={e.id} className="list-row">
-              <ExerciseThumb id={e.id} />
+              <ExerciseThumb id={e.id} equipment={e.equipment} bodyPart={e.body_part} />
               <Link href={`/exercises/${encodeURIComponent(e.id)}`} className="grow">
                 <div style={{ fontWeight: 600 }}>
                   {e.name} {e.mine && <span className="tag green" style={{ marginLeft: 4 }}>MINE</span>}

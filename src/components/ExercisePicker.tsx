@@ -5,7 +5,7 @@ import { uid, update } from "@/lib/store";
 import { EQUIPMENT, type BlockPart, type BodyPart, type Data, type Equipment } from "@/lib/types";
 import { MUSCLES_BY_PART, forMuscle, mainMuscle } from "@/lib/muscles";
 import { HIIT_MOVES, allExercises, hiitExerciseId } from "@/lib/workouts";
-import { ExerciseDemo, ExerciseThumb, photoFor } from "./ExercisePhoto";
+import { ExerciseDemo, ExerciseThumb } from "./ExerciseFigure";
 import { PlusIcon } from "./Icons";
 
 export type Picked = { id: string; name: string; equipment: string; muscle?: string | null };
@@ -85,12 +85,12 @@ export function ExercisePicker({
       )}
       <div className="stack-sm">
         {muscle && !text && <span className="label" style={{ color: "#ff8a5c" }}>Main: {muscle}</span>}
-        {results.map((r) => <Row key={r.id + r.name} r={r} onPick={onPick} />)}
+        {results.map((r) => <Row key={r.id + r.name} r={r} onPick={onPick} part={part} />)}
         {results.length === 0 && !text && <span className="small muted">No exercises with that equipment{muscle ? ` where ${muscle.toLowerCase()} is the main muscle` : ` for ${part}`}.</span>}
         {also.length > 0 && (
           <>
             <span className="label" style={{ color: "#ffd0b0", marginTop: 6 }}>Also works {muscle!.toLowerCase()}</span>
-            {also.map((r) => <Row key={r.id} r={r} onPick={onPick} helper={muscle!} />)}
+            {also.map((r) => <Row key={r.id} r={r} onPick={onPick} helper={muscle!} part={part} />)}
           </>
         )}
         {text && !exact && (
@@ -104,15 +104,14 @@ export function ExercisePicker({
   );
 }
 
-function Row({ r, onPick, helper }: { r: Picked; onPick: (e: Picked) => void; helper?: string }) {
+function Row({ r, onPick, helper, part }: { r: Picked; onPick: (e: Picked) => void; helper?: string; part: BlockPart }) {
   const [open, setOpen] = useState(false);
-  const hasPhoto = !!photoFor(r.id);
   return (
     <div className="stack-sm" style={{ gap: 6 }}>
       <div className="row" style={{ gap: 10 }}>
-        {hasPhoto && (
+        {(
           <button style={{ background: "none", border: 0, padding: 0 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`See how to do ${r.name}`}>
-            <ExerciseThumb id={r.id} />
+            <ExerciseThumb id={r.id} equipment={r.equipment} bodyPart={part} />
           </button>
         )}
         <button className="between grow" style={{ background: "none", border: 0, padding: "6px 0", textAlign: "left" }} onClick={() => onPick(r)}>
@@ -126,7 +125,7 @@ function Row({ r, onPick, helper }: { r: Picked; onPick: (e: Picked) => void; he
           <span className="accent" aria-label={`Add ${r.name}`}><PlusIcon size={20} /></span>
         </button>
       </div>
-      {open && <ExerciseDemo id={r.id} name={r.name} />}
+      {open && <ExerciseDemo id={r.id} name={r.name} equipment={r.equipment} bodyPart={part} />}
     </div>
   );
 }

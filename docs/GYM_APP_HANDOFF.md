@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.5 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.6 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1006,7 +1006,8 @@ A friend's sets in a shared block are saved under the friend, so their history s
 2. Animations. No free, open-licensed library of real exercise *animations* was found (Dec 8). Free options:
    - **free-exercise-db** (github.com/yuhonas/free-exercise-db): public domain (Unlicense), 800+ exercises in JSON
      with photos showing each move's start and end positions. Flipping between the two makes a simple "animation".
-     **In use since Dec 9 (v7.5)**: LICENSE checked (Unlicense). All 87 starter exercises have a photo pair, 71 the
+     **Tried Dec 9 (v7.5), removed the same day (v7.6)**: the owner doesn't want photos of real people in the app.
+     LICENSE was checked (Unlicense). All 87 starter exercises have a photo pair, 71 the
      same move and 16 a close cousin (e.g. a band move shown with a cable), which the app labels "Photo shows a
      similar move". Resized to 560 px WebP (2.7 MB for all) in `public/exercises/`; the mapping is
      `src/lib/exercise-photos.json`. The Gym visual 3D figures some other apps use are paid art: not used.
@@ -1043,6 +1044,18 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.6): **Our own 3D figure replaces the photos** (owner: "an animated thingy, not an actual person";
+  style to aim for: the light anatomical figures in other apps, drawn our own way). A light-grey anatomical body
+  (pecs, six-pack, obliques, lats, traps, delts, biceps, triceps, forearms, quads, hamstrings, calves, glutes),
+  dark shorts, short hair, on a white studio backdrop with a soft floor shadow; main muscle matte red, helpers
+  orange; simple drawn equipment (dumbbells, barbell with plates, kettlebell, cable + column, band, bench, seat,
+  bar, dip bars, treadmill, bike). 40-odd movement patterns cover all 87 starter exercises (arms and legs reach
+  their bar, floor or handle by IK); own exercises get a stand-in by body part. How-to (3.3): the move loops, drag
+  to turn, pause; still for reduced motion. List rows: a still of the figure, drawn on the phone when the row
+  scrolls into view. three.js loads only when a figure is first needed; no images are downloaded. Code:
+  `src/lib/figure3d.ts`, `src/components/ExerciseFigure.tsx`. The **muscle map** (3.3 Muscles worked card, from the
+  canvas board) is now in the app too, under the figure, with Male / Female remembered. A sculpted, licensed or
+  commissioned 3D body (section 7 item 7) would still look better; the figure code is ready to swap in a glTF.
 - Dec 9, 2026 (v7.5): **Exercise photos** (owner: "show me what it looks like"): start and end photos from
   free-exercise-db for all 87 (section 7 item 2). A small start photo on every exercise row (library, the "+ Add
   exercise" picker, workout cards); tap it in the picker to see the move bigger without adding it. The how-to page

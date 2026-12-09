@@ -3,22 +3,19 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
-import { ExerciseDemo, ExerciseThumb } from "@/components/ExercisePhoto";
+import { ExerciseDemo, ExerciseThumb } from "@/components/ExerciseFigure";
 import { StarIcon } from "@/components/Icons";
 import { clock, shortDate } from "@/lib/dates";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
-import { mainMuscle, swapsFor } from "@/lib/muscles";
+import { MuscleMap } from "@/components/MuscleMap";
+import { helperMuscles, mainMuscle, swapsFor } from "@/lib/muscles";
 import { allExercises, findExercise, sortedWorkouts, weightText } from "@/lib/workouts";
 
 // Exercise how-to (3.3), stage 1: muscles worked, steps, and your history. The animated demo and the muscle map
 // come later (handoff section 7, items 2 and 7).
 export default function ExercisePage() {
   return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
-}
-
-function cap(s: string) {
-  return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
 function Body({ d }: { d: Data }) {
@@ -61,20 +58,11 @@ function Body({ d }: { d: Data }) {
         </button>
       </div>
 
-      <ExerciseDemo id={e.id} name={e.name} />
+      <ExerciseDemo id={e.id} name={e.name} equipment={e.equipment} bodyPart={e.body_part} />
 
-      {(e.target || e.secondary.length > 0) && (
-        <section className="card">
-          <span className="card-title">Muscles worked</span>
-          <div className="chips">
-            {e.target && <span className="tag" style={{ background: "#3a1512", color: "#ff8a5c", fontSize: 12.5, padding: "5px 10px" }}>● {cap(e.target)} · main</span>}
-            {e.secondary.map((m) => (
-              <span key={m} className="tag" style={{ background: "#3a2410", color: "#ffd0b0", fontSize: 12.5, padding: "5px 10px" }}>● {cap(m)}</span>
-            ))}
-          </div>
-          <span className="small muted">Equipment: {e.equipment.toLowerCase()}</span>
-        </section>
-      )}
+      {mainMuscle(e) || helperMuscles(e).length ? (
+        <MuscleMap main={mainMuscle(e)} helpers={helperMuscles(e)} equipment={e.equipment} body={d.mapBody ?? "male"} />
+      ) : null}
 
       {(e.steps.length > 0 || e.notes) && (
         <section className="card">
@@ -96,7 +84,7 @@ function Body({ d }: { d: Data }) {
           <div style={{ display: "flex", flexDirection: "column" }}>
             {swaps.main.map((x) => (
               <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="list-row">
-                <ExerciseThumb id={x.id} size={48} />
+                <ExerciseThumb id={x.id} size={48} equipment={x.equipment} bodyPart={x.body_part} />
                 <span className="grow">{x.name}</span><span className="small muted">{x.equipment}</span>
               </Link>
             ))}
@@ -107,7 +95,7 @@ function Body({ d }: { d: Data }) {
               <div style={{ display: "flex", flexDirection: "column" }}>
                 {swaps.also.map((x) => (
                   <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="list-row">
-                    <ExerciseThumb id={x.id} size={48} />
+                    <ExerciseThumb id={x.id} size={48} equipment={x.equipment} bodyPart={x.body_part} />
                     <span className="grow">{x.name}</span><span className="small muted">Main: {mainMuscle(x)} · {x.equipment}</span>
                   </Link>
                 ))}

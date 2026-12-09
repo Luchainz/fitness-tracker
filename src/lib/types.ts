@@ -92,4 +92,5 @@ export type Data = {
   customExercises: Exercise[];
   favourites: string[];
   picks: string[]; // exercises picked in the library, waiting for the builder
+  mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
 };
