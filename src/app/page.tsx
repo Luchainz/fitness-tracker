@@ -10,6 +10,7 @@ import { AccountLink, SentToYou } from "@/components/SentToYou";
 import { addDays, todayKey } from "@/lib/dates";
 import { settingsOf } from "@/lib/theme";
 import type { Data } from "@/lib/types";
+import { LESSONS } from "@/lib/content/learn";
 
 // Home (3.1): logo, account, this week (7 days) with tap-a-day and Show calendar, Sent to you (signed in), My goals, Learn.
 export default function Home() {
@@ -83,9 +84,9 @@ function HomeBody({ d }: { d: Data }) {
       <Link href="/learn" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4z" /><path d="M5 17a3 3 0 013-3h10" /></svg>
         <span className="grow">
-          <b>Learn</b>
+          <b>Educate</b>
           <span className="small muted" style={{ display: "block" }}>
-            {d.learn.read.length ? `${d.learn.read.length} of 27 lessons read · keep going` : "New to the gym? 7 short lessons to start. All free."}
+            {d.learn.read.length ? `${d.learn.read.length} of ${LESSONS.length} lessons read · keep going` : "New to the gym? 7 short lessons to start. All free."}
           </span>
         </span>
         <span className="link">›</span>

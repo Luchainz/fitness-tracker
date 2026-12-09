@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.15 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.18 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -330,7 +330,8 @@ The app acts as a personal trainer: every ready-made workout fits every person.
 4. **View all** → All workouts: category chips, filters (No equipment / At home / Full gym, ≤ 25 / 30–45 / 45+ min,
    Low impact), rows: thumbnail, category tag, name, then chips (minutes, level, equipment, Low impact), bookmark.
 5. **Browse by category**: full-width cards: HIIT, Strength (home: dumbbells, kettlebell, bands, bodyweight),
-   For the Gym, Running, Boxing & Kickboxing, Yoga, Pilates, Mobility & Recovery. Each opens its list (step 4, one
+   For the Gym, Running, Cross-Training (boxing, kickboxing, athletic drills, engine work; replaced Boxing Dec 9),
+   Yoga, Pilates, Mobility & Recovery. Three workouts each to start (see docs/TRAINING_PRINCIPLES.md §7). Each opens its list (step 4, one
    category, big header card).
 6. **Your workouts** (big tiles, Dec 9): a sideways row of big square tiles (164 px, a colour wash with a big white
    icon), the name in bold and the count underneath: **Saved**, **All workouts** (→ View all), **Scheduled**,
@@ -1058,6 +1059,35 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.18, owner): **Build today, then extend it.** "Do this again" (`RepeatSheet`, `lib/repeat.ts`) on a finished or planned workout and on a past day's Repeat: tap the days you'll train on a 7-day strip (nothing is assumed: the day you pick is your next training day; "Every other day" is the one shortcut). Tap a picked day to put something lighter on it instead (Short stretch = Daily 10 Mobility, Longer stretch = Wind-Down Stretch, Easy cardio = Run-Walk Starter fitted to 20 min, with live minutes) or make it a rest day; days that already have a plan say so. Then, for this workout's days, "Exactly the same" or "A little more weight" (+5 lb, +10 on barbell/machine squats, deadlifts, leg presses and hip thrusts; after a workout only lifts with every set done go up). Each day is its own planned copy, editable alone; "Or change it first" opens the Builder. A warning shows for back-to-back hard days (about 48 h rest). The Builder's "Not sure what to do?" box is replaced by "Just today, or more days?"; Build my week moves to a Your workouts tile. Planned days are edited in place: every exercise card has a visible "✎ Edit" (sets, reps, weight, rest, timed) next to ⇄ Swap, and each section has "+ Add exercise". **Learn is renamed Educate**; food lessons now list 10 foods for before and 10 for after a workout (29 lessons).
+- Dec 9, 2026 (v7.17, owner): **Real workouts built from NASM principles.** New `docs/TRAINING_PRINCIPLES.md` (the
+  coaching memory: OPT phases → our levels, FITTE, heart rate zones, workout shape, special populations, body-type
+  evidence, sources). The library is now **8 categories × 3 workouts** (24), each written beginner-first: Beginner =
+  Stabilization (12–20 reps, slow 4/2/1 tempo, steadier versions), Intermediate = Strength Endurance / Muscular
+  Development (8–12, supersets), Advanced = Strength / Power (heavy 5–6 or fast power moves). **Boxing became
+  Cross-Training** (Boxing & Kickboxing Rounds, Athletic Conditioning, Row, Bike & Carry). Body type stays education
+  in Learn; workouts are fitted by goal, level, time, place and joints. Section **repeat emblem**: our own circular
+  arrow with the count inside (like a music app's repeat-one) and "times" under it, greyed "once" for single passes.
+  Learn: "When to eat before and after" rewritten (snack 30–60 min before / meal 2–3 h; 20–40 g protein within ~2 h
+  after) and new **"Foods that fuel your workouts"** (real-food ideas, before and after; general guidance, not a meal
+  plan). Builder: "block" is now **section** ("1 · Add a section", "2 · Your sections"), and "plug in a block" is
+  **"or copy exercises you've done before"** with tabs Starter sets · My routines · Past workouts and **+ Add these**.
+  **Puzzle pieces you can drag** (owner): "1 · Add a section" is a tray of pieces (Chest, Back, Shoulders, Arms, Legs,
+  Glutes, Core, Full body, HIIT, **Run** = a 10-min run already in it). Tap a piece to add it at the end, or drag it
+  down into place (a glowing line shows where). Each section has a ⠿ grip: hold and drag to reorder; drag it onto
+  "Drop here to remove" at the bottom to take it out (Undo for 6 s). Holding near the top or bottom scrolls the page.
+  Works with a finger (pointer events). Your sections sit right under the tray; "Copy exercises you've done before"
+  folds into one row below them.
+- Dec 9, 2026 (v7.16, owner): **Watch the moves, big clear plan, ⟲ Nx, Music.** Each section of a workout page
+  ends with **▶ Watch the moves · N**: a full screen with one card per move (number, our 3D figure as a still; tap ▶
+  to play it live and drag to turn; name, amount, note, How-to steps). Named moves without their own figure use the
+  nearest movement pattern ("Close match shown"); moves with no honest match (child's pose, breathing, punches) say
+  "3D demo coming soon · follow the note below" instead of a wrong picture. The plan's text is bigger with roomier
+  rows (names 18.5 px, notes 15 px, section titles 25 px). Section badges are **⟲ 3x** (repeat 3 times; ⟲ 1x greyed
+  for once through) instead of "3 ROUNDS". **Music** button (round, next to Start and Finish workout): Open Spotify /
+  Open Apple Music (opens the app, or the web player if it isn't installed), remembers your app; music keeps playing
+  when you come back, controlled from the lock screen / Control Center (a web app can't control it directly).
+  Also: page tops leave room for the status bar when opened from the Home Screen.
 - Dec 9, 2026 (v7.15): **Improvise, fit and follow (phases 1–6, owner).** Rule: at any moment at most 3 buttons plus a
   short list of up to 5. (1) **Swap sheet** on every exercise (⇄): optional why (Machine taken / Don't have it / Hurts
   or too hard / Just change it) re-sorts the **best 5 swaps**, each saying why it fits (Same muscles, Easier, Harder +

@@ -60,7 +60,7 @@ The exercise list is read straight from `docs/starter-exercises.json`.
 - **Programs**: 2–4 week plans that level up week by week; 6 ready to go or set your own; edit any day (every week or
   one week); Start puts every day on your calendar from next Monday.
 - **Build my week**: five questions, then your week, then Put my week on the calendar.
-- **Learn**: 27 free lessons, a 7-lesson starter path, Lamar's body-type guide, ready-made weeks by body type.
+- **Educate** (formerly Learn): 29 free lessons (incl. when to eat, 10 foods for before and 10 for after a workout), a 7-lesson starter path, Lamar's body-type guide, ready-made weeks by body type.
 - Lesson text, programs and week plans live in `src/lib/content/`, copied from the design boards.
 
 ## Stage 5

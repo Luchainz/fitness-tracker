@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { RepeatSheet } from "@/components/RepeatSheet";
 import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
 import { RepeatIcon } from "@/components/Icons";
@@ -20,6 +22,7 @@ const FEELING = ["", "Rough", "Meh", "Okay", "Strong", "On fire"];
 function Body({ d }: { d: Data }) {
   const { id } = useParams<{ id: string }>();
   const w = d.workouts[id];
+  const [repeating, setRepeating] = useState(false);
   if (!w) {
     return (
       <div className="stack" style={{ paddingTop: 40 }}>
@@ -40,8 +43,9 @@ function Body({ d }: { d: Data }) {
           </span>
           <h1 className="title" style={{ fontSize: 24 }}>{w.name}</h1>
         </div>
-        <Link className="btn small" href={`/workout/new?from=${w.id}`}><RepeatIcon size={16} /> Repeat</Link>
+        <button className="btn small" onClick={() => setRepeating(true)}><RepeatIcon size={16} /> Repeat</button>
       </div>
+      {repeating && <RepeatSheet d={d} w={w} onClose={() => setRepeating(false)} />}
 
       <div className="stats">
         <div className="stat"><span className="label">Duration</span><span className="big-num">{duration(elapsedSeconds(w))}</span></div>

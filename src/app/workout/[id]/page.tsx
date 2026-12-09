@@ -9,9 +9,13 @@ import { MicButton } from "@/components/MicButton";
 import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { SwapSheet } from "@/components/workout/SwapSheet";
+import { ExercisePicker } from "@/components/ExercisePicker";
 import { Focus } from "@/components/workout/Focus";
+import { MusicButton } from "@/components/MusicButton";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
+import { RepeatSheet } from "@/components/RepeatSheet";
+import { RepeatIcon } from "@/components/Icons";
 import { defaultFit, libWorkout, placeOf, switchOptions, toWorkout } from "@/lib/library";
 import { suggestWeight } from "@/lib/swap";
 import { JoinBlock, PartnerSets } from "@/components/workout/Together";
@@ -54,6 +58,8 @@ function WorkoutView({ d }: { d: Data }) {
   const [undo, setUndo] = useState<{ text: string; before: Workout } | null>(null);
   const [view, setView] = useState<"focus" | "list">("focus");
   const [switching, setSwitching] = useState(false);
+  const [repeating, setRepeating] = useState(false);
+  const [pickerFor, setPickerFor] = useState<string | null>(null); // block uid with the exercise picker open
   const [warmOpen, setWarmOpen] = useState(false);
   const [more, setMore] = useState(false);
   const deleted = useRef(false);
@@ -399,6 +405,12 @@ function WorkoutView({ d }: { d: Data }) {
             )}
             </div>
           ))}
+          {canEdit && !w.together && (pickerFor === b.uid ? (
+            <ExercisePicker d={d} part={b.part} onClose={() => setPickerFor(null)}
+              onPick={(p) => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb) bb.exercises.push(newWorkoutExercise(p, { hiit: b.part === "HIIT" })); })} />
+          ) : (
+            <button className="btn small ghost" onClick={() => setPickerFor(b.uid)}>+ Add exercise</button>
+          ))}
         </section>
       ))}
       {w.blocks.length === 0 && <div className="dashed-box">No exercises left in this workout.</div>}
@@ -432,6 +444,17 @@ function WorkoutView({ d }: { d: Data }) {
             router.replace(`/workout/${nw.id}`);
           }}
         />
+      )}
+      {repeating && <RepeatSheet d={d} w={w} onClose={() => setRepeating(false)} />}
+      {(w.status === "completed" || w.status === "planned") && !editing && (
+        <button className="card repeat-card" onClick={() => setRepeating(true)}>
+          <span className="repeat-ic" aria-hidden><RepeatIcon size={22} /></span>
+          <span className="grow" style={{ textAlign: "left" }}>
+            <b style={{ display: "block" }}>{w.status === "completed" ? "Do this again" : "Repeat on more days"}</b>
+            <span className="small muted">{w.status === "completed" ? "Tomorrow, every other day or the rest of the week. Same, or a little heavier." : "Turn today into a plan: same workout on the days you pick."}</span>
+          </span>
+          <span className="link">›</span>
+        </button>
       )}
       {undo && (
         <div className="undo-bar" role="status">
@@ -510,7 +533,10 @@ function WorkoutView({ d }: { d: Data }) {
         ) : w.status === "planned" ? (
           <button className="btn primary block" onClick={start} disabled={!total}>Start workout</button>
         ) : w.status === "in_progress" || w.status === "paused" ? (
-          <button className="btn primary block" onClick={() => setConfirm("finish")}>Finish workout</button>
+          <div className="row" style={{ gap: 10 }}>
+            <button className="btn primary block grow" onClick={() => setConfirm("finish")}>Finish workout</button>
+            <MusicButton d={d} />
+          </div>
         ) : w.status === "completed" ? (
           <div className="row">
             <Link className="btn grow" href={`/day/${w.id}`}>Day summary</Link>

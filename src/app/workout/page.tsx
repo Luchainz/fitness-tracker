@@ -74,6 +74,7 @@ function Body({ d }: { d: Data }) {
     { k: "mine", name: "Made by me", sub: plural(routines.length), bg: "linear-gradient(140deg,#e267b8,#8a4fd8)", art: <Art d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /> },
     { href: "/programs", name: "Programs", sub: "2–4 week plans", bg: "linear-gradient(140deg,#18b6a4,#7fae1f)", art: <Art d="M4 19h16M5 15l4-5 4 3 6-7" /> },
     { href: "/workout/new", name: "Build your own", sub: "From scratch", bg: "linear-gradient(140deg,#5a6360,#242a26)", art: <Art d="M12 5v14M5 12h14" /> },
+    { href: "/plan", name: "Build my week", sub: "5 quick questions", bg: "linear-gradient(140deg,#f0a830,#7fae1f)", art: <Art d="M3.5 5h17v15h-17zM3.5 10h17M8 14h3M13 14h3M8 17h3" /> },
   ];
 
   const rows: React.ReactNode[] =
