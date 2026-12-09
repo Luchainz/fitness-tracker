@@ -1,0 +1,197 @@
+// Data saved on the device (handoff section 5, stage 1 subset). Weights are text so a set can hold
+// a number of pounds ("50"), nothing (bodyweight) or a band label ("heavy band").
+
+export const BODY_PARTS = ["Chest", "Back", "Shoulders", "Arms", "Legs", "Glutes", "Core", "Full body"] as const;
+export type BodyPart = (typeof BODY_PARTS)[number];
+export type BlockPart = BodyPart | "HIIT";
+
+export const EQUIPMENT = ["Dumbbells", "Kettlebell", "Barbell", "Bands", "Machine", "Cable", "Bodyweight", "Other"] as const;
+export type Equipment = (typeof EQUIPMENT)[number];
+
+export const KINDS_OF_DAY = ["Leg day", "Push day", "Pull day", "Upper body", "Full body", "HIIT", "Cardio", "Core"];
+
+export type Exercise = {
+  id: string;
+  name: string;
+  body_part: BodyPart;
+  equipment: Equipment;
+  target: string;
+  secondary: string[];
+  steps: string[];
+  notes?: string;
+  mine?: boolean; // a custom exercise only this person sees
+};
+
+export type SetEntry = {
+  done: boolean;
+  target: number; // reps, or seconds for a timed set
+  weight: string; // "" = body
+};
+
+export type WorkoutExercise = {
+  uid: string;
+  exerciseId: string;
+  name: string;
+  equipment: string;
+  kind: "reps" | "timed";
+  rest: number; // seconds between sets; 0 = no rest timer
+  superset?: string; // letter A, B, C…
+  sets: SetEntry[];
+};
+
+export type Block = {
+  uid: string;
+  part: BlockPart;
+  from?: string; // "From Wed, Nov 25" when plugged in from a past day
+  exercises: WorkoutExercise[];
+  partner?: Partner; // a friend who did this block with you (Train together)
+};
+
+export type Extra = {
+  uid: string;
+  name: string;
+  details: string;
+  where: "warmup" | "after";
+  done: boolean;
+};
+
+export type WorkoutStatus = "planned" | "in_progress" | "paused" | "completed" | "incomplete";
+
+export type Workout = {
+  id: string;
+  name: string;
+  kind: string; // kind of day: "Leg day", custom text…
+  date: string; // YYYY-MM-DD
+  status: WorkoutStatus;
+  createdAt: number;
+  startedAt?: number;
+  finishedAt?: number;
+  elapsedMs: number; // time already counted (pauses excluded)
+  runningSince?: number; // set while the clock runs
+  blocks: Block[];
+  extras: Extra[];
+  feeling?: number; // 1–5, journal card at the end
+  routineId?: string; // the routine it came from
+  scheduleId?: string; // the routine schedule it came from (once or weekly)
+  programId?: string; // the program run it belongs to (3.19)
+  sent?: { rid: string; from: string }; // sent by someone (3.13): their send's recipient row, and "From <name>"
+  withFriend?: { id: string; name: string; color: string }; // Train together: who this workout is planned with
+  together?: { from: string; sharedId: string; ownerId: string; name: string }; // blocks a friend logged with you, put on your calendar
+  note: string;
+};
+
+export type Profile = {
+  firstName: string;
+  lastName: string;
+  birthday: string;
+  tips: boolean;
+  workoutsAWeek: "0-1" | "2-4" | "5+";
+  level: 0 | 1 | 2;
+  goals: string[];
+  enjoys: string[];
+  createdAt: number;
+};
+
+export type Routine = {
+  id: string;
+  name: string;
+  kind: string;
+  blocks: Block[];
+  createdAt: number;
+  timesUsed: number;
+  lastUsed?: string; // YYYY-MM-DD
+};
+
+/** A routine put on a date, once or every week (schema: routine_schedules). */
+export type Schedule = {
+  id: string;
+  routineId: string;
+  date: string; // first day
+  repeat: "once" | "weekly";
+  skip: string[]; // days taken off (a deleted plan), or already made into a workout
+};
+
+export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
+export type Meal = { uid: string; cat: MealCategory; time: string; text: string };
+
+/** Journal entry (3.8): one per day. Body weight here is also the day's weigh-in for the weight goal (3.11). */
+export type JournalEntry = {
+  date: string;
+  sleepMin?: number;
+  weight?: number; // lb
+  wake?: number; // 1–5, Drained → Great
+  meals: Meal[];
+  notes: string;
+  diet?: string; // weight goal "Diet lately"
+  feel?: string; // weight goal "How I feel"
+  updatedAt: number;
+};
+
+/** My goals (3.12). */
+export type Goal = {
+  id: string;
+  type: "strength" | "fitness" | "custom";
+  title: string; // exercise name, "Push-ups in a row", or the custom goal text
+  exerciseId?: string;
+  start: number;
+  goal: number;
+  now: number;
+  unit: string; // lb, reps, minutes, miles
+  step: number;
+  startDate: string;
+  endDate: string;
+  done?: string; // date a custom goal was marked done
+  createdAt: number;
+};
+
+/** Weight goal (3.11). */
+export type WeightGoal = { startLb: number; startDate: string; targetLb: number; months: number };
+
+/** A program's edits (3.19 Edit any day): "Push day|all" (every week) or "Push day|w1" (one week) → its moves. */
+export type ProgramItem = { slot?: string; lv?: number | null; own?: string };
+export type ProgramChoice = { name: string; kind: string; days: number; lv: number; weeks: number; body: string; ov: Record<string, ProgramItem[]> };
+
+/** A program saved, running or done (schema: program_runs, saved_items). */
+export type ProgramRun = ProgramChoice & {
+  id: string;
+  status: "saved" | "active" | "ended" | "finished";
+  startDate?: string; // a Monday
+  createdAt: number;
+};
+
+/** Learn (3.17): what was read and saved, and requests that go to the admin. */
+export type LearnState = { read: string[]; saved: string[]; requests: { text: string; date: string }[]; checkRequested?: string };
+
+/** Theme colour (section 2): hue 0–360, strength (saturation) 0–100, brightness (lightness) 45–75. */
+export type Theme = { h: number; s: number; l: number; name?: string };
+
+/** Notification switches (3.22 step 6). */
+export type Notify = { reminders: boolean; sent: boolean; requests: boolean; cheers: boolean; tips: boolean };
+
+/** Profile + settings (3.22 step 4). Units stay lb for now (kg is a later step). */
+export type Settings = { weekStart: "mon" | "sun"; rest: number; notify: Notify };
+
+/** Train together (3.10 / 3.6): a friend who joined a block. Their sets are saved side by side with yours. */
+export type Partner = { id: string; name: string; color: string; sets: Record<string, SetEntry[]>; sharedId?: string };
+
+export type Data = {
+  version: 1;
+  profile: Profile | null;
+  workouts: Record<string, Workout>;
+  customExercises: Exercise[];
+  favourites: string[];
+  picks: string[]; // exercises picked in the library, waiting for the builder
+  mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
+  routines: Record<string, Routine>;
+  schedules: Schedule[];
+  saved: string[]; // bookmarks: "w:<workout id>" or "r:<routine id>"
+  journal: Record<string, JournalEntry>;
+  goals: Goal[];
+  weightGoal?: WeightGoal;
+  programs: ProgramRun[];
+  learn: LearnState;
+  ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
+  theme?: Theme;
+  settings?: Settings;
+  sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
+};

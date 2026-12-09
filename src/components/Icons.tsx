@@ -1,0 +1,27 @@
+// Simple line icons, 2px stroke (section 2: no emoji in the interface).
+type P = { size?: number };
+const base = (size = 22) => ({
+  width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2,
+  strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true,
+});
+
+export const HomeIcon = ({ size }: P) => (<svg {...base(size)}><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></svg>);
+export const DumbbellIcon = ({ size }: P) => (<svg {...base(size)}><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12" /></svg>);
+export const CalendarIcon = ({ size }: P) => (<svg {...base(size)}><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>);
+export const ChartIcon = ({ size }: P) => (<svg {...base(size)}><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg>);
+export const BookIcon = ({ size }: P) => (<svg {...base(size)}><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4z" /><path d="M5 17a3 3 0 013-3h10" /></svg>);
+export const ChevronLeft = ({ size }: P) => (<svg {...base(size)}><path d="M15 5l-7 7 7 7" /></svg>);
+export const ChevronRight = ({ size }: P) => (<svg {...base(size)}><path d="M9 5l7 7-7 7" /></svg>);
+export const ChevronDown = ({ size }: P) => (<svg {...base(size)}><path d="M5 9l7 7 7-7" /></svg>);
+export const SearchIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>);
+export const PlusIcon = ({ size }: P) => (<svg {...base(size)}><path d="M12 5v14M5 12h14" /></svg>);
+export const CheckIcon = ({ size }: P) => (<svg {...base(size)} strokeWidth={3}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
+export const XIcon = ({ size }: P) => (<svg {...base(size)}><path d="M6 6l12 12M18 6L6 18" /></svg>);
+export const DotsIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>);
+export const TimerIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M10 2.5h4" /></svg>);
+export const PlayIcon = ({ size }: P) => (<svg {...base(size)} fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>);
+export const PauseIcon = ({ size }: P) => (<svg {...base(size)}><path d="M9 5v14M15 5v14" /></svg>);
+export const StarIcon = ({ size, filled }: P & { filled?: boolean }) => (
+  <svg {...base(size)} fill={filled ? "currentColor" : "none"}><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg>
+);
+export const RepeatIcon = ({ size }: P) => (<svg {...base(size)}><path d="M4 11V9a3 3 0 013-3h12l-3-3M20 13v2a3 3 0 01-3 3H5l3 3" /></svg>);

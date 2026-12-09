@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.3 (Dec 9, 2026): every screen is drawn
+Spec version: 7.12 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -825,10 +825,10 @@ We don't ask for gender or body type.
    weights), Units **lb / kg** (default lb; the app shows lb everywhere unless changed), Week starts Mon / Sun, Rest
    timer to start (45 s – 3 min, default 90 s), Muscle map body (Male / Female).
 5. **Look**: Theme colour (→ Theme).
-6. **Notifications** (switches): workout reminders (30 min before), someone sent you a workout, friend requests,
+6. **Notifications** (switches): workout reminders (the morning of a planned workout until workouts get a time; was 30 min before), someone sent you a workout, friend requests,
    cheers, tips email (off by default).
 7. **Privacy**: Who can see my workouts: **Only me / Friends (default) / Friends + coach**. Journal and body weight
-   are always only me. **Download my data** (a spreadsheet emailed to you).
+   are always only me. **Download my data** (spreadsheets of workouts and journal, or everything, downloaded right away).
 8. **Admin** (admins only) → 3.16.
 9. **Sign out**; **Delete my account…** → a red confirm that says what goes (workouts, journal, plans, badges) and
    what stays (workouts you sent stay with the people you sent them to); the button only works after typing DELETE.
@@ -867,6 +867,39 @@ We don't ask for gender or body type.
 8. **Badges this month** (→ 3.20) and **For next month**: one tip from the data (e.g. least-trained muscle → a program).
 9. **Share my month** (makes a picture of the top numbers only, never weight or journal) and **Save as PDF**.
 All numbers are calculated from saved workouts, weigh-ins and journal entries.
+
+### 3.26 Target a muscle (owner idea, Dec 9; in the Builder's exercise picker and on the how-to page)
+When adding an exercise to a block, you can pick **which muscle** you want to hit, not just the body part.
+1. Under the picker's search box: **Target a muscle** chips for that block's body part (Arms: Biceps, Triceps,
+   Forearms; Back: Lats, Upper back, Traps, Lower back; Legs: Quads, Hamstrings, Glutes, Calves; and so on).
+2. Picking one shows two lists, both still filtered by the equipment dropdown:
+   - **Main: Biceps**: exercises where it is the main muscle (Dumbbell biceps curl, Hammer curl, EZ-bar curl…).
+   - **Also works biceps** (up to 3): exercises where it is a *helper*, from any body part, e.g. Chin-up (main:
+     lats), Inverted row (main: upper back). These are the "didn't think of that" picks.
+3. Each row shows "main muscle · equipment"; + adds it to the block as usual.
+4. **How-to page (3.3)** adds **Other ways to work <main muscle>**: up to 5 exercises with the same main muscle,
+   different equipment first (so a machine you can't get to has a dumbbell, band or bodyweight swap), then
+   "Also hits it" (up to 3, where it is a helper).
+Muscle names are tidied from the exercise data (pectorals → Chest, delts / deltoids → Shoulders, quadriceps → Quads…).
+
+### 3.27 Talk to log (owner idea, Dec 9)
+A **mic button** next to text boxes: tap, speak, and the words are typed in (tap again to stop).
+- **Now**: workout notes ("How did it go?", 3.10), using the browser's own speech-to-text (free, no account; it
+  works in Chrome and Safari; the button hides where it isn't supported). People who use a dictation app such as
+  Wispr Flow can already dictate into any box with it.
+- **Later (needs the AI service, section 7 item 9)**: speak a whole **journal entry** and the fields fill
+  themselves: "Slept about seven hours, weighed 182, eggs and toast at 8, felt tired" → Sleep 7h, Body weight
+  182 lb, Breakfast 8:00 "eggs and toast", Woke up 2/5. Shown filled in for a check before **Save**; nothing is
+  saved without it.
+
+### 3.28 Snap a machine (owner idea, Dec 9; needs the AI service, section 7 item 9)
+On the Workout tab and in the Builder: **Take a picture of a machine**.
+1. The photo is sent to the AI service, which names the machine and the muscles it works ("Seated row machine ·
+   main: upper back, helps: biceps, rear shoulders"), or says it isn't sure and offers its 3 best guesses.
+2. Then: **How to use it** (steps, the starting weight for your level), **Build a workout around it** (the machine
+   plus 3–4 exercises for the same muscles, as a block you can edit), and **No machine? Do these instead** (the
+   3.26 swaps for the same muscles).
+3. Photos are not kept unless you save the result; the user is told the photo goes to the AI service.
 
 ## 4. Navigation map
 - Tab bar: Home ↔ Workout (3.4: Programs, Your workouts, Browse by kind; + New → Builder) ↔ Calendar ↔ Progress ↔ Journal.
@@ -973,7 +1006,11 @@ A friend's sets in a shared block are saved under the friend, so their history s
 2. Animations. No free, open-licensed library of real exercise *animations* was found (Dec 8). Free options:
    - **free-exercise-db** (github.com/yuhonas/free-exercise-db): public domain (Unlicense), 800+ exercises in JSON
      with photos showing each move's start and end positions. Flipping between the two makes a simple "animation".
-     Leading candidate for the library; confirm the LICENSE file before use.
+     **Tried Dec 9 (v7.5), removed the same day (v7.6)**: the owner doesn't want photos of real people in the app.
+     LICENSE was checked (Unlicense). All 87 starter exercises have a photo pair, 71 the
+     same move and 16 a close cousin (e.g. a band move shown with a cable), which the app labels "Photo shows a
+     similar move". Resized to 560 px WebP (2.7 MB for all) in `public/exercises/`; the mapping is
+     `src/lib/exercise-photos.json`. The Gym visual 3D figures some other apps use are paid art: not used.
    - **wger** (wger.de): open source; exercise images are CC-BY-SA (credit the authors and share changes alike);
      some images come from Wikipedia with their own licenses. Check each image's license field in its API.
    - **exercemus/exercises**: code MIT, but each exercise carries its own license.
@@ -998,12 +1035,99 @@ A friend's sets in a shared block are saved under the friend, so their history s
 7. 3D animations: license or commission a rigged 3D body and one clip per exercise (see 3.3).
 8. ~~Screens not drawn yet~~: all drawn as of v7 (Profile 3.22, Friends 3.23, Exercise library 3.24, Monthly
    report 3.25; workout in progress is 3.10).
+9. **AI service** (for 3.27 journal autofill and 3.28 Snap a machine): a server route that calls an AI model with
+   vision (e.g. Claude) using a key kept in the host's secret settings, never in the app. Decide: which provider,
+   a monthly cost cap, and a short privacy note (photos and spoken journal text are sent to it).
 
 ---
 
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.12): **Stage 6 built: Profile + settings (3.22), Theme colour, Admin (3.16), Train together,
+  notifications.** Decided while building: the avatar opens **Profile** (Account stays for sign-in and sync status);
+  Home's top right is Send (signed in) · rainbow ring · avatar with an ADMIN badge for admins. Units stay **lb**
+  (kg shown, switched off, for later). **Download my data** downloads right away (workouts and journal as CSV, or
+  everything as JSON) instead of email, as there's no email service yet. Delete my account and Admin's delete keep
+  workouts already sent (the send loses its sender). Theme is saved with your data (synced) and painted before the
+  page loads; tinted backgrounds that used the green now follow the theme. **Train together** = tag a friend on a
+  block (section 7 item 4, the simpler way first): their sets sit beside yours in friend-blue; when the workout is
+  saved finished, their copy (their sets as theirs, yours as the partner) is put on their calendar as "<workout>
+  with <name>" (blocks from one workout join up), counting toward their history and records. Friends → Train
+  together opens the Builder with that friend in every block. Past day shows the Together card; Plug in shows
+  "with <name>". A live shared workout (both phones at once) is later. **Notifications** are web push (Chrome,
+  Edge, Firefox; iPhone once added to the Home Screen): friend requests, sent workouts, cheers, Train together, and
+  a morning reminder for workouts planned that day (planned workouts have no clock time yet, so not "30 min
+  before"). The server checks each event really happened and the person's switches before sending. Admins are set
+  in the database (README). Database: `supabase/migrations/0002_admin_together_notifications.sql`.
+- Dec 9, 2026 (v7.11): **Stage 5, part 2: accounts, sync, Friends (3.23), Send a workout (3.13), Pick or mix
+  (3.14)** built on Supabase (free plan, via the Vercel Marketplace). Decided while building: sign-in is email +
+  password (Google button wired, needs the Google provider switched on in Supabase; Apple later, before the iPhone
+  app). The app works signed out exactly as before; signing in is optional and lives behind the avatar on Home
+  (→ new **Account** screen: sync status, Privacy "who sees my workouts" Only me / Friends / Friends + coaches,
+  Friends, Send a workout, Sign out). Your own data syncs as one document per person, newest save wins; the first
+  time a device meets an account, the two copies are merged (workouts, routines, journal days and goals by id).
+  Friends see only finished workouts, badges and programs started from the last 30 days (never journal or weight).
+  Invite link = `/friends?add=<id>`. Inviting an email that isn't on GIDDIT yet saves the request (and any sent
+  workouts) and hands them over when that email signs up. Home gets **Sent to you** (with Send a workout ·
+  Friends links) for people signed in. A send's status moves on its own: Your pick / Pending → Accepted (when they
+  put it on their calendar) → In progress → Completed (from their workout), or Declined ("Not this time").
+  Accepting puts the workouts on their calendar marked **From <name>** and the meals into that day's journal.
+  Not built yet: Train together (button shown, disabled), Admin (3.16), push notifications. Database:
+  `supabase/migrations/0001_accounts_friends_sending.sql` (row-level security on every table).
+- Dec 9, 2026 (v7.10): **Stage 5, part 1: Achievements (3.20) and Monthly report (3.25)** built, calculated on the
+  device. Rules decided where the spec was open: a streak counts workout days; gaps of up to 2 days with nothing on
+  them are rest and don't break it; a missed planned workout breaks it unless made up later that week. Full week =
+  a past Monday–Sunday with at least 2 workouts on the calendar, all finished. Kinds for "Try 5 kinds": Strength,
+  HIIT, Cardio, Boxing, Pilates, Stretch (from the kind of day). Milestones: Lost 5 / 10 lb, goal weight, Squat 135,
+  Bench 135, Deadlift 225 lb. Report: months with a finished workout; headline and tip written from the numbers;
+  Share my month makes a 1080 px picture of the top numbers only; Save as PDF uses the print dialog. Progress shows
+  "N-day streak · Achievements ›" and last month's report row; Completed links Achievements. Hosting: Vercel project
+  `fitness-tracker` with the Supabase integration (keys as sensitive env vars, Production + Preview).
+- Dec 9, 2026 (v7.9): **Stage 4 built** (no design change): Programs (3.19: active program card with End program…,
+  the 6 ready-to-go programs, set your own, levels rising week by week with harder days first, week tabs and notes,
+  how one move levels up, Edit any day for every week or one week with swap / add / move up / remove, Your version
+  and Back to the original, Start puts every day on the calendar from next Monday, Save for later), Build my week
+  (3.18: the five questions, the live week, Put my week on the calendar), Learn (3.17: starter path, search, topic
+  chips, body part / goal / sort, Lamar's body-type guide with Highlight a type to compare and the 1-on-1 ask,
+  ready-made weeks by body type → Build my week, the 27 lessons with free links, Mark as read, Save, Ask for a
+  lesson). Content and rules are copied from Programs / Plan / Learn.dc.html into `src/lib/content/`. Program and
+  planned-week moves match the starter exercises by name, so most have the 3D how-to; the rest are named moves.
+  Lesson and 1-on-1 requests stay on the device until accounts exist. Every free link still needs checking.
+- Dec 9, 2026 (v7.8): **Stage 3 built** (no design change): Progress (3.7: exercise picker, Est. 1RM / Top weight
+  / Reps chart with hover, change since the first month, sets per muscle this month, every workout for a muscle by
+  month and week back to the first, new personal records), Journal (3.8: workout notes, sleep, body weight, wake-up
+  feeling, meals with Undo, notes with the mic, All entries with filters), My goals (3.12: strength with step
+  ladder, fitness with checkpoints, custom; strength goals update from logged sets), Weight goal (3.11: plan, pace,
+  weigh-ins vs plan chart, Days / Weeks / Months table, Today). The journal's body weight is the weigh-in, so it
+  is typed once. Home shows My goals; Past day shows Journal that day.
+- Dec 9, 2026 (v7.7): **Stage 2 built** (no design change): Save as routine (name; Just save it, or Put it on a
+  date, Just once / Every week; weekly days show as Coming up and become a planned workout when opened, and a
+  deleted one comes off only that day), Plug in a block with Ready-made / My routines / A past date tabs (ready-made:
+  Beginner push, Beginner pull, Beginner legs, Core basics, HIIT finisher, Boxing basics, Stretch + Pilates), Workout
+  tab Your workouts: Saved / Scheduled / Completed / Made by me with bookmarks, sort chips, Use as base, Start, Do
+  again; routines count times used and last used when a workout from them is finished.
+- Dec 9, 2026 (v7.6): **Our own 3D figure replaces the photos** (owner: "an animated thingy, not an actual person";
+  style to aim for: the light anatomical figures in other apps, drawn our own way). A light-grey anatomical body
+  (pecs, six-pack, obliques, lats, traps, delts, biceps, triceps, forearms, quads, hamstrings, calves, glutes),
+  dark shorts, short hair, on a white studio backdrop with a soft floor shadow; main muscle matte red, helpers
+  orange; simple drawn equipment (dumbbells, barbell with plates, kettlebell, cable + column, band, bench, seat,
+  bar, dip bars, treadmill, bike). 40-odd movement patterns cover all 87 starter exercises (arms and legs reach
+  their bar, floor or handle by IK); own exercises get a stand-in by body part. How-to (3.3): the move loops, drag
+  to turn, pause; still for reduced motion. List rows: a still of the figure, drawn on the phone when the row
+  scrolls into view. three.js loads only when a figure is first needed; no images are downloaded. Code:
+  `src/lib/figure3d.ts`, `src/components/ExerciseFigure.tsx`. The **muscle map** (3.3 Muscles worked card, from the
+  canvas board) is now in the app too, under the figure, with Male / Female remembered. A sculpted, licensed or
+  commissioned 3D body (section 7 item 7) would still look better; the figure code is ready to swap in a glTF.
+- Dec 9, 2026 (v7.5): **Exercise photos** (owner: "show me what it looks like"): start and end photos from
+  free-exercise-db for all 87 (section 7 item 2). A small start photo on every exercise row (library, the "+ Add
+  exercise" picker, workout cards); tap it in the picker to see the move bigger without adding it. The how-to page
+  (3.3) shows the photos flipping start ⇄ end every 1.2 s, with pause, Start and End. Photos download only when
+  on screen (the end photo only when the demo flips to it) and are then kept on the phone.
+- Dec 9, 2026 (v7.4): Owner ideas: **Target a muscle** in the exercise picker, with "Also works" picks from other
+  body parts, and **Other ways to work** it on the how-to page (3.26); **Talk to log** with a mic button, journal
+  autofill later (3.27); **Snap a machine** photo → machine, how-to, workout and swaps (3.28). New section 7 item 9:
+  the AI service these need.
 - Dec 9, 2026 (v7.3): Owner decided: **web app** (Next.js, saved to the home screen) instead of Expo, and data
   **saved on the device** first; Supabase sign-in and sync come later (sections 0 and 7).
 

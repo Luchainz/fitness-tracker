@@ -1,0 +1,184 @@
+import starter from "../../docs/starter-exercises.json";
+import { shortDate } from "./dates";
+import { getData, uid } from "./store";
+import { settingsOf } from "./theme";
+import type { Block, BlockPart, Data, Exercise, Extra, Workout, WorkoutExercise } from "./types";
+
+export const STARTER: Exercise[] = (starter as Exercise[]).map((e) => ({
+  id: e.id,
+  name: e.name,
+  body_part: e.body_part,
+  equipment: e.equipment,
+  target: e.target,
+  secondary: e.secondary,
+  steps: e.steps,
+}));
+
+export function allExercises(d: Data | null): Exercise[] {
+  return d ? [...STARTER, ...d.customExercises] : STARTER;
+}
+
+export function findExercise(d: Data | null, id: string): Exercise | undefined {
+  return allExercises(d).find((e) => e.id === id);
+}
+
+// HIIT moves (3.9). Ones in the starter list link to it; the rest are named moves with no how-to yet.
+export const HIIT_MOVES = [
+  "Burpee", "Jump squat", "High knees", "Mountain climber", "Jumping jacks", "Skater jumps", "Plank jacks",
+  "Tuck jump", "Kettlebell swing", "Dumbbell thruster", "Battling ropes", "Jump rope", "Box jump",
+  "Sprint (treadmill)", "Bike sprint", "Rowing sprint",
+];
+
+export function hiitExerciseId(name: string): string {
+  const match = STARTER.find((e) => e.name.toLowerCase() === name.toLowerCase());
+  return match ? match.id : `move:${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
+/** Starting weight by equipment (3.9). Empty means bodyweight, or a band picked by name. */
+export function startingWeight(equipment: string): string {
+  switch (equipment) {
+    case "Dumbbells": return "25";
+    case "Kettlebell": return "35";
+    case "Cable": return "50";
+    case "Machine": return "90";
+    case "Barbell": return "95";
+    default: return "";
+  }
+}
+
+export function weightText(weight: string, equipment?: string): string {
+  const w = weight.trim();
+  if (!w) return equipment === "Bands" ? "band" : "body";
+  return /^\d+(\.\d+)?$/.test(w) ? `${Math.round(Number(w))} lb` : w;
+}
+
+export function newWorkoutExercise(
+  ex: { id: string; name: string; equipment: string },
+  opts: { hiit?: boolean } = {},
+): WorkoutExercise {
+  if (opts.hiit) {
+    return {
+      uid: uid(), exerciseId: ex.id, name: ex.name, equipment: ex.equipment, kind: "timed", rest: 20,
+      sets: Array.from({ length: 4 }, () => ({ done: false, target: 40, weight: "" })),
+    };
+  }
+  const weight = startingWeight(ex.equipment);
+  return {
+    uid: uid(), exerciseId: ex.id, name: ex.name, equipment: ex.equipment, kind: "reps", rest: settingsOf(getData()).rest,
+    sets: Array.from({ length: 3 }, () => ({ done: false, target: 10, weight })),
+  };
+}
+
+/** Copy blocks with nothing checked off (plug in, repeat a day). */
+export function copyBlocks(blocks: Block[], from?: string): Block[] {
+  return blocks.map((b) => ({
+    uid: uid(),
+    part: b.part,
+    from: from ?? b.from,
+    exercises: b.exercises.map((e) => ({ ...e, uid: uid(), sets: e.sets.map((s) => ({ ...s, done: false })) })),
+  }));
+}
+
+export function plugInLabel(w: Workout): string {
+  return `From ${shortDate(w.date)}`;
+}
+
+/** Seconds a workout is expected to take (3.10 Time). */
+export function estimateSeconds(blocks: Block[], extras: Extra[] = []): number {
+  let s = 0;
+  for (const b of blocks) {
+    for (const e of b.exercises) {
+      const n = e.sets.length;
+      if (!n) continue;
+      if (b.part === "HIIT") {
+        s += n * ((e.sets[0]?.target ?? 40) + e.rest) + 30;
+      } else {
+        const work = e.sets.reduce((t, set) => t + (e.kind === "timed" ? set.target : set.target * 4), 0);
+        s += work + (n - 1) * e.rest + 60;
+      }
+    }
+  }
+  for (const x of extras) {
+    const m = /(\d+)\s*min/.exec(x.details);
+    if (m) s += Number(m[1]) * 60;
+  }
+  return s;
+}
+
+export function countSets(w: { blocks: Block[] }, onlyDone = false): number {
+  return w.blocks.reduce((t, b) => t + b.exercises.reduce((u, e) => u + e.sets.filter((s) => !onlyDone || s.done).length, 0), 0);
+}
+
+export function countExercises(w: { blocks: Block[] }): number {
+  return w.blocks.reduce((t, b) => t + b.exercises.length, 0);
+}
+
+export function countReps(w: Workout): number {
+  return w.blocks.reduce(
+    (t, b) => t + b.exercises.reduce((u, e) => u + (e.kind === "reps" ? e.sets.filter((s) => s.done).reduce((v, s) => v + s.target, 0) : 0), 0),
+    0,
+  );
+}
+
+/** Seconds on the workout clock right now. */
+export function elapsedSeconds(w: Workout, now = Date.now()): number {
+  return (w.elapsedMs + (w.runningSince ? now - w.runningSince : 0)) / 1000;
+}
+
+export function sortedWorkouts(d: Data): Workout[] {
+  return Object.values(d.workouts).sort((a, b) => (a.date === b.date ? a.createdAt - b.createdAt : a.date < b.date ? -1 : 1));
+}
+
+export function workoutsOn(d: Data, date: string): Workout[] {
+  return sortedWorkouts(d).filter((w) => w.date === date);
+}
+
+export function isDone(w: Workout) {
+  return w.status === "completed";
+}
+
+/** "Last time" for one exercise: the sets from the most recent finished workout before this one that had it. */
+export function lastTime(d: Data, exerciseId: string, before: Workout): WorkoutExercise | null {
+  const past = sortedWorkouts(d)
+    .filter((w) => w.id !== before.id && (w.status === "completed" || w.status === "incomplete"))
+    .filter((w) => w.date < before.date || (w.date === before.date && w.createdAt < before.createdAt))
+    .reverse();
+  for (const w of past) {
+    for (const b of w.blocks) {
+      const e = b.exercises.find((x) => x.exerciseId === exerciseId && x.sets.some((s) => s.done));
+      if (e) return e;
+    }
+  }
+  return null;
+}
+
+/** Every finished block, newest first, to plug into a new workout. */
+export function pastBlocks(d: Data): { key: string; label: string; workout: Workout; block: Block }[] {
+  return sortedWorkouts(d)
+    .filter((w) => w.status === "completed" || w.status === "incomplete")
+    .reverse()
+    .flatMap((w) =>
+      w.blocks
+        .filter((b) => b.exercises.length)
+        .map((b) => ({ key: `${w.id}:${b.uid}`, label: `${b.part} · ${shortDate(w.date)}`, workout: w, block: b })),
+    );
+}
+
+export const STATUS_TEXT: Record<Workout["status"], string> = {
+  planned: "Coming up",
+  in_progress: "In progress",
+  paused: "Paused",
+  completed: "Done",
+  incomplete: "Incomplete",
+};
+
+/** Block stripe colours by position (section 2, colour coding). */
+export const BLOCK_COLORS = ["#B7F43C", "#5BA8FF", "#FF9F43", "#F38BD4"];
+export function blockColor(i: number) {
+  return BLOCK_COLORS[i % BLOCK_COLORS.length];
+}
+
+/** Days with a finished workout, for streaks and the calendar. */
+export function trainedDays(d: Data): Set<string> {
+  return new Set(Object.values(d.workouts).filter(isDone).map((w) => w.date));
+}
