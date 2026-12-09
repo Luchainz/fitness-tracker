@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseControls } from "@/components/ExerciseControls";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { PlugIn } from "@/components/PlugIn";
 import { SaveRoutine } from "@/components/SaveRoutine";
+import { usePieceDrag, type DropResult } from "@/components/PieceDrag";
 import { duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
 import { BODY_PARTS, KINDS_OF_DAY, type Block, type BlockPart, type Data, type WorkoutExercise } from "@/lib/types";
@@ -55,7 +56,6 @@ function Builder({ d }: { d: Data }) {
     }
     return out;
   });
-  const [addPart, setAddPart] = useState<BlockPart>("Chest");
   const [savingRoutine, setSavingRoutine] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [editBlock, setEditBlock] = useState<string | null>(null);
@@ -77,11 +77,43 @@ function Builder({ d }: { d: Data }) {
       return { ...b, exercises };
     });
 
-  const addBlock = () => {
-    const b: Block = { uid: uid(), part: addPart, exercises: [] };
-    setBlocks((bs) => [...bs, b]);
-    setPickerFor(b.uid);
+  // Puzzle pieces (owner, Dec 9): tap one to add it at the end, or drag it into place; drag ⠿ to reorder; drag
+  // a section out to remove it (with Undo). "Run" comes with a 10-minute run already in it.
+  const insertPiece = (part: string, at: number) => {
+    let b: Block;
+    if (part === "Run") {
+      const run = newWorkoutExercise({ id: "0685", name: "Run (treadmill)", equipment: "Machine" });
+      b = { uid: uid(), part: "Full body", from: "Run", exercises: [{ ...run, kind: "timed", rest: 0, sets: [{ done: false, target: 600, weight: "" }] }] };
+    } else b = { uid: uid(), part: part as BlockPart, exercises: [] };
+    setBlocks((bs) => [...bs.slice(0, at), b, ...bs.slice(at)]);
+    if (part !== "Run") setPickerFor(b.uid);
   };
+  const [copyOpen, setCopyOpen] = useState(false);
+  const [undoBlocks, setUndoBlocks] = useState<{ text: string; blocks: Block[] } | null>(null);
+  useEffect(() => {
+    if (!undoBlocks) return;
+    const t = setTimeout(() => setUndoBlocks(null), 6000);
+    return () => clearTimeout(t);
+  }, [undoBlocks]);
+  const onDrop = useCallback((r: DropResult) => {
+    if ("remove" in r) {
+      if (r.item.kind !== "move") return;
+      const uidOut = r.item.uid;
+      setBlocks((bs) => { setUndoBlocks({ text: `${r.item.label} section removed`, blocks: bs }); return bs.filter((b) => b.uid !== uidOut); });
+      return;
+    }
+    if (r.item.kind === "new") { insertPiece(r.item.part, r.index); return; }
+    const moving = r.item.uid;
+    setBlocks((bs) => {
+      const it = bs.find((b) => b.uid === moving);
+      if (!it) return bs;
+      const rest = bs.filter((b) => b.uid !== moving);
+      return [...rest.slice(0, r.index), it, ...rest.slice(r.index)];
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const drag = usePieceDrag(onDrop);
+  const movingUid = drag.dragging?.item.kind === "move" ? drag.dragging.item.uid : null;
   const moveBlock = (i: number, dir: -1 | 1) =>
     setBlocks((bs) => {
       const j = i + dir;
@@ -155,30 +187,40 @@ function Builder({ d }: { d: Data }) {
 
       <section className="card">
         <span className="card-title">1 · Add a section</span>
-        <div className="row">
-          <select className="select grow" value={addPart} onChange={(e) => setAddPart(e.target.value as BlockPart)} aria-label="Body part">
-            {[...BODY_PARTS, "HIIT" as const].map((p) => <option key={p}>{p}</option>)}
-          </select>
-          <button className="btn primary small" onClick={addBlock}>+ Add section</button>
+        <span className="small muted">Tap a piece to add it, or drag it down into place. Mix any you like: legs + arms + core, or a run + HIIT.</span>
+        <div className="hscroll piece-tray" role="list" aria-label="Pieces you can add">
+          {[...BODY_PARTS, "HIIT", "Run"].map((p, i) => (
+            <button key={p} role="listitem" className="tray-piece" style={{ ["--c" as string]: blockColor(i) }}
+              onPointerDown={(e) => drag.begin(e, { kind: "new", part: p, label: p }, "y")}
+              onClick={() => { if (!drag.dragging) insertPiece(p, blocks.length); }}
+              aria-label={`Add ${p} section`}>
+              <span className="tray-tab" />{p}
+            </button>
+          ))}
         </div>
-        <PlugIn d={d} onPlug={(bs) => setBlocks((cur) => [...cur, ...bs])} />
       </section>
 
       <section className="stack-sm">
         <span className="label">2 · Your sections</span>
         {blocks.length === 0 && (
-          <div className="dashed-box">Pick a body part and press Add section, or copy exercises you&apos;ve done before. Sections run in order, top to bottom.</div>
+          <div className={`dashed-box ${drag.dragging ? "drop-ready" : ""}`}>{drag.dragging ? "Drop it here" : "Tap or drag a piece above. Sections run in order, top to bottom."}</div>
         )}
+        {blocks.length > 1 && <span className="small muted">Hold ⠿ and drag to reorder. Drag a section out to remove it.</span>}
         {blocks.map((b, bi) => {
+          const k = blocks.filter((x, xi) => xi < bi && x.uid !== movingUid).length; // position among the others
+          const line = drag.dropIndex === k && b.uid !== movingUid ? <div className="drop-line" aria-hidden /> : null;
           const hiit = b.part === "HIIT";
           const hiitMin = Math.round(estimateSeconds([b]) / 60);
           return (
-            <div key={b.uid} className="piece" style={{ ["--c" as string]: blockColor(bi) }}>
+            <div key={b.uid} style={{ display: "contents" }}>
+            {line}
+            <div data-piece data-uid={b.uid} className={`piece ${b.uid === movingUid ? "lifted" : ""}`} style={{ ["--c" as string]: blockColor(bi) }}>
               <span className="piece-top" />
               <div className="between">
                 <div className="row" style={{ gap: 8 }}>
-                  <span className="card-title">{b.part}</span>
-                  <span className={b.from ? "tag green" : "tag"}>{b.from ?? "New"}</span>
+                  <button className="grip" aria-label={`Drag to move the ${b.part} section`} onPointerDown={(e) => drag.begin(e, { kind: "move", uid: b.uid, label: b.from === "Run" ? "Run" : b.part })}>⠿</button>
+                  <span className="card-title">{b.from === "Run" ? "Run" : b.part}</span>
+                  <span className={b.from ? "tag green" : "tag"}>{b.from === "Run" ? "Cardio" : b.from ?? "New"}</span>
                 </div>
                 <button className="btn tiny ghost" onClick={() => { setEditBlock(editBlock === b.uid ? null : b.uid); setConfirmBlock(null); }} aria-expanded={editBlock === b.uid}>Edit</button>
               </div>
@@ -242,9 +284,25 @@ function Builder({ d }: { d: Data }) {
                 <button className="btn small ghost" onClick={() => setPickerFor(b.uid)}>+ Add exercise</button>
               )}
             </div>
+            </div>
           );
         })}
+        {drag.dropIndex !== null && drag.dropIndex === blocks.filter((x) => x.uid !== movingUid).length && blocks.length > 0 && <div className="drop-line" aria-hidden />}
       </section>
+      <section className="card" style={{ gap: 10 }}>
+        <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setCopyOpen(!copyOpen)} aria-expanded={copyOpen}>
+          <span><b>Copy exercises you&apos;ve done before</b><span className="small muted" style={{ display: "block" }}>A whole section at once from a starter set, your routines or a past workout. All editable.</span></span>
+          <span className="link">{copyOpen ? "Hide" : "Show"}</span>
+        </button>
+        {copyOpen && <PlugIn d={d} onPlug={(bs) => setBlocks((cur) => [...cur, ...bs])} />}
+      </section>
+      {drag.overlay}
+      {undoBlocks && (
+        <div className="undo-bar" role="status">
+          <span className="grow">{undoBlocks.text}</span>
+          <button className="link" onClick={() => { setBlocks(undoBlocks.blocks); setUndoBlocks(null); }}>Undo</button>
+        </div>
+      )}
 
       {nEx > 0 && (savingRoutine ? (
         <SaveRoutine name={name.trim() || finalKind} kind={finalKind} blocks={blocks} onClose={() => setSavingRoutine(false)} />
@@ -254,7 +312,7 @@ function Builder({ d }: { d: Data }) {
 
       <div className="bottombar">
         <div className="between small">
-          <span><b>{nEx} exercises</b> · {nSets} sets</span>
+          <span><b>{nEx} exercise{nEx === 1 ? "" : "s"}</b> · {nSets} set{nSets === 1 ? "" : "s"}</span>
           <span className="muted">{finalKind ? `${finalKind} · ` : ""}{nEx ? `about ${duration(est)} with rests` : "add an exercise to start"}</span>
         </div>
         <div className="row">

@@ -1071,6 +1071,12 @@ Add a line every time the design changes, newest first. Update the screen's sect
   after) and new **"Foods that fuel your workouts"** (real-food ideas, before and after; general guidance, not a meal
   plan). Builder: "block" is now **section** ("1 · Add a section", "2 · Your sections"), and "plug in a block" is
   **"or copy exercises you've done before"** with tabs Starter sets · My routines · Past workouts and **+ Add these**.
+  **Puzzle pieces you can drag** (owner): "1 · Add a section" is a tray of pieces (Chest, Back, Shoulders, Arms, Legs,
+  Glutes, Core, Full body, HIIT, **Run** = a 10-min run already in it). Tap a piece to add it at the end, or drag it
+  down into place (a glowing line shows where). Each section has a ⠿ grip: hold and drag to reorder; drag it onto
+  "Drop here to remove" at the bottom to take it out (Undo for 6 s). Holding near the top or bottom scrolls the page.
+  Works with a finger (pointer events). Your sections sit right under the tray; "Copy exercises you've done before"
+  folds into one row below them.
 - Dec 9, 2026 (v7.16, owner): **Watch the moves, big clear plan, ⟲ Nx, Music.** Each section of a workout page
   ends with **▶ Watch the moves · N**: a full screen with one card per move (number, our 3D figure as a still; tap ▶
   to play it live and drag to turn; name, amount, note, How-to steps). Named moves without their own figure use the

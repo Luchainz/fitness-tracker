@@ -444,3 +444,17 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 .repeat-badge { flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 0; color: var(--accent); line-height: 1; }
 .repeat-badge .repeat-word { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
 .repeat-badge.one { color: var(--text-muted); }
+
+/* Puzzle pieces you can drag (Builder, owner Dec 9) */
+.piece-tray { gap: 8px; padding-top: 10px; padding-bottom: 6px; }
+.tray-piece { position: relative; flex: none; height: 48px; padding: 0 16px 0 18px; border-radius: 0 14px 14px 14px; border: 0; background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 15px; touch-action: pan-x; user-select: none; -webkit-user-select: none; box-shadow: inset 5px 0 0 var(--c); }
+.tray-piece .tray-tab { position: absolute; left: 0; top: -8px; width: 22px; height: 10px; background: var(--surface-2); border-top: 2px solid var(--c); border-radius: 6px 6px 0 0; }
+.tray-piece:active { transform: scale(.96); }
+.grip { width: 34px; height: 34px; border-radius: 10px; border: 0; background: var(--surface-2); color: var(--text-muted); font-size: 18px; line-height: 1; touch-action: none; cursor: grab; display: inline-flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
+.piece.lifted { opacity: .35; }
+.drop-line { height: 6px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 12px var(--accent); margin: 4px 0; }
+.dashed-box.drop-ready { border-color: var(--accent); color: var(--accent); }
+.drag-ghost { position: fixed; z-index: 80; transform: translate(-50%, -120%); pointer-events: none; background: var(--accent); color: var(--on-accent); font-weight: 800; padding: 10px 16px; border-radius: 0 14px 14px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.drag-trash { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 79; width: calc(100% - 40px); max-width: 440px; box-sizing: border-box; padding: 22px; text-align: center; border-radius: 18px; border: 2px dashed var(--danger-text, #ff6b6b); color: var(--danger-text, #ff6b6b); background: rgba(40,10,10,.92); font-weight: 700; }
+.drag-trash.over { background: var(--danger-text, #ff6b6b); color: #fff; border-style: solid; }
+body.dragging { user-select: none; -webkit-user-select: none; }

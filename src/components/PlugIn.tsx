@@ -42,7 +42,6 @@ export function PlugIn({ d, onPlug }: { d: Data; onPlug: (blocks: Block[]) => vo
 
   return (
     <div className="stack-sm">
-      <span className="small muted">or copy exercises you&apos;ve done before (a full section at once, all editable)</span>
       <div className="seg" role="tablist" aria-label="Copy exercises from" style={{ alignSelf: "flex-start", background: "var(--surface-2)" }}>
         {([["ready", "Starter sets"], ["routines", "My routines"], ["past", "Past workouts"]] as const).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{label}</button>
