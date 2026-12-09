@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Screen } from "@/components/Chrome";
-import { CalendarIcon, CheckIcon, ChevronRight, PlusIcon, SearchIcon, TimerIcon } from "@/components/Icons";
+import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
 import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb } from "@/components/LibraryCards";
 import { LIBRARY, category, defaultFit, libWorkout, plan, todaysPick } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
@@ -25,11 +25,14 @@ export default function WorkoutTab() {
 type Tile = "saved" | "scheduled" | "completed" | "mine";
 type Sort = "recent" | "part" | "used" | "az";
 
-const PencilIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" />
-  </svg>
-);
+/** Big white line icon for the Your workouts tiles. */
+function Art({ d, fill = false }: { d: string; fill?: boolean }) {
+  return (
+    <svg width="58" height="58" viewBox="0 0 24 24" fill={fill ? "rgba(255,255,255,.95)" : "none"} stroke="#fff" strokeWidth={fill ? 1.2 : 2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
 
 function Body({ d }: { d: Data }) {
   const router = useRouter();
@@ -58,11 +61,15 @@ function Body({ d }: { d: Data }) {
           : (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "") || b.createdAt - a.createdAt);
 
   const scheduledCount = planned.length + upcoming.length;
-  const tiles = [
-    { k: "saved" as const, name: "Saved", n: saved.length, icon: <BookmarkIcon on={false} /> },
-    { k: "scheduled" as const, name: "Scheduled", n: scheduledCount, icon: <TimerIcon size={20} /> },
-    { k: "completed" as const, name: "Completed", n: completed.length, icon: <CheckIcon size={20} /> },
-    { k: "mine" as const, name: "Made by me", n: routines.length, icon: <PencilIcon /> },
+  const plural = (n: number) => `${n} workout${n === 1 ? "" : "s"}`;
+  const big: { name: string; sub: string; bg: string; art: React.ReactNode; k?: Tile; href?: string }[] = [
+    { k: "saved", name: "Saved", sub: plural(saved.length), bg: "linear-gradient(140deg,#b7f43c,#2f7d1e)", art: <Art d="M6 3.5h12v17l-6-4.2-6 4.2z" fill /> },
+    { href: "/workout/browse", name: "All workouts", sub: plural(LIBRARY.length), bg: "linear-gradient(140deg,#8a4fd8,#2f8cff)", art: <Art d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" fill /> },
+    { k: "scheduled", name: "Scheduled", sub: plural(scheduledCount), bg: "linear-gradient(140deg,#2f8cff,#18b6a4)", art: <Art d="M3.5 5h17v15h-17zM3.5 10h17M8 3v4M16 3v4" /> },
+    { k: "completed", name: "Completed", sub: plural(completed.length), bg: "linear-gradient(140deg,#f0a830,#e8364a)", art: <Art d="M5 12.5l4.5 4.5L19 7.5" /> },
+    { k: "mine", name: "Made by me", sub: plural(routines.length), bg: "linear-gradient(140deg,#e267b8,#8a4fd8)", art: <Art d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /> },
+    { href: "/programs", name: "Programs", sub: "2–4 week plans", bg: "linear-gradient(140deg,#18b6a4,#7fae1f)", art: <Art d="M4 19h16M5 15l4-5 4 3 6-7" /> },
+    { href: "/workout/new", name: "Build your own", sub: "From scratch", bg: "linear-gradient(140deg,#5a6360,#242a26)", art: <Art d="M12 5v14M5 12h14" /> },
   ];
 
   const rows: React.ReactNode[] =
@@ -106,8 +113,13 @@ function Body({ d }: { d: Data }) {
   };
 
   const pickPlan = plan(pick, fit);
-  const pick1 = (t: Tile) => { setTile(tile === t ? null : t); setShowAll(false); };
-  const tileStyle = { color: "var(--text)" };
+  const pick1 = (t: Tile) => {
+    const opening = tile !== t;
+    setTile(opening ? t : null);
+    setShowAll(false);
+    // Bring the list into view so the tap clearly did something.
+    if (opening) setTimeout(() => document.getElementById("your-list")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+  };
 
   return (
     <>
@@ -152,26 +164,24 @@ function Body({ d }: { d: Data }) {
 
       <section className="stack">
         <h2 className="title" style={{ fontSize: 22 }}>Your workouts</h2>
-        <div className="hscroll">
-          {tiles.map((t) => (
-            <button key={t.k} className="your-tile" aria-pressed={tile === t.k} onClick={() => pick1(t.k)}>
-              <span className={tile === t.k ? "accent" : "muted"}>{t.icon}</span>
-              <span><b style={{ display: "block" }}>{t.name}</b><span className="small muted">{t.n}</span></span>
-            </button>
-          ))}
-          <Link href="/programs" className="your-tile" style={tileStyle}>
-            <span className="muted"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg></span>
-            <span><b style={{ display: "block" }}>Programs</b><span className="small muted">2–4 week plans</span></span>
-          </Link>
-          <Link href="/workout/new" className="your-tile" style={tileStyle}>
-            <span className="muted"><PlusIcon size={20} /></span>
-            <span><b style={{ display: "block" }}>Build your own</b><span className="small muted">From scratch</span></span>
-          </Link>
+        <div className="hscroll big-tiles">
+          {big.map((t) => {
+            const inner = (
+              <>
+                <span className="art" style={{ background: t.bg }}>{t.art}</span>
+                <b>{t.name}</b>
+                <span className="cnt">{t.sub}</span>
+              </>
+            );
+            return t.href
+              ? <Link key={t.name} href={t.href} className="big-tile">{inner}</Link>
+              : <button key={t.name} className="big-tile" aria-pressed={tile === t.k} onClick={() => pick1(t.k!)}>{inner}</button>;
+          })}
         </div>
       </section>
 
       {tile && (
-        <section className="card" style={{ gap: 0 }}>
+        <section id="your-list" className="card" style={{ gap: 0, scrollMarginBottom: 100 }}>
           {tile === "mine" && routines.length > 1 && (
             <div className="chips" style={{ paddingBottom: 8 }}>
               {([["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]] as const).map(([k, l]) => (

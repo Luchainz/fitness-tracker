@@ -330,8 +330,11 @@ The app acts as a personal trainer: every ready-made workout fits every person.
 5. **Browse by category**: full-width cards: HIIT, Strength (home: dumbbells, kettlebell, bands, bodyweight),
    For the Gym, Running, Boxing & Kickboxing, Yoga, Pilates, Mobility & Recovery. Each opens its list (step 4, one
    category, big header card).
-6. **Your workouts**: a sideways row of tiles: Saved / Scheduled / Completed / Made by me (tap to show the list below,
-   as before: 3 then Show all, sort chips, Achievements link), then Programs (→ 3.19) and Build your own (→ 3.9).
+6. **Your workouts** (big tiles, Dec 9): a sideways row of big square tiles (164 px, a colour wash with a big white
+   icon), the name in bold and the count underneath: **Saved**, **All workouts** (→ View all), **Scheduled**,
+   **Completed**, **Made by me**, **Programs** (→ 3.19), **Build your own** (→ 3.9). Tapping Saved / Scheduled /
+   Completed / Made by me rings the tile in lime and opens its list below, scrolled into view (as before: 3 then Show
+   all, sort chips, Achievements link); tap again to close.
 7. **Ready-made workout page** (our own layout, Dec 9): big colour card with the figure, back, bookmark; the category
    as a small coloured tag, then the name (no minutes in the title); a **stat strip** (Time · Level · Equipment); icon
    rows for focus, equipment detail and format; the description; **Fitted to you** (Beginner / Intermediate /

@@ -284,7 +284,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 .lib-row .meta { color: var(--text-muted); font-size: 13.5px; line-height: 1.4; }
 .lib-row .nm { font-weight: 700; font-size: 16px; line-height: 1.25; margin-bottom: 3px; }
 
-.hscroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; scroll-snap-type: x mandatory; }
+.hscroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; }
 .hscroll::-webkit-scrollbar { display: none; }
 .hscroll > * { scroll-snap-align: start; flex: none; }
 .chips.nowrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; }
@@ -332,3 +332,12 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 .sec-line { align-items: center; }
 .amt-pill { flex: none; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; padding: 6px 11px; border-radius: 10px; background: var(--surface-2); min-width: 44px; text-align: center; }
 .sec-line.rest { color: var(--text-muted); font-size: 14px; }
+
+/* Your workouts: big square tiles, name and count underneath (Dec 9) */
+.big-tiles { gap: 14px; }
+.big-tile { width: 164px; display: flex; flex-direction: column; gap: 4px; text-align: left; background: none; border: 0; padding: 0; color: var(--text); }
+.big-tile .art { width: 164px; height: 164px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: inset 0 0 0 3px transparent; transition: box-shadow .15s, transform .1s; }
+.big-tile:active .art { transform: scale(.97); }
+.big-tile[aria-pressed="true"] .art { box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 2px var(--bg); outline: 3px solid var(--accent); outline-offset: 2px; }
+.big-tile b { font-size: 17px; line-height: 1.2; }
+.big-tile .cnt { font-size: 15px; color: var(--text-muted); }
