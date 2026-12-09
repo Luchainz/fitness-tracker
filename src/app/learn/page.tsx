@@ -71,7 +71,7 @@ function Body({ d }: { d: Data }) {
         </div>
       </div>
 
-      <section className="card" style={{ background: "linear-gradient(150deg, #26330F, var(--surface) 75%)", border: "1px solid var(--accent-border)" }}>
+      <section className="card" style={{ background: "linear-gradient(150deg, var(--accent-soft-bg), var(--surface) 75%)", border: "1px solid var(--accent-border)" }}>
         <span className="label accent">New to the gym? Start here</span>
         <b>7 short lessons, in order</b>
         <div className="row" style={{ gap: 4 }}>

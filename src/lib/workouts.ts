@@ -1,6 +1,7 @@
 import starter from "../../docs/starter-exercises.json";
 import { shortDate } from "./dates";
-import { uid } from "./store";
+import { getData, uid } from "./store";
+import { settingsOf } from "./theme";
 import type { Block, BlockPart, Data, Exercise, Extra, Workout, WorkoutExercise } from "./types";
 
 export const STARTER: Exercise[] = (starter as Exercise[]).map((e) => ({
@@ -63,7 +64,7 @@ export function newWorkoutExercise(
   }
   const weight = startingWeight(ex.equipment);
   return {
-    uid: uid(), exerciseId: ex.id, name: ex.name, equipment: ex.equipment, kind: "reps", rest: 90,
+    uid: uid(), exerciseId: ex.id, name: ex.name, equipment: ex.equipment, kind: "reps", rest: settingsOf(getData()).rest,
     sets: Array.from({ length: 3 }, () => ({ done: false, target: 10, weight })),
   };
 }

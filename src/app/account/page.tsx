@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Logo, Screen } from "@/components/Chrome";
 import { sendReset, setPassword, signIn, signInWithGoogle, signOut, signUp, useAccount } from "@/lib/account";
-import { myProfile, saveProfile } from "@/lib/social";
 import type { Data } from "@/lib/types";
 
 // Sign in / Create account (3.15), and once signed in: the account, sync, privacy and sign out.
@@ -168,18 +167,8 @@ function NewPassword({ done }: { done: () => void }) {
   );
 }
 
-const WHO = [
-  { v: "me", t: "Only me" },
-  { v: "friends", t: "Friends" },
-  { v: "friends_coach", t: "Friends + coaches" },
-];
-
 function SignedIn({ d, email, sync }: { d: Data; email: string; sync: string }) {
   const router = useRouter();
-  const [who, setWho] = useState("friends");
-  useEffect(() => {
-    void myProfile().then((p) => p && setWho(p.who_sees));
-  }, []);
   const name = `${d.profile?.firstName ?? ""} ${d.profile?.lastName ?? ""}`.trim();
   return (
     <>
@@ -191,21 +180,8 @@ function SignedIn({ d, email, sync }: { d: Data; email: string; sync: string }) 
           {sync === "syncing" ? "Saving to your account…" : sync === "error" ? "Couldn't reach your account. We'll try again." : "✓ Saved to your account, on every device you sign in on"}
         </span>
       </div>
-      {!d.profile && <Link className="btn primary block" href="/welcome">Set up in 1 minute ›</Link>}
-      <div className="stack-sm">
-        <Link href="/friends" className="card between" style={{ flexDirection: "row" }}><b>Friends</b><span className="link">›</span></Link>
-        <Link href="/send" className="card between" style={{ flexDirection: "row" }}><b>Send a workout</b><span className="link">›</span></Link>
-        <Link href="/welcome" className="card between" style={{ flexDirection: "row" }}><b>My details</b><span className="link">›</span></Link>
-      </div>
-      <section className="card">
-        <span className="label">Privacy · who sees my workouts</span>
-        <div className="chips">
-          {WHO.map((w) => (
-            <button key={w.v} className={`chip ${who === w.v ? "on" : ""}`} onClick={() => { setWho(w.v); void saveProfile({ who_sees: w.v }); }}>{w.t}</button>
-          ))}
-        </div>
-        <span className="small muted">Friends see workouts you finish, badges and programs. Never your journal or weight.</span>
-      </section>
+      {d.profile ? <Link className="btn primary block" href="/profile">Profile + settings ›</Link> : <Link className="btn primary block" href="/welcome">Set up in 1 minute ›</Link>}
+      <Link className="btn block" href="/">Go to my calendar</Link>
       <button className="btn ghost block" onClick={async () => { await signOut(); router.push("/"); }}>Sign out</button>
       <p className="small faint" style={{ margin: 0 }}>Signing out keeps this device&apos;s copy. Your account keeps everything too.</p>
     </>

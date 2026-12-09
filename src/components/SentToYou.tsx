@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAccount } from "@/lib/account";
 import { shortDate } from "@/lib/dates";
-import { loadInbox, STATUS, type Inbox } from "@/lib/social";
+import { loadInbox, myProfile, STATUS, type Inbox } from "@/lib/social";
 
 /** Home: "Sent to you" (3.13 receiver side) and the Send pill. Only for people signed in. */
 export function SentToYou() {
@@ -41,12 +41,22 @@ export function SentToYou() {
   );
 }
 
-/** The top-right avatar: your account when accounts are on, otherwise your details. */
+/** Home top right (3.1): Send pill (signed in), the rainbow-ring Theme button, and the avatar → Profile. */
 export function AccountLink({ initial }: { initial: string }) {
   const a = useAccount();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (!a.user) return setAdmin(false);
+    void myProfile().then((p) => setAdmin(p?.role === "admin")).catch(() => {});
+  }, [a.user]);
   return (
-    <Link href={a.backend ? "/account" : "/welcome"} className="avatar" aria-label="My account" style={a.user ? { boxShadow: "0 0 0 2px var(--accent)" } : undefined}>
-      {initial}
-    </Link>
+    <span className="row" style={{ gap: 8 }}>
+      {a.user && <Link href="/send" className="pill-btn">Send</Link>}
+      <Link href="/theme" className="ring-btn" aria-label="Theme colour"><i /></Link>
+      <Link href="/profile" className="avatar-wrap" aria-label="Profile and settings">
+        <span className="avatar" style={a.user ? { boxShadow: "0 0 0 2px var(--bg), 0 0 0 3px var(--accent)" } : undefined}>{initial}</span>
+        {admin && <span className="badge">ADMIN</span>}
+      </Link>
+    </span>
   );
 }

@@ -120,7 +120,7 @@ function Body({ d }: { d: Data }) {
         </Link>
       ))}
 
-      <Link href="/programs" className="card" style={{ background: "linear-gradient(150deg, #26330F, var(--surface) 70%)", border: "1px solid var(--accent-border)", flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Link href="/programs" className="card" style={{ background: "linear-gradient(150deg, var(--accent-soft-bg), var(--surface) 70%)", border: "1px solid var(--accent-border)", flexDirection: "row", alignItems: "center", gap: 12 }}>
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg>
         <span className="grow"><b>Programs</b><span className="small muted" style={{ display: "block" }}>2–4 week plans that level up: beginner → advanced</span></span>
         <span className="link">›</span>

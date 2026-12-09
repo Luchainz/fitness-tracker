@@ -4,6 +4,8 @@ import type { Session } from "@supabase/supabase-js";
 import { useEffect, useSyncExternalStore } from "react";
 import { badges, streaks } from "./achievements";
 import { fromCloud, getData, onChange, replaceFromCloud } from "./store";
+import { settingsOf } from "./theme";
+import { receiveTogether, shareTogether } from "./together";
 import { sb } from "./supabase";
 import type { Data, JournalEntry } from "./types";
 
@@ -126,9 +128,11 @@ export function merge(local: Data, remote: Data): Data {
 // Pull and push ------------------------------------------------------------------------------------------------
 let pulling: Promise<void> | null = null;
 export function pull(): Promise<void> {
-  pulling ??= doPull().finally(() => {
-    pulling = null;
-  });
+  pulling ??= doPull()
+    .then(() => receiveTogether().catch(() => {}))
+    .finally(() => {
+      pulling = null;
+    });
   return pulling;
 }
 async function doPull() {
@@ -179,6 +183,7 @@ export async function push() {
   setSync("saved");
   void publish(d).catch(() => {});
   void reportSent(d).catch(() => {});
+  void shareTogether(d, d.profile?.firstName || "A friend").catch(() => {});
 }
 
 // Workouts someone sent: tell the sender when they're started and finished (3.13 status chips).
@@ -225,6 +230,8 @@ async function publish(d: Data) {
     first_name: d.profile?.firstName ?? "", last_name: d.profile?.lastName ?? "",
     streak: streaks(d).now, last_workout: last ? `${last.name} · ${last.date}` : "", last_active: new Date().toISOString(),
   }).eq("id", me);
+  // Notification switches live on the profile too, so the server knows what to send (needs migration 0002).
+  await c.from("profiles").update({ notify: settingsOf(d).notify }).eq("id", me);
 }
 
 // Signing in and out -------------------------------------------------------------------------------------------

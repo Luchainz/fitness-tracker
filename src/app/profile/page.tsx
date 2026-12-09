@@ -1,0 +1,294 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { BackButton, Screen } from "@/components/Chrome";
+import { api } from "@/lib/api";
+import { badges, streaks } from "@/lib/achievements";
+import { signOut, useAccount } from "@/lib/account";
+import { download, journalCsv, workoutsCsv } from "@/lib/export";
+import { disablePush, enablePush, pushState, type PushState } from "@/lib/push";
+import { loadFriends, myProfile, saveProfile, type Me } from "@/lib/social";
+import { resetAll, update } from "@/lib/store";
+import { GREEN, settingsOf, themeName, themeVars } from "@/lib/theme";
+import type { Data, Notify, Settings } from "@/lib/types";
+
+// Profile + settings (3.22): the avatar on Home.
+export default function ProfilePage() {
+  return <Screen tabs={false}>{(d) => <Profile d={d} />}</Screen>;
+}
+
+const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
+const RESTS = [45, 60, 90, 120, 180];
+const NOTIFY: { k: keyof Notify; t: string; sub?: string }[] = [
+  { k: "reminders", t: "Workout reminders", sub: "The morning of a planned workout" },
+  { k: "sent", t: "Someone sent you a workout" },
+  { k: "requests", t: "Friend requests" },
+  { k: "cheers", t: "Cheers" },
+  { k: "tips", t: "Tips and new programs by email" },
+];
+const WHO = [
+  { v: "me", t: "Only me" },
+  { v: "friends", t: "Friends" },
+  { v: "friends_coach", t: "Friends + coach" },
+];
+
+function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return <button role="switch" aria-checked={on} aria-label={label} className={`switch ${on ? "on" : ""}`} onClick={() => onChange(!on)}><i /></button>;
+}
+
+function Row({ title, sub, children, href }: { title: string; sub?: ReactNode; children?: ReactNode; href?: string }) {
+  const body = (
+    <>
+      <span className="grow"><span style={{ display: "block", fontWeight: 600 }}>{title}</span>{sub && <span className="small muted">{sub}</span>}</span>
+      {children ?? (href ? <span className="link">›</span> : null)}
+    </>
+  );
+  return href ? <Link href={href} className="list-row">{body}</Link> : <div className="list-row">{body}</div>;
+}
+
+function Profile({ d }: { d: Data }) {
+  const a = useAccount();
+  const router = useRouter();
+  const [me, setMe] = useState<Me | null>(null);
+  const [people, setPeople] = useState<{ friends: number; requests: number } | null>(null);
+  const [push, setPush] = useState<PushState | null>(null);
+  const [editName, setEditName] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [err, setErr] = useState("");
+  const [customFrom, setCustomFrom] = useState(false);
+  const st = settingsOf(d);
+  const p = d.profile!;
+  const name = `${p.firstName} ${p.lastName}`.trim() || "You";
+  const admin = me?.role === "admin";
+
+  useEffect(() => {
+    if (!a.user) return;
+    void myProfile().then(setMe);
+    void loadFriends().then((f) => setPeople({ friends: f.friends.length, requests: f.incoming.length })).catch(() => {});
+  }, [a.user]);
+  useEffect(() => {
+    void pushState().then(setPush);
+  }, []);
+
+  const setSettings = (fn: (s: Settings) => void) => update((x) => { const s = settingsOf(x); fn(s); x.settings = s; });
+  const setProfile = (fn: (pr: NonNullable<Data["profile"]>) => void) => update((x) => { if (x.profile) fn(x.profile); });
+
+  const sendAs = me?.send_as || p.firstName;
+  const sendMode = customFrom ? "custom" : !me?.send_as || me.send_as === p.firstName ? "name" : me.send_as === `Coach ${p.firstName}` ? "coach" : "custom";
+  const setSendAs = (v: string) => { setMe((m) => (m ? { ...m, send_as: v } : m)); void saveProfile({ send_as: v }); };
+
+  const st0 = streaks(d);
+  const earned = badges(d).filter((b) => b.earned).length;
+  const done = Object.values(d.workouts).filter((w) => w.status === "completed").length;
+  const theme = d.theme ?? GREEN;
+
+  const deleteAccount = async () => {
+    setErr("");
+    if (a.user) {
+      const r = await api("/api/account/delete", { confirm: "DELETE" });
+      if (r.error) return setErr(r.error);
+      await signOut().catch(() => {});
+    }
+    resetAll();
+    router.replace("/welcome");
+  };
+
+  return (
+    <>
+      <div className="head"><BackButton /><h1 className="title grow">Profile</h1></div>
+
+      {/* 1. Who you are */}
+      <section className="card" style={{ alignItems: "center", textAlign: "center" }}>
+        <span className="avatar" style={{ width: 64, height: 64, fontSize: 26 }}>{(p.firstName[0] ?? "?").toUpperCase()}</span>
+        <span className="row" style={{ gap: 8 }}><b style={{ fontSize: 18 }}>{name}</b>{admin && <span className="tag green">ADMIN</span>}</span>
+        <span className="small muted">{a.user?.email ?? "On this device only"}{a.user ? ` · ${admin ? "Admin" : "Member"}` : ""}</span>
+        <div className="stats" style={{ width: "100%" }}>
+          <Link href="/calendar" className="stat"><span className="big-num">{done}</span><span className="label">Workouts</span></Link>
+          <Link href="/achievements" className="stat"><span className="big-num">{st0.now}</span><span className="label">Day streak</span></Link>
+          <Link href="/achievements" className="stat"><span className="big-num">{earned}</span><span className="label">Badges</span></Link>
+        </div>
+      </section>
+
+      {!a.user && a.backend && (
+        <Link href="/account" className="card featured">
+          <b>Sign in or create an account</b>
+          <span className="small muted">Keep your workouts on every device, add friends and send workouts. What&apos;s on this device comes with you.</span>
+        </Link>
+      )}
+
+      {/* 2. People */}
+      {a.user && (
+        <section className="card" style={{ gap: 0 }}>
+          <span className="label" style={{ marginBottom: 4 }}>People</span>
+          <Row title="Friends" href="/friends" sub={people ? `${people.friends} friend${people.friends === 1 ? "" : "s"}${people.requests ? ` · ${people.requests} request${people.requests === 1 ? "" : "s"}` : ""}` : " "} />
+          <Row title="Send a workout" href="/send" sub={`Sends as From ${sendAs}`} />
+          <Row title="Monthly report" href="/report" />
+        </section>
+      )}
+      {!a.user && (
+        <section className="card" style={{ gap: 0 }}>
+          <Row title="Monthly report" href="/report" />
+        </section>
+      )}
+
+      {/* 3. Account */}
+      <section className="card" style={{ gap: 0 }}>
+        <span className="label" style={{ marginBottom: 4 }}>Account</span>
+        {editName ? (
+          <div className="stack-sm" style={{ padding: "10px 0" }}>
+            <div className="row">
+              <input className="input sm grow" aria-label="First name" value={p.firstName} onChange={(e) => setProfile((x) => { x.firstName = e.target.value.slice(0, 40); })} />
+              <input className="input sm grow" aria-label="Last name" placeholder="Last name" value={p.lastName} onChange={(e) => setProfile((x) => { x.lastName = e.target.value.slice(0, 40); })} />
+            </div>
+            <button className="btn small primary" disabled={!p.firstName.trim()} onClick={() => setEditName(false)}>Done</button>
+          </div>
+        ) : (
+          <Row title="Name" sub={name}><button className="link" onClick={() => setEditName(true)}>Edit</button></Row>
+        )}
+        {a.user && <Row title="Email" sub={a.user.email} />}
+        {a.user && <Row title="Signed in with" sub={(me?.provider ?? a.user.app_metadata?.provider) === "google" ? "Google" : (me?.provider ?? a.user.app_metadata?.provider) === "apple" ? "Apple" : "Email and password"} />}
+        <Row title="Birthday" sub="Optional, only for the Birthday badge">
+          <input className="input sm" type="date" style={{ width: 150 }} aria-label="Birthday" value={p.birthday} onChange={(e) => setProfile((x) => { x.birthday = e.target.value; })} />
+        </Row>
+        {a.user && (
+          <div className="stack-sm" style={{ padding: "10px 0", borderTop: "1px solid var(--divider)" }}>
+            <span style={{ fontWeight: 600 }}>&ldquo;From&rdquo; name when I send</span>
+            <div className="chips">
+              <button className={`chip ${sendMode === "name" ? "on" : ""}`} onClick={() => { setCustomFrom(false); setSendAs(p.firstName); }}>{p.firstName || "My name"}</button>
+              <button className={`chip ${sendMode === "coach" ? "on" : ""}`} onClick={() => { setCustomFrom(false); setSendAs(`Coach ${p.firstName}`); }}>Coach {p.firstName}</button>
+              <button className={`chip ${sendMode === "custom" ? "on" : ""}`} onClick={() => setCustomFrom(true)}>Custom</button>
+            </div>
+            {sendMode === "custom" && (
+              <input className="input sm" placeholder="e.g. Coach Dre" value={me?.send_as ?? ""} onChange={(e) => setSendAs(e.target.value.slice(0, 30))} onBlur={() => !me?.send_as?.trim() && (setCustomFrom(false), setSendAs(p.firstName))} aria-label="Custom From name" />
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 4. Training */}
+      <section className="card" style={{ gap: 12 }}>
+        <span className="label">Training</span>
+        <div className="field">
+          <span style={{ fontWeight: 600 }}>My level</span>
+          <div className="seg" style={{ alignSelf: "flex-start" }}>
+            {LEVELS.map((l, i) => <button key={l} className={p.level === i ? "on" : ""} onClick={() => setProfile((x) => { x.level = i as 0 | 1 | 2; })}>{l}</button>)}
+          </div>
+          <span className="small muted">Used for suggestions and starting weights.</span>
+        </div>
+        <div className="between">
+          <span style={{ fontWeight: 600 }}>Units</span>
+          <div className="seg"><button className="on">lb</button><button disabled title="Coming later">kg</button></div>
+        </div>
+        <div className="between">
+          <span style={{ fontWeight: 600 }}>Week starts</span>
+          <div className="seg">
+            <button className={st.weekStart === "mon" ? "on" : ""} onClick={() => setSettings((s) => { s.weekStart = "mon"; })}>Mon</button>
+            <button className={st.weekStart === "sun" ? "on" : ""} onClick={() => setSettings((s) => { s.weekStart = "sun"; })}>Sun</button>
+          </div>
+        </div>
+        <div className="field">
+          <span style={{ fontWeight: 600 }}>Rest timer to start</span>
+          <div className="chips">
+            {RESTS.map((r) => <button key={r} className={`chip ${st.rest === r ? "on" : ""}`} onClick={() => setSettings((s) => { s.rest = r; })}>{r < 60 ? `${r} s` : r % 60 ? `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}` : `${r / 60} min`}</button>)}
+          </div>
+          <span className="small muted">New exercises start with this rest.</span>
+        </div>
+        <div className="between">
+          <span style={{ fontWeight: 600 }}>Muscle map body</span>
+          <div className="seg">
+            {(["male", "female"] as const).map((b) => <button key={b} className={(d.mapBody ?? "male") === b ? "on" : ""} onClick={() => update((x) => { x.mapBody = b; })}>{b === "male" ? "Male" : "Female"}</button>)}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Look */}
+      <section className="card" style={{ gap: 0 }}>
+        <span className="label" style={{ marginBottom: 4 }}>Look</span>
+        <Link href="/theme" className="list-row">
+          <span style={{ width: 28, height: 28, borderRadius: "50%", background: themeVars(theme)["--accent"], flex: "none" }} />
+          <span className="grow"><span style={{ display: "block", fontWeight: 600 }}>Theme colour</span><span className="small muted">{themeName(theme)}</span></span>
+          <span className="link">›</span>
+        </Link>
+      </section>
+
+      {/* 6. Notifications */}
+      <section className="card" style={{ gap: 0 }}>
+        <span className="label" style={{ marginBottom: 4 }}>Notifications</span>
+        {NOTIFY.map((n) => (
+          <Row key={n.k} title={n.t} sub={n.sub}>
+            <Switch label={n.t} on={n.k === "tips" ? p.tips : st.notify[n.k]} onChange={(v) => {
+              if (n.k === "tips") setProfile((x) => { x.tips = v; });
+              setSettings((s) => { s.notify[n.k] = v; });
+            }} />
+          </Row>
+        ))}
+        {a.user && push && (
+          <div className="stack-sm" style={{ paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
+            {push === "on" ? (
+              <span className="between"><span className="small accent">✓ Notifications on for this device</span><button className="link" onClick={async () => setPush(await disablePush())}>Turn off</button></span>
+            ) : push === "off" ? (
+              <button className="btn small" onClick={async () => setPush(await enablePush(a.user!.id))}>Turn on notifications on this device</button>
+            ) : (
+              <span className="small muted">
+                {push === "denied" ? "Notifications are blocked for GIDDIT in this browser's settings."
+                  : push === "unsupported" ? "This browser can't show notifications. On iPhone, add GIDDIT to your Home Screen first."
+                  : "Phone notifications aren't switched on for GIDDIT yet."}
+              </span>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 7. Privacy */}
+      <section className="card">
+        <span className="label">Privacy</span>
+        {a.user && (
+          <>
+            <span style={{ fontWeight: 600 }}>Who can see my workouts</span>
+            <div className="chips">
+              {WHO.map((w) => (
+                <button key={w.v} className={`chip ${(me?.who_sees ?? "friends") === w.v ? "on" : ""}`} onClick={() => { setMe((m) => (m ? { ...m, who_sees: w.v } : m)); void saveProfile({ who_sees: w.v }); }}>{w.t}</button>
+              ))}
+            </div>
+          </>
+        )}
+        <span className="small muted">Your journal and body weight are always only you.</span>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button className="btn small" onClick={() => download(`giddit-workouts-${new Date().toISOString().slice(0, 10)}.csv`, workoutsCsv(d))}>Download my workouts</button>
+          <button className="btn small ghost" onClick={() => download(`giddit-journal-${new Date().toISOString().slice(0, 10)}.csv`, journalCsv(d))}>Journal</button>
+          <button className="btn small ghost" onClick={() => download(`giddit-everything-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d, null, 2), "application/json")}>Everything</button>
+        </div>
+        <span className="small faint">Spreadsheets open in Excel, Numbers or Google Sheets.</span>
+      </section>
+
+      {/* 8. Admin */}
+      {admin && (
+        <section className="card" style={{ gap: 0 }}>
+          <Row title="Admin" sub="Users, invites and roles" href="/admin" />
+        </section>
+      )}
+
+      {/* 9. Sign out / delete */}
+      {a.user && <button className="btn ghost block" onClick={async () => { await signOut(); router.push("/"); }}>Sign out</button>}
+      {deleting ? (
+        <div className="confirm">
+          <b>{a.user ? "Delete my account?" : "Erase everything on this device?"}</b>
+          <span className="small">Goes: your workouts, journal, plans, goals and badges{a.user ? ", on every device" : ""}.{a.user ? " Stays: workouts you sent stay with the people you sent them to." : ""} This can&apos;t be undone.</span>
+          <label className="field"><span className="small">Type DELETE to confirm</span>
+            <input className="input sm" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" />
+          </label>
+          {err && <span className="error">{err}</span>}
+          <div className="row">
+            <button className="btn small grow" onClick={() => { setDeleting(false); setTyped(""); }}>Keep it</button>
+            <button className="btn small danger grow" disabled={typed !== "DELETE"} onClick={() => void deleteAccount()}>{a.user ? "Delete my account" : "Erase"}</button>
+          </div>
+        </div>
+      ) : (
+        <button className="link" style={{ alignSelf: "flex-start", color: "var(--danger-text)" }} onClick={() => setDeleting(true)}>{a.user ? "Delete my account…" : "Erase this device's data…"}</button>
+      )}
+    </>
+  );
+}

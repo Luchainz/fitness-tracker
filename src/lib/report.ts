@@ -1,6 +1,7 @@
 // Monthly report (3.25): calculated from saved workouts, weigh-ins and journal entries; nothing is saved.
 import { badges, kindOf, streaks } from "./achievements";
 import { MONTHS, monthCells } from "./dates";
+import { settingsOf } from "./theme";
 import { weighIns } from "./journal";
 import { records, setsPerPart } from "./progress";
 import type { Data } from "./types";
@@ -58,7 +59,8 @@ export function monthReport(d: Data, m: string) {
     { label: "Badges", value: String(s.earned.length), delta: delta(s.earned.length, p.earned.length) },
   ];
   const [y, mo] = [Number(m.slice(0, 4)), Number(m.slice(5)) - 1];
-  const cells = monthCells(y, mo);
+  const sun = settingsOf(d).weekStart === "sun";
+  const cells = monthCells(y, mo, sun);
   const trained = new Set(s.ws.map((w) => w.date));
   const dow = [0, 0, 0, 0, 0, 0, 0];
   for (const k of trained) dow[(new Date(`${k}T12:00:00`).getDay() + 6) % 7]++;
@@ -73,7 +75,7 @@ export function monthReport(d: Data, m: string) {
   const avg = (a: number[]) => a.reduce((t, x) => t + x, 0) / a.length;
   const tip = n < 8 ? "Add one more day a week. Even a 20-minute HIIT counts toward your streak." : (least && TIP[least]) || "Keep it going: try a program that levels up week by week.";
   return {
-    label: label(m), headline, blurb, tiles, cells, trained, days: trained.size, len: new Date(y, mo + 1, 0).getDate(), busiest,
+    label: label(m), headline, blurb, tiles, cells, sun, trained, days: trained.size, len: new Date(y, mo + 1, 0).getDate(), busiest,
     kinds: [...kinds.entries()].sort((a, b) => b[1] - a[1]), muscles, least, prs,
     weight: ins.length ? { start: ins[0].y, end: ins[ins.length - 1].y } : null,
     sleep: sleeps.length ? avg(sleeps) / 60 : null, mood: wakes.length ? avg(wakes) : null,

@@ -56,7 +56,7 @@ export function DayList({ d, date }: { d: Data; date: string }) {
             <div className="grow stack-sm" style={{ gap: 4 }}>
               <span style={{ fontWeight: 600 }}>{w.name || "Workout"}</span>
               <span className="row wrap" style={{ gap: 6 }}>
-                {w.sent ? <span className="tag blue">From {w.sent.from}</span> : <span className="tag green">You made it</span>}
+                {w.sent ? <span className="tag blue">From {w.sent.from}</span> : w.together ? <span className="tag blue">With {w.together.from}</span> : <span className="tag green">You made it</span>}{!w.together && w.blocks.some((b) => b.partner) && <span className="tag blue">With {w.blocks.find((b) => b.partner)!.partner!.name}</span>}
                 {w.kind && <span className="tag">{w.kind}</span>}
                 <span className="small muted">{STATUS_TEXT[w.status]} · {countExercises(w)} ex</span>
               </span>

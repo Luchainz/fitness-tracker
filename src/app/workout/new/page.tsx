@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { newPartner } from "@/lib/together";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseControls } from "@/components/ExerciseControls";
@@ -32,6 +33,8 @@ function Builder({ d }: { d: Data }) {
   const fromWorkout = params.get("from") ? d.workouts[params.get("from")!] : undefined;
   const baseRoutine = params.get("routine") ? d.routines[params.get("routine")!] : undefined;
   const repeatOf = fromWorkout ?? baseRoutine;
+  // Train together (from Friends): ?with=<id>&wname=<first name>&wcolor=<hex>. Every block starts with them in it.
+  const buddy = params.get("with") ? { id: params.get("with")!, name: params.get("wname") || "Friend", color: params.get("wcolor") || "#5BA8FF" } : undefined;
 
   const [date, setDate] = useState(params.get("date") || todayKey());
   const [name, setName] = useState(repeatOf?.name ?? "");
@@ -99,7 +102,8 @@ function Builder({ d }: { d: Data }) {
       dd.workouts[id] = {
         id, name: name.trim() || (finalKind ? finalKind : "Workout"), kind: finalKind, date, status: start ? "in_progress" : "planned", routineId: baseRoutine?.id,
         createdAt: Date.now(), elapsedMs: 0, startedAt: start ? Date.now() : undefined, runningSince: start ? Date.now() : undefined,
-        blocks: blocks.filter((b) => b.exercises.length), extras: [], note: "",
+        blocks: blocks.filter((b) => b.exercises.length).map((b) => (buddy ? { ...b, partner: newPartner(b, buddy) } : b)), extras: [], note: "",
+        withFriend: buddy,
       };
     });
     router.replace(start ? `/workout/${id}` : "/workout");
@@ -114,6 +118,13 @@ function Builder({ d }: { d: Data }) {
           <input className="input" style={{ fontFamily: "var(--font-head)", fontSize: 20, fontWeight: 600, height: 48 }} placeholder="Name this workout" value={name} onChange={(e) => setName(e.target.value)} aria-label="Workout name" />
         </div>
       </div>
+
+      {buddy && (
+        <div className="card friend" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <span className="tag blue">{buddy.name.toUpperCase()}</span>
+          <span className="small grow">Training together: each block saves {buddy.name}&apos;s weight and reps next to yours, and puts it on their calendar when you finish.</span>
+        </div>
+      )}
 
       <label className="field">
         <span className="label">Day</span>

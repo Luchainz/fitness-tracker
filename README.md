@@ -78,3 +78,27 @@ connected). Without them it runs on the device only, as before. Then, in the Sup
 3. Optional: **Authentication → Sign In / Providers → Google** to make "Continue with Google" work.
 
 Never put the service-role key, the JWT secret or the Postgres URLs in the app; only the two public values above.
+(The server routes added in stage 6 read `SUPABASE_SERVICE_ROLE_KEY` on the server only; it never reaches the browser.)
+
+## Stage 6
+- **Profile + settings** (avatar on Home): name, birthday, "From" name, level, week starts Mon / Sun, rest timer to
+  start, muscle map body, theme, notification switches, who sees my workouts, download my data (workouts and journal
+  as spreadsheets, or everything as JSON), sign out, delete my account (type DELETE).
+- **Theme colour** (rainbow ring on Home): 10 quick picks, strength and brightness; the whole app follows it.
+- **Admin** (admins only, a row in Profile): users, active this week, workouts sent; invite by email; search and
+  filters; Member / Admin, password reset, resend invite, turn an account off / on, delete.
+- **Train together**: in a workout, "+ A friend joined this block" (or Friends → Train together for every block).
+  Their weight and reps sit beside yours; when you finish, their copy lands on their calendar. Past day shows both.
+- **Notifications**: friend requests, workouts sent to you, cheers, Train together, and a morning reminder for
+  workouts planned that day.
+
+### Switching on stage 6 (once)
+1. Supabase **SQL Editor**: run `supabase/migrations/0002_admin_together_notifications.sql`.
+2. Make yourself admin (same editor): `update public.profiles set role = 'admin' where lower(email) = lower('you@example.com');`
+3. Notifications: run `npx web-push generate-vapid-keys` and add to Vercel (Production + Preview):
+   `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public key), `VAPID_PRIVATE_KEY` (private key, sensitive), and
+   `VAPID_SUBJECT` = `mailto:` + an address you read. Add `CRON_SECRET` (any long random text) for the morning
+   reminder (`vercel.json` runs it at 13:00 UTC). Without these keys everything else still works; Profile says
+   notifications aren't switched on yet.
+4. Admin, invites and Delete my account use `SUPABASE_SERVICE_ROLE_KEY`, which the Supabase integration already added.
+

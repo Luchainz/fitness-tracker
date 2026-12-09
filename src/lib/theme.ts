@@ -1,0 +1,86 @@
+import type { Data, Notify, Settings, Theme } from "./types";
+
+// Theme colour (handoff section 2, "Theme colour"). Everything that uses the accent follows one hue / strength /
+// brightness. Colours that carry meaning (options A–D, muscles, lesson topics, friend-blue, status) never change.
+
+export const GREEN: Theme = { h: 80, s: 89, l: 60, name: "Green" };
+
+export const QUICK_PICKS: Theme[] = [
+  GREEN,
+  { h: 322, s: 85, l: 68, name: "Pink" },
+  { h: 268, s: 85, l: 68, name: "Purple" },
+  { h: 212, s: 95, l: 62, name: "Blue" },
+  { h: 168, s: 70, l: 55, name: "Teal" },
+  { h: 28, s: 100, l: 60, name: "Orange" },
+  { h: 2, s: 90, l: 62, name: "Red" },
+  { h: 46, s: 95, l: 55, name: "Gold" },
+  { h: 195, s: 60, l: 72, name: "Ice" },
+  { h: 0, s: 0, l: 68, name: "Grey" },
+];
+
+const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
+
+/** hsl → [r, g, b] in 0–1. */
+function rgb(h: number, s: number, l: number): [number, number, number] {
+  s /= 100;
+  l /= 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)];
+}
+const hex = (h: number, s: number, l: number) =>
+  "#" + rgb(h, s, l).map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
+
+function luminance(h: number, s: number, l: number) {
+  const [r, g, b] = rgb(h, s, l).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The four accent tokens (plus hover and border) for a theme, as CSS custom properties. */
+export function themeVars(t: Theme): Record<string, string> {
+  const h = clamp(t.h, 0, 360), s = clamp(t.s, 0, 100), l = clamp(t.l, 45, 75);
+  // The brand green keeps its exact hexes.
+  if (h === GREEN.h && s === GREEN.s && l === GREEN.l) {
+    return {
+      "--accent": "#b7f43c", "--accent-hover": "#c9ff66", "--on-accent": "#0c1400",
+      "--accent-soft-bg": "#26330f", "--accent-border": "#3a4a1c", "--accent-done-bg": "#141c10",
+    };
+  }
+  return {
+    "--accent": hex(h, s, l),
+    "--accent-hover": hex(h, Math.min(100, s + 5), Math.min(82, l + 10)),
+    "--on-accent": luminance(h, s, l) > 0.18 ? hex(h, s, 5) : "#ffffff",
+    "--accent-soft-bg": hex(h, 0.45 * s, 13),
+    "--accent-border": hex(h, 0.4 * s, 22),
+    "--accent-done-bg": hex(h, 0.3 * s, 9),
+  };
+}
+
+export function themeName(t: Theme): string {
+  const q = QUICK_PICKS.find((p) => p.h === t.h);
+  return t.name ?? q?.name ?? "Your colour";
+}
+
+/** Put a theme on the page (the whole app, or one element for a preview). */
+export function applyTheme(t: Theme | undefined, el: HTMLElement = document.documentElement) {
+  const vars = themeVars(t ?? GREEN);
+  for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v);
+  if (el === document.documentElement) {
+    try {
+      if (t) localStorage.setItem(THEME_CACHE, JSON.stringify(vars));
+      else localStorage.removeItem(THEME_CACHE);
+    } catch {}
+  }
+}
+
+// Settings (3.22) ---------------------------------------------------------------------------------------------------
+export const DEFAULT_NOTIFY: Notify = { reminders: true, sent: true, requests: true, cheers: true, tips: false };
+export const DEFAULT_SETTINGS: Settings = { weekStart: "mon", rest: 90, notify: DEFAULT_NOTIFY };
+export const settingsOf = (d: Data | null): Settings => ({ ...DEFAULT_SETTINGS, ...(d?.settings ?? {}), notify: { ...DEFAULT_NOTIFY, ...(d?.settings?.notify ?? {}) } });
+
+/** The last theme's CSS values, kept so the next visit can paint it before the app loads (see THEME_BOOT). */
+export const THEME_CACHE = "giddit:theme";
+
+/** Run before the page paints, so a saved theme shows without a flash of green. */
+export const THEME_BOOT = `try{var v=JSON.parse(localStorage.getItem("${THEME_CACHE}")||"null");if(v)for(var k in v)document.documentElement.style.setProperty(k,v[k])}catch(e){}`;

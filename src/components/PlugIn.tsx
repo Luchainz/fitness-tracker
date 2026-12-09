@@ -70,7 +70,7 @@ export function PlugIn({ d, onPlug }: { d: Data; onPlug: (blocks: Block[]) => vo
             {dayWorkouts.length === 0 && <span className="small muted" style={{ padding: "6px 0" }}>No finished workout on {shortDate(day)}.</span>}
             {dayWorkouts.flatMap((w) =>
               w.blocks.filter((b) => b.exercises.length).map((b) => (
-                <Row key={`${w.id}:${b.uid}`} k={`p:${w.id}:${b.uid}`} name={`${b.part} · ${shortDate(w.date)}`} badge={["Past day", "orange"]}
+                <Row key={`${w.id}:${b.uid}`} k={`p:${w.id}:${b.uid}`} name={`${b.part} · ${shortDate(w.date)}${b.partner ? ` · with ${b.partner.name}` : ""}`} badge={["Past day", "orange"]}
                   what={b.exercises.map((e) => e.name).join(", ")} blocks={() => copyBlocks([b], plugInLabel(w))} />
               )),
             )}

@@ -44,6 +44,7 @@ export type Block = {
   part: BlockPart;
   from?: string; // "From Wed, Nov 25" when plugged in from a past day
   exercises: WorkoutExercise[];
+  partner?: Partner; // a friend who did this block with you (Train together)
 };
 
 export type Extra = {
@@ -74,6 +75,8 @@ export type Workout = {
   scheduleId?: string; // the routine schedule it came from (once or weekly)
   programId?: string; // the program run it belongs to (3.19)
   sent?: { rid: string; from: string }; // sent by someone (3.13): their send's recipient row, and "From <name>"
+  withFriend?: { id: string; name: string; color: string }; // Train together: who this workout is planned with
+  together?: { from: string; sharedId: string; ownerId: string; name: string }; // blocks a friend logged with you, put on your calendar
   note: string;
 };
 
@@ -159,6 +162,18 @@ export type ProgramRun = ProgramChoice & {
 /** Learn (3.17): what was read and saved, and requests that go to the admin. */
 export type LearnState = { read: string[]; saved: string[]; requests: { text: string; date: string }[]; checkRequested?: string };
 
+/** Theme colour (section 2): hue 0–360, strength (saturation) 0–100, brightness (lightness) 45–75. */
+export type Theme = { h: number; s: number; l: number; name?: string };
+
+/** Notification switches (3.22 step 6). */
+export type Notify = { reminders: boolean; sent: boolean; requests: boolean; cheers: boolean; tips: boolean };
+
+/** Profile + settings (3.22 step 4). Units stay lb for now (kg is a later step). */
+export type Settings = { weekStart: "mon" | "sun"; rest: number; notify: Notify };
+
+/** Train together (3.10 / 3.6): a friend who joined a block. Their sets are saved side by side with yours. */
+export type Partner = { id: string; name: string; color: string; sets: Record<string, SetEntry[]>; sharedId?: string };
+
 export type Data = {
   version: 1;
   profile: Profile | null;
@@ -176,4 +191,7 @@ export type Data = {
   programs: ProgramRun[];
   learn: LearnState;
   ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
+  theme?: Theme;
+  settings?: Settings;
+  sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
 };

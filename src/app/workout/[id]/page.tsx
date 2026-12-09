@@ -8,6 +8,8 @@ import { PauseIcon, PlayIcon, TimerIcon } from "@/components/Icons";
 import { MicButton } from "@/components/MicButton";
 import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
+import { JoinBlock, PartnerSets } from "@/components/workout/Together";
+import { newPartner } from "@/lib/together";
 import { buzz, countDown, countUp, nudge, timerMs, toggleTimer, useNow, type Timer } from "@/components/workout/timer";
 import { clock, duration, labelDate, shortDate, todayKey } from "@/lib/dates";
 import { countRoutineUse } from "@/lib/routines";
@@ -289,9 +291,18 @@ function WorkoutView({ d }: { d: Data }) {
           <span className="label" style={{ color: blockColor(bi) }}>
             {b.part}{b.from ? ` · ${b.from}` : ""}{b.part === "HIIT" ? " · rounds of work, then rest" : ""}
           </span>
+          {(b.partner || canEdit) && (
+            <JoinBlock
+              partner={b.partner}
+              suggest={w.withFriend}
+              locked={!!w.together}
+              onAdd={(f) => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb) bb.partner = newPartner(bb, f); })}
+              onRemove={() => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb) delete bb.partner; })}
+            />
+          )}
           {b.exercises.map((e) => (
+            <div key={e.uid} className="stack-sm" style={b.partner ? { gap: 0, borderRadius: 18, border: "1px solid var(--friend-border)", padding: 0, background: "var(--surface)" } : { display: "contents" }}>
             <ExerciseCard
-              key={e.uid}
               e={e}
               hiit={b.part === "HIIT"}
               others={all.filter((o) => o.uid !== e.uid)}
@@ -308,6 +319,13 @@ function WorkoutView({ d }: { d: Data }) {
               onAddAfter={(name) => addAfter(e.uid, name)}
               onSuperset={(o) => superset(e.uid, o)}
             />
+            {b.partner && (
+              <div style={{ padding: "0 14px 12px" }}>
+                <PartnerSets p={b.partner} e={e} editable={canCheck && !w.together}
+                  onChange={(sets) => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb?.partner) bb.partner.sets[e.uid] = sets; })} />
+              </div>
+            )}
+            </div>
           ))}
         </section>
       ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { notify } from "./api";
 import { sb } from "./supabase";
 import type { Block } from "./types";
 
@@ -27,11 +28,17 @@ async function people(ids: string[]): Promise<Map<string, Person>> {
   return m;
 }
 
-export async function myProfile(): Promise<(Person & { who_sees: string }) | null> {
-  const { data } = await sb()!.from("profiles").select(`${PERSON}, who_sees`).eq("id", await me()).maybeSingle();
-  return data as (Person & { who_sees: string }) | null;
+export type Me = Person & { who_sees: string; role?: string; provider?: string };
+export async function myProfile(): Promise<Me | null> {
+  const c = sb()!;
+  const id = await me();
+  const full = await c.from("profiles").select(`${PERSON}, who_sees, role, provider`).eq("id", id).maybeSingle();
+  if (!full.error) return full.data as Me | null;
+  // Before migration 0002 the role / provider columns don't exist yet.
+  const { data } = await c.from("profiles").select(`${PERSON}, who_sees`).eq("id", id).maybeSingle();
+  return data as Me | null;
 }
-export async function saveProfile(p: Partial<{ send_as: string; who_sees: string; color: string }>) {
+export async function saveProfile(p: Partial<{ send_as: string; who_sees: string; color: string; first_name: string; last_name: string; notify: Record<string, boolean> }>) {
   return sb()!.from("profiles").update(p).eq("id", await myId());
 }
 export const myId = me;
@@ -59,7 +66,9 @@ export async function findByEmail(email: string): Promise<Person | null> {
   return ((data ?? []) as Person[])[0] ?? null;
 }
 export async function sendRequest(to: { id?: string; email?: string }, how: "email" | "link" = "email") {
-  return sb()!.from("friend_requests").insert({ from_id: await me(), to_id: to.id ?? null, to_email: to.email ?? null, how });
+  const r = await sb()!.from("friend_requests").insert({ from_id: await me(), to_id: to.id ?? null, to_email: to.email ?? null, how }).select("id").single();
+  if (!r.error) notify("request", to.id, r.data?.id as string);
+  return r;
 }
 export async function answerRequest(id: string, accept: boolean) {
   const c = sb()!;
@@ -86,10 +95,13 @@ export async function friendActivity(id: string): Promise<Activity[]> {
   const { data } = await sb()!.from("activity").select("id, user_id, kind, title, detail, day").eq("user_id", id).eq("kind", "workout").order("day", { ascending: false }).limit(8);
   return ((data ?? []) as Omit<Activity, "cheers">[]).map((r) => ({ ...r, cheers: [] }));
 }
-export async function cheer(activityId: string, on: boolean) {
+export async function cheer(activityId: string, on: boolean, owner?: string) {
   const c = sb()!;
   const id = await me();
-  return on ? c.from("cheers").insert({ activity_id: activityId, user_id: id }) : c.from("cheers").delete().eq("activity_id", activityId).eq("user_id", id);
+  if (!on) return c.from("cheers").delete().eq("activity_id", activityId).eq("user_id", id);
+  const r = await c.from("cheers").insert({ activity_id: activityId, user_id: id });
+  if (!r.error && owner) notify("cheer", owner, activityId);
+  return r;
 }
 
 // Sending -------------------------------------------------------------------------------------------------------
@@ -101,7 +113,8 @@ export async function sendAssignment(a: Omit<Assignment, "id" | "sender_id" | "c
     ...to.ids.map((id) => ({ assignment_id: data.id, receiver_id: id, status: a.options.length > 1 ? "your_pick" : "pending" })),
     ...to.emails.map((e) => ({ assignment_id: data.id, receiver_email: e.toLowerCase(), status: a.options.length > 1 ? "your_pick" : "pending" })),
   ];
-  const r = await c.from("assignment_recipients").insert(rows);
+  const r = await c.from("assignment_recipients").insert(rows).select("id, receiver_id");
+  for (const x of r.data ?? []) notify("sent", x.receiver_id as string | null, x.id as string);
   return { error: r.error, id: data.id as string };
 }
 

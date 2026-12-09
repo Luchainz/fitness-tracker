@@ -5,7 +5,9 @@ import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
 import { RepeatIcon } from "@/components/Icons";
 import { clock, duration, labelDate, timeOfDay } from "@/lib/dates";
-import type { Data } from "@/lib/types";
+import { Avatar } from "@/components/NeedAccount";
+import { joinedLine, partnerSets } from "@/lib/together";
+import type { Data, SetEntry, Workout, WorkoutExercise } from "@/lib/types";
 import { blockColor, countReps, countSets, elapsedSeconds, weightText } from "@/lib/workouts";
 
 // Past day (3.6): exactly what was done, with Repeat.
@@ -75,6 +77,8 @@ function Body({ d }: { d: Data }) {
         );
       })}
 
+      <TogetherCard w={w} />
+
       {(w.note || w.feeling) && (
         <section className="card journal">
           <span className="card-title">Workout notes</span>
@@ -109,6 +113,57 @@ function JournalThatDay({ d, date }: { d: Data; date: string }) {
       {pills.length ? (
         <div className="chips" style={{ gap: 6 }}>{pills.map((p) => <span key={p} className="tag">{p}</span>)}</div>
       ) : <span className="small muted">Nothing written for this day yet.</span>}
+    </section>
+  );
+}
+
+/** Together card (3.6 step 4): you and the friend side by side, per exercise. */
+function TogetherCard({ w }: { w: Workout }) {
+  const blocks = w.blocks.filter((b) => b.partner);
+  if (!blocks.length) return null;
+  const who = blocks[0].partner!;
+  const sum = (e: WorkoutExercise, sets: SetEntry[]) => {
+    const done = sets.filter((s) => s.done);
+    if (!done.length) return { sr: "–", wt: "–" };
+    const t = (n: number) => (e.kind === "timed" ? clock(n) : String(n));
+    const same = done.every((s) => s.target === done[0].target);
+    const top = done.map((s) => Number(s.weight)).filter((n) => n > 0);
+    return {
+      sr: same ? `${done.length} × ${t(done[0].target)}` : done.map((s) => t(s.target)).join(", "),
+      wt: top.length ? `${Math.max(...top)} lb` : weightText(done[0].weight, e.equipment),
+    };
+  };
+  const title = blocks.length === 1 ? `${blocks[0].part} together` : `${w.name} together`;
+  return (
+    <section className="card" style={{ border: "1px solid var(--friend-border)" }}>
+      <div className="row" style={{ gap: 10 }}>
+        <span className="row" style={{ gap: 0 }}>
+          <span className="avatar" style={{ width: 34, height: 34, fontSize: 11 }} aria-hidden>You</span>
+          <span style={{ marginLeft: -10, boxShadow: "0 0 0 2px var(--surface)", borderRadius: "50%", display: "inline-flex" }}><Avatar name={who.name} color={who.color} size={34} /></span>
+        </span>
+        <span className="grow"><b>{title}</b><span className="small muted" style={{ display: "block" }}>{w.together ? `${who.name} logged this with you` : joinedLine(w, who.name)}</span></span>
+      </div>
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+        <thead>
+          <tr>
+            <th className="label" style={{ textAlign: "left", fontWeight: 600, padding: "4px 0" }}>Exercise</th>
+            <th className="label" style={{ textAlign: "right", color: "var(--accent)", padding: "4px 0" }}>You</th>
+            <th className="label" style={{ textAlign: "right", color: "var(--friend-text)", padding: "4px 0 4px 10px" }}>{who.name.toUpperCase()}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {blocks.flatMap((b) => b.exercises.map((e) => {
+            const me = sum(e, e.sets), them = sum(e, partnerSets(b.partner!, e.uid, e.sets));
+            return (
+              <tr key={e.uid} style={{ borderTop: "1px solid var(--divider)" }}>
+                <td style={{ padding: "8px 0" }}>{e.name}</td>
+                <td style={{ textAlign: "right", padding: "8px 0" }}>{me.sr}<br /><span className="small muted">{me.wt}</span></td>
+                <td style={{ textAlign: "right", padding: "8px 0 8px 10px" }}>{them.sr}<br /><span className="small muted">{them.wt}</span></td>
+              </tr>
+            );
+          }))}
+        </tbody>
+      </table>
     </section>
   );
 }

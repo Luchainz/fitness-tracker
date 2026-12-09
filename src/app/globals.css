@@ -16,6 +16,7 @@
   --on-accent: #0c1400;
   --accent-soft-bg: #26330f;
   --accent-border: #3a4a1c;
+  --accent-done-bg: #141c10;
   --friend: #5ba8ff;
   --friend-text: #8fc3ff;
   --friend-bg: #16243a;
@@ -215,7 +216,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 .check.on { background: var(--accent); border-color: var(--accent); }
 .check.sm { width: 26px; height: 26px; border-radius: 8px; }
 .ex-card { background: var(--surface); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; border: 1px solid transparent; }
-.ex-card.all-done { border-color: var(--accent-border); background: #141c10; }
+.ex-card.all-done { border-color: var(--accent-border); background: var(--accent-done-bg); }
 .panel { background: var(--surface-2); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .confirm { background: #2a1513; border: 1px solid #4a2320; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 
@@ -239,3 +240,19 @@ button:disabled { cursor: default; opacity: 0.45; }
 .yearrow .sq i.future { background: #15171a; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* On / off switch (Profile notifications) */
+.switch { width: 46px; height: 28px; border-radius: 999px; border: 0; background: var(--surface-3); position: relative; flex: none; padding: 0; transition: background 0.15s; }
+.switch i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+.switch.on { background: var(--accent); }
+.switch.on i { left: 21px; background: var(--on-accent); }
+.list-row { color: inherit; }
+
+/* Home top-right: Send pill, theme ring, avatar */
+.pill-btn { height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; }
+.ring-btn { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: conic-gradient(#ff5a4e, #ffd84d, #b7f43c, #4fe0c2, #5ba8ff, #a98bff, #f38bd4, #ff5a4e); flex: none; }
+.ring-btn i { width: 26px; height: 26px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; }
+.ring-btn i::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.avatar-wrap { position: relative; display: inline-flex; }
+.avatar-wrap .badge { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 800; letter-spacing: 0.05em; background: var(--on-accent); color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 3px; }
+.card > .label + .list-row { border-top: 0; }

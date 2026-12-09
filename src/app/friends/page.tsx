@@ -128,7 +128,7 @@ function Friends({ me }: { me: string }) {
                 <b>{who?.first_name || "A friend"}</b> {a.kind === "workout" ? "finished" : a.kind === "badge" ? "earned" : a.kind === "program" ? "started" : "set"} <b>{a.title}</b>
                 <span className="small muted" style={{ display: "block" }}>{shortDate(a.day)}{a.detail ? ` · ${a.detail}` : ""}</span>
               </span>
-              <button className={`chip ${mine ? "on" : ""}`} aria-pressed={mine} aria-label={mine ? "Take back cheer" : "Cheer"} onClick={async () => { await cheer(a.id, !mine); void load(); }}>
+              <button className={`chip ${mine ? "on" : ""}`} aria-pressed={mine} aria-label={mine ? "Take back cheer" : "Cheer"} onClick={async () => { await cheer(a.id, !mine, a.user_id); void load(); }}>
                 👏 {a.cheers.length || ""}
               </button>
             </div>
@@ -136,7 +136,7 @@ function Friends({ me }: { me: string }) {
         })}
       </section>
 
-      <p className="small faint" style={{ margin: 0 }}>Friends see workouts you finish, never your journal or weight. <Link className="link" href="/account">Privacy ›</Link></p>
+      <p className="small faint" style={{ margin: 0 }}>Friends see workouts you finish, never your journal or weight. <Link className="link" href="/profile">Privacy ›</Link></p>
     </>
   );
 }
@@ -205,7 +205,7 @@ function FriendDetail({ f, reload }: { f: Person; reload: () => Promise<void> })
       {sentCount > 0 && <span className="small faint">You&apos;ve sent {f.first_name || "them"} {sentCount} workout{sentCount === 1 ? "" : "s"}.</span>}
       <div className="row" style={{ gap: 8 }}>
         <Link className="btn small primary grow" href={`/send?to=${f.id}`}>Send a workout</Link>
-        <button className="btn small ghost grow" disabled title="Coming soon">Train together</button>
+        <Link className="btn small ghost grow" href={`/workout/new?with=${f.id}&wname=${encodeURIComponent(f.first_name || fullName(f))}&wcolor=${encodeURIComponent(f.color)}`}>Train together</Link>
       </div>
       {confirm ? (
         <div className="row" style={{ gap: 8 }}>

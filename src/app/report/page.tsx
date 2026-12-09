@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ChevronLeft, ChevronRight } from "@/components/Icons";
-import { fromKey } from "@/lib/dates";
+import { fromKey, weekdayLetters } from "@/lib/dates";
 import { KIND_COLOR, monthReport, reportMonths } from "@/lib/report";
 import type { Data } from "@/lib/types";
 
@@ -71,7 +71,7 @@ function Body({ d }: { d: Data }) {
         <button className="icon-btn sm no-print" aria-label="Later month" disabled={i === months.length - 1} onClick={() => { setI(i + 1); setShared(""); }}><ChevronRight size={18} /></button>
       </div>
 
-      <section className="card featured" style={{ background: "linear-gradient(150deg, #26330F, var(--surface) 70%)" }}>
+      <section className="card featured" style={{ background: "linear-gradient(150deg, var(--accent-soft-bg), var(--surface) 70%)" }}>
         <span className="h2">{r.headline}</span>
         <span className="small" style={{ color: "var(--text-2)" }}>{r.blurb}</span>
       </section>
@@ -88,7 +88,7 @@ function Body({ d }: { d: Data }) {
 
       <section className="card">
         <div className="between"><span className="card-title">Days you trained</span><span className="small muted">{r.days} of {r.len} days</span></div>
-        <div className="weekdays" aria-hidden>{["M", "T", "W", "T", "F", "S", "S"].map((l, k) => <span key={k}>{l}</span>)}</div>
+        <div className="weekdays" aria-hidden>{weekdayLetters(r.sun).map((l, k) => <span key={k}>{l}</span>)}</div>
         <div className="month">
           {r.cells.map((k, n) => !k ? <span key={n} /> : (
             <span key={k} style={{ height: 30, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700,

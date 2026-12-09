@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.11 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.12 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -825,10 +825,10 @@ We don't ask for gender or body type.
    weights), Units **lb / kg** (default lb; the app shows lb everywhere unless changed), Week starts Mon / Sun, Rest
    timer to start (45 s – 3 min, default 90 s), Muscle map body (Male / Female).
 5. **Look**: Theme colour (→ Theme).
-6. **Notifications** (switches): workout reminders (30 min before), someone sent you a workout, friend requests,
+6. **Notifications** (switches): workout reminders (the morning of a planned workout until workouts get a time; was 30 min before), someone sent you a workout, friend requests,
    cheers, tips email (off by default).
 7. **Privacy**: Who can see my workouts: **Only me / Friends (default) / Friends + coach**. Journal and body weight
-   are always only me. **Download my data** (a spreadsheet emailed to you).
+   are always only me. **Download my data** (spreadsheets of workouts and journal, or everything, downloaded right away).
 8. **Admin** (admins only) → 3.16.
 9. **Sign out**; **Delete my account…** → a red confirm that says what goes (workouts, journal, plans, badges) and
    what stays (workouts you sent stay with the people you sent them to); the button only works after typing DELETE.
@@ -1044,6 +1044,22 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.12): **Stage 6 built: Profile + settings (3.22), Theme colour, Admin (3.16), Train together,
+  notifications.** Decided while building: the avatar opens **Profile** (Account stays for sign-in and sync status);
+  Home's top right is Send (signed in) · rainbow ring · avatar with an ADMIN badge for admins. Units stay **lb**
+  (kg shown, switched off, for later). **Download my data** downloads right away (workouts and journal as CSV, or
+  everything as JSON) instead of email, as there's no email service yet. Delete my account and Admin's delete keep
+  workouts already sent (the send loses its sender). Theme is saved with your data (synced) and painted before the
+  page loads; tinted backgrounds that used the green now follow the theme. **Train together** = tag a friend on a
+  block (section 7 item 4, the simpler way first): their sets sit beside yours in friend-blue; when the workout is
+  saved finished, their copy (their sets as theirs, yours as the partner) is put on their calendar as "<workout>
+  with <name>" (blocks from one workout join up), counting toward their history and records. Friends → Train
+  together opens the Builder with that friend in every block. Past day shows the Together card; Plug in shows
+  "with <name>". A live shared workout (both phones at once) is later. **Notifications** are web push (Chrome,
+  Edge, Firefox; iPhone once added to the Home Screen): friend requests, sent workouts, cheers, Train together, and
+  a morning reminder for workouts planned that day (planned workouts have no clock time yet, so not "30 min
+  before"). The server checks each event really happened and the person's switches before sending. Admins are set
+  in the database (README). Database: `supabase/migrations/0002_admin_together_notifications.sql`.
 - Dec 9, 2026 (v7.11): **Stage 5, part 2: accounts, sync, Friends (3.23), Send a workout (3.13), Pick or mix
   (3.14)** built on Supabase (free plan, via the Vercel Marketplace). Decided while building: sign-in is email +
   password (Google button wired, needs the Google provider switched on in Supabase; Apple later, before the iPhone

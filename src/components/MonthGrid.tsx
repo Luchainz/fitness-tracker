@@ -1,10 +1,11 @@
 "use client";
 
-import { fromKey, monthCells, todayKey, toKey } from "@/lib/dates";
+import { fromKey, monthCells, todayKey, toKey, weekdayLetters } from "@/lib/dates";
+import { settingsOf } from "@/lib/theme";
 import { occurrences } from "@/lib/routines";
 import type { Data } from "@/lib/types";
 
-/** Monday-first month grid. Done = filled green, Coming up = green outline, today = white outline. */
+/** Month grid (Monday-first unless Profile says Sunday). Done = filled green, Coming up = green outline, today = white outline. */
 export function MonthGrid({
   d, year, month, selected, onSelect,
 }: {
@@ -15,6 +16,7 @@ export function MonthGrid({
   onSelect: (key: string) => void;
 }) {
   const today = todayKey();
+  const sun = settingsOf(d).weekStart === "sun";
   const done = new Set<string>();
   const coming = new Set<string>();
   for (const w of Object.values(d.workouts)) {
@@ -26,10 +28,10 @@ export function MonthGrid({
   return (
     <div className="stack-sm">
       <div className="weekdays" aria-hidden>
-        {["M", "T", "W", "T", "F", "S", "S"].map((l, i) => <span key={i}>{l}</span>)}
+        {weekdayLetters(sun).map((l, i) => <span key={i}>{l}</span>)}
       </div>
       <div className="month" role="grid">
-        {monthCells(year, month).map((key, i) => {
+        {monthCells(year, month, sun).map((key, i) => {
           if (!key) return <span key={i} />;
           const cls = [
             "day",
