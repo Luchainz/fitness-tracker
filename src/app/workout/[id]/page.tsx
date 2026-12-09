@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { PauseIcon, PlayIcon, TimerIcon } from "@/components/Icons";
+import { MicButton } from "@/components/MicButton";
 import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { buzz, countDown, countUp, nudge, timerMs, toggleTimer, useNow, type Timer } from "@/components/workout/timer";
@@ -320,6 +321,7 @@ function WorkoutView({ d }: { d: Data }) {
           ))}
         </div>
         <textarea className="textarea" placeholder="Notes: what felt good, what to change next time" value={w.note} onChange={(e) => mutate((x) => { x.note = e.target.value; })} aria-label="Workout notes" />
+        <MicButton label="Speak a note" onText={(t) => mutate((x) => { x.note = x.note ? `${x.note.trimEnd()} ${t}` : t; })} />
         <span className="small muted">{w.status === "completed" ? "Saved with this workout. It will show in your Journal." : "Saves with this workout as you type."}</span>
       </section>
 

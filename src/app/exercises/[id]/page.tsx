@@ -7,7 +7,8 @@ import { StarIcon } from "@/components/Icons";
 import { clock, shortDate } from "@/lib/dates";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
-import { findExercise, sortedWorkouts, weightText } from "@/lib/workouts";
+import { mainMuscle, swapsFor } from "@/lib/muscles";
+import { allExercises, findExercise, sortedWorkouts, weightText } from "@/lib/workouts";
 
 // Exercise how-to (3.3), stage 1: muscles worked, steps, and your history. The animated demo and the muscle map
 // come later (handoff section 7, items 2 and 7).
@@ -37,6 +38,8 @@ function Body({ d }: { d: Data }) {
     .reverse()
     .flatMap((w) => w.blocks.flatMap((b) => b.exercises.filter((x) => x.exerciseId === e.id && x.sets.some((s) => s.done)).map((x) => ({ w, x }))))
     .slice(0, 6);
+
+  const swaps = swapsFor(allExercises(d), e);
 
   return (
     <>
@@ -80,6 +83,32 @@ function Body({ d }: { d: Data }) {
             </div>
           ))}
           {e.notes && <p style={{ margin: 0, whiteSpace: "pre-wrap", color: "var(--text-2)" }}>{e.notes}</p>}
+        </section>
+      )}
+
+      {swaps.muscle && (swaps.main.length > 0 || swaps.also.length > 0) && (
+        <section className="card">
+          <span className="card-title">Other ways to work {swaps.muscle.toLowerCase()}</span>
+          <span className="small muted">Busy machine, or different equipment? These hit the same main muscle.</span>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {swaps.main.map((x) => (
+              <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="between list-row">
+                <span>{x.name}</span><span className="small muted">{x.equipment}</span>
+              </Link>
+            ))}
+          </div>
+          {swaps.also.length > 0 && (
+            <>
+              <span className="label" style={{ color: "#ffd0b0" }}>Also hits it</span>
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                {swaps.also.map((x) => (
+                  <Link key={x.id} href={`/exercises/${encodeURIComponent(x.id)}`} className="between list-row">
+                    <span>{x.name}</span><span className="small muted">Main: {mainMuscle(x)} · {x.equipment}</span>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       )}
 

@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.3 (Dec 9, 2026): every screen is drawn
+Spec version: 7.4 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -868,6 +868,39 @@ We don't ask for gender or body type.
 9. **Share my month** (makes a picture of the top numbers only, never weight or journal) and **Save as PDF**.
 All numbers are calculated from saved workouts, weigh-ins and journal entries.
 
+### 3.26 Target a muscle (owner idea, Dec 9; in the Builder's exercise picker and on the how-to page)
+When adding an exercise to a block, you can pick **which muscle** you want to hit, not just the body part.
+1. Under the picker's search box: **Target a muscle** chips for that block's body part (Arms: Biceps, Triceps,
+   Forearms; Back: Lats, Upper back, Traps, Lower back; Legs: Quads, Hamstrings, Glutes, Calves; and so on).
+2. Picking one shows two lists, both still filtered by the equipment dropdown:
+   - **Main: Biceps**: exercises where it is the main muscle (Dumbbell biceps curl, Hammer curl, EZ-bar curl…).
+   - **Also works biceps** (up to 3): exercises where it is a *helper*, from any body part, e.g. Chin-up (main:
+     lats), Inverted row (main: upper back). These are the "didn't think of that" picks.
+3. Each row shows "main muscle · equipment"; + adds it to the block as usual.
+4. **How-to page (3.3)** adds **Other ways to work <main muscle>**: up to 5 exercises with the same main muscle,
+   different equipment first (so a machine you can't get to has a dumbbell, band or bodyweight swap), then
+   "Also hits it" (up to 3, where it is a helper).
+Muscle names are tidied from the exercise data (pectorals → Chest, delts / deltoids → Shoulders, quadriceps → Quads…).
+
+### 3.27 Talk to log (owner idea, Dec 9)
+A **mic button** next to text boxes: tap, speak, and the words are typed in (tap again to stop).
+- **Now**: workout notes ("How did it go?", 3.10), using the browser's own speech-to-text (free, no account; it
+  works in Chrome and Safari; the button hides where it isn't supported). People who use a dictation app such as
+  Wispr Flow can already dictate into any box with it.
+- **Later (needs the AI service, section 7 item 9)**: speak a whole **journal entry** and the fields fill
+  themselves: "Slept about seven hours, weighed 182, eggs and toast at 8, felt tired" → Sleep 7h, Body weight
+  182 lb, Breakfast 8:00 "eggs and toast", Woke up 2/5. Shown filled in for a check before **Save**; nothing is
+  saved without it.
+
+### 3.28 Snap a machine (owner idea, Dec 9; needs the AI service, section 7 item 9)
+On the Workout tab and in the Builder: **Take a picture of a machine**.
+1. The photo is sent to the AI service, which names the machine and the muscles it works ("Seated row machine ·
+   main: upper back, helps: biceps, rear shoulders"), or says it isn't sure and offers its 3 best guesses.
+2. Then: **How to use it** (steps, the starting weight for your level), **Build a workout around it** (the machine
+   plus 3–4 exercises for the same muscles, as a block you can edit), and **No machine? Do these instead** (the
+   3.26 swaps for the same muscles).
+3. Photos are not kept unless you save the result; the user is told the photo goes to the AI service.
+
 ## 4. Navigation map
 - Tab bar: Home ↔ Workout (3.4: Programs, Your workouts, Browse by kind; + New → Builder) ↔ Calendar ↔ Progress ↔ Journal.
 - Workout tab: Programs → 3.19 · kind card → explainer → Plan a week (3.18) / Programs · Completed → Achievements (3.20).
@@ -998,12 +1031,19 @@ A friend's sets in a shared block are saved under the friend, so their history s
 7. 3D animations: license or commission a rigged 3D body and one clip per exercise (see 3.3).
 8. ~~Screens not drawn yet~~: all drawn as of v7 (Profile 3.22, Friends 3.23, Exercise library 3.24, Monthly
    report 3.25; workout in progress is 3.10).
+9. **AI service** (for 3.27 journal autofill and 3.28 Snap a machine): a server route that calls an AI model with
+   vision (e.g. Claude) using a key kept in the host's secret settings, never in the app. Decide: which provider,
+   a monthly cost cap, and a short privacy note (photos and spoken journal text are sent to it).
 
 ---
 
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.4): Owner ideas: **Target a muscle** in the exercise picker, with "Also works" picks from other
+  body parts, and **Other ways to work** it on the how-to page (3.26); **Talk to log** with a mic button, journal
+  autofill later (3.27); **Snap a machine** photo → machine, how-to, workout and swaps (3.28). New section 7 item 9:
+  the AI service these need.
 - Dec 9, 2026 (v7.3): Owner decided: **web app** (Next.js, saved to the home screen) instead of Expo, and data
   **saved on the device** first; Supabase sign-in and sync come later (sections 0 and 7).
 
