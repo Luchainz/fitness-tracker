@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.10 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.11 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1044,6 +1044,21 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.11): **Stage 5, part 2: accounts, sync, Friends (3.23), Send a workout (3.13), Pick or mix
+  (3.14)** built on Supabase (free plan, via the Vercel Marketplace). Decided while building: sign-in is email +
+  password (Google button wired, needs the Google provider switched on in Supabase; Apple later, before the iPhone
+  app). The app works signed out exactly as before; signing in is optional and lives behind the avatar on Home
+  (→ new **Account** screen: sync status, Privacy "who sees my workouts" Only me / Friends / Friends + coaches,
+  Friends, Send a workout, Sign out). Your own data syncs as one document per person, newest save wins; the first
+  time a device meets an account, the two copies are merged (workouts, routines, journal days and goals by id).
+  Friends see only finished workouts, badges and programs started from the last 30 days (never journal or weight).
+  Invite link = `/friends?add=<id>`. Inviting an email that isn't on GIDDIT yet saves the request (and any sent
+  workouts) and hands them over when that email signs up. Home gets **Sent to you** (with Send a workout ·
+  Friends links) for people signed in. A send's status moves on its own: Your pick / Pending → Accepted (when they
+  put it on their calendar) → In progress → Completed (from their workout), or Declined ("Not this time").
+  Accepting puts the workouts on their calendar marked **From <name>** and the meals into that day's journal.
+  Not built yet: Train together (button shown, disabled), Admin (3.16), push notifications. Database:
+  `supabase/migrations/0001_accounts_friends_sending.sql` (row-level security on every table).
 - Dec 9, 2026 (v7.10): **Stage 5, part 1: Achievements (3.20) and Monthly report (3.25)** built, calculated on the
   device. Rules decided where the spec was open: a streak counts workout days; gaps of up to 2 days with nothing on
   them are rest and don't break it; a missed planned workout breaks it unless made up later that week. Full week =

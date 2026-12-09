@@ -73,6 +73,7 @@ export type Workout = {
   routineId?: string; // the routine it came from
   scheduleId?: string; // the routine schedule it came from (once or weekly)
   programId?: string; // the program run it belongs to (3.19)
+  sent?: { rid: string; from: string }; // sent by someone (3.13): their send's recipient row, and "From <name>"
   note: string;
 };
 

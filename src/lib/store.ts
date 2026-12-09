@@ -55,6 +55,27 @@ export function update(fn: (d: Data) => Data | void) {
   listeners.forEach((l) => l());
 }
 
+/** Put in data that came from the account (sync). Listeners hear about it, but `fromCloud` tells the syncer not to send it back. */
+export let fromCloud = false;
+export function replaceFromCloud(d: Data) {
+  data = { ...EMPTY, ...d };
+  save();
+  fromCloud = true;
+  try {
+    listeners.forEach((l) => l());
+  } finally {
+    fromCloud = false;
+  }
+}
+
+/** Hear about every change (used by the account syncer). */
+export function onChange(l: () => void) {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
+
 export function resetAll() {
   data = EMPTY;
   save();

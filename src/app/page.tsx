@@ -6,11 +6,11 @@ import { DayList } from "@/components/DayList";
 import { Logo, Screen } from "@/components/Chrome";
 import { GoalCard } from "@/components/GoalCard";
 import { MonthGrid } from "@/components/MonthGrid";
+import { AccountLink, SentToYou } from "@/components/SentToYou";
 import { MONTHS, todayKey } from "@/lib/dates";
 import type { Data } from "@/lib/types";
 
-// Home (3.1), stage 1: logo, avatar, the calendar card with tap-a-day. Sent to you, My goals and Learn come in
-// later stages.
+// Home (3.1): logo, account, the calendar card with tap-a-day, Sent to you (signed in), My goals, Learn.
 export default function Home() {
   return <Screen>{(d) => <HomeBody d={d} />}</Screen>;
 }
@@ -31,7 +31,7 @@ function HomeBody({ d }: { d: Data }) {
     <>
       <div className="between">
         <Logo />
-        <Link href="/welcome" className="avatar" aria-label="My profile">{initial}</Link>
+        <AccountLink initial={initial} />
       </div>
 
       {active && (
@@ -56,6 +56,8 @@ function HomeBody({ d }: { d: Data }) {
           <DayList d={d} date={selected} />
         </div>
       </section>
+
+      <SentToYou />
 
       <section className="stack-sm" aria-label="My goals">
         <div className="between">

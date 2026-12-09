@@ -62,3 +62,19 @@ The exercise list is read straight from `docs/starter-exercises.json`.
 - **Build my week**: five questions, then your week, then Put my week on the calendar.
 - **Learn**: 27 free lessons, a 7-lesson starter path, Lamar's body-type guide, ready-made weeks by body type.
 - Lesson text, programs and week plans live in `src/lib/content/`, copied from the design boards.
+
+## Stage 5
+- **Achievements** and the **Monthly report**, worked out on the device.
+- **Accounts** (optional): the avatar on Home → Account. Email + password; your data syncs between devices.
+- **Friends**: add by email or invite link, accept requests, see friends' finished workouts and cheer them.
+- **Send a workout**: pick friends (or invite by email), a day, 1–4 workouts, meals and a note. They accept it, or
+  with several options **pick or mix** pieces into their own workout, and you see what they chose.
+
+### Switching on the backend (once)
+The app reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel adds both when Supabase is
+connected). Without them it runs on the device only, as before. Then, in the Supabase dashboard:
+1. **SQL Editor → New query**: paste all of `supabase/migrations/0001_accounts_friends_sending.sql`, **Run**.
+2. **Authentication → URL Configuration**: Site URL = the app's address; add `https://<your-app>/**` to Redirect URLs.
+3. Optional: **Authentication → Sign In / Providers → Google** to make "Continue with Google" work.
+
+Never put the service-role key, the JWT secret or the Postgres URLs in the app; only the two public values above.
