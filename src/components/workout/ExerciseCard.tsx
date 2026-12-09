@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { howtoHref } from "@/lib/moves";
 import { useState } from "react";
 import { clock } from "@/lib/dates";
 import type { WorkoutExercise } from "@/lib/types";
@@ -67,7 +68,7 @@ export function ExerciseCard({
             {isLibrary ? (
               <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</Link>
             ) : (
-              <span style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</span>
+              <Link href={howtoHref(e.name, e.exerciseId)} style={{ fontWeight: 700, fontSize: 15 }}>{e.name} <span className="small faint">ⓘ</span></Link>
             )}
             <span className={timed ? "tag blue" : "tag"}>{timed ? "Timed" : "Reps"}</span>
             {e.superset && <span className="tag pink">Superset {e.superset}{partner ? ` · with ${partner.name}` : ""}</span>}

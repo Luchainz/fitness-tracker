@@ -12,6 +12,7 @@ import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
+import { howtoHref } from "@/lib/moves";
 import type { Data, Equipment } from "@/lib/types";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
@@ -268,7 +269,7 @@ function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number;
       {lines.map((l, i) => (
         <div key={i} className="sec-line">
           <span className="grow">
-            <div className="mv">{l.name}</div>
+            <Link className="mv" href={howtoHref(l.name)} style={{ display: "block", color: "inherit" }}>{l.name} <span className="small faint">ⓘ</span></Link>
             {(l.extra || l.note || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note].filter(Boolean).join(" · ")}</div>}
           </span>
           <span className="amt-pill">{pill(l)}</span>

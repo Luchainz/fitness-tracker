@@ -7,6 +7,7 @@ import { ExerciseMedia } from "../MediaStrip";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clock } from "@/lib/dates";
+import { howtoHref } from "@/lib/moves";
 import { suggestWeight } from "@/lib/swap";
 import type { Data, Workout, WorkoutExercise } from "@/lib/types";
 import { lastTime, weightText } from "@/lib/workouts";
@@ -102,7 +103,7 @@ export function Focus({
       </div>
       <div className="between small muted">
         <span>Exercise {i + 1} of {list.length}{e.superset ? ` · circuit ${e.superset}` : ""}</span>
-        {isLibrary && <Link className="link" href={`/exercises/${encodeURIComponent(e.exerciseId)}`}>▶ How-to</Link>}
+        <Link className="link" href={howtoHref(e.name, e.exerciseId)}>▶ How-to</Link>
       </div>
 
       <div className="focus-fig"><HeroFigure id={e.exerciseId} size={220} /></div>

@@ -29,6 +29,12 @@ const ALIAS: Record<string, string> = {
   "overhead dumbbell extension": "2188", "overhead band extension": "0998", "squat thrust": "1160", "high knees": "0685",
 };
 
+/** Where to learn a move: its exercise page, or the how-to page for named moves (yoga, stretches, drills…). */
+export function howtoHref(name: string, exerciseId?: string): string {
+  const id = exerciseId ?? matchExercise(name).id;
+  return id.startsWith("move:") ? `/moves?name=${encodeURIComponent(name)}` : `/exercises/${encodeURIComponent(id)}`;
+}
+
 export type Scheme = { sets: number; reps: number; rest: number; timed?: number; hiit?: boolean };
 
 /** Splits "Name · 2 × 25 lb" into its name and what the text says about weight or time. */
