@@ -10,6 +10,7 @@ import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { buzz, countDown, countUp, nudge, timerMs, toggleTimer, useNow, type Timer } from "@/components/workout/timer";
 import { clock, duration, labelDate, shortDate, todayKey } from "@/lib/dates";
+import { countRoutineUse } from "@/lib/routines";
 import { uid, update } from "@/lib/store";
 import type { Data, Workout, WorkoutExercise } from "@/lib/types";
 import {
@@ -165,7 +166,17 @@ function WorkoutView({ d }: { d: Data }) {
   const stopClock = (x: Workout) => { if (x.runningSince) { x.elapsedMs += Date.now() - x.runningSince; x.runningSince = undefined; } };
   const pause = () => mutate((x) => { stopClock(x); x.status = "paused"; });
   const resume = () => mutate((x) => { x.status = "in_progress"; x.runningSince = Date.now(); });
-  const finish = () => { mutate((x) => { stopClock(x); x.status = "completed"; x.finishedAt = Date.now(); }); setTimer(null); setRun(null); setConfirm(null); };
+  const finish = () => {
+    update((dd) => {
+      const x = dd.workouts[id];
+      if (!x) return;
+      stopClock(x);
+      x.status = "completed";
+      x.finishedAt = Date.now();
+      countRoutineUse(dd, x);
+    });
+    setTimer(null); setRun(null); setConfirm(null);
+  };
   const markIncomplete = () => { mutate((x) => { stopClock(x); x.status = "incomplete"; }); setTimer(null); setRun(null); setConfirm(null); };
   const remove = () => { deleted.current = true; setRun(null); setTimer(null); update((dd) => { delete dd.workouts[id]; }); router.replace("/"); };
   const beginEdit = () => setSnapshot(structuredClone(w));

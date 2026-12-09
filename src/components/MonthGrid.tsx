@@ -1,6 +1,7 @@
 "use client";
 
-import { fromKey, monthCells, todayKey } from "@/lib/dates";
+import { fromKey, monthCells, todayKey, toKey } from "@/lib/dates";
+import { occurrences } from "@/lib/routines";
 import type { Data } from "@/lib/types";
 
 /** Monday-first month grid. Done = filled green, Coming up = green outline, today = white outline. */
@@ -20,6 +21,8 @@ export function MonthGrid({
     if (w.status === "completed") done.add(w.date);
     else if (w.status !== "incomplete") coming.add(w.date);
   }
+  const from = toKey(new Date(year, month, 1)), to = toKey(new Date(year, month + 1, 0));
+  for (const o of occurrences(d, from, to)) coming.add(o.date);
   return (
     <div className="stack-sm">
       <div className="weekdays" aria-hidden>

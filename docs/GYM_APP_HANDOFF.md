@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.6 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.7 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -1044,6 +1044,12 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.7): **Stage 2 built** (no design change): Save as routine (name; Just save it, or Put it on a
+  date, Just once / Every week; weekly days show as Coming up and become a planned workout when opened, and a
+  deleted one comes off only that day), Plug in a block with Ready-made / My routines / A past date tabs (ready-made:
+  Beginner push, Beginner pull, Beginner legs, Core basics, HIIT finisher, Boxing basics, Stretch + Pilates), Workout
+  tab Your workouts: Saved / Scheduled / Completed / Made by me with bookmarks, sort chips, Use as base, Start, Do
+  again; routines count times used and last used when a workout from them is finished.
 - Dec 9, 2026 (v7.6): **Our own 3D figure replaces the photos** (owner: "an animated thingy, not an actual person";
   style to aim for: the light anatomical figures in other apps, drawn our own way). A light-grey anatomical body
   (pecs, six-pack, obliques, lats, traps, delts, biceps, triceps, forearms, quads, hamstrings, calves, glutes),

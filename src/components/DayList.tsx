@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { materialize, occurrences } from "@/lib/routines";
 import { shortDate, todayKey } from "@/lib/dates";
 import { STATUS_TEXT, countExercises, workoutsOn } from "@/lib/workouts";
 import type { Data, Workout } from "@/lib/types";
@@ -17,20 +19,36 @@ function action(w: Workout): { text: string; href: string } {
 
 /** The workouts on one day, under a month grid (Home 3.1, Calendar 3.5). */
 export function DayList({ d, date }: { d: Data; date: string }) {
+  const router = useRouter();
   const list = workoutsOn(d, date);
+  const routineDays = occurrences(d, date, date);
   const isToday = date === todayKey();
+  const total = list.length + routineDays.length;
   return (
     <div className="stack-sm" aria-live="polite">
       <div className="small muted">
         <b style={{ color: "var(--text)" }}>{shortDate(date)}</b>
-        {isToday ? " · Today" : ""} · {list.length === 1 ? "1 workout" : `${list.length} workouts`}
+        {isToday ? " · Today" : ""} · {total === 1 ? "1 workout" : `${total} workouts`}
       </div>
-      {list.length === 0 && (
+      {total === 0 && (
         <div className="small muted">
           Nothing on this day.{" "}
           <Link className="link" href={`/workout/new?date=${date}`}>Plan a workout ›</Link>
         </div>
       )}
+      {routineDays.map((o) => (
+        <div key={o.schedule.id} className="list-row">
+          <div className="grow stack-sm" style={{ gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>{o.routine.name}</span>
+            <span className="row wrap" style={{ gap: 6 }}>
+              <span className="tag green">My routine</span>
+              {o.routine.kind && <span className="tag">{o.routine.kind}</span>}
+              <span className="small muted">Coming up{o.schedule.repeat === "weekly" ? " · every week" : ""}</span>
+            </span>
+          </div>
+          <button className="btn tiny" onClick={() => router.push(`/workout/${materialize(o)}`)}>Open</button>
+        </div>
+      ))}
       {list.map((w) => {
         const a = action(w);
         return (

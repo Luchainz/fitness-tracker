@@ -5,11 +5,13 @@ import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseControls } from "@/components/ExerciseControls";
 import { ExercisePicker } from "@/components/ExercisePicker";
+import { PlugIn } from "@/components/PlugIn";
+import { SaveRoutine } from "@/components/SaveRoutine";
 import { duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
 import { BODY_PARTS, KINDS_OF_DAY, type Block, type BlockPart, type Data, type WorkoutExercise } from "@/lib/types";
 import {
-  blockColor, copyBlocks, countExercises, countSets, estimateSeconds, findExercise, newWorkoutExercise, pastBlocks,
+  blockColor, copyBlocks, countExercises, countSets, estimateSeconds, findExercise, newWorkoutExercise,
   plugInLabel,
 } from "@/lib/workouts";
 
@@ -25,7 +27,10 @@ export default function NewWorkoutPage() {
 function Builder({ d }: { d: Data }) {
   const router = useRouter();
   const params = useSearchParams();
-  const repeatOf = params.get("from") ? d.workouts[params.get("from")!] : undefined;
+  // Repeat a past day (?from=<workout id>) or use a routine as the base (?routine=<routine id>).
+  const fromWorkout = params.get("from") ? d.workouts[params.get("from")!] : undefined;
+  const baseRoutine = params.get("routine") ? d.routines[params.get("routine")!] : undefined;
+  const repeatOf = fromWorkout ?? baseRoutine;
 
   const [date, setDate] = useState(params.get("date") || todayKey());
   const [name, setName] = useState(repeatOf?.name ?? "");
@@ -33,7 +38,8 @@ function Builder({ d }: { d: Data }) {
   const [customKind, setCustomKind] = useState(() => (repeatOf && !KINDS_OF_DAY.includes(repeatOf.kind) ? repeatOf.kind : ""));
   const [customOpen, setCustomOpen] = useState(() => !!repeatOf && !!repeatOf.kind && !KINDS_OF_DAY.includes(repeatOf.kind));
   const [blocks, setBlocks] = useState<Block[]>(() => {
-    if (repeatOf) return copyBlocks(repeatOf.blocks, plugInLabel(repeatOf));
+    if (fromWorkout) return copyBlocks(fromWorkout.blocks, plugInLabel(fromWorkout));
+    if (baseRoutine) return copyBlocks(baseRoutine.blocks, baseRoutine.name);
     // Exercises picked in the library (3.24): one block per body part, in the order picked.
     const out: Block[] = [];
     for (const id of getData().picks) {
@@ -46,7 +52,7 @@ function Builder({ d }: { d: Data }) {
     return out;
   });
   const [addPart, setAddPart] = useState<BlockPart>("Chest");
-  const [pastKey, setPastKey] = useState("");
+  const [savingRoutine, setSavingRoutine] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [editBlock, setEditBlock] = useState<string | null>(null);
   const [confirmBlock, setConfirmBlock] = useState<string | null>(null);
@@ -56,7 +62,6 @@ function Builder({ d }: { d: Data }) {
     if (getData().picks.length) update((dd) => { dd.picks = []; });
   }, []);
 
-  const past = pastBlocks(d);
   const today = todayKey();
   const finalKind = kind === "__custom" ? customKind.trim() : kind;
 
@@ -72,13 +77,6 @@ function Builder({ d }: { d: Data }) {
     const b: Block = { uid: uid(), part: addPart, exercises: [] };
     setBlocks((bs) => [...bs, b]);
     setPickerFor(b.uid);
-  };
-  const plugIn = () => {
-    const p = past.find((x) => x.key === pastKey);
-    if (!p) return;
-    const [copy] = copyBlocks([p.block], plugInLabel(p.workout));
-    setBlocks((bs) => [...bs, copy]);
-    setPastKey("");
   };
   const moveBlock = (i: number, dir: -1 | 1) =>
     setBlocks((bs) => {
@@ -98,7 +96,7 @@ function Builder({ d }: { d: Data }) {
     const id = uid();
     update((dd) => {
       dd.workouts[id] = {
-        id, name: name.trim() || (finalKind ? finalKind : "Workout"), kind: finalKind, date, status: start ? "in_progress" : "planned",
+        id, name: name.trim() || (finalKind ? finalKind : "Workout"), kind: finalKind, date, status: start ? "in_progress" : "planned", routineId: baseRoutine?.id,
         createdAt: Date.now(), elapsedMs: 0, startedAt: start ? Date.now() : undefined, runningSince: start ? Date.now() : undefined,
         blocks: blocks.filter((b) => b.exercises.length), extras: [], note: "",
       };
@@ -111,7 +109,7 @@ function Builder({ d }: { d: Data }) {
       <div className="head">
         <BackButton />
         <div className="grow stack-sm">
-          <span className="label">{repeatOf ? "REPEAT A DAY" : "NEW WORKOUT · FROM SCRATCH"}</span>
+          <span className="label">{fromWorkout ? "REPEAT A DAY" : baseRoutine ? `FROM MY ROUTINE · ${baseRoutine.name.toUpperCase()}` : "NEW WORKOUT · FROM SCRATCH"}</span>
           <input className="input" style={{ fontFamily: "var(--font-head)", fontSize: 20, fontWeight: 600, height: 48 }} placeholder="Name this workout" value={name} onChange={(e) => setName(e.target.value)} aria-label="Workout name" />
         </div>
       </div>
@@ -144,14 +142,7 @@ function Builder({ d }: { d: Data }) {
           </select>
           <button className="btn primary small" onClick={addBlock}>+ Add block</button>
         </div>
-        <span className="small muted">or plug in a block you&apos;ve done before</span>
-        <div className="row">
-          <select className="select grow" value={pastKey} onChange={(e) => setPastKey(e.target.value)} aria-label="Past block" disabled={!past.length}>
-            <option value="">{past.length ? "Pick a past block" : "No past blocks yet"}</option>
-            {past.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-          </select>
-          <button className="btn small" onClick={plugIn} disabled={!pastKey}>Plug in</button>
-        </div>
+        <PlugIn d={d} onPlug={(bs) => setBlocks((cur) => [...cur, ...bs])} />
       </section>
 
       <section className="stack-sm">
@@ -235,6 +226,12 @@ function Builder({ d }: { d: Data }) {
           );
         })}
       </section>
+
+      {nEx > 0 && (savingRoutine ? (
+        <SaveRoutine name={name.trim() || finalKind} kind={finalKind} blocks={blocks} onClose={() => setSavingRoutine(false)} />
+      ) : (
+        <button className="btn block" onClick={() => setSavingRoutine(true)}>Save as routine</button>
+      ))}
 
       <div className="bottombar">
         <div className="between small">

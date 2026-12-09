@@ -70,6 +70,8 @@ export type Workout = {
   blocks: Block[];
   extras: Extra[];
   feeling?: number; // 1–5, journal card at the end
+  routineId?: string; // the routine it came from
+  scheduleId?: string; // the routine schedule it came from (once or weekly)
   note: string;
 };
 
@@ -85,6 +87,25 @@ export type Profile = {
   createdAt: number;
 };
 
+export type Routine = {
+  id: string;
+  name: string;
+  kind: string;
+  blocks: Block[];
+  createdAt: number;
+  timesUsed: number;
+  lastUsed?: string; // YYYY-MM-DD
+};
+
+/** A routine put on a date, once or every week (schema: routine_schedules). */
+export type Schedule = {
+  id: string;
+  routineId: string;
+  date: string; // first day
+  repeat: "once" | "weekly";
+  skip: string[]; // days taken off (a deleted plan), or already made into a workout
+};
+
 export type Data = {
   version: 1;
   profile: Profile | null;
@@ -93,4 +114,7 @@ export type Data = {
   favourites: string[];
   picks: string[]; // exercises picked in the library, waiting for the builder
   mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
+  routines: Record<string, Routine>;
+  schedules: Schedule[];
+  saved: string[]; // bookmarks: "w:<workout id>" or "r:<routine id>"
 };

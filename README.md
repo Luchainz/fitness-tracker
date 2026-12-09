@@ -24,7 +24,7 @@ npm run build      # production build (also type-checks)
 
 On a phone: open the site in Safari or Chrome and choose **Add to Home Screen**; it opens full screen like an app.
 
-## What's built (stage 1)
+## Stage 1
 Web app (Next.js + TypeScript), data saved on the device (decided Dec 9, see the handoff's change log).
 
 - **Welcome** (3.21, without the email code until sign-in exists): name, birthday, how often → level, goals.
@@ -39,6 +39,12 @@ Web app (Next.js + TypeScript), data saved on the device (decided Dec 9, see the
 - **Calendar** (3.5): month and year views, streaks. **Past day** (3.6) with Repeat.
 - **Exercise library** (3.24) and **how-to** (3.3): our own animated 3D figure for every exercise (main muscle red,
   helpers orange), the front/back muscle map, steps, other ways to work the muscle, your history.
+
+## Stage 2
+- **Routines**: Save as routine from the builder (just save it, or put it on a date once or every week); weekly
+  routines show as Coming up on the calendar.
+- **Plug in a block**: Ready-made, My routines, or A past date.
+- **Workout tab**: Saved / Scheduled / Completed / Made by me, bookmarks, sort, Use as base, Start, Do again.
 - Progress and Journal tabs say what's coming in stage 3.
 
 Code: `src/app` (one folder per screen), `src/components`, `src/lib` (data types, device storage, workout maths).
