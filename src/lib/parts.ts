@@ -2,7 +2,7 @@
 // a workout's sections, the day summary, the "Browse by: Body part" cards and each part's page. Arms is always red,
 // Legs always blue, and so on, so the same thing looks the same wherever you meet it.
 import { STARTER } from "./workouts";
-import { LIBRARY, areaScore, type AreaKey, type Fit, type LibWorkout } from "./library";
+import { LIBRARY, areaScore, partScore, type AreaKey, type Fit, type LibWorkout } from "./library";
 import type { Block, BodyPart } from "./types";
 
 export type PartInfo = { part: BodyPart; color: string; to: string; fig: string; line: string; area?: AreaKey };
@@ -30,15 +30,16 @@ export function partColor(part: string, from?: string): string {
 }
 export const blockTint = (b: Pick<Block, "part" | "from">) => partColor(b.part, b.from);
 
-/** Ready-made workouts that work this part the most, best first. Full body = workouts that hit 3+ areas. */
+/** Ready-made workouts for this part, best first: ones tagged for it (`parts`), then by how many moves work it.
+ * Full body = workouts that hit 3+ areas. Shoulders and arms are scored on their own (owner, Dec 9). */
 export function workoutsFor(part: BodyPart, fit: Fit): LibWorkout[] {
-  const info = partInfo(part)!;
-  if (!info.area) {
+  const tagged = (w: LibWorkout) => (w.parts?.includes(part) ? 100 : 0);
+  if (part === "Full body") {
     const keys: AreaKey[] = ["chest", "back", "arms", "legs", "glutes", "core"];
-    return LIBRARY.map((w) => ({ w, n: keys.filter((k) => areaScore(w, k, fit) > 0).length })).filter((x) => x.n >= 3).sort((a, b) => b.n - a.n).map((x) => x.w);
+    return LIBRARY.map((w) => ({ w, n: tagged(w) + keys.filter((k) => areaScore(w, k, fit) > 0).length })).filter((x) => x.n >= 3).sort((a, b) => b.n - a.n).map((x) => x.w);
   }
   const min = part === "Chest" || part === "Back" || part === "Shoulders" ? 1 : 2;
-  return LIBRARY.map((w) => ({ w, n: areaScore(w, info.area!, fit) })).filter((x) => x.n >= min).sort((a, b) => b.n - a.n).map((x) => x.w);
+  return LIBRARY.map((w) => ({ w, n: tagged(w) + partScore(w, part, fit) })).filter((x) => x.n >= min).sort((a, b) => b.n - a.n).map((x) => x.w);
 }
 
 export const exerciseCount = (part: BodyPart) => (part === "Full body" ? STARTER.length : STARTER.filter((e) => e.body_part === part).length);

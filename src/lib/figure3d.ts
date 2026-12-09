@@ -293,6 +293,38 @@ export const EXERCISE_MOVES: Record<string, [string, Gear[]]> = {
   "custom-dumbbell-leg-curl": ["legcurl", []], "custom-ball-leg-curl": ["bridge", []], "custom-sliding-leg-curl": ["bridge", []],
   "custom-nordic-curl": ["kneelthrust", []],
   "custom-dumbbell-reverse-curl": ["curl", ["db"]], "custom-barbell-reverse-curl": ["curl", ["bb"]], "custom-cable-reverse-curl": ["curl", ["cable"]],
+  // Bodycraft Exercise Guide moves (owner, Dec 9)
+"bc-cable-chest-press": ["chestmachine", ["cable"]],
+  "bc-converging-chest-press": ["chestmachine", ["handles"]],
+  "bc-incline-chest-press": ["incline", ["handles"]],
+  "bc-cable-incline-press": ["incline", ["cable"]],
+  "bc-decline-chest-press": ["chestmachine", ["handles"]],
+  "bc-cable-decline-press": ["chestmachine", ["cable"]],
+  "bc-standing-cable-press": ["chestmachine", ["cable"]],
+  "bc-cable-incline-fly": ["cablefly", ["cable"]],
+  "bc-cable-low-fly": ["cablefly", ["cable"]],
+  "bc-cable-shoulder-press": ["seatpress", ["cable"]],
+  "bc-converging-shoulder-press": ["seatpress", ["handles"]],
+  "bc-cable-lateral-raise": ["lateral", ["cable"]],
+  "bc-cable-front-raise": ["frontraise", ["cable"]],
+  "bc-cable-upright-row": ["shrug", ["cable"]],
+  "bc-cable-shrug": ["shrug", ["cable"]],
+  "bc-cable-external-rotation": ["facepull", ["cable"]],
+  "bc-cable-internal-rotation": ["facepull", ["cable"]],
+  "bc-cable-mid-row": ["seatrow", ["cable"]],
+  "bc-cable-one-arm-row": ["standrow", ["cable"]],
+  "bc-straight-arm-pulldown": ["pulldown", ["cable"]],
+  "bc-standing-cable-row": ["standrow", ["cable"]],
+  "bc-overhead-cable-curl": ["curl", ["cable"]],
+  "bc-cable-overhead-triceps": ["ohext", ["cable"]],
+  "bc-cable-triceps-kickback": ["pushdown", ["cable"]],
+  "bc-cable-woodchop": ["pallof", ["cable"]],
+  "bc-cable-oblique-twist": ["pallof", ["cable"]],
+  "bc-cable-side-bend": ["pallof", ["cable"]],
+  "bc-seated-knee-raise": ["legraise", []],
+  "bc-standing-leg-curl": ["legcurl", ["anklepad"]],
+  "bc-seated-leg-curl": ["legcurl", ["anklepad"]],
+  "bc-hip-adduction": ["abduct", []],
 };
 
 // HIIT moves without a starter entry (src/lib/workouts.ts HIIT_MOVES).
@@ -443,7 +475,7 @@ const ZN = 0.17, ZF = -0.17;
 const LIGHTS: Record<string, string[]> = {
   Chest: ["chest"], Shoulders: ["delt"], Traps: ["traps"], Lats: ["lats"], "Upper back": ["lats", "traps"], "Lower back": ["lowback"],
   Biceps: ["biceps"], Triceps: ["triceps"], Forearms: ["fore"], Abs: ["abs"], Obliques: ["obliques"], Quads: ["quads"], Hamstrings: ["hams"],
-  Glutes: ["glutes"], "Hip abductors": ["glutes"], Calves: ["calves"], "Hip flexors": ["quads"],
+  Glutes: ["glutes"], "Hip abductors": ["glutes"], "Inner thighs": ["quads"], Calves: ["calves"], "Hip flexors": ["quads"],
 };
 
 export type Figure = { group: any; update: (s: Solved, time: number) => void; dispose: () => void };

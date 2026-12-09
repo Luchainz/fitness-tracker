@@ -29,6 +29,8 @@ export type LibWorkout = {
   prep: LibItem[];
   blocks: LibBlock[];
   cool: LibItem[];
+  /** Body parts it counts for on the body part pages, on top of what its moves work (owner, Dec 9: 10 per part). */
+  parts?: ("Chest" | "Back" | "Shoulders" | "Arms" | "Legs" | "Glutes" | "Core" | "Full body")[];
 };
 
 export type Category = { key: CategoryKey; name: string; line: string; fig: string; from: string; to: string };
@@ -72,6 +74,8 @@ const RUN_PREP: LibItem[] = [["Brisk walk", "3min"], ["Leg swings", 10, "Each si
 const RUN_COOL: LibItem[] = [["Easy walk", "3min"], ["Calf stretch on a wall", "30s", "Each side"], ["Standing quad stretch", "30s", "Each side"], ["Hip flexor stretch", "30s", "Each side"]];
 
 const SLOW = "Beginner: 4 s down, 2 s hold, 1 s up";
+
+import { MORE } from "./library-more";
 
 export const LIBRARY: LibWorkout[] = [
   // ---------- HIIT: big effort, short time (zone 3) ----------
@@ -354,4 +358,5 @@ export const LIBRARY: LibWorkout[] = [
     ],
     cool: [BREATHE],
   },
+  ...MORE,
 ];

@@ -24,6 +24,8 @@ const ALIAS: Record<string, string> = {
   "jump rope": "2612", "leg press": "1463", "lying leg curl": "0586", "leg curl": "0586", "dumbbell hip thrust": "custom-barbell-hip-thrust",
   "barbell hip thrust": "custom-barbell-hip-thrust", "hip thrust": "custom-barbell-hip-thrust", "dumbbell shrug": "0406", "barbell shrug": "0406",
   "cable fly": "0188", "dumbbell fly": "0308", "arnold press": "0523", "band shoulder press": "0997", "battle ropes": "0128",
+  "single-leg glute bridge": "3013", "single-leg bridge, leg extended": "3013", "plank shoulder taps": "custom-plank", "plank up-downs": "custom-plank",
+  "plank jacks": "custom-plank", "step-back mountain climber": "0630", "cable reverse curl": "custom-cable-reverse-curl",
   "overhead dumbbell extension": "2188", "overhead band extension": "0998", "squat thrust": "1160", "high knees": "0685",
 };
 

@@ -6,7 +6,7 @@ import { matchExercise, parseMove, toExercise } from "./moves";
 import { swapOptions } from "./swap";
 import { uid } from "./store";
 import { STARTER, estimateSeconds } from "./workouts";
-import type { Block, Data, Equipment, Extra, Profile, Workout } from "./types";
+import type { Block, BodyPart, Data, Equipment, Extra, Profile, Workout } from "./types";
 
 export { CATEGORIES, LIBRARY };
 export type { CategoryKey, LibWorkout };
@@ -358,6 +358,20 @@ export function areaScore(w: LibWorkout, k: AreaKey, fit: Fit): number {
     }
   }
   if (k === "core" && w.cat === "pilates") n += 2;
+  return n;
+}
+/** How many moves in a workout work exactly this body part (Pilates counts toward core). */
+export function partScore(w: LibWorkout, part: BodyPart, fit: Fit): number {
+  let n = 0;
+  for (const b of w.blocks) {
+    for (const it of b.items) {
+      const name = parseMove(moveText(it[0], { ...fit, have: undefined, swaps: undefined })).name;
+      const ex = STARTER.find((x) => x.id === matchExercise(name).id);
+      const p = ex?.body_part ?? (b.part && b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
+      if (p === part) n++;
+    }
+  }
+  if (part === "Core" && w.cat === "pilates") n += 2;
   return n;
 }
 export function forArea(k: AreaKey, fit: Fit) {

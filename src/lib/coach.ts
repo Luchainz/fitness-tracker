@@ -57,13 +57,13 @@ export function focusOf(e: Exercise): string {
     case "Chest": return /fly/.test(n) ? "Fly" : /incline/.test(n) ? "Upper chest" : "Press";
     case "Back": return e.target === "lats" ? "Lats" : "Rows";
     case "Shoulders":
-      if (/rear|reverse|face pull/.test(n)) return "Rear delts";
-      if (/lateral|shrug/.test(n)) return "Side delts";
+      if (/rear|reverse|face pull|rotation/.test(n)) return "Rear delts";
+      if (/lateral|shrug|upright/.test(n)) return "Side delts";
       if (/front/.test(n)) return "Front delts";
       return "Press";
     case "Legs": return /calf/.test(n) ? "Calves" : /curl|romanian|deadlift/.test(n) ? "Hamstrings" : "Quads";
     case "Glutes": return /bridge|thrust/.test(n) ? "Bridge & thrust" : /swing|pull through/.test(n) ? "Hinge" : "Side & kickback";
-    case "Core": return /twist|side plank|pallof|bicycle/.test(n) ? "Obliques" : /plank|dead bug|rollout|mountain/.test(n) ? "Bracing" : "Front abs";
+    case "Core": return /twist|side plank|pallof|bicycle|woodchop|side bend/.test(n) ? "Obliques" : /plank|dead bug|rollout|mountain/.test(n) ? "Bracing" : "Front abs";
     default: return /run|bike|rope|jack|burpee/.test(n) ? "Cardio" : "Power";
   }
 }
@@ -71,7 +71,7 @@ export function focusOf(e: Exercise): string {
 /** Moves a first-timer shouldn't start with: they come in at Intermediate. */
 const HARD = new Set(["0652", "1326", "0472", "custom-nordic-curl", "0857", "0814", "0032", "3305", "0027"]);
 /** One-joint moves: lighter weight, a few more reps. */
-const isSmall = (e: Exercise) => /curl|raise|fly|extension|kickback|pushdown|shrug|face pull|reverse fly|abduction|calf/i.test(e.name);
+const isSmall = (e: Exercise) => /curl|raise|fly|extension|kickback|pushdown|shrug|face pull|reverse fly|abduction|adduction|calf|rotation|side bend|upright/i.test(e.name);
 const isTimed = (e: Exercise) => /plank|^run\b|bike|jump rope|battling|jumping jacks/i.test(e.name);
 
 const ex = (id: string) => STARTER.find((e) => e.id === id)!;
