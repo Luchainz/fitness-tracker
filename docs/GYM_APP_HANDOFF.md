@@ -5,7 +5,7 @@ and behaves in the preview canvas, so the app built from it matches. Build what 
 changes, change this file first (see the Change log at the end).
 
 Preview canvas (clickable): https://claude.ai/artifact/D8ZtUuEvJi5HMzfDRDBF5t
-Spec version: 7.16 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
+Spec version: 7.17 (Dec 9, 2026): every screen is drawn except 3.26–3.28 (new ideas, not on the canvas yet)
 
 ---
 
@@ -330,7 +330,8 @@ The app acts as a personal trainer: every ready-made workout fits every person.
 4. **View all** → All workouts: category chips, filters (No equipment / At home / Full gym, ≤ 25 / 30–45 / 45+ min,
    Low impact), rows: thumbnail, category tag, name, then chips (minutes, level, equipment, Low impact), bookmark.
 5. **Browse by category**: full-width cards: HIIT, Strength (home: dumbbells, kettlebell, bands, bodyweight),
-   For the Gym, Running, Boxing & Kickboxing, Yoga, Pilates, Mobility & Recovery. Each opens its list (step 4, one
+   For the Gym, Running, Cross-Training (boxing, kickboxing, athletic drills, engine work; replaced Boxing Dec 9),
+   Yoga, Pilates, Mobility & Recovery. Three workouts each to start (see docs/TRAINING_PRINCIPLES.md §7). Each opens its list (step 4, one
    category, big header card).
 6. **Your workouts** (big tiles, Dec 9): a sideways row of big square tiles (164 px, a colour wash with a big white
    icon), the name in bold and the count underneath: **Saved**, **All workouts** (→ View all), **Scheduled**,
@@ -1058,6 +1059,18 @@ A friend's sets in a shared block are saved under the friend, so their history s
 ## 8. Change log
 Add a line every time the design changes, newest first. Update the screen's section above in the same edit.
 
+- Dec 9, 2026 (v7.17, owner): **Real workouts built from NASM principles.** New `docs/TRAINING_PRINCIPLES.md` (the
+  coaching memory: OPT phases → our levels, FITTE, heart rate zones, workout shape, special populations, body-type
+  evidence, sources). The library is now **8 categories × 3 workouts** (24), each written beginner-first: Beginner =
+  Stabilization (12–20 reps, slow 4/2/1 tempo, steadier versions), Intermediate = Strength Endurance / Muscular
+  Development (8–12, supersets), Advanced = Strength / Power (heavy 5–6 or fast power moves). **Boxing became
+  Cross-Training** (Boxing & Kickboxing Rounds, Athletic Conditioning, Row, Bike & Carry). Body type stays education
+  in Learn; workouts are fitted by goal, level, time, place and joints. Section **repeat emblem**: our own circular
+  arrow with the count inside (like a music app's repeat-one) and "times" under it, greyed "once" for single passes.
+  Learn: "When to eat before and after" rewritten (snack 30–60 min before / meal 2–3 h; 20–40 g protein within ~2 h
+  after) and new **"Foods that fuel your workouts"** (real-food ideas, before and after; general guidance, not a meal
+  plan). Builder: "block" is now **section** ("1 · Add a section", "2 · Your sections"), and "plug in a block" is
+  **"or copy exercises you've done before"** with tabs Starter sets · My routines · Past workouts and **+ Add these**.
 - Dec 9, 2026 (v7.16, owner): **Watch the moves, big clear plan, ⟲ Nx, Music.** Each section of a workout page
   ends with **▶ Watch the moves · N**: a full screen with one card per move (number, our 3D figure as a still; tap ▶
   to play it live and drag to turn; name, amount, note, How-to steps). Named moves without their own figure use the

@@ -17,7 +17,7 @@ import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { WatchMoves } from "@/components/WatchMoves";
 import { MusicButton } from "@/components/MusicButton";
-import { ChevronDown, PlayIcon, RepeatIcon, XIcon } from "@/components/Icons";
+import { ChevronDown, PlayIcon, RepeatTimes, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
   return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
@@ -263,7 +263,7 @@ function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number;
           <span className="sec-n">{n}</span>
           <h3>{name}</h3>
         </span>
-        <span className={`rounds-badge ${rounds > 1 ? "" : "one"}`} aria-label={rounds > 1 ? `Repeat ${rounds} times` : "Once through"}><RepeatIcon size={16} /> {rounds}x</span>
+        <span className={`repeat-badge ${rounds > 1 ? "" : "one"}`} role="img" aria-label={rounds > 1 ? `Repeat ${rounds} times` : "Once through"} title={rounds > 1 ? `Repeat ${rounds} times` : "Once through"}><RepeatTimes n={rounds} size={34} /><span className="repeat-word">{rounds > 1 ? "times" : "once"}</span></span>
       </div>
       {lines.map((l, i) => (
         <div key={i} className="sec-line">

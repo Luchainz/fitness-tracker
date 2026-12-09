@@ -17,7 +17,7 @@ import {
   plugInLabel,
 } from "@/lib/workouts";
 
-// Build a workout from scratch (3.9), with plug in a past block and Repeat (?from=<workout id>).
+// Build a workout from scratch (3.9), with copy exercises from before and Repeat (?from=<workout id>).
 export default function NewWorkoutPage() {
   return (
     <Suspense>
@@ -122,7 +122,7 @@ function Builder({ d }: { d: Data }) {
       {buddy && (
         <div className="card friend" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <span className="tag blue">{buddy.name.toUpperCase()}</span>
-          <span className="small grow">Training together: each block saves {buddy.name}&apos;s weight and reps next to yours, and puts it on their calendar when you finish.</span>
+          <span className="small grow">Training together: each section saves {buddy.name}&apos;s weight and reps next to yours, and puts it on their calendar when you finish.</span>
         </div>
       )}
 
@@ -154,20 +154,20 @@ function Builder({ d }: { d: Data }) {
       )}
 
       <section className="card">
-        <span className="card-title">1 · Add a block</span>
+        <span className="card-title">1 · Add a section</span>
         <div className="row">
           <select className="select grow" value={addPart} onChange={(e) => setAddPart(e.target.value as BlockPart)} aria-label="Body part">
             {[...BODY_PARTS, "HIIT" as const].map((p) => <option key={p}>{p}</option>)}
           </select>
-          <button className="btn primary small" onClick={addBlock}>+ Add block</button>
+          <button className="btn primary small" onClick={addBlock}>+ Add section</button>
         </div>
         <PlugIn d={d} onPlug={(bs) => setBlocks((cur) => [...cur, ...bs])} />
       </section>
 
       <section className="stack-sm">
-        <span className="label">2 · Your blocks</span>
+        <span className="label">2 · Your sections</span>
         {blocks.length === 0 && (
-          <div className="dashed-box">Pick a body part above and press Add block. Blocks stack like puzzle pieces.</div>
+          <div className="dashed-box">Pick a body part and press Add section, or copy exercises you&apos;ve done before. Sections run in order, top to bottom.</div>
         )}
         {blocks.map((b, bi) => {
           const hiit = b.part === "HIIT";
@@ -186,20 +186,20 @@ function Builder({ d }: { d: Data }) {
               {editBlock === b.uid && (
                 <div className="panel">
                   <div className="row">
-                    <span className="small grow">Move this block</span>
+                    <span className="small grow">Move this section</span>
                     <button className="btn tiny" onClick={() => moveBlock(bi, -1)} disabled={bi === 0} aria-label="Move up">↑</button>
                     <button className="btn tiny" onClick={() => moveBlock(bi, 1)} disabled={bi === blocks.length - 1} aria-label="Move down">↓</button>
                   </div>
                   {confirmBlock === b.uid ? (
                     <div className="confirm">
-                      <span className="small">Delete the {b.part} block and its {b.exercises.length} exercises? You can&apos;t undo this.</span>
+                      <span className="small">Delete the {b.part} section and its {b.exercises.length} exercises? You can&apos;t undo this.</span>
                       <div className="row">
                         <button className="btn small grow" onClick={() => setConfirmBlock(null)}>Keep it</button>
                         <button className="btn small danger grow" onClick={() => setBlocks((bs) => bs.filter((x) => x.uid !== b.uid))}>Yes, delete</button>
                       </div>
                     </div>
                   ) : (
-                    <button className="link" style={{ color: "var(--danger-text)", alignSelf: "flex-start" }} onClick={() => setConfirmBlock(b.uid)}>Delete this block…</button>
+                    <button className="link" style={{ color: "var(--danger-text)", alignSelf: "flex-start" }} onClick={() => setConfirmBlock(b.uid)}>Delete this section…</button>
                   )}
                 </div>
               )}

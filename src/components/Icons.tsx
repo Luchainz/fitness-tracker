@@ -25,3 +25,15 @@ export const StarIcon = ({ size, filled }: P & { filled?: boolean }) => (
   <svg {...base(size)} fill={filled ? "currentColor" : "none"}><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg>
 );
 export const RepeatIcon = ({ size }: P) => (<svg {...base(size)}><path d="M4 11V9a3 3 0 013-3h12l-3-3M20 13v2a3 3 0 01-3 3H5l3 3" /></svg>);
+
+/**
+ * GIDDIT's repeat emblem (owner, Dec 9): a circular arrow with the number of times inside, like a music app's
+ * "repeat one" — our own shape, not the two-arrow loop other fitness apps use.
+ */
+export const RepeatTimes = ({ n, size = 30 }: { n: number; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+    <path d="M26.5 16a10.5 10.5 0 1 1-3.1-7.4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M24.6 3.6v5.6h-5.6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="16" y="16" textAnchor="middle" dominantBaseline="central" fontSize={n > 9 ? 10 : 13} fontWeight="800" fill="currentColor" fontFamily="inherit">{n}</text>
+  </svg>
+);

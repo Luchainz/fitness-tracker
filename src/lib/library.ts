@@ -222,10 +222,10 @@ export function matches(w: LibWorkout, f: Filter, fit: Fit): boolean {
 }
 
 const FROM_ENJOYS: Record<string, CategoryKey[]> = {
-  Lifting: ["strength", "gym"], HIIT: ["hiit"], Pilates: ["pilates"], "Yoga + stretch": ["yoga", "mobility"], Boxing: ["boxing"], Cardio: ["running", "hiit"],
+  Lifting: ["strength", "gym"], HIIT: ["hiit"], Pilates: ["pilates"], "Yoga + stretch": ["yoga", "mobility"], Boxing: ["cross"], Cardio: ["running", "hiit"],
 };
 const FROM_GOALS: Record<string, CategoryKey[]> = {
-  "Build muscle": ["gym", "strength"], "Lose fat": ["hiit", "running", "boxing"], "Get stronger": ["strength", "gym"],
+  "Build muscle": ["gym", "strength"], "Lose fat": ["hiit", "running", "cross"], "Get stronger": ["strength", "gym"],
   "Tone up": ["pilates", "strength", "hiit"], "Move more": ["running", "mobility", "yoga"], "Learn the basics": ["strength", "mobility"],
 };
 
@@ -363,7 +363,7 @@ export function forArea(k: AreaKey, fit: Fit) {
 
 // ---------- Goals as filters (Phase 5) ----------
 export const GOAL_FILTERS: { key: string; label: string; cats: CategoryKey[] }[] = [
-  { key: "fat", label: "Lose fat", cats: ["hiit", "running", "boxing"] },
+  { key: "fat", label: "Lose fat", cats: ["hiit", "running", "cross"] },
   { key: "muscle", label: "Build muscle", cats: ["gym", "strength"] },
   { key: "strong", label: "Get stronger", cats: ["strength", "gym"] },
   { key: "tone", label: "Tone up", cats: ["pilates", "strength", "hiit"] },
