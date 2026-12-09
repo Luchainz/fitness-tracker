@@ -6,6 +6,7 @@ import { newPartner } from "@/lib/together";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseControls, REST_OPTIONS, restText } from "@/components/ExerciseControls";
+import { PickField } from "@/components/FilterSheet";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { PlugIn } from "@/components/PlugIn";
 import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet";
@@ -172,20 +173,9 @@ function Builder({ d }: { d: Data }) {
         <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
       </label>
 
-      <section className="stack-sm">
-        <span className="label">What kind of day?</span>
-        <div className="chips">
-          {KINDS_OF_DAY.map((k) => (
-            <button key={k} className={`chip ${kind === k ? "on" : ""}`} aria-pressed={kind === k} onClick={() => { setKind(kind === k ? "" : k); setCustomOpen(false); }}>{k}</button>
-          ))}
-          <button className={`chip ${kind === "__custom" ? "on" : ""}`} aria-pressed={kind === "__custom"} onClick={() => { setKind("__custom"); setCustomOpen(true); }}>
-            {kind === "__custom" && customKind.trim() ? customKind.trim() : "+ Custom"}
-          </button>
-        </div>
-        {customOpen && kind === "__custom" && (
-          <input className="input sm" placeholder="e.g. Glute day, Deload, Mobility" value={customKind} onChange={(e) => setCustomKind(e.target.value)} aria-label="Custom kind of day" autoFocus />
-        )}
-      </section>
+      <PickField label="What kind of day?" placeholder="Optional · Leg day, Push day…" value={finalKind ? [finalKind] : []}
+        options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Glute day, Deload, Mobility…"
+        onChange={(v) => { const k = v[0] ?? ""; if (!k || KINDS_OF_DAY.includes(k)) { setKind(k); setCustomOpen(false); } else { setKind("__custom"); setCustomKind(k); } }} />
 
       <section className="card">
         <span className="card-title">1 · Add a section</span>

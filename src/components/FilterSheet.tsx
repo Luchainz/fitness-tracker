@@ -120,3 +120,78 @@ function CheckSheet({ pick, groups, sorts, noun, count, onApply, onClose }: {
     </div>
   );
 }
+
+/** A choice as one full-width row ("Kind of day · Leg day ▾") that opens the same sheet of big boxes as Filter
+ * (owner, Dec 9): pick one (closes on tap) or several (Select all / Clear / Done), optionally "Type your own". */
+export function PickField({ label, value, options, onChange, multi = false, placeholder = "Pick one", own, emptyLabel }: {
+  label: string; value: string[]; options: [value: string, label: string][]; onChange: (v: string[]) => void;
+  multi?: boolean; placeholder?: string; own?: string; emptyLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const name = (v: string) => options.find((o) => o[0] === v)?.[1] ?? v;
+  const shown = value.length ? (value.length > 3 ? `${value.slice(0, 3).map(name).join(", ")} +${value.length - 3}` : value.map(name).join(", ")) : null;
+  return (
+    <>
+      <button className="between" onClick={() => setOpen(true)} aria-haspopup="dialog"
+        style={{ width: "100%", minHeight: 54, padding: "8px 16px", borderRadius: 14, border: `1px solid ${value.length ? "var(--accent)" : "var(--border)"}`, background: "var(--tabbar)", color: "inherit", textAlign: "left", gap: 10 }}>
+        <span className="grow" style={{ minWidth: 0 }}>
+          <span className="label" style={{ display: "block" }}>{label}</span>
+          <span style={{ fontSize: 16, fontWeight: 600, color: shown ? "var(--text)" : "var(--text-muted)" }}>{shown ?? emptyLabel ?? placeholder}</span>
+        </span>
+        <span aria-hidden style={{ fontSize: 18, color: "var(--accent)" }}>▾</span>
+      </button>
+      {open && <PickSheet title={label} value={value} options={options} multi={multi} own={own} onClose={() => setOpen(false)} onDone={(v) => { onChange(v); setOpen(false); }} />}
+    </>
+  );
+}
+
+function PickSheet({ title, value, options, multi, own, onClose, onDone }: {
+  title: string; value: string[]; options: [string, string][]; multi: boolean; own?: string; onClose: () => void; onDone: (v: string[]) => void;
+}) {
+  const [cur, setCur] = useState<string[]>(value);
+  const [text, setText] = useState("");
+  const extra = cur.filter((v) => !options.some((o) => o[0] === v));
+  const all: [string, string][] = [...options, ...extra.map((v) => [v, v] as [string, string])];
+  const box = (on: boolean) => ({ minHeight: 52, padding: "0 12px", borderRadius: 12, border: `1px solid ${on ? "var(--accent)" : "var(--border)"}`, background: on ? "var(--accent-soft-bg)" : "var(--tabbar)", cursor: "pointer", gap: 10 });
+  const pick = (v: string) => (multi ? setCur((c) => (c.includes(v) ? c.filter((x) => x !== v) : [...c, v])) : onDone(cur[0] === v ? [] : [v]));
+  const addOwn = () => { const t = text.trim(); if (!t) return; if (multi) { setCur((c) => [...new Set([...c, t])]); setText(""); } else onDone([t]); };
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} style={{ paddingBottom: multi ? 0 : undefined }}>
+        <div className="between">
+          <h2 className="title" style={{ fontSize: 22, margin: 0 }}>{title}</h2>
+          {multi && (
+            <span className="row" style={{ gap: 14 }}>
+              <button className="link small" onClick={() => setCur(options.map((o) => o[0]))}>Select all</button>
+              <button className="link small" style={{ color: "var(--text-muted)" }} onClick={() => setCur([])}>Clear</button>
+            </span>
+          )}
+          {!multi && <button className="link" onClick={onClose}>Close</button>}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          {all.map(([v, l]) => {
+            const on = cur.includes(v);
+            return (
+              <label key={v} className="row" style={box(on)}>
+                <input type={multi ? "checkbox" : "radio"} name={title} checked={on} onChange={() => pick(v)} onClick={() => { if (!multi && on) pick(v); }} style={{ width: 20, height: 20, accentColor: "var(--accent)", flex: "none" }} />
+                <span style={{ fontSize: 15, fontWeight: 600 }}>{l}</span>
+              </label>
+            );
+          })}
+        </div>
+        {own && (
+          <form className="row" onSubmit={(e) => { e.preventDefault(); addOwn(); }}>
+            <input className="input grow" placeholder={own} value={text} onChange={(e) => setText(e.target.value)} aria-label={`Type your own ${title.toLowerCase()}`} />
+            <button className="btn" type="submit" disabled={!text.trim()}>{multi ? "Add" : "Use"}</button>
+          </form>
+        )}
+        {multi && (
+          <div style={{ position: "sticky", bottom: 0, background: "var(--surface)", padding: "12px 0 calc(16px + env(safe-area-inset-bottom))", display: "flex", gap: 10 }}>
+            <button className="btn grow" onClick={onClose}>Cancel</button>
+            <button className="btn primary grow" onClick={() => onDone(cur)}>Done{cur.length ? ` · ${cur.length}` : ""}</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

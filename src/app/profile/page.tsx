@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PickField } from "@/components/FilterSheet";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -190,10 +191,8 @@ function Profile({ d }: { d: Data }) {
           </div>
         </div>
         <div className="field">
-          <span style={{ fontWeight: 600 }}>Rest timer to start</span>
-          <div className="chips">
-            {RESTS.map((r) => <button key={r} className={`chip ${st.rest === r ? "on" : ""}`} onClick={() => setSettings((s) => { s.rest = r; })}>{r < 60 ? `${r} s` : r % 60 ? `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}` : `${r / 60} min`}</button>)}
-          </div>
+          <PickField label="Rest timer to start" value={[String(st.rest)]} options={RESTS.map((r) => [String(r), r < 60 ? `${r} sec` : r % 60 ? `${Math.floor(r / 60)} min ${r % 60} s` : `${r / 60} min`])}
+            onChange={(v) => v[0] && setSettings((s) => { s.rest = Number(v[0]); })} />
           <span className="small muted">New exercises start with this rest.</span>
         </div>
         <div className="between">

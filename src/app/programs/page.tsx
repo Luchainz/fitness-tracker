@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PickField } from "@/components/FilterSheet";
 import { shareLink, shareUrl } from "@/lib/share";
 import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter } from "next/navigation";
@@ -98,19 +99,15 @@ function Body({ d }: { d: Data }) {
 
       <section className="card">
         <span className="card-title">Or set your own</span>
-        <span className="label">Kind</span>
-        <div className="chips">{Object.entries(KINDS).map(([k, v]) => <button key={k} className={chip(c.kind === k)} onClick={() => choose({ kind: k })}>{v.name}</button>)}</div>
-        <span className="label">Days a week</span>
-        <div className="chips">{[3, 5, 7].map((n) => <button key={n} className={chip(c.days === n)} onClick={() => choose({ days: n })}>{n} days</button>)}</div>
-        <span className="label">Start at</span>
-        <div className="chips">{LV.map((l, i) => <button key={l[0]} className={chip(c.lv === i)} onClick={() => choose({ lv: i })}>{l[0]}</button>)}</div>
-        <span className="small muted">{["New, or back after a break. You learn each move first.", "You train 2–4 times a week and know the basics.", "You train often. Heavier weights and harder moves from day one."][c.lv]}</span>
-        <span className="label">How long</span>
-        <div className="chips">{[2, 3, 4].map((n) => <button key={n} className={chip(c.weeks === n)} onClick={() => choose({ weeks: n })}>{n} weeks</button>)}</div>
-        <span className="label">Made for</span>
-        <div className="chips">{[["any", "Any body"], ["ecto", "Ectomorph"], ["meso", "Mesomorph"], ["endo", "Endomorph"]].map(([k, n]) => (
-          <button key={k} className={chip(c.body === k)} onClick={() => setC((x) => ({ ...x, body: k }))}>{n}</button>
-        ))}</div>
+        {/* Big picker rows (owner, Dec 9), same look as Filter, instead of five rows of small chips. */}
+        <PickField label="Kind" value={[c.kind]} options={Object.entries(KINDS).map(([k, v]) => [k, v.name])} onChange={(v) => v[0] && choose({ kind: v[0] })} />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <PickField label="Days a week" value={[String(c.days)]} options={[3, 5, 7].map((n) => [String(n), `${n} days`])} onChange={(v) => v[0] && choose({ days: Number(v[0]) })} />
+          <PickField label="How long" value={[String(c.weeks)]} options={[2, 3, 4].map((n) => [String(n), `${n} weeks`])} onChange={(v) => v[0] && choose({ weeks: Number(v[0]) })} />
+          <PickField label="Start at" value={[String(c.lv)]} options={LV.map((l, i) => [String(i), l[0]])} onChange={(v) => v[0] && choose({ lv: Number(v[0]) })} />
+          <PickField label="Made for" value={[c.body]} options={[["any", "Any body"], ["ecto", "Ectomorph"], ["meso", "Mesomorph"], ["endo", "Endomorph"]]} onChange={(v) => v[0] && setC((x) => ({ ...x, body: v[0] }))} />
+        </div>
+        <span className="small muted">{["Start at Beginner: new, or back after a break. You learn each move first.", "Start at Intermediate: you train 2–4 times a week and know the basics.", "Start at Advanced: you train often. Heavier weights and harder moves from day one."][c.lv]}</span>
         <span className="small faint">Plans for a body type are for anyone; nothing is saved about you.</span>
       </section>
 

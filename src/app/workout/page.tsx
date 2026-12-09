@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PickField } from "@/components/FilterSheet";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Screen } from "@/components/Chrome";
@@ -206,10 +207,8 @@ function Body({ d }: { d: Data }) {
       {tile && (
         <section id="your-list" className="card" style={{ gap: 0, scrollMarginBottom: 100 }}>
           {tile === "mine" && routines.length > 1 && (
-            <div className="chips" style={{ paddingBottom: 8 }}>
-              {([["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]] as const).map(([k, l]) => (
-                <button key={k} className={`chip ${sort === k ? "on" : ""}`} style={{ height: 30 }} aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>
-              ))}
+            <div style={{ paddingBottom: 8 }}>
+              <PickField label="Sort" value={[sort]} options={[["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]]} onChange={(v) => v[0] && setSort(v[0] as typeof sort)} />
             </div>
           )}
           {tile === "completed" && completed.length > 0 && (

@@ -3,6 +3,7 @@
 // Help me build it (owner, Dec 9): answer a few taps, get a balanced workout (or week) with the coach's notes,
 // change anything, then Start now or put it on the calendar. Logic: src/lib/coach.ts.
 import Link from "next/link";
+import { PickField } from "@/components/FilterSheet";
 import { placeSummary } from "@/lib/places";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -94,15 +95,7 @@ function Body({ d }: { d: Data }) {
 
       <section className="card">
         <span className="card-title">1. What do you want to work on?</span>
-        <div className="chips">
-          {BODY_PARTS.map((p) => {
-            const on = a.parts.includes(p);
-            return (
-              <button key={p} className={`chip ${on ? "on" : ""}`} aria-pressed={on} style={on ? { background: partColor(p), borderColor: partColor(p), color: "#111" } : { borderColor: partColor(p) }}
-                onClick={() => set({ parts: on ? a.parts.filter((x) => x !== p) : [...a.parts, p] })}>{p}</button>
-            );
-          })}
-        </div>
+        <PickField label="Body parts" multi placeholder="Tap to pick one or more" value={a.parts} options={BODY_PARTS.map((p) => [p, p])} onChange={(v) => set({ parts: v as BodyPart[] })} />
         <span className="small muted">Pick one or more. {a.parts.length === 1 && a.parts[0] !== "Full body" ? `I'll mix ${FOCUSES[a.parts[0]].join(", ").toLowerCase()}.` : ""}</span>
         {a.parts.length === 1 && <Link className="link small" href={`/workout/browse?part=${encodeURIComponent(a.parts[0])}`}>Or see ready-made {a.parts[0].toLowerCase()} workouts ›</Link>}
       </section>
@@ -173,10 +166,7 @@ function Body({ d }: { d: Data }) {
 
       <section className="card">
         <span className="card-title">7. Warm-up?</span>
-        <div className="chips">
-          {chip(a.warmup.length === 0, () => set({ warmup: [] }), "None")}
-          {WARMUPS.map((x) => chip(a.warmup.includes(x.name), () => set({ warmup: a.warmup.includes(x.name) ? a.warmup.filter((y) => y !== x.name) : [...a.warmup, x.name] }), x.name, x.name))}
-        </div>
+        <PickField label="Warm-up" multi emptyLabel="None" value={a.warmup} options={WARMUPS.map((x) => [x.name, x.name])} onChange={(v) => set({ warmup: v })} />
         <span className="small muted">{a.warmup.length ? a.warmup.map((n) => WARMUPS.find((x) => x.name === n)!.details).join(" · ") : "Skip it, or add one later on the workout screen."}</span>
       </section>
 
