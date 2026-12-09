@@ -224,6 +224,7 @@ export function matches(w: LibWorkout, f: Filter, fit: Fit): boolean {
 const FROM_ENJOYS: Record<string, CategoryKey[]> = {
   Lifting: ["strength", "gym"], HIIT: ["hiit"], Pilates: ["pilates"], "Yoga + stretch": ["yoga", "mobility"], Boxing: ["cross"], Cardio: ["running", "hiit"],
 };
+const FIRSTS = ["str-full-body-db", "hiit-low-impact", "run-walk-starter", "pil-core-foundations", "yoga-morning", "cross-boxing", "gym-home-total"];
 const FROM_GOALS: Record<string, CategoryKey[]> = {
   "Build muscle": ["gym", "strength"], "Lose fat": ["hiit", "running", "cross"], "Get stronger": ["strength", "gym"],
   "Tone up": ["pilates", "strength", "hiit"], "Move more": ["running", "mobility", "yoga"], "Learn the basics": ["strength", "mobility"],
@@ -243,6 +244,8 @@ export function todaysPick(d: Data, today: string): LibWorkout {
   const hardYesterday = last && last.date >= addDaysKey(today, -1) && done.filter((w) => w.date >= addDaysKey(today, -3)).length >= 3;
   let pool = LIBRARY.filter((w) => (hardYesterday ? w.cat === "mobility" || w.cat === "yoga" : want.has(w.cat) && w.cat !== lastCat));
   if (!pool.length) pool = LIBRARY.filter((w) => want.has(w.cat));
+  // Never trained here yet: a real first workout that fits what they want (owner, Dec 9), not a stretch session.
+  if (!done.length) { const first = pool.filter((w) => FIRSTS.includes(w.key)); if (first.length) pool = first; }
   const times = (k: string) => done.filter((w) => w.libraryId === k).length;
   const least = Math.min(...pool.map((w) => times(w.key)));
   pool = pool.filter((w) => times(w.key) === least);

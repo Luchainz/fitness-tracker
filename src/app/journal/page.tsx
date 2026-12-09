@@ -112,7 +112,7 @@ function Entry({ d, date }: { d: Data; date: string }) {
           <span className="small muted">From your workout · saved when you finished</span>
           <span className="row" style={{ gap: 8 }}>
             {w.feeling ? <span style={{ fontSize: 22 }} aria-hidden>{FEELINGS[w.feeling]}</span> : null}
-            <b>{w.name} · {workoutLength(w)}{w.kind ? ` · ${w.kind}` : ""}</b>
+            <b>{w.name} · {workoutLength(w)}{w.kind && w.kind !== w.name ? ` · ${w.kind}` : ""}</b>
           </span>
           {w.note.trim() ? <span style={{ whiteSpace: "pre-wrap" }}>{w.note}</span> : <span className="small muted">No note written.</span>}
           <span className="small accent">Linked to this workout · tap to open it</span>

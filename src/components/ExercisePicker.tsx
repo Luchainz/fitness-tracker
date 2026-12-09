@@ -25,6 +25,8 @@ export function ExercisePicker({
   const [equipment, setEquipment] = useState<"" | Equipment>("");
   const [q, setQ] = useState("");
   const [muscle, setMuscle] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
+  let hidden = 0;
   const text = q.trim().toLowerCase();
   const muscles = part === "HIIT" ? [] : MUSCLES_BY_PART[part];
 
@@ -45,7 +47,9 @@ export function ExercisePicker({
       results = m.main.map(pick);
       also = m.also.map(pick);
     } else {
-      results = pool.filter((e) => e.body_part === part).slice(0, 6).map(pick);
+      const every = pool.filter((e) => e.body_part === part);
+      hidden = all ? 0 : Math.max(0, every.length - 6);
+      results = (all ? every : every.slice(0, 6)).map(pick);
     }
   }
   const exact = results.some((r) => r.name.toLowerCase() === text);
@@ -89,6 +93,7 @@ export function ExercisePicker({
       <div className="stack-sm">
         {muscle && !text && <span className="label" style={{ color: "#ff8a5c" }}>Main: {muscle}</span>}
         {results.map((r) => <Row key={r.id + r.name} r={r} onPick={onPick} part={part} on={picked?.includes(r.id)} />)}
+        {hidden > 0 && <button className="btn small" onClick={() => setAll(true)}>Show all {results.length + hidden} {String(part).toLowerCase()} exercises</button>}
         {results.length === 0 && !text && <span className="small muted">No exercises with that equipment{muscle ? ` where ${muscle.toLowerCase()} is the main muscle` : ` for ${part}`}.</span>}
         {also.length > 0 && (
           <>

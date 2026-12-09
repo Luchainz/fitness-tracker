@@ -129,8 +129,11 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
           <p className="muted" style={{ margin: 0 }}>
             Build your first workout in the Workout tab, or look through the 125 starter exercises.
           </p>
-          <Link className="btn primary block" href="/workout/new">Build my first workout</Link>
+          <Link className="btn primary block" href="/coach">Help me build my first workout</Link>
+          <span className="small muted" style={{ marginTop: -4 }}>Pick what to work on and how long; we choose the moves.</span>
+          {goals.includes("Learn the basics") && <Link className="btn block" href="/learn">Start with 7 short lessons</Link>}
           <Link className="btn block" href="/">Go to Home</Link>
+          <Link className="btn ghost block" href="/workout/new">Build my own from scratch</Link>
           <Link className="btn ghost block" href="/exercises">Browse exercises</Link>
           {existing && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setStep(1)}>Change my answers</button>}
           {existing && (erasing ? (

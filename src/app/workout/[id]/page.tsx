@@ -1,6 +1,7 @@
 "use client";
 
 import { blockTint } from "@/lib/parts";
+import { blankEntry } from "@/lib/journal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -217,6 +218,8 @@ function WorkoutView({ d }: { d: Data }) {
       x.status = "completed";
       x.finishedAt = Date.now();
       countRoutineUse(dd, x);
+      // "How did it go?" is also today's journal mood, so the journal doesn't ask twice (owner, Dec 9).
+      if (x.feeling) { const j = (dd.journal[x.date] ??= blankEntry(x.date)); j.mood ??= x.feeling; }
     });
     setTimer(null); setRun(null); setConfirm(null);
   };
@@ -228,7 +231,7 @@ function WorkoutView({ d }: { d: Data }) {
 
   const banner = {
     planned: { title: w.date === todayKey() ? "Planned for today" : `Planned for ${shortDate(w.date)}`, line: `${total} sets · about ${duration(est)} with rests`, clock: "0:00" },
-    in_progress: { title: "In progress", line: `${doneSets} of ${total} sets · about ${duration(Math.max(0, est - elapsed))} left`, clock: clock(elapsed) },
+    in_progress: { title: "In progress", line: doneSets >= total && total > 0 ? `All ${total} sets done · tap Finish workout` : `${doneSets} of ${total} sets · about ${duration(Math.round((est * (total - doneSets)) / Math.max(1, total)))} left`, clock: clock(elapsed) },
     paused: { title: "Paused", line: "The clock is stopped", clock: clock(elapsed) },
     completed: { title: "Completed · saved", line: `Took ${duration(elapsed)} · we estimated ${duration(est)}`, clock: clock(elapsed) },
     incomplete: { title: "Marked incomplete", line: `${doneSets} of ${total} sets saved`, clock: clock(elapsed) },
@@ -554,7 +557,7 @@ function WorkoutView({ d }: { d: Data }) {
           <button className="btn primary block" onClick={start} disabled={!total}>Start workout</button>
         ) : w.status === "in_progress" || w.status === "paused" ? (
           <div className="row" style={{ gap: 10 }}>
-            <button className="btn primary block grow" onClick={() => setConfirm("finish")}>Finish workout</button>
+            <button className="btn primary block grow" onClick={() => (doneSets >= total ? finish() : setConfirm("finish"))}>Finish workout</button>
             <MusicButton d={d} />
           </div>
         ) : w.status === "completed" ? (

@@ -14,6 +14,7 @@ import { category, defaultFit, pickWhy, plan, todaysPick, toWorkout } from "@/li
 import { materialize, occurrences } from "@/lib/routines";
 import { update } from "@/lib/store";
 import type { Data, Workout } from "@/lib/types";
+import { PATH } from "@/lib/content/learn";
 import { countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
 
 // Home (3.1, changed Dec 9): one focal point, "what am I doing today?". A workout in progress → Continue. One planned
@@ -55,6 +56,14 @@ function HomeBody({ d }: { d: Data }) {
       </div>
 
       <TodayCard d={d} all={all} today={today} />
+
+      {d.profile?.goals.includes("Learn the basics") && PATH.some((id) => !d.learn.read.includes(id)) && (
+        <Link href="/learn" className="card row" style={{ gap: 12, color: "inherit", borderLeft: "4px solid var(--accent)" }}>
+          <span aria-hidden style={{ fontSize: 26 }}>📚</span>
+          <span className="grow"><b style={{ display: "block" }}>New here? Start with the basics</b><span className="small muted">{PATH.filter((id) => d.learn.read.includes(id)).length} of {PATH.length} short lessons read · about 2 min each</span></span>
+          <ChevronRight />
+        </Link>
+      )}
 
       {coming.length > 0 && (
         <section className="stack-sm" aria-label="Coming up">

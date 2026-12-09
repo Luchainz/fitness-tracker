@@ -68,6 +68,8 @@ export function focusOf(e: Exercise): string {
   }
 }
 
+/** Gentler versions a first-timer should get first. */
+const easy = (e: Exercise) => (/incline push-up|glute bridge|dead bug|split squat|goblet squat/i.test(e.name) ? 1 : 0);
 /** Moves a first-timer shouldn't start with: they come in at Intermediate. */
 const HARD = new Set(["0652", "1326", "0472", "custom-nordic-curl", "0857", "0814", "0032", "3305", "0027"]);
 /** One-joint moves: lighter weight, a few more reps. */
@@ -81,7 +83,7 @@ export function options(part: BodyPart, focus: string | null, a: Pick<CoachAnswe
   const order: Equipment[] = a.level === 0 ? ["Machine", "Dumbbells", "Cable", "Bodyweight", "Bands", "Kettlebell", "Barbell", "Other"] : ["Barbell", "Dumbbells", "Machine", "Cable", "Kettlebell", "Bodyweight", "Bands", "Other"];
   return STARTER
     .filter((e) => e.body_part === part && (!focus || focusOf(e) === focus) && a.equipment.includes(e.equipment) && !(a.level === 0 && HARD.has(e.id)))
-    .sort((x, y) => order.indexOf(x.equipment) - order.indexOf(y.equipment));
+    .sort((x, y) => (a.level === 0 ? easy(y) - easy(x) : 0) || order.indexOf(x.equipment) - order.indexOf(y.equipment));
 }
 
 // ---------- Sets, reps, weight ----------
@@ -120,11 +122,29 @@ export function countFor(mins: number, goal: CoachGoal, level: number) {
 }
 
 // ---------- Picking ----------
+const FULL_ROUND: [BodyPart, string][] = [
+  ["Legs", "Quads"], ["Chest", "Press"], ["Back", "Rows"], ["Glutes", "Bridge & thrust"], ["Shoulders", "Press"], ["Core", "Bracing"],
+  ["Back", "Lats"], ["Legs", "Hamstrings"], ["Core", "Front abs"], ["Full body", "Cardio"],
+];
+
 /** n moves across the parts, each part's focuses in turn (biceps, triceps, biceps…). `seed` shuffles the picks. */
 export function pickItems(parts: BodyPart[], n: number, a: CoachAnswers, seed = 0, avoid: string[] = []): Item[] {
   const per = parts.map((_, i) => Math.floor(n / parts.length) + (i < n % parts.length ? 1 : 0));
   const out: Item[] = [];
   parts.forEach((part, pi) => {
+    // Full body = one main move from each area, in a trainer's order (owner, Dec 9: not just burpees and jacks).
+    if (part === "Full body") {
+      for (let k = 0, j = 0; k < per[pi] && j < FULL_ROUND.length * 2; j++) {
+        const [p2, f] = FULL_ROUND[j % FULL_ROUND.length];
+        const opts = options(p2, f, a).filter((e) => !out.some((it) => it.exId === e.id));
+        if (!opts.length) continue;
+        const fresh = opts.filter((e) => !avoid.includes(e.id));
+        const pool = fresh.length ? fresh : opts;
+        out.push(itemFor(pool[seed % pool.length], a));
+        k++;
+      }
+      return;
+    }
     const fs = PICK[part] ?? FOCUSES[part];
     const used = new Set<string>();
     for (let k = 0; k < per[pi]; k++) {
@@ -252,7 +272,7 @@ export function toWorkoutFromPlan(p: DayPlan, a: CoachAnswers, status: Workout["
     startedAt: status === "in_progress" ? now : undefined, runningSince: status === "in_progress" ? now : undefined,
     blocks, noWarmup: a.warmup.length === 0,
     extras: a.warmup.map((n) => ({ uid: uid(), name: n, details: WARMUPS.find((x) => x.name === n)?.details ?? "", where: "warmup" as const, done: false })),
-    note: `Built with Help me build it · ${COACH_GOALS.find((g) => g.key === a.goal)!.name}. ${s.note}.`,
+    note: "", // the person's own "How did it go?" note; the coach's tips stay on the plan screen
   };
 }
 
