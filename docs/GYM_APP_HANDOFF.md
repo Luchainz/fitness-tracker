@@ -326,19 +326,21 @@ The app acts as a personal trainer: every ready-made workout fits every person.
    same category as your last workout, the ones you've done least first; recovery (Mobility / Yoga) after 3 days in a
    row. Same pick all day.
 4. **View all** → All workouts: category chips, filters (No equipment / At home / Full gym, ≤ 25 / 30–45 / 45+ min,
-   Low impact), rows with thumbnail, name, level · category, equipment, minutes, bookmark.
+   Low impact), rows: thumbnail, category tag, name, then chips (minutes, level, equipment, Low impact), bookmark.
 5. **Browse by category**: full-width cards: HIIT, Strength (home: dumbbells, kettlebell, bands, bodyweight),
    For the Gym, Running, Boxing & Kickboxing, Yoga, Pilates, Mobility & Recovery. Each opens its list (step 4, one
    category, big header card).
 6. **Your workouts**: a sideways row of tiles: Saved / Scheduled / Completed / Made by me (tap to show the list below,
    as before: 3 then Show all, sort chips, Achievements link), then Programs (→ 3.19) and Build your own (→ 3.9).
-7. **Ready-made workout page**: big card with the figure, back, bookmark; "<N>-Min <name>", By GIDDIT Coach;
-   rows: time + level, focus, equipment, format; the description; **Fitted to you** (Beginner / Intermediate /
+7. **Ready-made workout page** (our own layout, Dec 9): big colour card with the figure, back, bookmark; the category
+   as a small coloured tag, then the name (no minutes in the title); a **stat strip** (Time · Level · Equipment); icon
+   rows for focus, equipment detail and format; the description; **Fitted to you** (Beginner / Intermediate /
    Advanced, starts at Profile level; **Easy on joints**: jumping and running swapped for low-impact moves, remembered,
-   on by default at 65+; **Short on time**: fewer rounds, shorter warm-up and cooldown); sections **Prep**, each
-   circuit with its rounds (e.g. 3x) and Rest, **Cooldown**; Coach tips; sticky **Start Workout** and a calendar button
-   (plan it for a day). Start: circuits become supersets, Prep → Warm-up list, Cooldown → After list. Pages show
-   "Done 3×, last Dec 2". Content: `src/lib/content/library.ts` (30 workouts).
+   on by default at 65+; **Short on time**: fewer rounds, shorter warm-up and cooldown); **The plan**: numbered
+   sections (Warm-up, each circuit with a lime "N ROUNDS" badge, Cooldown), each line = move name, grey note, and the
+   amount as a pill on the right (×10, 0:45), then "Rest, then go again"; Coach tips; sticky **Plan** and
+   **Start · N min**. Start: circuits become supersets, Warm-up / Cooldown → the Warm-up and After lists. Pages show
+"Done 3×, last Dec 2". Content: `src/lib/content/library.ts` (30 workouts).
 
 ### 3.5 Calendar (tab: Calendar)
 1. Title "History", top right a **Month / Year** switch (working in the preview).
@@ -1055,6 +1057,7 @@ Add a line every time the design changes, newest first. Update the screen's sect
   (8 big cards incl. Running, Boxing & Kickboxing, Mobility & Recovery), 30 ready-made workouts that fit every level,
   with Easy on joints and Short on time. Removed duplicates from the tab: the separate Programs card and Exercise
   library card (now a tile and the search button). "Browse by kind" explainers replaced by the category pages.
+  Layout and wording are our own (no other app's titles, text or workouts); rewrote two workouts that were too close.
 - Dec 9, 2026 (v7.12): **Stage 6 built: Profile + settings (3.22), Theme colour, Admin (3.16), Train together,
   notifications.** Decided while building: the avatar opens **Profile** (Account stays for sign-in and sync status);
   Home's top right is Send (signed in) · rainbow ring · avatar with an ADMIN badge for admins. Units stay **lb**

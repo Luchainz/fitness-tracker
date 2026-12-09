@@ -160,15 +160,16 @@ export const LIBRARY: LibWorkout[] = [
 
   // ---------- FOR THE GYM ----------
   {
-    key: "gym-total-volume", cat: "gym", name: "Total Body Volume", focus: "Total Body Strength, Muscle", equipment: "Full Gym", gear: "gym", impact: "low",
-    format: "Whiteboard circuits", fig: "0025",
-    desc: "Build muscle and full-body strength with compound lifts and plenty of quality reps across upper and lower body.",
-    prep: [["Half-kneeling hip opener", 4, "Each side"], ["90/90 to hip extension", 6, "Alternating"], ["Band face pull", 20], ["Push-up plus", 8]],
+    key: "gym-total-volume", cat: "gym", name: "Full Body Power Hour", focus: "Total Body Strength, Muscle", equipment: "Full Gym", gear: "gym", impact: "low",
+    format: "Heavy pair + finisher", fig: "0025",
+    desc: "One heavy squat-and-press pair, one pull-and-hinge pair, then a carry and core finisher. Every big muscle, one session.",
+    prep: [["Rower or bike, easy", "4min"], ["World's greatest stretch", 3, "Each side"], ["Band pull-apart", 15], ["Goblet squat hold", "30s"]],
     blocks: [
-      { name: "Upper Body Strength Circuit", rounds: [3, 4, 4], rest: 60, part: "Chest", items: [[["Chest press (machine)", "Dumbbell bench press", "Barbell bench press"], [10, 8, 6], "Use a moderate weight"], [["Cable seated row", "One-arm dumbbell row", "Kettlebell one arm row"], [10, 8, 6], "Each side"], [["Dead bug", "Hollow body hold · 20 s", "Hollow body rock"], [8, 3, 8]]] },
-      { name: "Lower Body Strength Circuit", rounds: 3, rest: 60, part: "Legs", items: [[["Dumbbell romanian deadlift", "Barbell romanian deadlift", "Barbell romanian deadlift"], [10, 8, 6], "Use a moderate weight"], [["Split squat", "Bulgarian split squat", "Bulgarian split squat · 2 × 30 lb"], 8, "Each side"]] },
+      { name: "Squat + Press", rounds: [3, 4, 5], rest: 90, part: "Legs", items: [[["Leg press (machine)", "Dumbbell goblet squat · 50 lb", "Barbell back squat"], [12, 10, 5], "Leave 2 reps in the tank"], [["Shoulder press (machine)", "Dumbbell standing overhead press", "Barbell seated overhead press"], [12, 10, 6]]] },
+      { name: "Pull + Hinge", rounds: [3, 3, 4], rest: 90, part: "Back", items: [["@vpull", [12, 10, 6]], [["Cable pull through", "Dumbbell romanian deadlift", "Barbell deadlift"], [12, 10, 5]]] },
+      { name: "Carry + Core", rounds: [2, 3, 3], rest: 45, part: "Core", items: [[["Farmer carry · 25 lb", "Farmer carry · 45 lb", "Farmer carry · 70 lb"], "40s"], [["Band horizontal pallof press", "Band horizontal pallof press", "Ab wheel rollout"], [10, 12, 10], "Each side for the press"]] },
     ],
-    cool: [["Half pigeon", "20s", "Each side"], ["Hamstring floss", "20s", "Each side"], ["Chest stretch", "20s", "Each side"]],
+    cool: [["Couch stretch", "45s", "Each side"], ["Lat stretch on a bench", "30s"], ["Seated twist", "30s", "Each side"]],
   },
   {
     key: "gym-push", cat: "gym", name: "Push Day", focus: "Chest, Shoulders, Triceps", equipment: "Full Gym", gear: "gym", impact: "low",
@@ -259,9 +260,9 @@ export const LIBRARY: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-strength", cat: "running", name: "Built for Distance", focus: "Single-Leg Strength, Mobility, Power", equipment: "Dumbbells or kettlebell, Box or step, Mini band", gear: "home", impact: "low",
+    key: "run-strength", cat: "running", name: "Runner's Strength", focus: "Single-Leg Strength, Hips, Ankles", equipment: "Dumbbells or kettlebell, Box or step, Mini band", gear: "home", impact: "low",
     format: "Circuits", fig: "2368",
-    desc: "Strength for runners: single-leg work, hip stability and stronger lower legs to back up your miles and keep you running.",
+    desc: "Running is one leg at a time, so train that way. Lunges, step-ups and calf work that keep knees, hips and ankles ready for more miles.",
     prep: [["Mini band side walk", 10, "Each way"], ["Glute bridge", 12], ["Ankle circles", 10, "Each side"], ["A-skips", "30s"]],
     blocks: [
       { name: "Single-Leg Strength", rounds: 3, rest: 60, part: "Legs", items: [["@lunge", 8, "Each side"], [["Single-leg RDL, hand on wall", "Single-leg dumbbell RDL", "Single-leg dumbbell RDL · 35 lb"], 8, "Each side"], ["@stepup", [8, 8, 6], "Each side"]] },

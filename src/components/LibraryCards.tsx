@@ -16,11 +16,11 @@ export function CategoryCard({ c, hero = false }: { c: Category; hero?: boolean 
   const inner = (
     <>
       <span className="fig"><HeroFigure id={c.fig} size={hero ? 230 : 196} /></span>
-      {!hero && <span className="count">{n} workouts</span>}
       <span className="txt">
         <span className="name">{c.name}</span>
         <span className="sub">{c.line}</span>
       </span>
+      {!hero && <span className="count">{n} workouts →</span>}
     </>
   );
   if (hero) return <div className="cat-card cat-hero" style={wash(c)}>{inner}</div>;
@@ -57,17 +57,21 @@ export function levelWord(fit: Fit) {
   return ["Beginner", "Intermediate", "Advanced"][fit.level];
 }
 
-export function LibRow({ d, w, fit }: { d: Data; w: LibWorkout; fit: Fit }) {
+export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; fit: Fit; showCat?: boolean }) {
   const c = category(w.cat)!;
   const p = plan(w, fit);
   return (
     <div className="lib-row">
       <Link href={`/workout/browse/${w.key}`} style={{ flex: "none" }}><LibThumb w={w} /></Link>
       <Link href={`/workout/browse/${w.key}`} className="grow" style={{ minWidth: 0 }}>
+        {showCat && <div className="cat-tag" style={{ color: c.from }}>{c.name}</div>}
         <div className="nm">{w.name}</div>
-        <div className="meta">{levelWord(fit)} · {c.name}</div>
-        <div className="meta">{w.equipment}</div>
-        <div className="meta">{p.minutes} min{w.impact === "low" ? " · Low impact" : ""}</div>
+        <div className="mini-chips">
+          <span>{p.minutes} min</span>
+          <span>{levelWord(fit)}</span>
+          <span>{w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Full gym" : w.equipment.split(",")[0]}</span>
+          {w.impact === "low" && <span>Low impact</span>}
+        </div>
       </Link>
       <SaveButton d={d} k={`l:${w.key}`} name={w.name} />
     </div>

@@ -65,7 +65,7 @@ function Body({ d }: { d: Data }) {
       </p>
 
       <section>
-        {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} />)}
+        {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
         {list.length === 0 && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setF(NO_FILTER)}>Clear filters</button></p>}
       </section>
     </>
