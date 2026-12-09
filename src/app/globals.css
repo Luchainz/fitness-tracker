@@ -357,7 +357,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 .swap-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); width: 100%; }
 .swap-row:last-child { border-bottom: 0; }
 .search-row { display: flex; align-items: center; gap: 10px; background: var(--tabbar); border: 1px solid var(--border); border-radius: 999px; padding: 0 16px; height: 46px; color: var(--text-muted); }
-.search-row input { flex: 1; background: none; border: 0; outline: none; color: var(--text); font-size: 15px; }
+.search-row input { flex: 1; background: none; border: 0; outline: none; color: var(--text); font-size: 16px; }
 .ex-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--surface-2); border: 0; color: var(--text); font-weight: 600; font-size: 13px; }
 .suggest { display: flex; align-items: center; gap: 10px; background: var(--accent-soft-bg); border: 1px solid var(--accent-border); border-radius: 12px; padding: 8px 10px; font-size: 13px; }
 .undo-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 40; width: calc(100% - 40px); max-width: 440px; box-sizing: border-box; display: flex; gap: 12px; align-items: center; background: var(--surface-3); color: var(--text); border-radius: 14px; padding: 12px 16px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
@@ -521,3 +521,7 @@ body.dragging { user-select: none; -webkit-user-select: none; }
 .hub-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hub-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px; border-radius: 18px; background: var(--surface); color: var(--text); }
 .more-grid .more-tile:last-child:nth-child(odd) { grid-column: span 2; min-height: 0; }
+
+/* iPhone Safari zooms the page into any text box smaller than 16px (owner, Dec 9: "it zooms way too much").
+   Every input, select and text area is at least 16px so tapping one never zooms. */
+input, select, textarea, .input, .input.sm, .select, .textarea { font-size: 16px; }

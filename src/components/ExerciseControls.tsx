@@ -59,7 +59,7 @@ export function ExerciseControls({
           </label>
           <label className="stack-sm" style={{ gap: 3 }}>
             <span className="label">Rest</span>
-            <select className="select" style={{ height: 38, fontSize: 13, width: 118 }} value={e.rest} onChange={(ev) => onChange((x) => ({ ...x, rest: Number(ev.target.value) }))}>
+            <select className="select" style={{ height: 38, width: 118 }} value={e.rest} onChange={(ev) => onChange((x) => ({ ...x, rest: Number(ev.target.value) }))}>
               {REST_OPTIONS.map((r) => <option key={r} value={r}>{restText(r)}</option>)}
             </select>
           </label>

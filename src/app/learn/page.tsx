@@ -85,7 +85,7 @@ function Body({ d }: { d: Data }) {
         {[["Body part", part, setPart, BODY_PARTS], ["Goal", goal, setGoal, GOALS], ["Sort", sort, setSort, SORTS]].map(([label, v, setV, opts]) => (
           <label key={label as string} className="field" style={{ gap: 3 }}>
             <span className="label">{label as string}</span>
-            <select className="select" style={{ height: 38, fontSize: 13, paddingLeft: 8 }} value={v as string} onChange={(e) => (setV as (s: string) => void)(e.target.value)}>
+            <select className="select" style={{ height: 38, paddingLeft: 8 }} value={v as string} onChange={(e) => (setV as (s: string) => void)(e.target.value)}>
               {(opts as string[]).map((o) => <option key={o}>{o}</option>)}
             </select>
           </label>

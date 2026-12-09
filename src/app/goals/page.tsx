@@ -99,7 +99,7 @@ function Body({ d }: { d: Data }) {
               <label className="field"><span className="label">Now</span><input className="input sm" inputMode="decimal" value={now} onChange={(e) => setNow(e.target.value)} /></label>
               <label className="field"><span className="label">Goal</span><input className="input sm" inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value)} /></label>
               <label className="field"><span className="label">Unit</span>
-                <select className="select" style={{ height: 38, fontSize: 14 }} value={unit} onChange={(e) => setUnit(e.target.value)}>
+                <select className="select" style={{ height: 38 }} value={unit} onChange={(e) => setUnit(e.target.value)}>
                   {["reps", "minutes", "miles", "lb"].map((u) => <option key={u}>{u}</option>)}
                 </select></label>
             </div>
