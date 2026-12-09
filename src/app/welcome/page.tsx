@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
 import { ChevronLeft } from "@/components/Icons";
-import { update } from "@/lib/store";
+import { sampleData } from "@/lib/sample";
+import { resetAll, update } from "@/lib/store";
 import type { Profile } from "@/lib/types";
 
 // Welcome after sign-up (3.21). Until sign-in exists (backend stage), the email-code step is skipped and the
@@ -22,7 +24,10 @@ export default function Welcome() {
 }
 
 function WelcomeSteps({ existing }: { existing: Profile | null }) {
+  const router = useRouter();
   const [step, setStep] = useState(existing ? 4 : 1);
+  const [erasing, setErasing] = useState(false);
+  const trySample = () => { update(() => sampleData(first.trim() || "Alex")); router.push("/"); };
   const [first, setFirst] = useState(existing?.firstName ?? "");
   const [last, setLast] = useState(existing?.lastName ?? "");
   const [birthday, setBirthday] = useState(existing?.birthday ?? "");
@@ -66,6 +71,10 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
 
       {step === 1 && (
         <>
+          <button className="card" style={{ textAlign: "left", border: "1px dashed var(--surface-3)", background: "transparent" }} onClick={trySample}>
+            <b>Just looking?</b>
+            <span className="small muted">Fill the app with 3 months of sample workouts, goals and journal entries to try every screen. You can start fresh any time.</span>
+          </button>
           <h1 className="title">A bit about you</h1>
           <p className="muted" style={{ margin: 0 }}>Train, track and look back on every workout. Everything stays on this device for now.</p>
           <label className="field"><span className="label">First name</span>
@@ -124,6 +133,17 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
           <Link className="btn block" href="/">Go to Home</Link>
           <Link className="btn ghost block" href="/exercises">Browse exercises</Link>
           {existing && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setStep(1)}>Change my answers</button>}
+          {existing && (erasing ? (
+            <div className="confirm">
+              <span className="small">Erase everything on this device (workouts, journal, goals, routines)? You can&apos;t undo this.</span>
+              <div className="row">
+                <button className="btn small grow" onClick={() => setErasing(false)}>Keep it</button>
+                <button className="btn small danger grow" onClick={() => { resetAll(); setErasing(false); setStep(1); setFirst(""); }}>Yes, erase</button>
+              </div>
+            </div>
+          ) : (
+            <button className="link" style={{ alignSelf: "flex-start", color: "var(--danger-text)" }} onClick={() => setErasing(true)}>Start fresh…</button>
+          ))}
         </>
       )}
 
