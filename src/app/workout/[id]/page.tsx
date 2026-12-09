@@ -55,6 +55,7 @@ function WorkoutView({ d }: { d: Data }) {
   const [snapshot, setSnapshot] = useState<Workout | null>(null); // set while editing a completed workout
   const [confirm, setConfirm] = useState<null | "delete" | "incomplete" | "finish">(null);
   const [shared, setShared] = useState("");
+  const [wrapOpen, setWrapOpen] = useState(false);
   const [timer, setTimer] = useState<Timer | null>(null);
   const [timerPanel, setTimerPanel] = useState(false);
   const [panelMode, setPanelMode] = useState<"down" | "up">("down");
@@ -476,49 +477,59 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
       )}
 
-      <ExtrasCard where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+      {/* Calmer while lifting (owner, Dec 9): the end-of-workout bits fold into one row until every set is done. */}
+      {(w.status === "in_progress" || w.status === "paused") && doneSets < total && !wrapOpen ? (
+        <button className="card between" style={{ textAlign: "left", color: "inherit" }} onClick={() => setWrapOpen(true)} aria-expanded={false}>
+          <span><b>After the workout</b><span className="small muted" style={{ display: "block" }}>How it went, notes, stretching, photos · opens when your sets are done</span></span>
+          <span className="link">Show</span>
+        </button>
+      ) : (
+        <>
+        <ExtrasCard where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
 
-      {(() => {
-        // Optional (owner, Dec 9): progress pics or videos, the gym, anything. Folded until you want it.
-        const mine = mediaWhere(d, (m) => m.where === "workout" && m.workoutId === w.id);
-        return (
-          <section className="card" style={{ gap: 10 }}>
-            <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setMediaOpen(!mediaOpen)} aria-expanded={mediaOpen || mine.length > 0}>
-              <span><b>📷 Photos &amp; videos</b><span className="small muted" style={{ display: "block" }}>{mine.length ? `${mine.length} saved with this workout` : "Optional: progress pics, the gym, anything. They stay on this phone."}</span></span>
-              {!mine.length && <span className="link">{mediaOpen ? "Hide" : "Add"}</span>}
-            </button>
-            {(mediaOpen || mine.length > 0) && <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={72} />}
-          </section>
-        );
-      })()}
+        {(() => {
+          // Optional (owner, Dec 9): progress pics or videos, the gym, anything. Folded until you want it.
+          const mine = mediaWhere(d, (m) => m.where === "workout" && m.workoutId === w.id);
+          return (
+            <section className="card" style={{ gap: 10 }}>
+              <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setMediaOpen(!mediaOpen)} aria-expanded={mediaOpen || mine.length > 0}>
+                <span><b>📷 Photos &amp; videos</b><span className="small muted" style={{ display: "block" }}>{mine.length ? `${mine.length} saved with this workout` : "Optional: progress pics, the gym, anything. They stay on this phone."}</span></span>
+                {!mine.length && <span className="link">{mediaOpen ? "Hide" : "Add"}</span>}
+              </button>
+              {(mediaOpen || mine.length > 0) && <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={72} />}
+            </section>
+          );
+        })()}
 
-      <section className="card journal">
-        <span className="card-title">How did it go?</span>
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          {FEELINGS.map((f) => (
-            <button
-              key={f.v}
-              className="stack-sm"
-              style={{ alignItems: "center", gap: 2, background: w.feeling === f.v ? "var(--surface-3)" : "transparent", border: 0, borderRadius: 12, padding: "6px 4px", width: 60 }}
-              aria-pressed={w.feeling === f.v}
-              onClick={() => mutate((x) => { x.feeling = x.feeling === f.v ? undefined : f.v; })}
-            >
-              <span style={{ fontSize: 24 }} aria-hidden>{f.e}</span>
-              <span className="small">{f.t}</span>
-            </button>
-          ))}
-        </div>
-        <textarea className="textarea" placeholder="Notes: what felt good, what to change next time" value={w.note} onChange={(e) => mutate((x) => { x.note = e.target.value; })} aria-label="Workout notes" />
-        <MicButton label="Speak a note" onText={(t) => mutate((x) => { x.note = x.note ? `${x.note.trimEnd()} ${t}` : t; })} />
-        {w.status === "completed" && (w.note.trim() || w.feeling) ? (
-          <span className="small">
-            <span className="accent">Saved to {shortDate(w.date).replace(/^\w+, /, "")} ✓</span>{" "}
-            <Link className="link" href={w.date === todayKey() ? "/journal" : `/journal?date=${w.date}`}>Open {w.date === todayKey() ? "today's" : "that day's"} journal ›</Link>
-          </span>
-        ) : (
-          <span className="small muted">Saves to your journal when you finish.</span>
-        )}
-      </section>
+        <section className="card journal">
+          <span className="card-title">How did it go?</span>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            {FEELINGS.map((f) => (
+              <button
+                key={f.v}
+                className="stack-sm"
+                style={{ alignItems: "center", gap: 2, background: w.feeling === f.v ? "var(--surface-3)" : "transparent", border: 0, borderRadius: 12, padding: "6px 4px", width: 60 }}
+                aria-pressed={w.feeling === f.v}
+                onClick={() => mutate((x) => { x.feeling = x.feeling === f.v ? undefined : f.v; })}
+              >
+                <span style={{ fontSize: 24 }} aria-hidden>{f.e}</span>
+                <span className="small">{f.t}</span>
+              </button>
+            ))}
+          </div>
+          <textarea className="textarea" placeholder="Notes: what felt good, what to change next time" value={w.note} onChange={(e) => mutate((x) => { x.note = e.target.value; })} aria-label="Workout notes" />
+          <MicButton label="Speak a note" onText={(t) => mutate((x) => { x.note = x.note ? `${x.note.trimEnd()} ${t}` : t; })} />
+          {w.status === "completed" && (w.note.trim() || w.feeling) ? (
+            <span className="small">
+              <span className="accent">Saved to {shortDate(w.date).replace(/^\w+, /, "")} ✓</span>{" "}
+              <Link className="link" href={w.date === todayKey() ? "/journal" : `/journal?date=${w.date}`}>Open {w.date === todayKey() ? "today's" : "that day's"} journal ›</Link>
+            </span>
+          ) : (
+            <span className="small muted">Saves to your journal when you finish.</span>
+          )}
+        </section>
+        </>
+      )}
 
       <div className="bottombar">
         {timer && (

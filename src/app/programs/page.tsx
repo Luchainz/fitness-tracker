@@ -9,6 +9,7 @@ import { BackButton, Screen } from "@/components/Chrome";
 import { BODY, KINDS, L, LV, MUSCLE, MUSCLES, PRESETS } from "@/lib/content/programs";
 import { shortDate, todayKey } from "@/lib/dates";
 import {
+  schemeFor,
   countEdits, dayLevels, editDay, endLevel, levelName, moveName, nextMonday, programWeek, programWorkouts, suggestions, weekLevel, weekNote,
 } from "@/lib/programs";
 import { uid, update } from "@/lib/store";
@@ -189,6 +190,7 @@ function DayCard({ c, setC, day, w, editing, onEdit, onDone, scope, setScope }: 
   const [confirm, setConfirm] = useState(-1);
   const [own, setOwn] = useState("");
   const lv = day.level === "easy" ? 0 : day.level;
+  const def = schemeFor(KINDS[c.kind].type, lv); // the day's sets × reps, shown as the placeholder
   const edit = (fn: Parameters<typeof editDay>[4]) => { setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, fn) })); setPick(null); setConfirm(-1); setOwn(""); };
   const sug = pick ? suggestions(c, day.name, w, lv, pick.mode === "swap" ? pick.idx : null, pick.muscle, pick.lvf) : null;
 
@@ -227,6 +229,17 @@ function DayCard({ c, setC, day, w, editing, onEdit, onDone, scope, setScope }: 
                   <button className={`btn tiny ${pick?.mode === "swap" && pick.idx === j ? "primary" : "ghost"}`} onClick={() => setPick(pick?.mode === "swap" && pick.idx === j ? null : { mode: "swap", idx: j, muscle: "same", lvf: -1 })}>Swap</button>
                   <button className="btn tiny ghost" aria-label="Remove" onClick={() => setConfirm(j)}>×</button>
                 </div>
+                {day.name !== "Recovery" && (
+                  <div className="row small" style={{ gap: 6 }}>
+                    <span className="muted">This move:</span>
+                    <input className="input sm" style={{ width: 52 }} inputMode="numeric" aria-label={`Sets for ${moveName(it, lv)}`} placeholder={String(def.sets)} value={it.sets ?? ""}
+                      onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, "")); setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, (l) => { l[j] = { ...l[j], sets: n ? Math.min(10, n) : undefined }; return l; }) })); }} />
+                    <span>sets ×</span>
+                    <input className="input sm" style={{ width: 52 }} inputMode="numeric" aria-label={`${def.timed ? "Seconds" : "Reps"} for ${moveName(it, lv)}`} placeholder={String(def.timed ?? def.reps)} value={it.reps ?? ""}
+                      onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, "")); setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, (l) => { l[j] = { ...l[j], reps: n ? Math.min(999, n) : undefined }; return l; }) })); }} />
+                    <span>{def.timed ? "sec" : "reps"}</span>
+                  </div>
+                )}
                 {confirm === j && (
                   <div className="row small">
                     <span className="grow">Take this out?</span>

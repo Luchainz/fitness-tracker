@@ -153,7 +153,7 @@ export type Goal = {
 export type WeightGoal = { startLb: number; startDate: string; targetLb: number; months: number };
 
 /** A program's edits (3.19 Edit any day): "Push day|all" (every week) or "Push day|w1" (one week) → its moves. */
-export type ProgramItem = { slot?: string; lv?: number | null; own?: string };
+export type ProgramItem = { slot?: string; lv?: number | null; own?: string; sets?: number; reps?: number }; // sets/reps: this move only (reps = seconds on timed days)
 export type ProgramChoice = { name: string; kind: string; days: number; lv: number; weeks: number; body: string; ov: Record<string, ProgramItem[]> };
 
 /** A program saved, running or done (schema: program_runs, saved_items). */

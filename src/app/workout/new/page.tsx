@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { ExerciseControls } from "@/components/ExerciseControls";
+import { ExerciseControls, REST_OPTIONS, restText } from "@/components/ExerciseControls";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { PlugIn } from "@/components/PlugIn";
 import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet";
@@ -248,8 +248,13 @@ function Builder({ d }: { d: Data }) {
                 </div>
               )}
 
-              {b.exercises.map((e) => (
-                <div key={e.uid} className="ex-row">
+              {b.exercises.map((e, ei) => {
+                const next = b.exercises[ei + 1];
+                const linked = !!e.superset && next?.superset === e.superset;
+                const inPair = !!e.superset && b.exercises.filter((x) => x.superset === e.superset).length > 1;
+                return (
+                <div key={e.uid} className="ex-row" style={inPair ? { borderLeft: "3px solid var(--pink)", paddingLeft: 10 } : undefined}>
+                  {inPair && <span className="tag pink" style={{ alignSelf: "flex-start" }}>Superset {e.superset}</span>}
                   <div className="between">
                     <div className="grow">
                       <div style={{ fontWeight: 600 }}>{e.name}</div>
@@ -262,7 +267,7 @@ function Builder({ d }: { d: Data }) {
                       </div>
                     )}
                   </div>
-                  <ExerciseControls e={e} hiit={hiit} onChange={(fn) => setEx(b.uid, e.uid, fn)} />
+                  <ExerciseControls e={e} hiit={hiit} noRest={!hiit} onChange={(fn) => setEx(b.uid, e.uid, fn)} />
                   {confirmEx === e.uid ? (
                     <div className="row">
                       <span className="small grow">Take {e.name} out?</span>
@@ -270,10 +275,25 @@ function Builder({ d }: { d: Data }) {
                       <button className="btn tiny danger" onClick={() => { setEx(b.uid, e.uid, () => null); setConfirmEx(null); }}>Remove</button>
                     </div>
                   ) : (
-                    <button className="link" style={{ color: "var(--text-muted)", alignSelf: "flex-start", fontWeight: 500 }} onClick={() => setConfirmEx(e.uid)}>Remove…</button>
+                    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                      {!hiit && (
+                        <select className="select" style={{ height: 34, width: 112, fontSize: 13 }} aria-label={`Rest after ${e.name}`} value={e.rest}
+                          onChange={(ev) => setEx(b.uid, e.uid, (x) => ({ ...x, rest: Number(ev.target.value) }))}>
+                          {REST_OPTIONS.map((r) => <option key={r} value={r}>{r ? `Rest ${restText(r)}` : "No rest"}</option>)}
+                        </select>
+                      )}
+                      {!hiit && next && (
+                        <button className={`btn tiny ${linked ? "primary" : ""}`} aria-pressed={linked} onClick={() => setBlock(b.uid, (bb) => ({ ...bb, exercises: pairWithNext(bb.exercises, ei, blocks) }))}>
+                          {linked ? "⛓ Superset ✓" : "⛓ Superset with next"}
+                        </button>
+                      )}
+                      <button className="link" style={{ color: "var(--text-muted)", fontWeight: 500, marginLeft: "auto" }} onClick={() => setConfirmEx(e.uid)}>Remove…</button>
+                    </div>
                   )}
+                  {linked && <span className="small faint">Do one set of each back to back, then rest.</span>}
                 </div>
-              ))}
+                );
+              })}
 
               {b.part === "Legs" && b.exercises.length > 0 && <LegDayTip b={b} onAdd={(x) => setBlock(b.uid, (bb) => ({ ...bb, exercises: [...bb.exercises, newWorkoutExercise(x)] }))} />}
               {pickerFor === b.uid ? (
@@ -369,4 +389,27 @@ function LegDayTip({ b, onAdd }: { b: Block; onAdd: (x: { id: string; name: stri
       })}
     </div>
   );
+}
+
+/** Link (or unlink) an exercise with the one after it as a superset (owner, Dec 9). Letters run A, B, C… across the
+ * whole workout; the live screen rests only after the last move of a superset. */
+function pairWithNext(list: WorkoutExercise[], i: number, all: Block[]): WorkoutExercise[] {
+  const out = list.map((e) => ({ ...e }));
+  const a = out[i], b = out[i + 1];
+  if (!b) return out;
+  const used = new Set(all.flatMap((bl) => bl.exercises.map((e) => e.superset)).filter(Boolean) as string[]);
+  const fresh = () => "ABCDEFGHIJKLMNOP".split("").find((l) => !used.has(l) && !out.some((e) => e.superset === l)) ?? "Z";
+  if (a.superset && b.superset === a.superset) {
+    // Split the chain after i; a lone move left on either side stops being a superset.
+    const old = a.superset, letter = fresh();
+    for (let k = i + 1; k < out.length && out[k].superset === old; k++) out[k].superset = letter;
+    for (const l of [old, letter]) { const g = out.filter((e) => e.superset === l); if (g.length === 1) g[0].superset = undefined; }
+    return out;
+  }
+  const letter = a.superset ?? b.superset ?? fresh();
+  const merge = b.superset;
+  a.superset = letter;
+  for (const e of out) if (merge && e.superset === merge) e.superset = letter;
+  b.superset = letter;
+  return out;
 }

@@ -12,10 +12,11 @@ export function restText(s: number) {
 
 /** Sets / Reps (or Seconds) / Weight, or Rounds / Work / Rest for HIIT (3.9 step 5). */
 export function ExerciseControls({
-  e, hiit, onChange,
+  e, hiit, onChange, noRest,
 }: {
   e: WorkoutExercise;
   hiit: boolean;
+  noRest?: boolean; // the Builder shows Rest on the row below, next to Superset and Remove
   onChange: (fn: (e: WorkoutExercise) => WorkoutExercise) => void;
 }) {
   const n = e.sets.length;
@@ -57,12 +58,12 @@ export function ExerciseControls({
             <span className="label">Weight (lb)</span>
             <input className="input sm" placeholder={weightHint} value={first.weight} onChange={(ev) => setAll({ weight: ev.target.value.slice(0, 20) })} />
           </label>
-          <label className="stack-sm" style={{ gap: 3 }}>
+          {!noRest && <label className="stack-sm" style={{ gap: 3 }}>
             <span className="label">Rest</span>
             <select className="select" style={{ height: 38, width: 118 }} value={e.rest} onChange={(ev) => onChange((x) => ({ ...x, rest: Number(ev.target.value) }))}>
               {REST_OPTIONS.map((r) => <option key={r} value={r}>{restText(r)}</option>)}
             </select>
-          </label>
+          </label>}
         </>
       )}
     </div>
