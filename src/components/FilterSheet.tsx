@@ -1,108 +1,120 @@
 "use client";
 
-// Filter workouts (owner, Dec 9): one Filter button instead of rows of small chips you have to scroll sideways.
-// A sheet of big checkboxes in groups (Category, Body part, Goal, Time, Equipment, Low impact), each with
-// Select all / Clear, plus Clear all and "Show N workouts". Inside a group a workout needs any ticked box;
-// across groups it needs every group.
+// One way to filter everywhere (owner, Dec 9): a big "☰ Filter" button instead of rows of small chips you have to
+// scroll sideways. It opens a sheet of large checkboxes in groups (each with Select all / Clear), an optional Sort,
+// Clear all, and a live "Show N" button. Ticks in a group mean any of them; different groups must all match.
+// The choice is remembered per page (Data.filters), so it's there next time.
 import { useState } from "react";
-import { CATEGORIES, GOAL_FILTERS, plan, type CategoryKey, type Fit, type LibWorkout } from "@/lib/library";
-import { PARTS, workoutsFor } from "@/lib/parts";
-import type { BodyPart } from "@/lib/types";
+import { update } from "@/lib/store";
+import type { Data } from "@/lib/types";
 
-export type Sel = {
-  cats: CategoryKey[]; parts: BodyPart[]; goals: string[];
-  time: ("short" | "mid" | "long")[]; gear: ("none" | "home" | "gym")[]; low: boolean;
-};
-export const NO_SEL: Sel = { cats: [], parts: [], goals: [], time: [], gear: [], low: false };
+export type Group = { key: string; title: string; options: [value: string, label: string][]; note?: string };
+export type Pick = { sel: Record<string, string[]>; sort: string };
+export const has = (p: Pick, k: string) => (p.sel[k] ?? []);
+export const pickCount = (p: Pick) => Object.values(p.sel).reduce((n, v) => n + v.length, 0);
 
-const TIMES: [Sel["time"][number], string][] = [["short", "25 min or less"], ["mid", "30–45 min"], ["long", "45+ min"]];
-const GEARS: [Sel["gear"][number], string][] = [["none", "No equipment"], ["home", "At home"], ["gym", "Full gym"]];
-
-export function selCount(s: Sel) {
-  return s.cats.length + s.parts.length + s.goals.length + s.time.length + s.gear.length + (s.low ? 1 : 0);
+/** The page's last filter, remembered on this device. */
+export function useSavedPick(d: Data, key: string, initial: Pick): [Pick, (p: Pick) => void] {
+  const [p, setP] = useState<Pick>(() => d.filters?.[key] ?? initial);
+  const set = (x: Pick) => { setP(x); update((dd) => { dd.filters = { ...(dd.filters ?? {}), [key]: x }; }); };
+  return [p, set];
 }
 
-/** The workouts that pass every group of the filter. */
-export function applySel(list: LibWorkout[], s: Sel, fit: Fit): LibWorkout[] {
-  const partSets = s.parts.map((p) => new Set(workoutsFor(p, fit).map((w) => w.key)));
-  const goalCats = new Set(GOAL_FILTERS.filter((g) => s.goals.includes(g.key)).flatMap((g) => g.cats));
-  return list.filter((w) => {
-    if (s.cats.length && !s.cats.includes(w.cat)) return false;
-    if (partSets.length && !partSets.some((ps) => ps.has(w.key))) return false;
-    if (s.goals.length && !goalCats.has(w.cat)) return false;
-    if (s.low && w.impact !== "low") return false;
-    if (s.gear.length && !s.gear.some((g) => (g === "none" ? w.gear === "none" : g === "home" ? w.gear !== "gym" : w.gear === "gym"))) return false;
-    if (s.time.length) {
-      const m = plan(w, fit).minutes;
-      if (!s.time.some((t) => (t === "short" ? m <= 25 : t === "mid" ? m > 25 && m <= 45 : m > 45))) return false;
-    }
-    return true;
-  });
-}
-
-/** Short labels for what's ticked, for the removable chips under the Filter button. */
-export function selLabels(s: Sel): { label: string; remove: (s: Sel) => Sel }[] {
-  return [
-    ...s.cats.map((k) => ({ label: CATEGORIES.find((c) => c.key === k)!.name, remove: (x: Sel) => ({ ...x, cats: x.cats.filter((y) => y !== k) }) })),
-    ...s.parts.map((k) => ({ label: k, remove: (x: Sel) => ({ ...x, parts: x.parts.filter((y) => y !== k) }) })),
-    ...s.goals.map((k) => ({ label: GOAL_FILTERS.find((g) => g.key === k)!.label, remove: (x: Sel) => ({ ...x, goals: x.goals.filter((y) => y !== k) }) })),
-    ...s.time.map((k) => ({ label: TIMES.find((t) => t[0] === k)![1], remove: (x: Sel) => ({ ...x, time: x.time.filter((y) => y !== k) }) })),
-    ...s.gear.map((k) => ({ label: GEARS.find((t) => t[0] === k)![1], remove: (x: Sel) => ({ ...x, gear: x.gear.filter((y) => y !== k) }) })),
-    ...(s.low ? [{ label: "Low impact", remove: (x: Sel) => ({ ...x, low: false }) }] : []),
-  ];
-}
-
-export function FilterSheet({ sel, base, fit, hide = [], onApply, onClose }: {
-  sel: Sel; base: LibWorkout[]; fit: Fit; hide?: ("cats" | "parts")[];
-  onApply: (s: Sel) => void; onClose: () => void;
+/** The Filter button, the count, and what's ticked as chips you tap to remove. */
+export function FilterBar({ pick, groups, sorts, noun, count, onChange }: {
+  pick: Pick; groups: Group[]; sorts?: string[]; noun: [string, string]; count: (p: Pick) => number;
+  onChange: (p: Pick) => void;
 }) {
-  const [s, setS] = useState<Sel>(sel);
-  const n = applySel(base, s, fit).length;
-  const toggle = <K extends "cats" | "parts" | "goals" | "time" | "gear">(k: K, v: Sel[K][number]) =>
-    setS((x) => ({ ...x, [k]: (x[k] as string[]).includes(v as string) ? (x[k] as string[]).filter((y) => y !== v) : [...(x[k] as string[]), v] }));
-
-  const group = <K extends "cats" | "parts" | "goals" | "time" | "gear">(k: K, title: string, opts: [Sel[K][number], string][]) => (
-    <section className="stack-sm" aria-label={title}>
-      <div className="between">
-        <b>{title}</b>
-        <span className="row" style={{ gap: 14 }}>
-          <button className="link small" onClick={() => setS((x) => ({ ...x, [k]: opts.map((o) => o[0]) }))}>Select all</button>
-          <button className="link small" style={{ color: "var(--text-muted)" }} onClick={() => setS((x) => ({ ...x, [k]: [] }))}>Clear</button>
-        </span>
+  const [open, setOpen] = useState(false);
+  const n = pickCount(pick);
+  const shown = count(pick);
+  const chips = groups.flatMap((g) => (pick.sel[g.key] ?? []).map((v) => ({ g: g.key, v, label: g.options.find((o) => o[0] === v)?.[1] ?? v })));
+  const sorted = sorts && pick.sort && pick.sort !== sorts[0];
+  return (
+    <>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <button className={`btn ${n ? "primary" : ""}`} style={{ height: 46, padding: "0 18px", fontSize: 16 }} onClick={() => setOpen(true)} aria-haspopup="dialog">
+          ☰ Filter{sorts ? " & sort" : ""}{n ? ` · ${n}` : ""}
+        </button>
+        <span className="small muted grow">{shown} {shown === 1 ? noun[0] : noun[1]}{sorted ? ` · ${pick.sort}` : ""}</span>
+        {(n > 0 || sorted) && <button className="link" onClick={() => onChange({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear all</button>}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        {opts.map(([v, label]) => {
-          const on = (s[k] as string[]).includes(v as string);
-          return (
-            <label key={String(v)} className="row" style={{ gap: 10, minHeight: 48, padding: "0 12px", borderRadius: 12, border: `1px solid ${on ? "var(--accent)" : "var(--border)"}`, background: on ? "var(--accent-soft-bg)" : "var(--tabbar)", cursor: "pointer" }}>
-              <input type="checkbox" checked={on} onChange={() => toggle(k, v)} style={{ width: 20, height: 20, accentColor: "var(--accent)", flex: "none" }} />
-              <span style={{ fontSize: 15, fontWeight: 600 }}>{label}</span>
-            </label>
-          );
-        })}
-      </div>
-    </section>
+      {chips.length > 0 && (
+        <div className="chips">
+          {chips.map((c) => (
+            <button key={c.g + c.v} className="chip on" aria-label={`Remove ${c.label}`}
+              onClick={() => onChange({ ...pick, sel: { ...pick.sel, [c.g]: (pick.sel[c.g] ?? []).filter((x) => x !== c.v) } })}>{c.label} ✕</button>
+          ))}
+        </div>
+      )}
+      {open && <CheckSheet pick={pick} groups={groups} sorts={sorts} noun={noun} count={count} onClose={() => setOpen(false)} onApply={(p) => { onChange(p); setOpen(false); }} />}
+    </>
   );
+}
+
+function CheckSheet({ pick, groups, sorts, noun, count, onApply, onClose }: {
+  pick: Pick; groups: Group[]; sorts?: string[]; noun: [string, string]; count: (p: Pick) => number;
+  onApply: (p: Pick) => void; onClose: () => void;
+}) {
+  const [p, setP] = useState<Pick>({ sel: { ...pick.sel }, sort: pick.sort || sorts?.[0] || "" });
+  const n = count(p);
+  const setGroup = (k: string, v: string[]) => setP((x) => ({ ...x, sel: { ...x.sel, [k]: v } }));
+  const box = (on: boolean) => ({ minHeight: 48, padding: "0 12px", borderRadius: 12, border: `1px solid ${on ? "var(--accent)" : "var(--border)"}`, background: on ? "var(--accent-soft-bg)" : "var(--tabbar)", cursor: "pointer", gap: 10 });
 
   return (
     <div className="sheet-back" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Filter workouts" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 0 }}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Filter" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 0 }}>
         <div className="between">
-          <h2 className="title" style={{ fontSize: 22, margin: 0 }}>Filter</h2>
-          <button className="link" onClick={() => setS(NO_SEL)}>Clear all</button>
+          <h2 className="title" style={{ fontSize: 22, margin: 0 }}>Filter{sorts ? " & sort" : ""}</h2>
+          <button className="link" onClick={() => setP({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear all</button>
         </div>
-        {!hide.includes("cats") && group("cats", "Category", CATEGORIES.map((c) => [c.key, c.name]))}
-        {!hide.includes("parts") && group("parts", "Body part", PARTS.map((p) => [p.part, p.part]))}
-        {group("goals", "Goal", GOAL_FILTERS.map((g) => [g.key, g.label]))}
-        {group("time", "Time", TIMES)}
-        {group("gear", "Equipment", GEARS)}
-        <label className="row" style={{ gap: 10, minHeight: 48, padding: "0 12px", borderRadius: 12, border: `1px solid ${s.low ? "var(--accent)" : "var(--border)"}`, background: s.low ? "var(--accent-soft-bg)" : "var(--tabbar)" }}>
-          <input type="checkbox" checked={s.low} onChange={() => setS((x) => ({ ...x, low: !x.low }))} style={{ width: 20, height: 20, accentColor: "var(--accent)" }} />
-          <span style={{ fontSize: 15, fontWeight: 600 }}>Low impact only <span className="small muted">(no jumping or running)</span></span>
-        </label>
+
+        {sorts && (
+          <section className="stack-sm" aria-label="Sort">
+            <b>Sort</b>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              {sorts.map((s) => (
+                <label key={s} className="row" style={box(p.sort === s)}>
+                  <input type="radio" name="sort" checked={p.sort === s} onChange={() => setP((x) => ({ ...x, sort: s }))} style={{ width: 20, height: 20, accentColor: "var(--accent)", flex: "none" }} />
+                  <span style={{ fontSize: 15, fontWeight: 600 }}>{s}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {groups.filter((g) => g.options.length).map((g) => {
+          const cur = p.sel[g.key] ?? [];
+          return (
+            <section key={g.key} className="stack-sm" aria-label={g.title}>
+              <div className="between">
+                <b>{g.title}</b>
+                {g.options.length > 1 && (
+                  <span className="row" style={{ gap: 14 }}>
+                    <button className="link small" onClick={() => setGroup(g.key, g.options.map((o) => o[0]))}>Select all</button>
+                    <button className="link small" style={{ color: "var(--text-muted)" }} onClick={() => setGroup(g.key, [])}>Clear</button>
+                  </span>
+                )}
+              </div>
+              {g.note && <span className="small muted" style={{ marginTop: -2 }}>{g.note}</span>}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {g.options.map(([v, label]) => {
+                  const on = cur.includes(v);
+                  return (
+                    <label key={v} className="row" style={box(on)}>
+                      <input type="checkbox" checked={on} onChange={() => setGroup(g.key, on ? cur.filter((x) => x !== v) : [...cur, v])} style={{ width: 20, height: 20, accentColor: "var(--accent)", flex: "none" }} />
+                      <span style={{ fontSize: 15, fontWeight: 600 }}>{label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+
         <div style={{ position: "sticky", bottom: 0, background: "var(--surface)", padding: "12px 0 calc(16px + env(safe-area-inset-bottom))", display: "flex", gap: 10 }}>
           <button className="btn grow" onClick={onClose}>Cancel</button>
-          <button className="btn primary grow" onClick={() => onApply(s)} disabled={n === 0}>{n === 0 ? "No workouts match" : `Show ${n} workout${n === 1 ? "" : "s"}`}</button>
+          <button className="btn primary grow" onClick={() => onApply(p)} disabled={n === 0}>{n === 0 ? `No ${noun[1]} match` : `Show ${n} ${n === 1 ? noun[0] : noun[1]}`}</button>
         </div>
       </div>
     </div>

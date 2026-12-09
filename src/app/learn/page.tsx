@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { LESSONS, PATH, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
+import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
 import { todayKey } from "@/lib/dates";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
@@ -25,10 +26,9 @@ const SORTS = ["Beginner first", "Quickest read", "A to Z", "Unread first"];
 function Body({ d }: { d: Data }) {
   const params = useSearchParams();
   const [q, setQ] = useState("");
-  const [topic, setTopic] = useState<string>(params.get("topic") ?? "all");
-  const [part, setPart] = useState("Any");
-  const [goal, setGoal] = useState("Any");
-  const [sort, setSort] = useState("Beginner first");
+  const [saved0, setPick] = useSavedPick(d, "learn", { sel: {}, sort: SORTS[0] });
+  const topicParam = params.get("topic");
+  const pick: Pick = topicParam && !saved0.sel.topic?.length ? { ...saved0, sel: { ...saved0.sel, topic: [topicParam] } } : saved0;
   const [open, setOpen] = useState<string | null>(null);
   const [ask, setAsk] = useState("");
   const [thanks, setThanks] = useState("");
@@ -38,17 +38,29 @@ function Body({ d }: { d: Data }) {
   const nextUp = PATH.find((id) => !read.has(id));
   const text = q.trim().toLowerCase();
   const order = new Map(LESSONS.map((l, i) => [l.id, i]));
-  let list = LESSONS.filter((l) =>
-    (topic === "all" || (topic === "saved" ? saved.has(l.id) : l.topic === topic)) &&
-    (part === "Any" || (TAGS[l.id]?.[0] ?? []).includes(part) || (TAGS[l.id]?.[0] ?? []).includes("Full body") && part === "Full body") &&
-    (goal === "Any" || (TAGS[l.id]?.[1] ?? []).includes(goal)) &&
-    (!text || [l.title, l.short, l.why, ...(l.dos ?? []), ...(l.muscles ?? [])].some((s) => s.toLowerCase().includes(text))),
-  );
-  list = [...list].sort((a, b) =>
+  const groups: Group[] = [
+    { key: "topic", title: "Topic", options: Object.entries(TOPICS).map(([k, t]) => [k, t.name]) },
+    { key: "part", title: "Body part", options: BODY_PARTS.slice(1).map((x) => [x, x]) },
+    { key: "goal", title: "Goal", options: GOALS.slice(1).map((x) => [x, x]) },
+    { key: "more", title: "More", options: [["saved", "★ Saved only"], ["unread", "Not read yet"]] },
+  ];
+  const filter = (pk: Pick) => {
+    const sl = pk.sel, sort = pk.sort;
+    const out = LESSONS.filter((l) =>
+      (!sl.topic?.length || sl.topic.includes(l.topic)) &&
+      (!sl.part?.length || sl.part.some((x) => (TAGS[l.id]?.[0] ?? []).includes(x))) &&
+      (!sl.goal?.length || sl.goal.some((x) => (TAGS[l.id]?.[1] ?? []).includes(x))) &&
+      (!sl.more?.includes("saved") || saved.has(l.id)) &&
+      (!sl.more?.includes("unread") || !read.has(l.id)) &&
+      (!text || [l.title, l.short, l.why, ...(l.dos ?? []), ...(l.muscles ?? [])].some((s) => s.toLowerCase().includes(text))),
+    );
+    return out.sort((a, b) =>
     sort === "Quickest read" ? a.mins - b.mins || order.get(a.id)! - order.get(b.id)!
       : sort === "A to Z" ? a.title.localeCompare(b.title)
         : sort === "Unread first" ? Number(read.has(a.id)) - Number(read.has(b.id)) || order.get(a.id)! - order.get(b.id)!
           : (PATH.includes(a.id) ? PATH.indexOf(a.id) : 100 + order.get(a.id)!) - (PATH.includes(b.id) ? PATH.indexOf(b.id) : 100 + order.get(b.id)!));
+  };
+  const list = filter(pick);
 
   const toggle = (key: "read" | "saved", id: string) =>
     update((dd) => { const s = dd.learn[key]; dd.learn[key] = s.includes(id) ? s.filter((x) => x !== id) : [...s, id]; });
@@ -70,27 +82,13 @@ function Body({ d }: { d: Data }) {
           {PATH.map((id) => <span key={id} title={LESSONS.find((l) => l.id === id)?.title} style={{ flex: 1, height: 6, borderRadius: 3, background: read.has(id) ? "var(--accent)" : "var(--surface-3)" }} />)}
         </div>
         <span className="small muted">{pathRead} of {PATH.length} read · about {PATH.reduce((n, id) => n + (LESSONS.find((l) => l.id === id)?.mins ?? 0), 0)} minutes in all</span>
-        <button className="btn primary" onClick={() => { const id = nextUp ?? PATH[0]; setTopic("all"); setQ(""); setOpen(id); setTimeout(() => document.getElementById(`lesson-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}>
+        <button className="btn primary" onClick={() => { const id = nextUp ?? PATH[0]; setPick({ sel: {}, sort: pick.sort }); setQ(""); setOpen(id); setTimeout(() => document.getElementById(`lesson-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}>
           {pathRead === 0 ? "Start" : nextUp ? "Keep going" : "Read them again"}
         </button>
       </section>
 
       <input className="input" type="search" placeholder="protein, body types, chest…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search lessons" />
-      <div className="chips" style={{ flexWrap: "nowrap", overflowX: "auto", paddingBottom: 2 }}>
-        {[["all", "All", "var(--accent)"], ...Object.entries(TOPICS).map(([k, t]) => [k, t.name, t.color]), ["saved", `★ Saved (${saved.size})`, "var(--accent)"]].map(([k, n, col]) => (
-          <button key={k} className="chip" aria-pressed={topic === k} onClick={() => setTopic(k)} style={{ flex: "none", ...(topic === k ? { background: col, borderColor: col, color: "var(--on-accent)" } : { borderColor: k === "all" || k === "saved" ? undefined : `${col}66` }) }}>{n}</button>
-        ))}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
-        {[["Body part", part, setPart, BODY_PARTS], ["Goal", goal, setGoal, GOALS], ["Sort", sort, setSort, SORTS]].map(([label, v, setV, opts]) => (
-          <label key={label as string} className="field" style={{ gap: 3 }}>
-            <span className="label">{label as string}</span>
-            <select className="select" style={{ height: 38, paddingLeft: 8 }} value={v as string} onChange={(e) => (setV as (s: string) => void)(e.target.value)}>
-              {(opts as string[]).map((o) => <option key={o}>{o}</option>)}
-            </select>
-          </label>
-        ))}
-      </div>
+      <FilterBar pick={pick} groups={groups} sorts={SORTS} noun={["lesson", "lessons"]} count={(p) => filter(p).length} onChange={setPick} />
 
       {list.length === 0 && <span className="small muted">No lessons match. Try another word or topic.</span>}
       {list.map((l) => <LessonCard key={l.id} l={l} open={open === l.id} onToggle={() => setOpen(open === l.id ? null : l.id)} read={read.has(l.id)} saved={saved.has(l.id)} toggle={toggle} />)}

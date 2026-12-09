@@ -12,7 +12,8 @@ import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
 import { getData, update } from "@/lib/store";
 import { LIBRARY, category, defaultFit } from "@/lib/library";
 import type { BodyPart, Data } from "@/lib/types";
-import { FilterSheet, NO_SEL, applySel, selCount, selLabels, type Sel } from "@/components/FilterSheet";
+import { FilterBar, useSavedPick } from "@/components/FilterSheet";
+import { WORKOUT_SORTS, filterWorkouts, workoutGroups } from "@/lib/browse";
 import { FOCUSES, focusOf } from "@/lib/coach";
 import { STARTER } from "@/lib/workouts";
 
@@ -31,11 +32,14 @@ function Body({ d }: { d: Data }) {
   // Browse by body part (owner, Dec 9): same page as a category: big card, ready-made workouts, then its exercises.
   const pt = partInfo(params.get("part") ?? AREA_TO_PART[params.get("area") ?? ""] ?? "");
   const [picks, setPicks] = useState<string[]>([]);
-  const [sel, setSel] = useState<Sel>(() => ({ ...NO_SEL, goals: params.get("goal") ? [params.get("goal")!] : [] }));
-  const [filtering, setFiltering] = useState(false);
   const fit = defaultFit(d);
   const base = (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
-  const list = applySel(base, sel, fit);
+  const hide = [...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])];
+  const groups = workoutGroups(d, hide);
+  const goalParam = params.get("goal");
+  const [saved, setSaved] = useSavedPick(d, `workouts:${cat ? `c:${cat.key}` : pt ? `p:${pt.part}` : "all"}`, { sel: {}, sort: WORKOUT_SORTS[0] });
+  const pick = goalParam && !saved.sel.goals?.length ? { ...saved, sel: { ...saved.sel, goals: [goalParam] } } : saved;
+  const list = filterWorkouts(base, pick, fit, d);
 
   return (
     <>
@@ -56,22 +60,8 @@ function Body({ d }: { d: Data }) {
         </div>
       )}
 
-      {/* One Filter button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
-      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <button className={`btn ${selCount(sel) ? "primary" : ""}`} style={{ height: 46, padding: "0 18px", fontSize: 16 }} onClick={() => setFiltering(true)} aria-haspopup="dialog">
-          ☰ Filter{selCount(sel) ? ` · ${selCount(sel)}` : ""}
-        </button>
-        <span className="small muted grow">{list.length} workout{list.length === 1 ? "" : "s"}</span>
-        {selCount(sel) > 0 && <button className="link" onClick={() => setSel(NO_SEL)}>Clear all</button>}
-      </div>
-      {selCount(sel) > 0 && (
-        <div className="chips">
-          {selLabels(sel).map((x) => (
-            <button key={x.label} className="chip on" onClick={() => setSel(x.remove(sel))} aria-label={`Remove ${x.label}`}>{x.label} ✕</button>
-          ))}
-        </div>
-      )}
-      {filtering && <FilterSheet sel={sel} base={base} fit={fit} hide={[...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])]} onClose={() => setFiltering(false)} onApply={(x) => { setSel(x); setFiltering(false); }} />}
+      {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
+      <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved} />
 
       <p className="small muted" style={{ margin: 0 }}>
         Fitted to you: <b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
@@ -87,7 +77,7 @@ function Body({ d }: { d: Data }) {
       {pt && <h2 className="title" style={{ fontSize: 22, margin: "6px 0 0" }}>Ready-made {pt.part.toLowerCase()} workouts</h2>}
       <section>
         {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
-        {list.length === 0 && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSel(NO_SEL)}>Clear filters</button></p>}
+        {list.length === 0 && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
       </section>
 
       {pt && (
