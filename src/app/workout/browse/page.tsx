@@ -10,8 +10,9 @@ import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryC
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
 import { getData, update } from "@/lib/store";
-import { CATEGORIES, GOAL_FILTERS, LIBRARY, NO_FILTER, category, defaultFit, matches, type Filter } from "@/lib/library";
+import { LIBRARY, category, defaultFit } from "@/lib/library";
 import type { BodyPart, Data } from "@/lib/types";
+import { FilterSheet, NO_SEL, applySel, selCount, selLabels, type Sel } from "@/components/FilterSheet";
 import { FOCUSES, focusOf } from "@/lib/coach";
 import { STARTER } from "@/lib/workouts";
 
@@ -30,14 +31,11 @@ function Body({ d }: { d: Data }) {
   // Browse by body part (owner, Dec 9): same page as a category: big card, ready-made workouts, then its exercises.
   const pt = partInfo(params.get("part") ?? AREA_TO_PART[params.get("area") ?? ""] ?? "");
   const [picks, setPicks] = useState<string[]>([]);
-  const [f, setF] = useState<Filter>(NO_FILTER);
-  const [goal, setGoal] = useState<string | null>(params.get("goal"));
+  const [sel, setSel] = useState<Sel>(() => ({ ...NO_SEL, goals: params.get("goal") ? [params.get("goal")!] : [] }));
+  const [filtering, setFiltering] = useState(false);
   const fit = defaultFit(d);
-  const g = GOAL_FILTERS.find((x) => x.key === goal);
-  const list = (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => (!cat || w.cat === cat.key) && (!g || g.cats.includes(w.cat)) && matches(w, f, fit));
-  const chip = (on: boolean, label: string, fn: () => void) => (
-    <button key={label} className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={fn}>{label}</button>
-  );
+  const base = (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
+  const list = applySel(base, sel, fit);
 
   return (
     <>
@@ -58,28 +56,22 @@ function Body({ d }: { d: Data }) {
         </div>
       )}
 
-      {!cat && !pt && (
-        <div className="chips nowrap">
-          {chip(true, "All", () => {})}
-          {CATEGORIES.map((c) => chip(false, c.name, () => router.push(`/workout/browse?c=${c.key}`)))}
-        </div>
-      )}
-
-      {!cat && (
-        <div className="chips nowrap" aria-label="Goal">
-          {GOAL_FILTERS.map((x) => chip(goal === x.key, x.label, () => setGoal(goal === x.key ? null : x.key)))}
-        </div>
-      )}
-
-      <div className="chips nowrap">
-        {chip(f.gear === "none", "No equipment", () => setF({ ...f, gear: f.gear === "none" ? "any" : "none" }))}
-        {chip(f.gear === "home", "At home", () => setF({ ...f, gear: f.gear === "home" ? "any" : "home" }))}
-        {chip(f.gear === "gym", "Full gym", () => setF({ ...f, gear: f.gear === "gym" ? "any" : "gym" }))}
-        {chip(f.time === "short", "≤ 25 min", () => setF({ ...f, time: f.time === "short" ? "any" : "short" }))}
-        {chip(f.time === "mid", "30–45 min", () => setF({ ...f, time: f.time === "mid" ? "any" : "mid" }))}
-        {chip(f.time === "long", "45+ min", () => setF({ ...f, time: f.time === "long" ? "any" : "long" }))}
-        {chip(f.low, "Low impact", () => setF({ ...f, low: !f.low }))}
+      {/* One Filter button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <button className={`btn ${selCount(sel) ? "primary" : ""}`} style={{ height: 46, padding: "0 18px", fontSize: 16 }} onClick={() => setFiltering(true)} aria-haspopup="dialog">
+          ☰ Filter{selCount(sel) ? ` · ${selCount(sel)}` : ""}
+        </button>
+        <span className="small muted grow">{list.length} workout{list.length === 1 ? "" : "s"}</span>
+        {selCount(sel) > 0 && <button className="link" onClick={() => setSel(NO_SEL)}>Clear all</button>}
       </div>
+      {selCount(sel) > 0 && (
+        <div className="chips">
+          {selLabels(sel).map((x) => (
+            <button key={x.label} className="chip on" onClick={() => setSel(x.remove(sel))} aria-label={`Remove ${x.label}`}>{x.label} ✕</button>
+          ))}
+        </div>
+      )}
+      {filtering && <FilterSheet sel={sel} base={base} fit={fit} hide={[...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])]} onClose={() => setFiltering(false)} onApply={(x) => { setSel(x); setFiltering(false); }} />}
 
       <p className="small muted" style={{ margin: 0 }}>
         Fitted to you: <b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
@@ -95,7 +87,7 @@ function Body({ d }: { d: Data }) {
       {pt && <h2 className="title" style={{ fontSize: 22, margin: "6px 0 0" }}>Ready-made {pt.part.toLowerCase()} workouts</h2>}
       <section>
         {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
-        {list.length === 0 && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => { setF(NO_FILTER); setGoal(null); }}>Clear filters</button></p>}
+        {list.length === 0 && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSel(NO_SEL)}>Clear filters</button></p>}
       </section>
 
       {pt && (
