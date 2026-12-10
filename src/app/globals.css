@@ -795,3 +795,38 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .block-fold.closed { padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: inset 4px 0 0 var(--c); }
 .fold-link { display: inline-flex; align-items: center; gap: 4px; }
 .fold-row .fold-chev { transform: none; }
+
+/* Live workout looks like the plan (owner, Dec 10): numbered section cards, amount | move rows, a big clock on top. */
+.live-bar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 14px; margin: 0 -20px; padding: calc(10px + env(safe-area-inset-top)) 20px 12px; background: var(--bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.live-big { display: block; font-family: var(--font-head); font-weight: 800; font-size: 56px; line-height: 1; letter-spacing: -0.03em; }
+.live-bar.paused .live-big { color: #ffd84d; }
+.live-pause { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--surface-3); background: transparent; color: var(--text); display: grid; place-items: center; }
+.live-bar.paused .live-pause { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.sec-titles { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.sec-titles small { color: var(--text-muted); font-size: 13.5px; font-weight: 500; }
+.sec-card.live { border: 1px solid var(--border); }
+.sec-card.live .sec-head { padding: 18px 18px 16px; }
+.sec-card.live .sec-head h3 { font-size: 23px; }
+.live-line { align-items: center; }
+.live-amt { flex: none; width: 58px; font-weight: 700; font-size: 16px; }
+.live-line.is-done .mv { text-decoration: line-through; color: var(--text-muted); }
+.live-line .check { flex: none; }
+.sec-body .ex-card { background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid var(--border); padding: 16px 18px; }
+.sec-body .ex-card.all-done { background: var(--accent-done-bg); }
+.sec-body > :not(.sec-add):not(.ex-card):not([style*="contents"]) { margin: 12px 18px; }
+.sec-add { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 18px; background: var(--surface-2); border: 0; border-top: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 15px; text-align: left; }
+.sec-foot { padding: 14px 18px 16px; border-top: 1px solid var(--border); }
+
+/* Skip (owner, Dec 10): pass on a set, an item or a whole section, kept in history. */
+.skip-btn { flex: none; height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; }
+.sec-skip { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 18px; background: transparent; border: 0; border-top: 1px solid var(--border); color: var(--text-muted); font-weight: 600; font-size: 14px; text-align: left; }
+.live-line.is-skipped .mv { color: var(--text-muted); text-decoration: line-through; }
+.skipped-note { padding: 10px 14px; border-radius: 14px; background: var(--warn-bg, #2e2410); color: var(--text); }
+
+/* Category emblems (owner, Dec 10) */
+.cat-icon { display: block; color: #fff; filter: drop-shadow(0 4px 12px rgba(0,0,0,.25)); }
+.shelf-icon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.shelf-word.sm { font-size: 16px; bottom: 10px; text-align: center; left: 8px; right: 8px; }
+.cat-emblem { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); z-index: 2; width: 116px; height: 116px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.cat-card .txt { right: 150px; }
+.cat-hero .cat-emblem { top: auto; bottom: 22px; transform: none; }

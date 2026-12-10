@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { ChevronRight } from "./Icons";
+import { CategoryIcon } from "./CategoryIcons";
 import { SHELVES, shelfFit, shelfList, type ShelfKey } from "@/lib/shelves";
 import type { Data } from "@/lib/types";
 
@@ -47,7 +48,8 @@ export function CategoryShelf() {
         <Link key={c.key} href={`/workout/browse?c=${c.key}`} className="shelf-card">
           <span className="shelf-art" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>
             <span className="shelf-badge num">{inCategory(c.key).length} workouts</span>
-            <span className="shelf-word">{c.name}</span>
+            <span className="shelf-icon"><CategoryIcon k={c.key} size={72} /></span>
+            <span className="shelf-word sm">{c.name}</span>
           </span>
           <span className="shelf-name">{c.name}</span>
           <span className="shelf-sub">{c.line}</span>

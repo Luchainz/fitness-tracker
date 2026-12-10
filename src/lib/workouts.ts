@@ -130,6 +130,27 @@ export function countSets(w: { blocks: Block[] }, onlyDone = false): number {
   return w.blocks.reduce((t, b) => t + b.exercises.reduce((u, e) => u + e.sets.filter((s) => !onlyDone || s.done).length, 0), 0);
 }
 
+/** Sets passed on with Skip (owner, Dec 10). */
+export function countSkipped(w: { blocks: Block[] }): number {
+  return w.blocks.reduce((t, b) => t + b.exercises.reduce((u, e) => u + e.sets.filter((s) => s.skipped && !s.done).length, 0), 0);
+}
+
+/** "Warm-up · Legs: 3 sets · Bike" for a finished workout's Skipped line, or null when nothing was skipped. */
+export function skippedSummary(w: Pick<Workout, "blocks" | "extras">): string | null {
+  const parts: string[] = [];
+  const warm = w.extras.filter((x) => x.where === "warmup");
+  const warmSkipped = warm.filter((x) => x.skipped && !x.done);
+  if (warm.length && warmSkipped.length === warm.length) parts.push("Warm-up");
+  else if (warmSkipped.length) parts.push(`Warm-up: ${warmSkipped.map((x) => x.name).join(", ")}`);
+  for (const b of w.blocks) {
+    const n = b.exercises.reduce((t, e) => t + e.sets.filter((s) => s.skipped && !s.done).length, 0);
+    if (n) parts.push(`${b.part}: ${n} set${n === 1 ? "" : "s"}`);
+  }
+  const after = w.extras.filter((x) => x.where === "after" && x.skipped && !x.done);
+  if (after.length) parts.push(`After: ${after.map((x) => x.name).join(", ")}`);
+  return parts.length ? parts.join(" · ") : null;
+}
+
 export function countExercises(w: { blocks: Block[] }): number {
   return w.blocks.reduce((t, b) => t + b.exercises.length, 0);
 }

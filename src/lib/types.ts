@@ -36,6 +36,7 @@ export type SetEntry = {
   done: boolean;
   target: number; // reps, or seconds for a timed set
   weight: string; // "" = body
+  skipped?: boolean; // passed on today, kept so you can see it later (owner, Dec 10)
 };
 
 export type WorkoutExercise = {
@@ -64,6 +65,7 @@ export type Extra = {
   details: string;
   where: "warmup" | "after";
   done: boolean;
+  skipped?: boolean; // passed on today (owner, Dec 10)
 };
 
 export type WorkoutStatus = "planned" | "in_progress" | "paused" | "completed" | "incomplete";

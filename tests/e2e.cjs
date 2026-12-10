@@ -41,10 +41,42 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   ok(await p.locator(".qcard.closed").count() === 0, "queue block opens again");
   await p.getByText("Start Workout").click(); await p.waitForURL(/\/workout\/[a-z0-9]+$/, { timeout: 10000 });
   ok(true, "Start Workout opens the workout");
-  await p.getByRole("button", { name: "Whole list" }).click().catch(() => {});
+  ok(!(await p.getByRole("button", { name: "Whole list" }).count()), "no One at a time / Whole list switch");
   await p.waitForTimeout(300);
-  const folds = p.locator(".block-fold");
-  if (await folds.count()) { await folds.first().click(); await p.waitForTimeout(200); ok(await p.locator(".block-fold.closed").count() === 1, "workout section folds"); }
+  ok(await p.locator(".live-bar .live-big").isVisible(), "big clock on top while the workout runs");
+  await p.locator(".live-pause").click(); await p.waitForTimeout(300);
+  ok(await p.locator(".live-bar.paused").count() === 1, "pause from the clock bar");
+  await p.locator(".live-pause").click(); await p.waitForTimeout(300);
+  ok(await p.locator(".live-bar.in_progress").count() === 1, "resume from the clock bar");
+  const before = await p.locator(".sec-card.live.closed").count();
+  await p.locator(".block-fold").first().click(); await p.waitForTimeout(200);
+  ok(await p.locator(".sec-card.live.closed").count() === before + 1, "workout section folds");
+  await p.locator(".block-fold").first().click(); await p.waitForTimeout(200);
+  const firstCheck = p.locator(".sec-body .set-row .check").first();
+  await firstCheck.click(); await p.waitForTimeout(300);
+  ok(await p.getByText(/^1 of \d+ sets/).count() > 0, "checking a set counts it");
+  await p.locator(".ex-chip", { hasText: "⏱" }).first().click(); await p.waitForTimeout(300);
+  ok(await p.locator(".timer-strip").count() === 1, "⏱ on a card starts a rest timer");
+  await p.locator(".skip-btn").first().click(); await p.waitForTimeout(300);
+  ok(await p.getByText(/1 skipped/).count() > 0, "Skip one set: counted as skipped");
+  await p.locator(".skip-btn", { hasText: "Undo" }).first().click(); await p.waitForTimeout(300);
+  ok(!(await p.getByText(/1 skipped/).count()), "Undo a skipped set");
+  await p.locator(".sec-skip").first().click(); await p.waitForTimeout(400);
+  ok(await p.getByText(/skipped/).count() > 0, "Skip the rest of a section");
+  ok(await p.locator(".sec-card.live.closed").count() >= 1, "a skipped section folds itself");
+  // Tick every warm-up item: the warm-up folds by itself.
+  ok(await p.locator(".add-warm").count() === 1, "no warm-up yet: one + Add a warm-up row");
+  await p.locator(".add-warm").click(); await p.waitForTimeout(200);
+  await p.getByRole("button", { name: "+ Bike" }).click(); await p.waitForTimeout(200);
+  await p.getByRole("button", { name: "+ Stairs" }).click(); await p.waitForTimeout(200);
+  const warmCard = p.locator('.sec-card.live[aria-label="Warm-up"]');
+  if (await warmCard.count()) {
+    const checks = warmCard.locator(".live-line .check");
+    const n = await checks.count();
+    for (let i = 0; i < n; i++) { await checks.nth(0).isVisible() && await warmCard.locator(".live-line .check:not(.on)").first().click(); await p.waitForTimeout(150); }
+    await p.waitForTimeout(300);
+    ok(await p.locator('.sec-card.live.closed[aria-label="Warm-up"]').count() === 1, "warm-up folds itself when every item is done");
+  }
 
   // Home: featured, Preview Blocks, fold all.
   await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);

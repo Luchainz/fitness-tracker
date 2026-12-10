@@ -10,6 +10,7 @@ import type { Data } from "@/lib/types";
 import type { Category } from "@/lib/content/library";
 import { exerciseCount, workoutsFor, type PartInfo } from "@/lib/parts";
 import { WorkoutMenu } from "./RowMenus";
+import { CategoryIcon } from "./CategoryIcons";
 
 const wash = (c: Category) => ({ "--from": c.from, "--to": c.to }) as CSSProperties;
 
@@ -17,6 +18,7 @@ export function CategoryCard({ c, hero = false }: { c: Category; hero?: boolean 
   const n = inCategory(c.key).length;
   const inner = (
     <>
+      <span className="cat-emblem"><CategoryIcon k={c.key} size={hero ? 96 : 84} /></span>
       <span className="txt">
         <span className="name">{c.name}</span>
         <span className="sub">{c.line}</span>
