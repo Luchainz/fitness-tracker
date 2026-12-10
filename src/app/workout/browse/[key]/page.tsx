@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { placeSummary } from "@/lib/places";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { HeroFigure } from "@/components/ExerciseFigure";
 import { SaveButton } from "@/components/LibraryCards";
@@ -39,6 +39,7 @@ function Body({ d }: { d: Data }) {
   const [swapAt, setSwapAt] = useState<[number, number] | null>(null); // block, line
   const [watch, setWatch] = useState<{ title: string; lines: Line[] } | null>(null);
   const [planning, setPlanning] = useState(false);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("plan")) { setPlanning(true); setTimeout(() => document.getElementById("plan-day")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); } }, []);
   const [day, setDay] = useState(addDays(todayKey(), 1));
   const [more, setMore] = useState(false);
 
@@ -143,7 +144,7 @@ function Body({ d }: { d: Data }) {
       </section>
 
       {planning && (
-        <section className="card">
+        <section className="card" id="plan-day">
           <b>Plan it for a day</b>
           <input className="input" type="date" value={day} min={todayKey()} onChange={(e) => setDay(e.target.value)} />
           <div className="row">

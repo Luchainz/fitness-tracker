@@ -10,6 +10,7 @@ import { isSaved, toggleSaved } from "@/lib/routines";
 import type { Data } from "@/lib/types";
 import type { Category } from "@/lib/content/library";
 import { exerciseCount, workoutsFor, type PartInfo } from "@/lib/parts";
+import { WorkoutMenu } from "./RowMenus";
 
 const wash = (c: Category) => ({ "--from": c.from, "--to": c.to }) as CSSProperties;
 
@@ -78,23 +79,21 @@ export function levelWord(fit: Fit) {
   return ["Beginner", "Intermediate", "Advanced"][fit.level];
 }
 
+/** A ready-made workout, music-list style (owner, Dec 10): square picture, name, grey line, ⋯ for Start, Save,
+ * Share, Add its moves to my queue, Plan it, See the plan, More like this. */
 export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; fit: Fit; showCat?: boolean }) {
   const c = category(w.cat)!;
   const p = plan(w, fit);
+  const gear = w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Full gym" : w.equipment.split(",")[0];
+  const saved = isSaved(d, `l:${w.key}`);
   return (
-    <div className="lib-row">
-      <Link href={`/workout/browse/${w.key}`} style={{ flex: "none" }}><LibThumb w={w} /></Link>
-      <Link href={`/workout/browse/${w.key}`} className="grow" style={{ minWidth: 0 }}>
-        {showCat && <div className="cat-tag" style={{ color: c.from }}>{c.name}</div>}
-        <div className="nm">{w.name}</div>
-        <div className="mini-chips">
-          <span>{p.minutes} min</span>
-          <span>{levelWord(fit)}</span>
-          <span>{w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Full gym" : w.equipment.split(",")[0]}</span>
-          {w.impact === "low" && <span>Low impact</span>}
-        </div>
+    <div className="list-item">
+      <Link href={`/workout/browse/${w.key}`} className="li-art lg" aria-hidden tabIndex={-1} style={wash(c)}><HeroFigure id={w.fig} size={92} /></Link>
+      <Link href={`/workout/browse/${w.key}`} className="li-txt">
+        <b>{w.name}{saved && <span className="li-saved" aria-label="Saved"> <BookmarkIcon on size={13} /></span>}</b>
+        <span className="num">{[showCat ? c.name : null, `${p.minutes} min`, levelWord(fit), gear, w.impact === "low" ? "Low impact" : null].filter(Boolean).join(" · ")}</span>
       </Link>
-      <SaveButton d={d} k={`l:${w.key}`} name={w.name} />
+      <WorkoutMenu d={d} w={w} />
     </div>
   );
 }

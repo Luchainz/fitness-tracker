@@ -8,7 +8,10 @@ import type { CSSProperties } from "react";
 import { useState } from "react";
 import { BodyFigure } from "./BodyFigure";
 import { allExercises } from "@/lib/workouts";
-import { exerciseCount, workoutsFor, type PartInfo } from "@/lib/parts";
+import { exerciseCount, partInfo, workoutsFor, type PartInfo } from "@/lib/parts";
+import { HeroFigure } from "./ExerciseFigure";
+import { ExerciseMenu } from "./RowMenus";
+import { STARTER } from "@/lib/workouts";
 import { balanceHint, equipmentIn, inQueue, keywordMatch, lastLifted, planText, queuedExercises, toggleQueue } from "@/lib/queue";
 import type { Fit } from "@/lib/library";
 import type { Data, Exercise } from "@/lib/types";
@@ -74,20 +77,25 @@ function PartExercises({ d, p, workouts }: { d: Data; p: PartInfo; workouts: num
   );
 }
 
-/** One exercise with its big + (screenshot style): part tag, equipment, name, "3 × 10 · Last: 50 lb × 12". */
+/** One exercise, music-list style (owner, Dec 10): square picture, name, grey line, + to queue, ⋯ for more. */
 export function MoveRow({ d, e }: { d: Data; e: Exercise }) {
   const on = inQueue(d, e.id);
   const last = lastLifted(d, e.id, e.equipment);
+  const info = partInfo(e.body_part);
+  const known = STARTER.some((x) => x.id === e.id);
   return (
-    <div className={`move-row ${on ? "on" : ""}`}>
-      <Link href={`/exercises/${e.id}`} className="grow" style={{ minWidth: 0, color: "inherit" }}>
-        <span className="row" style={{ gap: 8 }}><span className="part-tag">{e.body_part}</span><span className="small muted">{e.equipment === "Bodyweight" ? "No equipment" : e.equipment}</span></span>
-        <b className="move-name">{e.name}</b>
-        <span className="small muted num">{planText(e)}{last ? ` · Last: ${last}` : ""}</span>
+    <div className={`list-item ${on ? "on" : ""}`}>
+      <Link href={`/exercises/${e.id}`} className="li-art" style={{ "--from": info?.color ?? "#555", "--to": info?.to ?? "#222" } as CSSProperties} aria-hidden tabIndex={-1}>
+        {known ? <HeroFigure id={e.id} size={78} /> : <span className="li-letter">{e.name[0]}</span>}
       </Link>
-      <button className={`move-add ${on ? "on" : ""}`} onClick={() => toggleQueue(e.id)} aria-pressed={on} aria-label={on ? `Take ${e.name} out of the queue` : `Add ${e.name} to the queue`}>
-        {on ? <CheckIcon size={20} /> : <PlusIcon size={22} />}
+      <Link href={`/exercises/${e.id}`} className="li-txt">
+        <b>{e.name}</b>
+        <span className="num">{e.body_part} · {e.equipment === "Bodyweight" ? "No equipment" : e.equipment} · {planText(e)}{last ? ` · Last: ${last}` : ""}</span>
+      </Link>
+      <button className={`li-add ${on ? "on" : ""}`} onClick={() => toggleQueue(e.id)} aria-pressed={on} aria-label={on ? `Take ${e.name} out of the queue` : `Add ${e.name} to the queue`}>
+        {on ? <CheckIcon size={18} /> : <PlusIcon size={20} />}
       </button>
+      <ExerciseMenu d={d} e={e} />
     </div>
   );
 }
