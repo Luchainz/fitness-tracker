@@ -58,6 +58,9 @@ per muscle per week for size, 2–3 heavy sets for strength, **no need to train 
    heart action: upper, then lower) so one rests while the other works.
 3. **Cooldown (5 min)**: easy movement, then static stretches held **20–30 s** (corrective flexibility), especially
    the muscles that get tight from sitting: hip flexors, calves, chest, upper traps.
+4. **A leg day trains the whole leg** (owner, Dec 9): a squat or lunge for the quads, a hinge or curl for the
+   hamstrings (Romanian deadlift, leg curl), a glute move (hip thrust, bridge; squats and lunges help) and a calf
+   raise. The Builder offers whichever is missing on a Legs section ("Round out leg day").
 
 ## 4. Cardio: three zones
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { placeFits } from "@/lib/places";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -9,6 +10,10 @@ import { CheckIcon, PlusIcon, StarIcon } from "@/components/Icons";
 import { uid, update } from "@/lib/store";
 import { BODY_PARTS, EQUIPMENT, type BodyPart, type Data, type Equipment } from "@/lib/types";
 import { allExercises } from "@/lib/workouts";
+import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
+import { placesOf } from "@/lib/library";
+
+const SORTS = ["By body part", "A to Z", "Most used by me"];
 
 // Exercise library (3.24).
 export default function Library() {
@@ -22,20 +27,34 @@ export default function Library() {
 function Body({ d }: { d: Data }) {
   const router = useRouter();
   const [q, setQ] = useState(useSearchParams().get("q") ?? "");
-  const [part, setPart] = useState<"All" | BodyPart>("All");
-  const [equipment, setEquipment] = useState<"" | Equipment>("");
-  const [favs, setFavs] = useState(false);
+  const [pick, setPick] = useSavedPick(d, "exercises", { sel: {}, sort: SORTS[0] });
   const [limit, setLimit] = useState(10);
   const [making, setMaking] = useState(false);
   const [own, setOwn] = useState({ name: "", part: "Chest" as BodyPart, equipment: "Bodyweight" as Equipment, notes: "" });
 
   const text = q.trim().toLowerCase();
-  const list = allExercises(d).filter((e) =>
-    (part === "All" || e.body_part === part) &&
-    (!equipment || e.equipment === equipment) &&
-    (!favs || d.favourites.includes(e.id)) &&
-    (!text || [e.name, e.body_part, e.equipment, e.target].some((f) => f.toLowerCase().includes(text))),
-  );
+  const groups: Group[] = [
+    { key: "parts", title: "Body part", options: BODY_PARTS.map((p) => [p, p]) },
+    { key: "eq", title: "Equipment", options: EQUIPMENT.map((x) => [x, x]) },
+    { key: "place", title: "Equipment", note: "Only moves you can do with what you have.", options: placesOf(d).map((p) => [p.id, "Only what I have"]) },
+    { key: "more", title: "More", options: [["favs", "★ Favourites"], ["mine", "Made by me"]] },
+  ];
+  const filter = (pk: Pick) => {
+    const sl = pk.sel, places = placesOf(d).filter((pl) => (sl.place ?? []).includes(pl.id));
+    const used = (id: string) => Object.values(d.workouts).filter((w) => w.status === "completed" && w.blocks.some((b) => b.exercises.some((x) => x.exerciseId === id))).length;
+    const out = allExercises(d).filter((e) =>
+      (!sl.parts?.length || sl.parts.includes(e.body_part)) &&
+      (!sl.eq?.length || sl.eq.includes(e.equipment)) &&
+      (!places.length || places.some((pl) => placeFits(pl, e))) &&
+      (!sl.more?.includes("favs") || d.favourites.includes(e.id)) &&
+      (!sl.more?.includes("mine") || !!e.mine) &&
+      (!text || [e.name, e.body_part, e.equipment, e.target].some((f) => f.toLowerCase().includes(text))),
+    );
+    if (pk.sort === "A to Z") out.sort((a, b) => a.name.localeCompare(b.name));
+    if (pk.sort === "Most used by me") out.sort((a, b) => used(b.id) - used(a.id));
+    return out;
+  };
+  const list = filter(pick);
   const shown = list.slice(0, limit);
   const picks = d.picks;
 
@@ -67,18 +86,7 @@ function Body({ d }: { d: Data }) {
         </div>
       </div>
       <input className="input" type="search" placeholder="Search name, body part, equipment, muscle" value={q} onChange={(e) => { setQ(e.target.value); setLimit(10); }} aria-label="Search exercises" />
-      <div className="chips" style={{ flexWrap: "nowrap", overflowX: "auto", paddingBottom: 2 }}>
-        {(["All", ...BODY_PARTS] as const).map((p) => (
-          <button key={p} className={`chip ${part === p ? "on" : ""}`} style={{ flex: "none" }} aria-pressed={part === p} onClick={() => { setPart(p); setLimit(10); }}>{p}</button>
-        ))}
-      </div>
-      <div className="row">
-        <select className="select grow" value={equipment} onChange={(e) => setEquipment(e.target.value as Equipment | "")} aria-label="Equipment">
-          <option value="">Any equipment</option>
-          {EQUIPMENT.map((x) => <option key={x}>{x}</option>)}
-        </select>
-        <button className={`chip ${favs ? "on" : ""}`} aria-pressed={favs} onClick={() => setFavs(!favs)}><StarIcon size={16} filled={favs} /> Favourites</button>
-      </div>
+      <FilterBar pick={pick} groups={groups} sorts={SORTS} noun={["exercise", "exercises"]} count={(p) => filter(p).length} onChange={(p) => { setPick(p); setLimit(10); }} />
 
       <section className="card" style={{ gap: 0, paddingTop: 6, paddingBottom: 6 }}>
         {shown.length === 0 && <span className="muted small" style={{ padding: "10px 0" }}>No exercises match.</span>}
@@ -128,7 +136,7 @@ function Body({ d }: { d: Data }) {
           </div>
         </section>
       ) : (
-        <button className="btn dashed" onClick={() => { setOwn({ ...own, name: q.trim(), part: part === "All" ? own.part : part }); setMaking(true); }}>
+        <button className="btn dashed" onClick={() => { setOwn({ ...own, name: q.trim(), part: pick.sel.parts?.length === 1 ? (pick.sel.parts[0] as BodyPart) : own.part }); setMaking(true); }}>
           + Make my own exercise{q.trim() && list.length === 0 ? `: “${q.trim()}”` : ""}
         </button>
       )}

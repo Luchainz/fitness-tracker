@@ -3,15 +3,11 @@
 import { useState } from "react";
 import { uid } from "@/lib/store";
 import type { Extra } from "@/lib/types";
+import { WARMUPS } from "@/lib/workouts";
 import { CheckIcon, DotsIcon } from "../Icons";
 
 const QUICK: Record<Extra["where"], { name: string; details: string }[]> = {
-  warmup: [
-    { name: "Treadmill", details: "10 min · running" },
-    { name: "Bike", details: "10 min" },
-    { name: "Stretching", details: "10 min · bodyweight" },
-    { name: "Jump rope", details: "5 min" },
-  ],
+  warmup: WARMUPS,
   after: [
     { name: "Stretching", details: "10 min · rope" },
     { name: "Protein shake", details: "" },
@@ -22,13 +18,15 @@ const QUICK: Record<Extra["where"], { name: string; details: string }[]> = {
 
 /** Warm-up and After the workout cards (3.10): add anything, check off, edit, move, remove. */
 export function ExtrasCard({
-  where, extras, canCheck, canEdit, onChange,
+  where, extras, canCheck, canEdit, onChange, skipped, onSkip,
 }: {
   where: Extra["where"];
   extras: Extra[];
   canCheck: boolean;
   canEdit: boolean;
   onChange: (fn: (all: Extra[]) => Extra[]) => void;
+  skipped?: boolean; // warm-up only: "No warm-up today"
+  onSkip?: (skip: boolean) => void;
 }) {
   const mine = extras.filter((x) => x.where === where);
   const [text, setText] = useState("");
@@ -43,6 +41,14 @@ export function ExtrasCard({
   const set = (u: string, patch: Partial<Extra>) => onChange((all) => all.map((x) => (x.uid === u ? { ...x, ...patch } : x)));
 
   if (!canEdit && mine.length === 0) return null;
+  if (skipped && mine.length === 0) {
+    return (
+      <section className="card between" style={{ padding: "12px 16px" }}>
+        <span className="small muted">No warm-up today</span>
+        {canEdit && <button className="link small" onClick={() => onSkip?.(false)}>Add one</button>}
+      </section>
+    );
+  }
 
   return (
     <section className="card">
@@ -88,6 +94,7 @@ export function ExtrasCard({
             {QUICK[where].map((q) => (
               <button key={q.name} className="chip" style={{ height: 32 }} onClick={() => add(q.name, q.details)}>+ {q.name}</button>
             ))}
+            {onSkip && mine.length === 0 && <button className="chip" style={{ height: 32 }} onClick={() => onSkip(true)}>No warm-up today</button>}
           </div>
           <form className="row" onSubmit={(e) => { e.preventDefault(); add(text); setText(""); }}>
             <input className="input sm grow" placeholder={where === "warmup" ? "Rowing 5 min" : "Sauna 15 min"} value={text} onChange={(e) => setText(e.target.value)} aria-label={`Add to ${title}`} />

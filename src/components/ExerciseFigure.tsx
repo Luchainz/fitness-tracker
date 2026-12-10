@@ -6,10 +6,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { helperMuscles, mainMuscle } from "@/lib/muscles";
 import { STARTER } from "@/lib/workouts";
+import { getData } from "@/lib/store";
 import { EXERCISE_MOVES } from "@/lib/figure3d";
 import { PauseIcon, PlayIcon } from "./Icons";
 
 type Who = { id: string; equipment?: string; bodyPart?: string };
+/** Man or woman, from sign-up (Profile can change it). */
+const isFemale = () => { try { return getData().mapBody === "female"; } catch { return false; } };
 
 function muscles(id: string) {
   const e = STARTER.find((x) => x.id === id);
@@ -54,7 +57,7 @@ function makeScene(E: Engine, who: Who) {
   const { main, helpers } = muscles(who.id);
   const scene = new E.THREE.Scene();
   scene.add(E.fig.buildStage(E.THREE));
-  const f = E.fig.buildFigure(E.THREE, m, main, helpers);
+  const f = E.fig.buildFigure(E.THREE, m, main, helpers, isFemale());
   scene.add(f.group);
   const total = m.dur.reduce((a, b) => a + b, 0);
   return { m, f, scene, total, update: (t: number) => f.update(E.fig.poseAt(m, t), t) };
@@ -67,7 +70,7 @@ let still: StillRig | null = null;
 let heroStill: StillRig | null = null; // bigger, see-through: the figure on a coloured card
 let queue: Promise<unknown> = Promise.resolve();
 function drawStill(who: Who, hero = false): Promise<string | null> {
-  const key = `${who.id}|${who.equipment ?? ""}|${who.bodyPart ?? ""}|${hero ? "hero" : ""}`;
+  const key = `${who.id}|${who.equipment ?? ""}|${who.bodyPart ?? ""}|${hero ? "hero" : ""}|${isFemale() ? "f" : "m"}`;
   let p = stills.get(key);
   if (p) return p;
   p = new Promise<string | null>((resolve) => {

@@ -1,11 +1,13 @@
 "use client";
 
+import { ExerciseMedia } from "../MediaStrip";
 // Focus screen (3.10, Dec 9): one exercise at a time. Lifting → Log sets (reps × weight, Log set);
 // timed moves → Follow along (big countdown, back / done / skip, a segment per exercise).
 // The app picks the mode from the exercise; Swap, history and how-to are one tap away.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clock } from "@/lib/dates";
+import { howtoHref } from "@/lib/moves";
 import { suggestWeight } from "@/lib/swap";
 import type { Data, Workout, WorkoutExercise } from "@/lib/types";
 import { lastTime, weightText } from "@/lib/workouts";
@@ -101,7 +103,7 @@ export function Focus({
       </div>
       <div className="between small muted">
         <span>Exercise {i + 1} of {list.length}{e.superset ? ` · circuit ${e.superset}` : ""}</span>
-        {isLibrary && <Link className="link" href={`/exercises/${encodeURIComponent(e.exerciseId)}`}>▶ How-to</Link>}
+        <Link className="link" href={howtoHref(e.name, e.exerciseId)}>▶ How-to</Link>
       </div>
 
       <div className="focus-fig"><HeroFigure id={e.exerciseId} size={220} /></div>
@@ -132,6 +134,7 @@ export function Focus({
             {last && <button className="ex-chip" aria-pressed={history} onClick={() => setHistory(!history)}>📈 History</button>}
             {canCheck && <button className="ex-chip" onClick={() => onSwap(e.uid)}>⇄ Swap</button>}
           </div>
+          <ExerciseMedia d={d} w={w} name={e.name} />
           {history && last && (
             <span className="small muted">Last time: {last.sets.filter((s) => s.done).map((s) => `${s.target} × ${weightText(s.weight, last.equipment)}`).join(", ")}</span>
           )}

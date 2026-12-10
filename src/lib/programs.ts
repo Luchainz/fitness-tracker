@@ -48,7 +48,7 @@ export function programWeek(c: ProgramChoice, w: number): ProgramDay[] {
     const plus = sameAsLast && lv === 2 ? w - firstWeekAt(c, 2) : 0;
     return {
       weekday, name, level: name === "Recovery" ? "easy" : lv, items,
-      moves: items.map((it) => moveName(it, lv)),
+      moves: items.map((it) => moveName(it, lv) + (it.sets || it.reps ? ` (${it.sets ?? "·"}×${it.reps ?? "·"})` : "")),
       scheme: name === "Recovery" ? "Easy pace, then stretch. Muscles grow while they rest." : SCHEME[K.type][lv] + (plus > 0 ? ` · +${plus * 5} lb from week ${w - plus + 1}` : ""),
       edited: !!(c.ov[`${name}|all`] || c.ov[`${name}|w${w}`]),
     };
@@ -61,7 +61,7 @@ function firstWeekAt(c: ProgramChoice, lv: number) {
 
 export function weekNote(c: ProgramChoice, w: number) {
   const dl = dayLevels(c, w);
-  if (w === 0) return "Week 1: learn the moves and find your weights.";
+  if (w === 0) return dl[0] >= 2 ? "Week 1: find your working weights; leave 1–2 reps in the tank." : "Week 1: learn the moves and find your weights.";
   if (dayLevels(c, w - 1).join() === dl.join()) return "Same moves as last week, a little heavier (or 1–2 more reps).";
   if (dl.some((x, i) => x !== dl[0] && !(c.days === 7 && i === 6))) return "A between week: some days stay where they were and the harder days move up first.";
   return `Everything moves up to ${LV[dl[0]][0]}.`;
@@ -103,7 +103,7 @@ export function countEdits(c: ProgramChoice) {
 }
 
 /** The scheme for logging a day: sets, reps, rest or timed rounds, by program type and level. */
-function schemeFor(type: "lift" | "hiit" | "mat" | "box", lv: number): Scheme {
+export function schemeFor(type: "lift" | "hiit" | "mat" | "box", lv: number): Scheme {
   if (type === "lift") return [{ sets: 3, reps: 11, rest: 90 }, { sets: 4, reps: 9, rest: 75 }, { sets: 5, reps: 6, rest: 120 }][lv];
   if (type === "hiit") return [{ sets: 3, reps: 0, rest: 30, timed: 30, hiit: true }, { sets: 4, reps: 0, rest: 20, timed: 40, hiit: true }, { sets: 5, reps: 0, rest: 15, timed: 45, hiit: true }][lv];
   if (type === "mat") return [{ sets: 2, reps: 7, rest: 30 }, { sets: 2, reps: 10, rest: 30 }, { sets: 2, reps: 12, rest: 30 }][lv];
@@ -131,7 +131,8 @@ export function programWorkouts(c: ProgramChoice, programId: string, startMonday
       const blocksByPart = new Map<BlockPart, Block>();
       day.items.forEach((it) => {
         const text = moveName(it, lv);
-        const ex = toExercise(text, s);
+        // A trainer's own sets × reps for this move win over the day's scheme (owner, Dec 9).
+        const ex = toExercise(text, { ...s, sets: it.sets ?? s.sets, reps: it.reps ?? s.reps, timed: s.timed && it.reps ? it.reps : s.timed });
         if (plus && /^\d+$/.test(ex.sets[0]?.weight ?? "")) ex.sets = ex.sets.map((x) => ({ ...x, weight: String(Number(x.weight) + Number(plus[1])) }));
         const part: BlockPart = K.type === "hiit" ? "HIIT" : PART[it.slot ? MUSCLE[it.slot] : "Core"] ?? "Full body";
         const b = blocksByPart.get(part) ?? { uid: uid(), part, exercises: [] };

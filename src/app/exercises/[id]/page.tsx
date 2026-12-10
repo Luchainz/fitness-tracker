@@ -11,6 +11,7 @@ import type { Data } from "@/lib/types";
 import { MuscleMap } from "@/components/MuscleMap";
 import { helperMuscles, mainMuscle, swapsFor } from "@/lib/muscles";
 import { allExercises, findExercise, sortedWorkouts, weightText } from "@/lib/workouts";
+import { videoUrl } from "@/lib/content/howto";
 
 // Exercise how-to (3.3), stage 1: muscles worked, steps, and your history. The animated demo and the muscle map
 // come later (handoff section 7, items 2 and 7).
@@ -59,6 +60,7 @@ function Body({ d }: { d: Data }) {
       </div>
 
       <ExerciseDemo id={e.id} name={e.name} equipment={e.equipment} bodyPart={e.body_part} />
+      <a className="btn block" href={videoUrl(e.name)} target="_blank" rel="noopener noreferrer">▶ Watch a video on YouTube</a>
 
       {mainMuscle(e) || helperMuscles(e).length ? (
         <MuscleMap main={mainMuscle(e)} helpers={helperMuscles(e)} equipment={e.equipment} body={d.mapBody ?? "male"} />

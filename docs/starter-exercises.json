@@ -1715,6 +1715,60 @@
   "source": "custom (write our own steps)"
  },
  {
+  "id": "custom-dumbbell-reverse-curl",
+  "name": "Dumbbell reverse curl",
+  "source_name": "dumbbell reverse curl",
+  "body_part": "Arms",
+  "equipment": "Dumbbells",
+  "target": "forearms",
+  "secondary": [
+   "biceps"
+  ],
+  "steps": [
+   "Stand tall with a light dumbbell in each hand, palms facing back toward your thighs.",
+   "Keep your elbows pinned to your sides and your wrists straight.",
+   "Curl the dumbbells up toward your shoulders without turning your palms.",
+   "Lower slowly over 2 to 3 seconds until your arms are straight."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "custom-barbell-reverse-curl",
+  "name": "Barbell reverse curl",
+  "source_name": "barbell reverse curl",
+  "body_part": "Arms",
+  "equipment": "Barbell",
+  "target": "forearms",
+  "secondary": [
+   "biceps"
+  ],
+  "steps": [
+   "Hold a barbell (an EZ-bar is easier on the wrists) with an overhand grip, hands shoulder-width apart.",
+   "Keep your elbows at your sides and your wrists in line with your forearms.",
+   "Curl the bar up toward your shoulders, knuckles leading.",
+   "Lower it slowly until your arms are straight."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "custom-cable-reverse-curl",
+  "name": "Cable reverse curl",
+  "source_name": "cable reverse curl",
+  "body_part": "Arms",
+  "equipment": "Cable",
+  "target": "forearms",
+  "secondary": [
+   "biceps"
+  ],
+  "steps": [
+   "Attach a straight bar to a low cable and hold it with an overhand grip, hands shoulder-width apart.",
+   "Stand tall a step back from the stack with your elbows at your sides.",
+   "Curl the bar up toward your shoulders, keeping your wrists straight.",
+   "Lower slowly, keeping tension on the cable the whole way."
+  ],
+  "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
   "id": "custom-barbell-hip-thrust",
   "name": "Barbell hip thrust",
   "body_part": "Glutes",
@@ -1808,5 +1862,580 @@
    "Catch yourself with your hands, push back up a little and pull yourself back to kneeling."
   ],
   "source": "GIDDIT (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-chest-press",
+  "name": "Cable chest press",
+  "source_name": "cable chest press",
+  "body_part": "Chest",
+  "equipment": "Cable",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "deltoids"
+  ],
+  "steps": [
+   "Set both cable handles at chest height and sit or stand tall with your back supported.",
+   "Hold the handles beside your chest, palms down, elbows a little below the shoulders.",
+   "Press straight out until your arms are nearly straight, without locking the elbows.",
+   "Return slowly until your hands are back beside your chest."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-converging-chest-press",
+  "name": "Converging chest press",
+  "source_name": "converging chest press",
+  "body_part": "Chest",
+  "equipment": "Machine",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "deltoids"
+  ],
+  "steps": [
+   "Sit with your back flat on the pad and the handles level with the middle of your chest.",
+   "Grip the handles and keep your shoulders down and back.",
+   "Press forward and in so your hands meet in front of your chest.",
+   "Let the handles come back slowly to a comfortable stretch."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-incline-chest-press",
+  "name": "Incline chest press (machine)",
+  "source_name": "incline chest press (machine)",
+  "body_part": "Chest",
+  "equipment": "Machine",
+  "target": "pectorals",
+  "secondary": [
+   "deltoids",
+   "triceps"
+  ],
+  "steps": [
+   "Set the seat back to an incline and line the handles up with your upper chest.",
+   "Sit back so the pad leans you slightly back and plant your feet.",
+   "Press up and away until your arms are nearly straight.",
+   "Lower slowly back to a comfortable stretch, not past it."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-incline-press",
+  "name": "Cable incline press",
+  "source_name": "cable incline press",
+  "body_part": "Chest",
+  "equipment": "Cable",
+  "target": "pectorals",
+  "secondary": [
+   "deltoids",
+   "triceps"
+  ],
+  "steps": [
+   "Set the cable handles at chest height and sit tall facing away from the stack.",
+   "Start with your hands beside your chest, elbows slightly below shoulder level.",
+   "Press out and up at about 45 degrees until your arms are nearly straight.",
+   "Lower slowly back to the start."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-decline-chest-press",
+  "name": "Decline chest press (machine)",
+  "source_name": "decline chest press (machine)",
+  "body_part": "Chest",
+  "equipment": "Machine",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "deltoids"
+  ],
+  "steps": [
+   "Set the machine so the handles line up with your lower chest.",
+   "Sit tall with your back on the pad and grip the handles.",
+   "Press forward and slightly down until your arms are nearly straight.",
+   "Return slowly to the start."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-decline-press",
+  "name": "Cable decline press",
+  "source_name": "cable decline press",
+  "body_part": "Chest",
+  "equipment": "Cable",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "deltoids"
+  ],
+  "steps": [
+   "Set the cable handles at shoulder height or a little above, facing away from the stack.",
+   "Hold the handles beside your chest.",
+   "Press forward and down until your hands are level with your lower chest.",
+   "Return slowly, keeping your shoulders down."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-standing-cable-press",
+  "name": "Standing cable chest press",
+  "source_name": "standing cable chest press",
+  "body_part": "Chest",
+  "equipment": "Cable",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "deltoids",
+   "core"
+  ],
+  "steps": [
+   "Stand in a split stance facing away from the stack, handles at chest height.",
+   "Brace your core so your body stays still; this is the balance part.",
+   "Press both handles forward until your arms are nearly straight.",
+   "Return slowly without letting the weight pull you backward."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-incline-fly",
+  "name": "Cable incline fly",
+  "source_name": "cable incline fly",
+  "body_part": "Chest",
+  "equipment": "Cable",
+  "target": "pectorals",
+  "secondary": [
+   "deltoids"
+  ],
+  "steps": [
+   "Set the cables low and lean back on an incline bench, or stand with the handles low.",
+   "Start with your arms open wide, elbows slightly bent and fixed.",
+   "Sweep your hands up and together in front of your upper chest.",
+   "Open slowly back to a comfortable stretch."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-low-fly",
+  "name": "Cable low-to-high fly",
+  "source_name": "cable low-to-high fly",
+  "body_part": "Chest",
+  "equipment": "Cable",
+  "target": "pectorals",
+  "secondary": [
+   "deltoids"
+  ],
+  "steps": [
+   "Set both cables at the lowest point and stand in the middle with a handle in each hand.",
+   "Start with your arms down and out, palms forward, elbows soft.",
+   "Sweep your hands up and together to chest height.",
+   "Lower slowly along the same arc."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-shoulder-press",
+  "name": "Cable shoulder press",
+  "source_name": "cable shoulder press",
+  "body_part": "Shoulders",
+  "equipment": "Cable",
+  "target": "delts",
+  "secondary": [
+   "triceps",
+   "upper back"
+  ],
+  "steps": [
+   "Set the cable handles at shoulder height and sit tall with your back supported.",
+   "Start with your hands beside your shoulders, palms forward.",
+   "Press up until your arms are nearly straight overhead.",
+   "Lower slowly back to shoulder height."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-converging-shoulder-press",
+  "name": "Converging shoulder press (machine)",
+  "source_name": "converging shoulder press (machine)",
+  "body_part": "Shoulders",
+  "equipment": "Machine",
+  "target": "delts",
+  "secondary": [
+   "triceps",
+   "upper back"
+  ],
+  "steps": [
+   "Sit with your back on the pad and the handles at shoulder height.",
+   "Grip the handles with your elbows under your wrists.",
+   "Press up and in until your hands nearly meet overhead.",
+   "Lower slowly to shoulder height."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-lateral-raise",
+  "name": "Cable lateral raise",
+  "source_name": "cable lateral raise",
+  "body_part": "Shoulders",
+  "equipment": "Cable",
+  "target": "delts",
+  "secondary": [
+   "traps"
+  ],
+  "steps": [
+   "Stand side-on to a low cable and hold the handle with your far hand.",
+   "Keep a slight bend in the elbow and your shoulders down.",
+   "Raise your arm out to the side to shoulder height.",
+   "Lower slowly; do all reps, then switch sides."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-front-raise",
+  "name": "Cable front raise",
+  "source_name": "cable front raise",
+  "body_part": "Shoulders",
+  "equipment": "Cable",
+  "target": "delts",
+  "secondary": [
+   "chest"
+  ],
+  "steps": [
+   "Stand facing away from a low cable with the handle (or a bar) in front of your thighs.",
+   "Keep your arms almost straight and your core braced.",
+   "Raise your hands forward to shoulder height.",
+   "Lower slowly back to your thighs."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-upright-row",
+  "name": "Cable upright row",
+  "source_name": "cable upright row",
+  "body_part": "Shoulders",
+  "equipment": "Cable",
+  "target": "delts",
+  "secondary": [
+   "traps"
+  ],
+  "steps": [
+   "Stand close to a low cable holding a bar with your hands shoulder-width apart.",
+   "Pull the bar straight up along your body, elbows leading and going out to the sides.",
+   "Stop when your elbows reach shoulder height; don't go higher if your shoulders pinch.",
+   "Lower slowly."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-shrug",
+  "name": "Cable shrug",
+  "source_name": "cable shrug",
+  "body_part": "Shoulders",
+  "equipment": "Cable",
+  "target": "traps",
+  "secondary": [
+   "shoulders"
+  ],
+  "steps": [
+   "Stand tall holding a bar or both handles from a low cable, arms straight.",
+   "Lift your shoulders straight up toward your ears.",
+   "Hold for a second at the top.",
+   "Lower slowly all the way down."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-external-rotation",
+  "name": "Cable external rotation",
+  "source_name": "cable external rotation",
+  "body_part": "Shoulders",
+  "equipment": "Cable",
+  "target": "delts",
+  "secondary": [
+   "upper back"
+  ],
+  "steps": [
+   "Set a cable at elbow height and stand side-on with the far hand on the handle.",
+   "Tuck your elbow to your side, bent to 90 degrees; a rolled towel under the arm helps.",
+   "Rotate your forearm out, away from your belly, keeping the elbow pinned.",
+   "Return slowly. Use a light weight: this works the small rotator cuff muscles."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-internal-rotation",
+  "name": "Cable internal rotation",
+  "source_name": "cable internal rotation",
+  "body_part": "Shoulders",
+  "equipment": "Cable",
+  "target": "delts",
+  "secondary": [
+   "chest"
+  ],
+  "steps": [
+   "Set a cable at elbow height and stand side-on with the near hand on the handle.",
+   "Tuck your elbow to your side, bent to 90 degrees.",
+   "Rotate your forearm in across your belly, keeping the elbow pinned.",
+   "Return slowly. Keep it light and smooth."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-mid-row",
+  "name": "Cable mid row",
+  "source_name": "cable mid row",
+  "body_part": "Back",
+  "equipment": "Cable",
+  "target": "upper back",
+  "secondary": [
+   "lats",
+   "biceps",
+   "rear deltoids"
+  ],
+  "steps": [
+   "Set the cable at chest height and sit or stand tall facing the stack.",
+   "Hold the handles with your arms straight and shoulders down.",
+   "Pull your elbows back past your body, squeezing your shoulder blades together.",
+   "Let your arms straighten slowly."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-one-arm-row",
+  "name": "Cable one-arm row",
+  "source_name": "cable one-arm row",
+  "body_part": "Back",
+  "equipment": "Cable",
+  "target": "upper back",
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "steps": [
+   "Stand in a split stance facing a cable at waist height, holding the handle in one hand.",
+   "Brace your core and keep your hips square.",
+   "Row your elbow back past your ribs.",
+   "Return slowly; do all reps, then switch sides."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-straight-arm-pulldown",
+  "name": "Straight-arm pulldown",
+  "source_name": "straight-arm pulldown",
+  "body_part": "Back",
+  "equipment": "Cable",
+  "target": "lats",
+  "secondary": [
+   "triceps",
+   "core"
+  ],
+  "steps": [
+   "Stand facing a high cable holding a straight bar or rope, arms nearly straight.",
+   "Hinge forward slightly and brace your core.",
+   "Sweep the bar down in an arc to your thighs, keeping your arms long.",
+   "Let it rise slowly back to the start."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-standing-cable-row",
+  "name": "Standing cable row",
+  "source_name": "standing cable row",
+  "body_part": "Back",
+  "equipment": "Cable",
+  "target": "upper back",
+  "secondary": [
+   "lats",
+   "rear deltoids",
+   "core"
+  ],
+  "steps": [
+   "Stand facing a cable at chest height in a split stance, both handles in your hands.",
+   "Brace so your body doesn't lean back.",
+   "Row both elbows back, squeezing your shoulder blades.",
+   "Return slowly with control."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-overhead-cable-curl",
+  "name": "Overhead cable curl",
+  "source_name": "overhead cable curl",
+  "body_part": "Arms",
+  "equipment": "Cable",
+  "target": "biceps",
+  "secondary": [
+   "forearms"
+  ],
+  "steps": [
+   "Stand between two high cables with a handle in each hand, arms out to the sides at shoulder height.",
+   "Keep your upper arms still.",
+   "Curl the handles toward your ears.",
+   "Straighten your arms slowly."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-overhead-triceps",
+  "name": "Overhead cable triceps extension",
+  "source_name": "overhead cable triceps extension",
+  "body_part": "Arms",
+  "equipment": "Cable",
+  "target": "triceps",
+  "secondary": [
+   "shoulders"
+  ],
+  "steps": [
+   "Face away from a high cable holding a rope behind your head, elbows pointing forward.",
+   "Step forward into a split stance and brace.",
+   "Straighten your arms forward and up until they're overhead.",
+   "Bend your elbows slowly to return."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-triceps-kickback",
+  "name": "Cable triceps kickback",
+  "source_name": "cable triceps kickback",
+  "body_part": "Arms",
+  "equipment": "Cable",
+  "target": "triceps",
+  "secondary": [
+   "shoulders"
+  ],
+  "steps": [
+   "Hold a low cable handle and hinge forward with a flat back.",
+   "Pin your upper arm to your side, elbow bent.",
+   "Straighten your arm back until it's in line with your body.",
+   "Bend back slowly; switch sides after your reps."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-woodchop",
+  "name": "Cable woodchop",
+  "source_name": "cable woodchop",
+  "body_part": "Core",
+  "equipment": "Cable",
+  "target": "obliques",
+  "secondary": [
+   "abs",
+   "shoulders"
+  ],
+  "steps": [
+   "Set a cable high and stand side-on, holding the handle with both hands.",
+   "Pull it down and across your body toward the opposite hip, turning through your trunk and pivoting the back foot.",
+   "Keep your arms long; the turn comes from your middle.",
+   "Return slowly. Do all reps, then switch sides. This is the golf-swing pattern."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-oblique-twist",
+  "name": "Cable oblique twist",
+  "source_name": "cable oblique twist",
+  "body_part": "Core",
+  "equipment": "Cable",
+  "target": "obliques",
+  "secondary": [
+   "abs"
+  ],
+  "steps": [
+   "Set a cable at chest height and stand side-on, holding the handle with both hands, arms straight out.",
+   "Brace and rotate your chest away from the stack, keeping your hips facing forward.",
+   "Pause, then turn back slowly.",
+   "Do all reps, then switch sides."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-cable-side-bend",
+  "name": "Cable side bend",
+  "source_name": "cable side bend",
+  "body_part": "Core",
+  "equipment": "Cable",
+  "target": "obliques",
+  "secondary": [
+   "abs"
+  ],
+  "steps": [
+   "Stand side-on to a low cable holding the handle with your near hand.",
+   "Stand tall with your hips still.",
+   "Bend sideways away from the stack, then let the cable pull you slowly back.",
+   "Do all reps, then switch sides."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-seated-knee-raise",
+  "name": "Seated knee raise",
+  "source_name": "seated knee raise",
+  "body_part": "Core",
+  "equipment": "Bodyweight",
+  "target": "abs",
+  "secondary": [
+   "hip flexors"
+  ],
+  "steps": [
+   "Sit on the edge of a bench, hands holding the sides behind you.",
+   "Lean back slightly with your legs out straight.",
+   "Pull your knees in toward your chest.",
+   "Extend your legs back out slowly without letting your feet touch down."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-standing-leg-curl",
+  "name": "Standing cable leg curl",
+  "source_name": "standing cable leg curl",
+  "body_part": "Legs",
+  "equipment": "Cable",
+  "target": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "steps": [
+   "Strap a low cable to one ankle and face the stack, holding on for balance.",
+   "Keep your thighs side by side.",
+   "Curl your heel up toward your glutes.",
+   "Lower slowly; switch legs after your reps."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-seated-leg-curl",
+  "name": "Seated leg curl (machine)",
+  "source_name": "seated leg curl (machine)",
+  "body_part": "Legs",
+  "equipment": "Machine",
+  "target": "hamstrings",
+  "secondary": [
+   "calves"
+  ],
+  "steps": [
+   "Sit with the pad on the back of your lower legs and the thigh pad snug.",
+   "Hold the handles and sit tall.",
+   "Curl your heels down and back under the seat.",
+   "Let the pad rise slowly."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "bc-hip-adduction",
+  "name": "Hip adduction (machine)",
+  "source_name": "hip adduction (machine)",
+  "body_part": "Glutes",
+  "equipment": "Machine",
+  "target": "adductors",
+  "secondary": [
+   "glutes"
+  ],
+  "steps": [
+   "Sit with the pads against the inside of your knees, legs open.",
+   "Sit tall and hold the handles.",
+   "Squeeze your legs together.",
+   "Open slowly back to a comfortable stretch."
+  ],
+  "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  }
 ]

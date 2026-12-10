@@ -10,7 +10,7 @@ const ALIASES: Record<string, string> = {
   "lower back": "Lower back",
   biceps: "Biceps", triceps: "Triceps", forearms: "Forearms",
   quads: "Quads", quadriceps: "Quads",
-  hamstrings: "Hamstrings", glutes: "Glutes", abductors: "Hip abductors",
+  hamstrings: "Hamstrings", glutes: "Glutes", abductors: "Hip abductors", adductors: "Inner thighs",
   calves: "Calves", soleus: "Calves",
   abs: "Abs", core: "Abs", obliques: "Obliques", "hip flexors": "Hip flexors",
   "cardiovascular system": "Heart and lungs",

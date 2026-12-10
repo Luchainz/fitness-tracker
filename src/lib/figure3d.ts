@@ -29,6 +29,83 @@ const P = (o: Partial<Pose>): Pose => ({ ...ST, ...o });
 const SEAT = (x = 74, y = 84): Partial<Pose> => ({ hip: [x, y], footAt: [x + 30, 107], footFAt: [x + 26, 107] });
 
 export const MOVES: Record<string, (eq: Gear[]) => Move> = {
+  // ---------- Holds and stretches (owner, Dec 9): a gentle breath in and out of each pose ----------
+  childpose: (g) => ({ frames: [
+    { hip: [62, 94], t: 104, handAt: [124, 106], footAt: [60, 106], footFAt: [58, 106], lb: 1, ab: -1 },
+    { hip: [60, 95], t: 108, handAt: [124, 106], footAt: [60, 106], footFAt: [58, 106], lb: 1, ab: -1 },
+  ], dur: [2, 2], gear: g }),
+  downdog: (g) => ({ frames: [
+    { hip: [68, 60], t: 130, handAt: [124, 106], footAt: [46, 106], footFAt: [46, 106], lb: 1, ab: -1 },
+    { hip: [67, 58], t: 128, handAt: [124, 106], footAt: [46, 104], footFAt: [46, 106], lb: 1, ab: -1 },
+  ], dur: [1.8, 1.8], gear: g }),
+  cobra: (g) => ({ frames: [
+    { hip: [70, 102], t: 84, handAt: [102, 106], footAt: [20, 106], footFAt: [20, 106], lb: 1, ab: -1 },
+    { hip: [70, 102], t: 58, handAt: [96, 106], footAt: [20, 106], footFAt: [20, 106], lb: 1, ab: -1 },
+  ], dur: [1.6, 1.6], gear: g }),
+  allfours: (g) => ({ frames: [
+    { hip: [66, 80], t: 72, handAt: [100, 106], footAt: [42, 106], footFAt: [40, 106], lb: -1 },
+    { hip: [66, 80], t: 72, hand: [37, -2], handFAt: [100, 106], foot: [-50, 4], footFAt: [40, 106], lb: -1, lbF: -1 },
+  ], dur: [1.5, 1.5], gear: g }),
+  catcow: (g) => ({ frames: [
+    { hip: [66, 80], t: 66, tl: 38, handAt: [100, 106], footAt: [42, 106], footFAt: [40, 106], lb: -1 },
+    { hip: [66, 78], t: 80, tl: 34, handAt: [100, 106], footAt: [42, 106], footFAt: [40, 106], lb: -1 },
+  ], dur: [1.8, 1.8], gear: g }),
+  hydrant: (g) => ({ frames: [
+    { hip: [66, 80], t: 72, handAt: [100, 106], footAt: [42, 106], footFAt: [40, 106], lb: -1 },
+    { hip: [66, 80], t: 72, handAt: [100, 106], foot: [-22, -14], footFAt: [40, 106], lb: -1, lbF: -1 },
+  ], dur: [1, 1], gear: g }),
+  standfold: (g) => ({ frames: [
+    P({ hip: [72, 58], t: 150, hand: [0, 30], footAt: [86, 107], footFAt: [82, 107] }),
+    P({ hip: [72, 58], t: 158, hand: [0, 34], footAt: [86, 107], footFAt: [82, 107] }),
+  ], dur: [2, 2], gear: g }),
+  seatfold: (g) => ({ frames: [
+    { hip: [66, 102], t: 30, hand: [28, 22], footAt: [118, 104], footFAt: [116, 104], lb: -1 },
+    { hip: [66, 102], t: 74, hand: [30, 14], footAt: [118, 104], footFAt: [116, 104], lb: -1 },
+  ], dur: [2, 2], gear: g }),
+  lying: (g) => ({ frames: [
+    { hip: [80, 102], t: -90, handAt: [70, 106], footAt: [130, 104], footFAt: [128, 104], lb: -1 },
+    { hip: [80, 102], t: -90, tl: 37, handAt: [70, 106], footAt: [130, 104], footFAt: [128, 104], lb: -1 },
+  ], dur: [2.5, 2.5], gear: g }),
+  kneehug: (g) => ({ frames: [
+    { hip: [80, 102], t: -90, hand: [30, -2], foot: [14, -18], footFAt: [130, 104], lb: -1 },
+    { hip: [80, 102], t: -90, hand: [26, -6], foot: [8, -22], footFAt: [130, 104], lb: -1 },
+  ], dur: [2, 2], gear: g }),
+  legsup: (g) => ({ frames: [
+    { hip: [96, 102], t: -90, handAt: [70, 106], foot: [4, -50], footF: [2, -50], lb: -1 },
+    { hip: [96, 102], t: -90, handAt: [70, 106], foot: [6, -49], footF: [4, -49], lb: -1 },
+  ], dur: [2.5, 2.5], gear: g, props: [{ k: "column", x: 104, y: 40 }] }),
+  hamlying: (g) => ({ frames: [
+    { hip: [80, 102], t: -90, hand: [24, -24], foot: [14, -46], footFAt: [130, 104], lb: -1 },
+    { hip: [80, 102], t: -90, hand: [20, -28], foot: [8, -49], footFAt: [130, 104], lb: -1 },
+  ], dur: [2, 2], gear: g }),
+  boat: (g) => ({ frames: [
+    { hip: [80, 102], t: -32, hand: [32, 14], foot: [30, -12], footF: [30, -12], lb: -1, lbF: -1 },
+    { hip: [80, 102], t: -38, hand: [34, 10], foot: [44, -20], footF: [44, -20], lb: -1, lbF: -1 },
+  ], dur: [1.6, 1.6], gear: g }),
+  tree: (g) => ({ frames: [
+    P({ hand: [4, -36], footAt: [80, 107], foot: [16, 34], lb: -1 }),
+    P({ hand: [4, -37], footAt: [80, 107], foot: [16, 34], lb: -1, hip: [80, 55] }),
+  ], dur: [2, 2], gear: g }),
+  quadstretch: (g) => ({ frames: [
+    P({ hand: [-14, 30], handF: [20, 10], footFAt: [80, 107], foot: [-16, 10], lb: 1 }),
+    P({ hand: [-16, 28], handF: [20, 8], footFAt: [80, 107], foot: [-18, 8], lb: 1 }),
+  ], dur: [2, 2], gear: g }),
+  calfstretch: (g) => ({ frames: [
+    P({ hip: [80, 58], t: 24, handAt: [118, 36], footAt: [96, 107], footFAt: [52, 107], lb: -1 }),
+    P({ hip: [84, 60], t: 28, handAt: [118, 36], footAt: [96, 107], footFAt: [52, 107], lb: -1 }),
+  ], dur: [2, 2], gear: g, props: [{ k: "column", x: 122, y: 10 }] }),
+  wallsit: (g) => ({ frames: [
+    { hip: [70, 82], t: 0, hand: [14, 24], footAt: [96, 107], footFAt: [92, 107], lb: -1 },
+    { hip: [70, 83], t: 0, hand: [14, 25], footAt: [96, 107], footFAt: [92, 107], lb: -1 },
+  ], dur: [2, 2], gear: g, props: [{ k: "column", x: 62, y: 20 }] }),
+  deepsquat: (g) => ({ frames: [
+    P({ hip: [74, 94], t: 22, hand: [24, 14], footAt: [90, 107], footFAt: [86, 107] }),
+    P({ hip: [74, 96], t: 24, hand: [24, 14], footAt: [90, 107], footFAt: [86, 107] }),
+  ], dur: [2, 2], gear: g }),
+  chairpose: (g) => ({ frames: [
+    P({ hip: [72, 74], t: 30, hand: [20, -34], footAt: [90, 107], footFAt: [86, 107] }),
+    P({ hip: [72, 76], t: 32, hand: [22, -34], footAt: [90, 107], footFAt: [86, 107] }),
+  ], dur: [2, 2], gear: g }),
   curl: (g) => ({ frames: [P({ hand: [3, 36] }), P({ hand: [13, 3] })], dur: [1.1, 0.9], gear: g }),
   altcurl: (g) => ({ frames: [P({ hand: [3, 36], handF: [13, 3] }), P({ hand: [13, 3], handF: [3, 36] })], dur: [1, 1], gear: g }),
   press: (g) => ({ frames: [P({ hand: [8, -1] }), P({ hand: [2, -37] })], dur: [1, 1], gear: g }),
@@ -110,14 +187,14 @@ export const MOVES: Record<string, (eq: Gear[]) => Move> = {
   }),
   pushup: (g) => ({
     frames: [
-      { hip: [76, 78], t: 77, handAt: [112, 107], footAt: [28, 106], footFAt: [28, 106], lb: 1 },
-      { hip: [76, 93], t: 82, handAt: [112, 107], footAt: [28, 106], footFAt: [28, 106], lb: 1 },
+      { hip: [66, 83], t: 63, handAt: [98, 106], footAt: [20, 106], footFAt: [20, 106], lb: 1 },
+      { hip: [70, 98], t: 81, handAt: [98, 106], footAt: [20, 106], footFAt: [20, 106], lb: 1 },
     ], dur: [1.2, 0.9], gear: g, thumb: 0,
   }),
   inclinepush: (g) => ({
     frames: [
-      { hip: [66, 66], t: 66, handAt: [114, 84], footAt: [34, 106], footFAt: [34, 106], lb: 1 },
-      { hip: [68, 76], t: 70, handAt: [114, 84], footAt: [34, 106], footFAt: [34, 106], lb: 1 },
+      { hip: [75, 76], t: 53, handAt: [126, 84], footAt: [34, 106], footFAt: [34, 106], lb: 1 },
+      { hip: [80, 84], t: 65, handAt: [126, 84], footAt: [34, 106], footFAt: [34, 106], lb: 1 },
     ], dur: [1.2, 0.9], gear: g, props: [{ k: "bench", x1: 100, x2: 140, y: 84 }],
   }),
   squat: (g) => ({ frames: [P({ hand: [-4, 3], ab: -1 }), P({ hip: [68, 84], t: 34, hand: [-4, 3], ab: -1 })], dur: [1.2, 1], gear: g }),
@@ -221,8 +298,8 @@ export const MOVES: Record<string, (eq: Gear[]) => Move> = {
   }),
   plank: (g) => ({
     frames: [
-      { hip: [70, 91], t: 80, handAt: [120, 106], footAt: [34, 106], footFAt: [34, 106], lb: 1, ab: -1 },
-      { hip: [70, 89], t: 80, handAt: [120, 106], footAt: [34, 106], footFAt: [34, 106], lb: 1, ab: -1 },
+      { hip: [70, 94], t: 77, handAt: [124, 106], footAt: [20, 106], footFAt: [20, 106], lb: 1, ab: -1 },
+      { hip: [70, 93], t: 77, handAt: [124, 106], footAt: [20, 106], footFAt: [20, 106], lb: 1, ab: -1 },
     ], dur: [1.6, 1.6], gear: g,
   }),
   rollout: (g) => ({
@@ -292,6 +369,39 @@ export const EXERCISE_MOVES: Record<string, [string, Gear[]]> = {
   "custom-jumping-jacks": ["jacks", []],
   "custom-dumbbell-leg-curl": ["legcurl", []], "custom-ball-leg-curl": ["bridge", []], "custom-sliding-leg-curl": ["bridge", []],
   "custom-nordic-curl": ["kneelthrust", []],
+  "custom-dumbbell-reverse-curl": ["curl", ["db"]], "custom-barbell-reverse-curl": ["curl", ["bb"]], "custom-cable-reverse-curl": ["curl", ["cable"]],
+  // Bodycraft Exercise Guide moves (owner, Dec 9)
+"bc-cable-chest-press": ["chestmachine", ["cable"]],
+  "bc-converging-chest-press": ["chestmachine", ["handles"]],
+  "bc-incline-chest-press": ["incline", ["handles"]],
+  "bc-cable-incline-press": ["incline", ["cable"]],
+  "bc-decline-chest-press": ["chestmachine", ["handles"]],
+  "bc-cable-decline-press": ["chestmachine", ["cable"]],
+  "bc-standing-cable-press": ["chestmachine", ["cable"]],
+  "bc-cable-incline-fly": ["cablefly", ["cable"]],
+  "bc-cable-low-fly": ["cablefly", ["cable"]],
+  "bc-cable-shoulder-press": ["seatpress", ["cable"]],
+  "bc-converging-shoulder-press": ["seatpress", ["handles"]],
+  "bc-cable-lateral-raise": ["lateral", ["cable"]],
+  "bc-cable-front-raise": ["frontraise", ["cable"]],
+  "bc-cable-upright-row": ["shrug", ["cable"]],
+  "bc-cable-shrug": ["shrug", ["cable"]],
+  "bc-cable-external-rotation": ["facepull", ["cable"]],
+  "bc-cable-internal-rotation": ["facepull", ["cable"]],
+  "bc-cable-mid-row": ["seatrow", ["cable"]],
+  "bc-cable-one-arm-row": ["standrow", ["cable"]],
+  "bc-straight-arm-pulldown": ["pulldown", ["cable"]],
+  "bc-standing-cable-row": ["standrow", ["cable"]],
+  "bc-overhead-cable-curl": ["curl", ["cable"]],
+  "bc-cable-overhead-triceps": ["ohext", ["cable"]],
+  "bc-cable-triceps-kickback": ["pushdown", ["cable"]],
+  "bc-cable-woodchop": ["pallof", ["cable"]],
+  "bc-cable-oblique-twist": ["pallof", ["cable"]],
+  "bc-cable-side-bend": ["pallof", ["cable"]],
+  "bc-seated-knee-raise": ["legraise", []],
+  "bc-standing-leg-curl": ["legcurl", ["anklepad"]],
+  "bc-seated-leg-curl": ["legcurl", ["anklepad"]],
+  "bc-hip-adduction": ["abduct", []],
 };
 
 // HIIT moves without a starter entry (src/lib/workouts.ts HIIT_MOVES).
@@ -305,6 +415,35 @@ const EXTRA: Record<string, [string, Gear[]]> = {
 // Named moves in ready-made workouts (warm-ups, stretches, yoga, running…): the closest movement pattern we draw,
 // by keyword. Order matters (first match wins). Moves with no honest match (child's pose, breathing, punches) get none.
 const CLOSE: [RegExp, string, Gear[]][] = [
+  [/child-s-pose|child-pose/, "childpose", []],
+  [/heel-dig|isometric-bridge|adductor-squeeze/, "bridge", []],
+  [/extender|heel-slides|quad-sets|straight-leg-raise/, "hamlying", []],
+  [/glider|step-down/, "lunge", []],
+  [/diver/, "hinge", []],
+  [/spanish-squat/, "wallsit", []],
+  [/terminal-knee/, "squat", []],
+  [/mcgill/, "crunch", []],
+  [/copenhagen/, "plank", []],
+  [/wall-slides|isometric-shoulder|scapular-squeeze|side-lying-external/, "facepull", []],
+  [/eccentric-wrist|hammer-rotation|grip-squeeze/, "curl", ["db"]],
+  [/down-dog/, "downdog", []],
+  [/cobra|sphinx|locust|swimming/, "cobra", []],
+  [/bird-dog|donkey/, "allfours", []],
+  [/cat-cow/, "catcow", []],
+  [/fire-hydrant/, "hydrant", []],
+  [/seated-forward-fold|spine-stretch|butterfly-fold/, "seatfold", []],
+  [/forward-fold|roll-down/, "standfold", []],
+  [/corpse|breathing-lying|deep-breathing,?-lying|supported-bridge/, "lying", []],
+  [/knee-to-chest|happy-baby|supine-twist/, "kneehug", []],
+  [/legs-up-the-wall/, "legsup", []],
+  [/reclined-hamstring|hamstring-stretch/, "hamlying", []],
+  [/boat|v-up/, "boat", []],
+  [/tree-pose|single-leg-balance/, "tree", []],
+  [/quad-stretch/, "quadstretch", []],
+  [/calf-stretch|knee-to-wall/, "calfstretch", []],
+  [/wall-sit/, "wallsit", []],
+  [/deep-squat|goddess|goblet-squat-hold/, "deepsquat", []],
+  [/chair-pose/, "chairpose", []],
   [/breath|corpse|child|forward-fold|fold|neck-roll|ankle-circle|hamstring-stretch|quad-stretch|calf-stretch|chest-stretch|shoulder-stretch|chest-opener|lat-stretch|figure-4|knee-to-chest|legs-up|shadow|punch|jab|bag|kick|knee-strike|sprawl|med-ball|seated|hang/, "", []],
   [/farmer/, "shrug", ["db"]],
   [/leg-swing/, "kickback", []],
@@ -375,6 +514,17 @@ function ik(A: V, P: V, l1: number, l2: number, b: number): [V, V] {
   return [add(add(A, mul(u, a)), mul(perp, b * h)), end];
 }
 
+/** Two-bone IK that only bends the way the joint really bends: `sign` is the required sign of
+ * cross(first bone, second bone): -1 for elbows, +1 for knees. */
+function joint(A: V, P: V, l1: number, l2: number, sign: 1 | -1): [V, V] {
+  for (const b of [1, -1]) {
+    const [mid, end] = ik(A, P, l1, l2, b);
+    const u = sub(mid, A), w = sub(end, mid);
+    if ((u[0] * w[1] - u[1] * w[0]) * sign >= 0) return [mid, end];
+  }
+  return ik(A, P, l1, l2, 1);
+}
+
 function resolve(p: Pose) {
   const tl = p.tl ?? 36;
   const r = (p.t * Math.PI) / 180;
@@ -404,10 +554,13 @@ function solve(r: R): Solved {
   const dir: V = [Math.sin(rad), -Math.cos(rad)];
   const S = add(r.hip, mul(dir, r.tl));
   const head = add(S, mul(dir, 11));
-  const [elbowN, handN] = ik(S, r.handN, L.ua, L.fa, r.ab);
-  const [elbowF, handF] = ik(S, r.handF, L.ua, L.fa, r.abF);
-  const [kneeN, ankleN] = ik(r.hip, r.footN, L.th, L.sh, r.lb);
-  const [kneeF, ankleF] = ik(r.hip, r.footF, L.th, L.sh, r.lbF);
+  // Real joints (owner, Dec 9): an elbow only folds the forearm toward the front of the upper arm (the elbow points
+  // back), and a knee only folds the shin behind the thigh (the kneecap points forward). The body is only ever
+  // rotated, never mirrored, so in this y-down plane that is a fixed sign of the cross product for every pose.
+  const [elbowN, handN] = joint(S, r.handN, L.ua, L.fa, -1);
+  const [elbowF, handF] = joint(S, r.handF, L.ua, L.fa, -1);
+  const [kneeN, ankleN] = joint(r.hip, r.footN, L.th, L.sh, 1);
+  const [kneeF, ankleF] = joint(r.hip, r.footF, L.th, L.sh, 1);
   const toe = (knee: V, ankle: V): V => {
     if (ankle[1] > 96 && ankle[1] < 106.5) return [ankle[0] + 8, 108]; // on tiptoe
     const d = sub(ankle, knee);
@@ -442,14 +595,16 @@ const ZN = 0.17, ZF = -0.17;
 const LIGHTS: Record<string, string[]> = {
   Chest: ["chest"], Shoulders: ["delt"], Traps: ["traps"], Lats: ["lats"], "Upper back": ["lats", "traps"], "Lower back": ["lowback"],
   Biceps: ["biceps"], Triceps: ["triceps"], Forearms: ["fore"], Abs: ["abs"], Obliques: ["obliques"], Quads: ["quads"], Hamstrings: ["hams"],
-  Glutes: ["glutes"], "Hip abductors": ["glutes"], Calves: ["calves"], "Hip flexors": ["quads"],
+  Glutes: ["glutes"], "Hip abductors": ["glutes"], "Inner thighs": ["quads"], Calves: ["calves"], "Hip flexors": ["quads"],
 };
 
 export type Figure = { group: any; update: (s: Solved, time: number) => void; dispose: () => void };
 
 const LEN = { ua: 20 * S3, fa: 19 * S3, th: 26 * S3, sh: 25 * S3 };
 
-export function buildFigure(THREE: any, m: Move, main: string | null, helpers: string[]): Figure {
+/** female (owner, Dec 10): the body type picked at sign-up. Narrower shoulders and waist, wider hips, a sports top,
+ * slimmer arms and a ponytail; same joints and moves, so every exercise works for both. */
+export function buildFigure(THREE: any, m: Move, main: string | null, helpers: string[], female = false): Figure {
   const group = new THREE.Group();
   const owned: any[] = [];
   const own = <X,>(x: X) => (owned.push(x), x);
@@ -494,11 +649,18 @@ export function buildFigure(THREE: any, m: Move, main: string | null, helpers: s
   // ----- torso (front = +X) -----
   const TL = 36 * S3;
   const torso = bone();
-  torso.add(lathe([[0.03, -0.12], [0.1, -0.08], [0.118, 0.02], [0.112, 0.16], [0.1, 0.36], [0.112, 0.55], [0.128, 0.72], [0.13, 0.84], [0.112, 0.95], [0.06, 1.0], [0.02, 1.01]], TL, base, 0.72, 1.38));
-  const pants = lathe([[0.03, -0.14], [0.108, -0.1], [0.124, 0.0], [0.12, 0.14], [0.112, 0.2], [0.02, 0.21]], TL, shorts, 0.76, 1.42);
+  const F = female;
+  torso.add(lathe(F
+    ? [[0.03, -0.12], [0.106, -0.08], [0.13, 0.02], [0.124, 0.16], [0.092, 0.38], [0.098, 0.55], [0.112, 0.72], [0.115, 0.84], [0.1, 0.95], [0.055, 1.0], [0.02, 1.01]]
+    : [[0.03, -0.12], [0.1, -0.08], [0.118, 0.02], [0.112, 0.16], [0.1, 0.36], [0.112, 0.55], [0.128, 0.72], [0.13, 0.84], [0.112, 0.95], [0.06, 1.0], [0.02, 1.01]], TL, base, 0.72, 1.38));
+  const pants = lathe(F
+    ? [[0.03, -0.14], [0.114, -0.1], [0.136, 0.0], [0.13, 0.14], [0.118, 0.2], [0.02, 0.21]]
+    : [[0.03, -0.14], [0.108, -0.1], [0.124, 0.0], [0.12, 0.14], [0.112, 0.2], [0.02, 0.21]], TL, shorts, 0.76, 1.42);
   torso.add(pants);
+  if (F) torso.add(lathe([[0.02, 0.6], [0.1, 0.62], [0.112, 0.72], [0.116, 0.84], [0.11, 0.9], [0.02, 0.91]], TL, shorts, 0.76, 1.4)); // sports top
   for (const s of [-1, 1]) {
-    ell(torso, mus("chest"), [0.05, 0.79 * TL, s * 0.066], [0.04, 0.062, 0.078], [0, 0, 0.12]);
+    if (F) ell(torso, mus("chest") === skin ? shorts : mus("chest"), [0.062, 0.77 * TL, s * 0.056], [0.05, 0.056, 0.058]);
+    else ell(torso, mus("chest"), [0.05, 0.79 * TL, s * 0.066], [0.04, 0.062, 0.078], [0, 0, 0.12]);
     ell(torso, mus("obliques"), [0.03, 0.4 * TL, s * 0.1], [0.04, 0.09, 0.034]);
     ell(torso, mus("lats"), [-0.035, 0.6 * TL, s * 0.105], [0.045, 0.14, 0.048], [s * 0.18, 0, 0]);
     ell(torso, mus("lowback"), [-0.062, 0.26 * TL, s * 0.03], [0.026, 0.1, 0.03]);
@@ -511,19 +673,22 @@ export function buildFigure(THREE: any, m: Move, main: string | null, helpers: s
   const head = bone();
   head.add(lathe([[0.042, 0], [0.04, 0.5], [0.036, 1]], 0.1, skin));
   ell(head, skin, [0.005, 0.16, 0], [0.085, 0.105, 0.08]);
-  ell(head, skin, [0.035, 0.115, 0], [0.06, 0.05, 0.062]); // jaw
+  ell(head, skin, [0.035, 0.115, 0], F ? [0.052, 0.044, 0.054] : [0.06, 0.05, 0.062]); // jaw
   ell(head, skin, [0.085, 0.15, 0], [0.014, 0.022, 0.012]); // nose
-  ell(head, hair, [-0.022, 0.2, 0], [0.078, 0.068, 0.082]);
+  ell(head, hair, [-0.022, 0.2, 0], F ? [0.084, 0.074, 0.086] : [0.078, 0.068, 0.082]);
+  if (F) { ell(head, hair, [-0.1, 0.2, 0], [0.034, 0.034, 0.034]); ell(head, hair, [-0.12, 0.12, 0], [0.026, 0.07, 0.026], [0, 0, -0.35]); } // ponytail
   for (const s of [-1, 1]) ell(head, skin, [-0.005, 0.155, s * 0.078], [0.012, 0.022, 0.008]);
 
   // ----- limbs (front = −X) -----
+  const k = F ? 0.86 : 1; // arm thickness
+  const kr = (prof: [number, number][]) => prof.map(([r, t]) => [r * k, t] as [number, number]);
   const limb = (side: 1 | -1) => {
     const ua = bone(), fa = bone(), th = bone(), sh = bone(), ft = bone();
-    ua.add(lathe([[0.045, -0.02], [0.05, 0.12], [0.046, 0.5], [0.037, 0.9], [0.033, 1]], LEN.ua, base));
-    ell(ua, mus("delt"), [0.0, 0.03, side * 0.012], [0.062, 0.08, 0.06]);
+    ua.add(lathe(kr([[0.045, -0.02], [0.05, 0.12], [0.046, 0.5], [0.037, 0.9], [0.033, 1]]), LEN.ua, base));
+    ell(ua, mus("delt"), [0.0, 0.03, side * 0.012], F ? [0.052, 0.07, 0.05] : [0.062, 0.08, 0.06]);
     ell(ua, mus("biceps"), [-0.022, 0.56 * LEN.ua, 0], [0.032, 0.095, 0.035]);
     ell(ua, mus("triceps"), [0.022, 0.42 * LEN.ua, 0], [0.034, 0.12, 0.038]);
-    fa.add(lathe([[0.034, -0.02], [0.042, 0.18], [0.034, 0.6], [0.024, 0.97], [0.02, 1]], LEN.fa, base));
+    fa.add(lathe(kr([[0.034, -0.02], [0.042, 0.18], [0.034, 0.6], [0.024, 0.97], [0.02, 1]]), LEN.fa, base));
     ell(fa, mus("fore"), [-0.012, 0.26 * LEN.fa, side * 0.008], [0.03, 0.09, 0.032]);
     ell(fa, skin, [0, LEN.fa + 0.045, 0], [0.026, 0.05, 0.04]); // hand
     th.add(lathe([[0.07, -0.03], [0.08, 0.15], [0.07, 0.6], [0.05, 0.95], [0.046, 1]], LEN.th, base));

@@ -4,6 +4,7 @@
 // before you start. Our own 3D figure: a still first, tap ▶ to play it live (drag to turn). Moves we don't draw
 // yet say so and show the coaching note instead of a wrong picture.
 import Link from "next/link";
+import { howtoFor, videoUrl } from "@/lib/content/howto";
 import { useState } from "react";
 import { figureKind } from "@/lib/figure3d";
 import type { Line } from "@/lib/library";
@@ -34,7 +35,7 @@ export function WatchMoves({ title, lines, onClose }: { title: string; lines: Li
                 {kind === null ? (
                   <div className="watch-none">
                     <span aria-hidden className="watch-letter">{l.name.replace(/[^a-z]/i, "").charAt(0).toUpperCase()}</span>
-                    <span className="small">3D demo coming soon · follow the note below</span>
+                    <span className="small">Tap How-to steps or Video below</span>
                   </div>
                 ) : playing === i ? (
                   <ExerciseDemo id={ex.id} name={l.name} equipment={ex.equipment} />
@@ -53,7 +54,10 @@ export function WatchMoves({ title, lines, onClose }: { title: string; lines: Li
                 {(l.extra || l.note) && <span className="small muted">{[l.extra, l.note].filter(Boolean).join(" · ")}</span>}
                 <div className="row" style={{ gap: 10 }}>
                   {kind === "close" && <span className="small faint">Close match shown</span>}
-                  {library && <Link className="link" href={`/exercises/${encodeURIComponent(ex.id)}`}>How-to steps ›</Link>}
+                  {library
+                    ? <Link className="link" href={`/exercises/${encodeURIComponent(ex.id)}`}>How-to steps ›</Link>
+                    : <Link className="link" href={`/moves?name=${encodeURIComponent(l.name)}`}>How-to steps ›</Link>}
+                  <a className="link" href={videoUrl(l.name, howtoFor(l.name))} target="_blank" rel="noopener noreferrer">▶ Video</a>
                 </div>
               </div>
             </article>

@@ -4,6 +4,7 @@
 // (Prep, the circuits with their rounds, Cooldown). Three chips fit it to you: Level (+ easy on joints), Time, Place.
 // Any move can be swapped before you start (⇄).
 import Link from "next/link";
+import { placeSummary } from "@/lib/places";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -12,6 +13,7 @@ import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
+import { howtoHref } from "@/lib/moves";
 import type { Data, Equipment } from "@/lib/types";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
@@ -91,7 +93,7 @@ function Body({ d }: { d: Data }) {
       <div className="stat-strip">
         <div className="stat"><span className="v">{p.minutes} min</span><span className="k">{fit.mins ? "Fitted time" : "Time"}</span></div>
         <div className="stat"><span className="v">{LEVEL_NAMES[fit.level]}</span><span className="k">{fit.joints ? "Easy on joints" : "Level"}</span></div>
-        <div className="stat"><span className="v">{place ? place.name : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">{place ? "Your place" : "Equipment"}</span></div>
+        <div className="stat"><span className="v">{place ? "What I have" : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">Equipment</span></div>
       </div>
 
       <div className="stack" style={{ gap: 12 }}>
@@ -106,12 +108,12 @@ function Body({ d }: { d: Data }) {
       <div className="fit-chips" role="group" aria-label="Fit this workout">
         <button className="fit-chip" onClick={() => setSheet("level")}>{LEVEL_NAMES[fit.level]}{fit.joints ? " · joints" : ""} <ChevronDown size={14} /></button>
         <button className="fit-chip" onClick={() => setSheet("time")}>{p.minutes} min <ChevronDown size={14} /></button>
-        <button className="fit-chip" onClick={() => setSheet("place")}>📍 {place?.name ?? "Anywhere"} <ChevronDown size={14} /></button>
+        <button className="fit-chip" onClick={() => setSheet("place")}>{place ? "Only what I have" : "Any equipment"} <ChevronDown size={14} /></button>
         <button className="fit-chip" style={{ borderColor: "var(--border)" }} onClick={() => setSheet("switch")}>⇄ Switch</button>
       </div>
       {changed > 0 && (
         <span className="small" style={{ color: "var(--accent)" }}>
-          {changed} move{changed === 1 ? "" : "s"} changed to fit {place ? `your ${place.name.toLowerCase()}` : "your swaps"}. Marked “instead of” below.
+          {changed} move{changed === 1 ? "" : "s"} changed to fit {place ? "what you have" : "your swaps"}. Marked “instead of” below.
         </span>
       )}
 
@@ -195,31 +197,13 @@ function Body({ d }: { d: Data }) {
             {sheet === "place" && (
               <div className="stack">
                 <div className="stack-sm">
-                  <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Anywhere</b><span className="muted">Moves as written</span></button>
-                  {places.map((pl) => (
-                    <button key={pl.id} className={`pick-row ${place?.id === pl.id ? "on" : ""}`} onClick={() => setPlace(pl.id)}>
-                      <b>{pl.name}</b><span className="muted small">{pl.equipment.filter((e) => e !== "Bodyweight").join(", ") || "Bodyweight only"}</span>
-                    </button>
-                  ))}
+                  <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Any equipment</b><span className="muted">Moves as written</span></button>
+                  <button className={`pick-row ${place ? "on" : ""}`} onClick={() => setPlace("mine")}>
+                    <b>Only what I have</b><span className="muted small">{placeSummary(places[0])}</span>
+                  </button>
                 </div>
-                {place && (
-                  <div className="stack-sm">
-                    <b>What does your {place.name.toLowerCase()} have?</b>
-                    {EQUIPMENT_GROUPS.map((g) => (
-                      <div key={g.name} className="stack-sm" style={{ gap: 4 }}>
-                        <span className="label">{g.name}</span>
-                        <div className="chips">
-                          {g.items.map((eq) => (
-                            <button key={eq} className={`chip ${place.equipment.includes(eq) ? "on" : ""}`} aria-pressed={place.equipment.includes(eq)} onClick={() => toggleGear(eq)}>
-                              {place.equipment.includes(eq) ? "✓ " : ""}{eq}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                    <span className="small muted">Moves that need anything you don&apos;t have are swapped for ones you can do. Saved for next time.</span>
-                  </div>
-                )}
+                <span className="small muted">Moves that need something you don&apos;t have are swapped for ones you can do.</span>
+                <Link className="link small" href="/places">Change equipment ›</Link>
                 <button className="btn primary" onClick={() => setSheet(null)}>Done</button>
               </div>
             )}
@@ -268,7 +252,7 @@ function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number;
       {lines.map((l, i) => (
         <div key={i} className="sec-line">
           <span className="grow">
-            <div className="mv">{l.name}</div>
+            <Link className="mv" href={howtoHref(l.name)} style={{ display: "block", color: "inherit" }}>{l.name} <span className="small faint">ⓘ</span></Link>
             {(l.extra || l.note || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note].filter(Boolean).join(" · ")}</div>}
           </span>
           <span className="amt-pill">{pill(l)}</span>

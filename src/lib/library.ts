@@ -1,12 +1,13 @@
 // Ready-made workouts that fit the person (Workout tab 3.4, changed Dec 9): level picks the version of each move,
 // sets and reps; "Easy on joints" swaps jumping and running for low-impact moves; "Short on time" drops a round.
 import { L } from "./content/programs";
+import { placesFrom, type Place, myGear } from "./places";
 import { CATEGORIES, LIBRARY, type Amount, type CategoryKey, type LibItem, type LibWorkout, type Three } from "./content/library";
 import { matchExercise, parseMove, toExercise } from "./moves";
 import { swapOptions } from "./swap";
 import { uid } from "./store";
 import { STARTER, estimateSeconds } from "./workouts";
-import type { Block, Data, Equipment, Extra, Profile, Workout } from "./types";
+import type { Block, BodyPart, Data, Equipment, Extra, Profile, Workout } from "./types";
 
 export { CATEGORIES, LIBRARY };
 export type { CategoryKey, LibWorkout };
@@ -224,6 +225,7 @@ export function matches(w: LibWorkout, f: Filter, fit: Fit): boolean {
 const FROM_ENJOYS: Record<string, CategoryKey[]> = {
   Lifting: ["strength", "gym"], HIIT: ["hiit"], Pilates: ["pilates"], "Yoga + stretch": ["yoga", "mobility"], Boxing: ["cross"], Cardio: ["running", "hiit"],
 };
+const FIRSTS = ["str-full-body-db", "hiit-low-impact", "run-walk-starter", "pil-core-foundations", "yoga-morning", "cross-boxing", "gym-home-total"];
 const FROM_GOALS: Record<string, CategoryKey[]> = {
   "Build muscle": ["gym", "strength"], "Lose fat": ["hiit", "running", "cross"], "Get stronger": ["strength", "gym"],
   "Tone up": ["pilates", "strength", "hiit"], "Move more": ["running", "mobility", "yoga"], "Learn the basics": ["strength", "mobility"],
@@ -243,6 +245,8 @@ export function todaysPick(d: Data, today: string): LibWorkout {
   const hardYesterday = last && last.date >= addDaysKey(today, -1) && done.filter((w) => w.date >= addDaysKey(today, -3)).length >= 3;
   let pool = LIBRARY.filter((w) => (hardYesterday ? w.cat === "mobility" || w.cat === "yoga" : want.has(w.cat) && w.cat !== lastCat));
   if (!pool.length) pool = LIBRARY.filter((w) => want.has(w.cat));
+  // Never trained here yet: a real first workout that fits what they want (owner, Dec 9), not a stretch session.
+  if (!done.length) { const first = pool.filter((w) => FIRSTS.includes(w.key)); if (first.length) pool = first; }
   const times = (k: string) => done.filter((w) => w.libraryId === k).length;
   const least = Math.min(...pool.map((w) => times(w.key)));
   pool = pool.filter((w) => times(w.key) === least);
@@ -263,8 +267,13 @@ export function pickWhy(d: Data, today: string, w: LibWorkout): string {
     if (done.filter((x) => x.date >= addDaysKey(today, -3)).length >= 3) return "3 days in a row: today is for recovery.";
   }
   const fit = defaultFit(d);
-  const fresh = freshness(d, today).filter((a) => a.fresh && areaScore(w, a.key, fit) >= 2).map((a) => a.name);
-  if (fresh.length) return `${fresh.slice(0, 2).join(" and ")} ${fresh.length > 1 ? "are" : "is"} rested and ready.`;
+  // Owner, Dec 9: say what you did recently, not "X is rested and ready".
+  const when = (n: number) => (n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`);
+  const areas = freshness(d, today);
+  const recent = areas.filter((a) => a.days !== null && a.days <= 3).sort((a, b) => a.days! - b.days!);
+  if (recent.length && areaScore(w, recent[0].key, fit) < 2) return `You did ${recent[0].name.toLowerCase()} ${when(recent[0].days!)}, so this one gives ${recent.length > 1 || /s$/i.test(recent[0].name) ? "them" : "it"} a rest.`;
+  const mine = areas.filter((a) => a.days !== null && areaScore(w, a.key, fit) >= 2).sort((a, b) => a.days! - b.days!)[0];
+  if (mine) return `You last did ${mine.name.toLowerCase()} ${when(mine.days!)}.`;
   return done.length ? "Something different from last time." : "A good place to start.";
 }
 
@@ -315,17 +324,13 @@ export const EQUIPMENT_GROUPS: { name: string; items: Equipment[] }[] = [
   { name: "Machines & cables", items: ["Machine", "Cable"] },
   { name: "Bands & other", items: ["Bands", "Other"] },
 ];
-export const DEFAULT_PLACES: { id: string; name: string; equipment: Equipment[] }[] = [
-  { id: "home", name: "Home", equipment: ["Bodyweight", "Dumbbells", "Bands"] },
-  { id: "gym", name: "Gym", equipment: ["Bodyweight", "Dumbbells", "Kettlebell", "Barbell", "Machine", "Cable", "Bands", "Other"] },
-  { id: "travel", name: "Travel", equipment: ["Bodyweight", "Bands"] },
-];
-export function placesOf(d: Data) {
-  return d.places ?? DEFAULT_PLACES;
+/** Home, Gym, Outdoors and what each has (lib/places.ts; old Travel becomes Outdoors). */
+export function placesOf(d: Data): Place[] {
+  return placesFrom(d);
 }
-/** Where you're training now. None picked = no limits (every move as written). */
+/** Fit to what I have, or nothing set = no limits (every move as written). */
 export function placeOf(d: Data) {
-  return d.place ? placesOf(d).find((p) => p.id === d.place) : undefined;
+  return d.place ? myGear(d) : undefined;
 }
 
 // ---------- Target an area (Phase 5) ----------
@@ -353,6 +358,20 @@ export function areaScore(w: LibWorkout, k: AreaKey, fit: Fit): number {
     }
   }
   if (k === "core" && w.cat === "pilates") n += 2;
+  return n;
+}
+/** How many moves in a workout work exactly this body part (Pilates counts toward core). */
+export function partScore(w: LibWorkout, part: BodyPart, fit: Fit): number {
+  let n = 0;
+  for (const b of w.blocks) {
+    for (const it of b.items) {
+      const name = parseMove(moveText(it[0], { ...fit, have: undefined, swaps: undefined })).name;
+      const ex = STARTER.find((x) => x.id === matchExercise(name).id);
+      const p = ex?.body_part ?? (b.part && b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
+      if (p === part) n++;
+    }
+  }
+  if (part === "Core" && w.cat === "pilates") n += 2;
   return n;
 }
 export function forArea(k: AreaKey, fit: Fit) {

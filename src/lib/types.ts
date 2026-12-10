@@ -8,7 +8,17 @@ export type BlockPart = BodyPart | "HIIT";
 export const EQUIPMENT = ["Dumbbells", "Kettlebell", "Barbell", "Bands", "Machine", "Cable", "Bodyweight", "Other"] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
-export const KINDS_OF_DAY = ["Leg day", "Push day", "Pull day", "Upper body", "Full body", "HIIT", "Cardio", "Core"];
+// Kinds of day (owner, Dec 10): lifting days, then cardio and classes, then the easy days. "Type your own" covers the rest.
+export const KINDS_OF_DAY = [
+  "Leg day", "Push day", "Pull day", "Upper body", "Full body", "Arms", "Glutes", "Core",
+  "HIIT", "Cardio", "Running", "Boxing", "Yoga", "Pilates",
+  "Stretch & mobility", "Rest & recovery", "Rehab",
+];
+/** Kinds of day that have ready-made workouts to start from (Builder shows a link). */
+export const KIND_TO_CATEGORY: Record<string, string> = {
+  HIIT: "hiit", Cardio: "running", Running: "running", Boxing: "cross", Yoga: "yoga", Pilates: "pilates",
+  "Stretch & mobility": "mobility", "Rest & recovery": "mobility", Rehab: "mobility",
+};
 
 export type Exercise = {
   id: string;
@@ -71,6 +81,7 @@ export type Workout = {
   runningSince?: number; // set while the clock runs
   blocks: Block[];
   extras: Extra[];
+  noWarmup?: boolean; // "No warm-up today": the warm-up card folds to one line
   feeling?: number; // 1–5, journal card at the end
   routineId?: string; // the routine it came from
   scheduleId?: string; // the routine schedule it came from (once or weekly)
@@ -126,6 +137,8 @@ export type JournalEntry = {
   notes: string;
   diet?: string; // weight goal "Diet lately"
   feel?: string; // weight goal "How I feel"
+  mood?: number; // Quick check-in (Dec 9): 1–5, Rough → Great
+  tags?: string[]; // Quick check-in: one-tap "Slept well", "Sore", "Ate well"…
   updatedAt: number;
 };
 
@@ -150,7 +163,7 @@ export type Goal = {
 export type WeightGoal = { startLb: number; startDate: string; targetLb: number; months: number };
 
 /** A program's edits (3.19 Edit any day): "Push day|all" (every week) or "Push day|w1" (one week) → its moves. */
-export type ProgramItem = { slot?: string; lv?: number | null; own?: string };
+export type ProgramItem = { slot?: string; lv?: number | null; own?: string; sets?: number; reps?: number }; // sets/reps: this move only (reps = seconds on timed days)
 export type ProgramChoice = { name: string; kind: string; days: number; lv: number; weeks: number; body: string; ov: Record<string, ProgramItem[]> };
 
 /** A program saved, running or done (schema: program_runs, saved_items). */
@@ -196,9 +209,28 @@ export type Data = {
   theme?: Theme;
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
-  places?: { id: string; name: string; equipment: Equipment[] }[]; // Home / Gym / Travel and what each has
-  place?: string; // where you are training now (a place id); unset = every move as written
+  places?: { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] }[]; // Home / Gym / Outdoors: what each has (lib/places.ts)
+  place?: string; // "mine" = fit ready-made workouts to what I have; unset = every move as written
+  gear?: string[]; // what I usually have to train with (GEAR ids, lib/places.ts); unset = a full gym (owner, Dec 10)
+  gearCustom?: string[]; // things I typed that aren't on the list
   libSwaps?: Record<string, Record<string, string>>;
   music?: "spotify" | "apple"; // the music app the Music button opens // ready-made workout key → move name → the move to do instead ("Always")
+  media?: Record<string, MediaMeta>; // photos, videos and files (Dec 9); the files themselves stay on this device (IndexedDB)
+  filters?: Record<string, { sel: Record<string, string[]>; sort: string }>; // each list page's last Filter & sort (owner, Dec 9)
   sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
+};
+
+/** A photo, video or file (owner, Dec 9). Where it belongs: one exercise in a workout (e.g. a new machine), the
+ * workout itself (progress pics after), or a journal day. The file is in IndexedDB under `id`, on this device only. */
+export type MediaMeta = {
+  id: string;
+  kind: "photo" | "video" | "file";
+  type: string; // MIME type
+  name: string;
+  size: number; // bytes, as stored
+  createdAt: number;
+  where: "exercise" | "workout" | "journal";
+  workoutId?: string;
+  exerciseName?: string; // so "your photos of this" shows again next time the exercise comes up
+  date: string; // YYYY-MM-DD it belongs to
 };

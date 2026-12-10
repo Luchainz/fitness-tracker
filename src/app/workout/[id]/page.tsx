@@ -1,5 +1,8 @@
 "use client";
 
+import { blockTint } from "@/lib/parts";
+import { shareLink, shareUrl, workoutPayload } from "@/lib/share";
+import { blankEntry } from "@/lib/journal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +13,8 @@ import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { ExercisePicker } from "@/components/ExercisePicker";
+import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
+import { mediaWhere } from "@/lib/media";
 import { Focus } from "@/components/workout/Focus";
 import { MusicButton } from "@/components/MusicButton";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
@@ -26,7 +31,7 @@ import { countRoutineUse } from "@/lib/routines";
 import { uid, update } from "@/lib/store";
 import type { Data, Workout, WorkoutExercise } from "@/lib/types";
 import {
-  blockColor, countReps, countSets, elapsedSeconds, estimateSeconds, hiitExerciseId, lastTime, newWorkoutExercise,
+  countReps, countSets, elapsedSeconds, estimateSeconds, hiitExerciseId, lastTime, newWorkoutExercise,
 } from "@/lib/workouts";
 
 // Workout in progress, completed, edit, delete (3.10).
@@ -49,6 +54,8 @@ function WorkoutView({ d }: { d: Data }) {
   const w = d.workouts[id];
   const [snapshot, setSnapshot] = useState<Workout | null>(null); // set while editing a completed workout
   const [confirm, setConfirm] = useState<null | "delete" | "incomplete" | "finish">(null);
+  const [shared, setShared] = useState("");
+  const [wrapOpen, setWrapOpen] = useState(false);
   const [timer, setTimer] = useState<Timer | null>(null);
   const [timerPanel, setTimerPanel] = useState(false);
   const [panelMode, setPanelMode] = useState<"down" | "up">("down");
@@ -59,7 +66,8 @@ function WorkoutView({ d }: { d: Data }) {
   const [view, setView] = useState<"focus" | "list">("focus");
   const [switching, setSwitching] = useState(false);
   const [repeating, setRepeating] = useState(false);
-  const [pickerFor, setPickerFor] = useState<string | null>(null); // block uid with the exercise picker open
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const [mediaOpen, setMediaOpen] = useState(false); // block uid with the exercise picker open
   const [warmOpen, setWarmOpen] = useState(false);
   const [more, setMore] = useState(false);
   const deleted = useRef(false);
@@ -213,6 +221,8 @@ function WorkoutView({ d }: { d: Data }) {
       x.status = "completed";
       x.finishedAt = Date.now();
       countRoutineUse(dd, x);
+      // "How did it go?" is also today's journal mood, so the journal doesn't ask twice (owner, Dec 9).
+      if (x.feeling) { const j = (dd.journal[x.date] ??= blankEntry(x.date)); j.mood ??= x.feeling; }
     });
     setTimer(null); setRun(null); setConfirm(null);
   };
@@ -224,7 +234,7 @@ function WorkoutView({ d }: { d: Data }) {
 
   const banner = {
     planned: { title: w.date === todayKey() ? "Planned for today" : `Planned for ${shortDate(w.date)}`, line: `${total} sets · about ${duration(est)} with rests`, clock: "0:00" },
-    in_progress: { title: "In progress", line: `${doneSets} of ${total} sets · about ${duration(Math.max(0, est - elapsed))} left`, clock: clock(elapsed) },
+    in_progress: { title: "In progress", line: doneSets >= total && total > 0 ? `All ${total} sets done · tap Finish workout` : `${doneSets} of ${total} sets · about ${duration(Math.round((est * (total - doneSets)) / Math.max(1, total)))} left`, clock: clock(elapsed) },
     paused: { title: "Paused", line: "The clock is stopped", clock: clock(elapsed) },
     completed: { title: "Completed · saved", line: `Took ${duration(elapsed)} · we estimated ${duration(est)}`, clock: clock(elapsed) },
     incomplete: { title: "Marked incomplete", line: `${doneSets} of ${total} sets saved`, clock: clock(elapsed) },
@@ -256,12 +266,14 @@ function WorkoutView({ d }: { d: Data }) {
         <span className="clock">{banner.clock}</span>
       </div>
 
+      {shared && <span className="small accent" role="status" style={{ wordBreak: "break-all" }}>{shared}</span>}
       {/* Actions row (v5): Pause / Resume, Mark incomplete, Delete… */}
       {!editing && (
         <div className="row wrap" style={{ gap: 8 }}>
           {w.status === "in_progress" && <button className="btn small" onClick={pause}><PauseIcon size={16} /> Pause</button>}
           {w.status === "paused" && <button className="btn small primary" onClick={resume}><PlayIcon size={14} /> Resume</button>}
           {(w.status === "in_progress" || w.status === "paused" || w.status === "planned") && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
+          {(w.status === "planned" || w.status === "completed") && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
           {(w.status === "in_progress" || w.status === "paused") && !timerPanel && <button className="btn small" onClick={() => setTimerPanel(true)}><TimerIcon size={16} /> Timer</button>}
           {(w.status === "in_progress" || w.status === "paused") && (
             <button className="btn small" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>
@@ -342,7 +354,8 @@ function WorkoutView({ d }: { d: Data }) {
             {view === "focus" && warmOpen && (w.status === "in_progress" || w.status === "paused") && (
               <button className="link" style={{ alignSelf: "flex-end" }} onClick={() => setWarmOpen(false)}>Hide warm-up</button>
             )}
-            <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+            <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); if (x.extras.some((e) => e.where === "warmup")) x.noWarmup = false; })}
+              skipped={!!w.noWarmup} onSkip={(skip) => mutate((x) => { x.noWarmup = skip; })} />
           </>
         );
       })()}
@@ -364,7 +377,7 @@ function WorkoutView({ d }: { d: Data }) {
       )}
       {!((w.status === "in_progress" || w.status === "paused") && view === "focus") && w.blocks.map((b, bi) => (
         <section key={b.uid} className="stack-sm" aria-label={b.part}>
-          <span className="label" style={{ color: blockColor(bi) }}>
+          <span className="label" style={{ color: blockTint(b) }}>
             {b.part}{b.from ? ` · ${b.from}` : ""}{b.part === "HIIT" ? " · rounds of work, then rest" : ""}
           </span>
           {(b.partner || canEdit) && (
@@ -396,6 +409,7 @@ function WorkoutView({ d }: { d: Data }) {
               onSuperset={(o) => superset(e.uid, o)}
               onSwap={() => setSwapFor(e.uid)}
               suggestion={canCheck || w.status === "planned" ? suggestWeight(d, w, e) : null}
+              media={<ExerciseMedia d={d} w={w} name={e.name} />}
             />
             {b.partner && (
               <div style={{ padding: "0 14px 12px" }}>
@@ -463,35 +477,59 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
       )}
 
-      <ExtrasCard where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+      {/* Calmer while lifting (owner, Dec 9): the end-of-workout bits fold into one row until every set is done. */}
+      {(w.status === "in_progress" || w.status === "paused") && doneSets < total && !wrapOpen ? (
+        <button className="card between" style={{ textAlign: "left", color: "inherit" }} onClick={() => setWrapOpen(true)} aria-expanded={false}>
+          <span><b>After the workout</b><span className="small muted" style={{ display: "block" }}>How it went, notes, stretching, photos · opens when your sets are done</span></span>
+          <span className="link">Show</span>
+        </button>
+      ) : (
+        <>
+        <ExtrasCard where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
 
-      <section className="card journal">
-        <span className="card-title">How did it go?</span>
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          {FEELINGS.map((f) => (
-            <button
-              key={f.v}
-              className="stack-sm"
-              style={{ alignItems: "center", gap: 2, background: w.feeling === f.v ? "var(--surface-3)" : "transparent", border: 0, borderRadius: 12, padding: "6px 4px", width: 60 }}
-              aria-pressed={w.feeling === f.v}
-              onClick={() => mutate((x) => { x.feeling = x.feeling === f.v ? undefined : f.v; })}
-            >
-              <span style={{ fontSize: 24 }} aria-hidden>{f.e}</span>
-              <span className="small">{f.t}</span>
-            </button>
-          ))}
-        </div>
-        <textarea className="textarea" placeholder="Notes: what felt good, what to change next time" value={w.note} onChange={(e) => mutate((x) => { x.note = e.target.value; })} aria-label="Workout notes" />
-        <MicButton label="Speak a note" onText={(t) => mutate((x) => { x.note = x.note ? `${x.note.trimEnd()} ${t}` : t; })} />
-        {w.status === "completed" && (w.note.trim() || w.feeling) ? (
-          <span className="small">
-            <span className="accent">Saved to {shortDate(w.date).replace(/^\w+, /, "")} ✓</span>{" "}
-            <Link className="link" href={w.date === todayKey() ? "/journal" : `/journal?date=${w.date}`}>Open {w.date === todayKey() ? "today's" : "that day's"} journal ›</Link>
-          </span>
-        ) : (
-          <span className="small muted">Saves to your journal when you finish.</span>
-        )}
-      </section>
+        {(() => {
+          // Optional (owner, Dec 9): progress pics or videos, the gym, anything. Folded until you want it.
+          const mine = mediaWhere(d, (m) => m.where === "workout" && m.workoutId === w.id);
+          return (
+            <section className="card" style={{ gap: 10 }}>
+              <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setMediaOpen(!mediaOpen)} aria-expanded={mediaOpen || mine.length > 0}>
+                <span><b>📷 Photos &amp; videos</b><span className="small muted" style={{ display: "block" }}>{mine.length ? `${mine.length} saved with this workout` : "Optional: progress pics, the gym, anything. They stay on this phone."}</span></span>
+                {!mine.length && <span className="link">{mediaOpen ? "Hide" : "Add"}</span>}
+              </button>
+              {(mediaOpen || mine.length > 0) && <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={72} />}
+            </section>
+          );
+        })()}
+
+        <section className="card journal">
+          <span className="card-title">How did it go?</span>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            {FEELINGS.map((f) => (
+              <button
+                key={f.v}
+                className="stack-sm"
+                style={{ alignItems: "center", gap: 2, background: w.feeling === f.v ? "var(--surface-3)" : "transparent", border: 0, borderRadius: 12, padding: "6px 4px", width: 60 }}
+                aria-pressed={w.feeling === f.v}
+                onClick={() => mutate((x) => { x.feeling = x.feeling === f.v ? undefined : f.v; })}
+              >
+                <span style={{ fontSize: 24 }} aria-hidden>{f.e}</span>
+                <span className="small">{f.t}</span>
+              </button>
+            ))}
+          </div>
+          <textarea className="textarea" placeholder="Notes: what felt good, what to change next time" value={w.note} onChange={(e) => mutate((x) => { x.note = e.target.value; })} aria-label="Workout notes" />
+          <MicButton label="Speak a note" onText={(t) => mutate((x) => { x.note = x.note ? `${x.note.trimEnd()} ${t}` : t; })} />
+          {w.status === "completed" && (w.note.trim() || w.feeling) ? (
+            <span className="small">
+              <span className="accent">Saved to {shortDate(w.date).replace(/^\w+, /, "")} ✓</span>{" "}
+              <Link className="link" href={w.date === todayKey() ? "/journal" : `/journal?date=${w.date}`}>Open {w.date === todayKey() ? "today's" : "that day's"} journal ›</Link>
+            </span>
+          ) : (
+            <span className="small muted">Saves to your journal when you finish.</span>
+          )}
+        </section>
+        </>
+      )}
 
       <div className="bottombar">
         {timer && (
@@ -534,7 +572,7 @@ function WorkoutView({ d }: { d: Data }) {
           <button className="btn primary block" onClick={start} disabled={!total}>Start workout</button>
         ) : w.status === "in_progress" || w.status === "paused" ? (
           <div className="row" style={{ gap: 10 }}>
-            <button className="btn primary block grow" onClick={() => setConfirm("finish")}>Finish workout</button>
+            <button className="btn primary block grow" onClick={() => (doneSets >= total ? finish() : setConfirm("finish"))}>Finish workout</button>
             <MusicButton d={d} />
           </div>
         ) : w.status === "completed" ? (
@@ -543,7 +581,7 @@ function WorkoutView({ d }: { d: Data }) {
             <button className="btn primary grow" onClick={beginEdit}>Edit workout</button>
           </div>
         ) : (
-          <Link className="btn block" href="/calendar">Back to calendar</Link>
+          <Link className="btn block" href="/progress">Back to calendar</Link>
         )}
       </div>
     </>

@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { PickField } from "@/components/FilterSheet";
+import { shareLink, shareUrl } from "@/lib/share";
 import { PlanWeeks } from "@/components/PlanWeeks";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { BodyTypePlans } from "@/components/ProgramCards";
 import { BackButton, Screen } from "@/components/Chrome";
 import { BODY, KINDS, L, LV, MUSCLE, MUSCLES, PRESETS } from "@/lib/content/programs";
 import { shortDate, todayKey } from "@/lib/dates";
 import {
+  schemeFor,
   countEdits, dayLevels, editDay, endLevel, levelName, moveName, nextMonday, programWeek, programWorkouts, suggestions, weekLevel, weekNote,
 } from "@/lib/programs";
 import { uid, update } from "@/lib/store";
@@ -15,7 +19,7 @@ import type { Data, ProgramChoice, ProgramRun } from "@/lib/types";
 
 // Programs (3.19): 2–4 week plans that level up; Ready to go presets or set your own; edit any day.
 export default function Programs() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Suspense><Screen tabs={false}>{(d) => <Body d={d} />}</Screen></Suspense>;
 }
 
 const preset = (i: number): ProgramChoice => {
@@ -28,7 +32,8 @@ const lvTag = (l: number | "easy") =>
 function Body({ d }: { d: Data }) {
   const router = useRouter();
   const active = d.programs.find((p) => p.status === "active");
-  const [c, setC] = useState<ProgramChoice>(() => preset(0));
+  const params = useSearchParams();
+  const [c, setC] = useState<ProgramChoice>(() => preset(Math.min(PRESETS.length - 1, Math.max(0, Number(params.get("p")) || 0))));
   const [wk, setWk] = useState(0);
   const [editDayIdx, setEditDayIdx] = useState(-1);
   const [scope, setScope] = useState<"all" | "week">("all");
@@ -39,7 +44,8 @@ function Body({ d }: { d: Data }) {
   const week = programWeek(c, Math.min(wk, W - 1));
   const edits = countEdits(c);
 
-  const choose = (o: Partial<ProgramChoice>) => { setC((x) => ({ ...x, name: "", ov: {}, ...o })); setWk(0); setEditDayIdx(-1); setMsg(""); };
+  // Building your own starts at your level (owner, Dec 9), not the preset's.
+  const choose = (o: Partial<ProgramChoice>) => { setC((x) => ({ ...x, ...(x.name && o.lv === undefined ? { lv: d.profile?.level ?? x.lv } : {}), name: "", ov: {}, ...o })); setWk(0); setEditDayIdx(-1); setMsg(""); };
   const chip = (on: boolean) => `chip ${on ? "on" : ""}`;
   const title = c.name || `${K.name} · ${W} weeks`;
   const first = Object.values(programWeek(c, 0))[0]?.items[0]?.slot;
@@ -93,21 +99,19 @@ function Body({ d }: { d: Data }) {
         </div>
       </section>
 
+      <BodyTypePlans />
+
       <section className="card">
         <span className="card-title">Or set your own</span>
-        <span className="label">Kind</span>
-        <div className="chips">{Object.entries(KINDS).map(([k, v]) => <button key={k} className={chip(c.kind === k)} onClick={() => choose({ kind: k })}>{v.name}</button>)}</div>
-        <span className="label">Days a week</span>
-        <div className="chips">{[3, 5, 7].map((n) => <button key={n} className={chip(c.days === n)} onClick={() => choose({ days: n })}>{n} days</button>)}</div>
-        <span className="label">Start at</span>
-        <div className="chips">{LV.map((l, i) => <button key={l[0]} className={chip(c.lv === i)} onClick={() => choose({ lv: i })}>{l[0]}</button>)}</div>
-        <span className="small muted">{["New, or back after a break. You learn each move first.", "You train 2–4 times a week and know the basics.", "You train often. Heavier weights and harder moves from day one."][c.lv]}</span>
-        <span className="label">How long</span>
-        <div className="chips">{[2, 3, 4].map((n) => <button key={n} className={chip(c.weeks === n)} onClick={() => choose({ weeks: n })}>{n} weeks</button>)}</div>
-        <span className="label">Made for</span>
-        <div className="chips">{[["any", "Any body"], ["ecto", "Ectomorph"], ["meso", "Mesomorph"], ["endo", "Endomorph"]].map(([k, n]) => (
-          <button key={k} className={chip(c.body === k)} onClick={() => setC((x) => ({ ...x, body: k }))}>{n}</button>
-        ))}</div>
+        {/* Big picker rows (owner, Dec 9), same look as Filter, instead of five rows of small chips. */}
+        <PickField label="Kind" value={[c.kind]} options={Object.entries(KINDS).map(([k, v]) => [k, v.name])} onChange={(v) => v[0] && choose({ kind: v[0] })} />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <PickField label="Days a week" value={[String(c.days)]} options={[3, 5, 7].map((n) => [String(n), `${n} days`])} onChange={(v) => v[0] && choose({ days: Number(v[0]) })} />
+          <PickField label="How long" value={[String(c.weeks)]} options={[2, 3, 4].map((n) => [String(n), `${n} weeks`])} onChange={(v) => v[0] && choose({ weeks: Number(v[0]) })} />
+          <PickField label="Start at" value={[String(c.lv)]} options={LV.map((l, i) => [String(i), l[0]])} onChange={(v) => v[0] && choose({ lv: Number(v[0]) })} />
+          <PickField label="Made for" value={[c.body]} options={[["any", "Any body"], ["ecto", "Ectomorph"], ["meso", "Mesomorph"], ["endo", "Endomorph"]]} onChange={(v) => v[0] && setC((x) => ({ ...x, body: v[0] }))} />
+        </div>
+        <span className="small muted">{["Start at Beginner: new, or back after a break. You learn each move first.", "Start at Intermediate: you train 2–4 times a week and know the basics.", "Start at Advanced: you train often. Heavier weights and harder moves from day one."][c.lv]}</span>
         <span className="small faint">Plans for a body type are for anyone; nothing is saved about you.</span>
       </section>
 
@@ -170,9 +174,10 @@ function Body({ d }: { d: Data }) {
         {msg && <span className="small accent" role="status">{msg}</span>}
         <div className="row">
           <button className="btn grow" onClick={saveForLater}>Save for later</button>
-          <button className="btn primary grow" onClick={() => { start(); }}>{edits ? "Start my version" : "Start this program"}</button>
+          <button className="btn primary grow" disabled={msg.startsWith("Started")} onClick={() => { start(); }}>{msg.startsWith("Started") ? "Started ✓" : edits ? "Start my version" : "Start this program"}</button>
         </div>
-        {msg.startsWith("Started") && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => router.push("/calendar")}>See it on the calendar ›</button>}
+        {msg.startsWith("Started") && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => router.push("/progress")}>See it on the calendar ›</button>}
+        <button className="btn small ghost" style={{ alignSelf: "flex-start" }} onClick={async () => setMsg(await shareLink(title, shareUrl({ v: 1, t: "p", from: d.profile?.firstName, c: { ...c, name: title } })))}>↗ Share this plan with someone</button>
       </section>
     </>
   );
@@ -186,6 +191,7 @@ function DayCard({ c, setC, day, w, editing, onEdit, onDone, scope, setScope }: 
   const [confirm, setConfirm] = useState(-1);
   const [own, setOwn] = useState("");
   const lv = day.level === "easy" ? 0 : day.level;
+  const def = schemeFor(KINDS[c.kind].type, lv); // the day's sets × reps, shown as the placeholder
   const edit = (fn: Parameters<typeof editDay>[4]) => { setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, fn) })); setPick(null); setConfirm(-1); setOwn(""); };
   const sug = pick ? suggestions(c, day.name, w, lv, pick.mode === "swap" ? pick.idx : null, pick.muscle, pick.lvf) : null;
 
@@ -224,6 +230,17 @@ function DayCard({ c, setC, day, w, editing, onEdit, onDone, scope, setScope }: 
                   <button className={`btn tiny ${pick?.mode === "swap" && pick.idx === j ? "primary" : "ghost"}`} onClick={() => setPick(pick?.mode === "swap" && pick.idx === j ? null : { mode: "swap", idx: j, muscle: "same", lvf: -1 })}>Swap</button>
                   <button className="btn tiny ghost" aria-label="Remove" onClick={() => setConfirm(j)}>×</button>
                 </div>
+                {day.name !== "Recovery" && (
+                  <div className="row small" style={{ gap: 6 }}>
+                    <span className="muted">This move:</span>
+                    <input className="input sm" style={{ width: 52 }} inputMode="numeric" aria-label={`Sets for ${moveName(it, lv)}`} placeholder={String(def.sets)} value={it.sets ?? ""}
+                      onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, "")); setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, (l) => { l[j] = { ...l[j], sets: n ? Math.min(10, n) : undefined }; return l; }) })); }} />
+                    <span>sets ×</span>
+                    <input className="input sm" style={{ width: 52 }} inputMode="numeric" aria-label={`${def.timed ? "Seconds" : "Reps"} for ${moveName(it, lv)}`} placeholder={String(def.timed ?? def.reps)} value={it.reps ?? ""}
+                      onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, "")); setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, (l) => { l[j] = { ...l[j], reps: n ? Math.min(999, n) : undefined }; return l; }) })); }} />
+                    <span>{def.timed ? "sec" : "reps"}</span>
+                  </div>
+                )}
                 {confirm === j && (
                   <div className="row small">
                     <span className="grow">Take this out?</span>

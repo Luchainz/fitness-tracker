@@ -22,6 +22,15 @@ export function findExercise(d: Data | null, id: string): Exercise | undefined {
   return allExercises(d).find((e) => e.id === id);
 }
 
+/** Warm-up picks (owner, Dec 9): shared by the workout screen and Help me build it. None picked = no warm-up. */
+export const WARMUPS: { name: string; details: string }[] = [
+  { name: "Dynamic stretches", details: "5 min · arm circles, leg swings, walking lunges, hip openers" },
+  { name: "Stairs", details: "5–10 min · StairMaster or walk the stairs" },
+  { name: "Treadmill", details: "5–10 min · brisk walk or easy jog" },
+  { name: "Bike", details: "5–10 min · easy pace" },
+  { name: "Jump rope", details: "3–5 min" },
+];
+
 // HIIT moves (3.9). Ones in the starter list link to it; the rest are named moves with no how-to yet.
 export const HIIT_MOVES = [
   "Burpee", "Jump squat", "High knees", "Mountain climber", "Jumping jacks", "Skater jumps", "Plank jacks",

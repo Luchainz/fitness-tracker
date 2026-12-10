@@ -1,8 +1,8 @@
 // Ready-made workouts (Workout tab 3.4, changed Dec 9). Built from docs/TRAINING_PRINCIPLES.md (NASM OPT model):
 // Beginner = Stabilization (12–20 reps, slow 4/2/1 tempo, steadier versions), Intermediate = Strength Endurance /
 // Muscular Development (8–12 reps, supersets), Advanced = Strength / Power (heavy 5–6 reps or fast power moves).
-// Every workout: warm-up → 1–3 sections repeated N times → cooldown with 20–30 s stretches. Three per category to
-// start; grow each to ~10. Every workout fits every level: anything written as
+// Every workout: warm-up → 1–3 sections repeated N times → cooldown with 20–30 s stretches. At least 10 per category
+// and per body part (owner, Dec 9; more in ./library-more and ./library-cats). Every workout fits every level: anything written as
 // [beginner, intermediate, advanced] is picked by the person's level, so one workout works for a first-timer and
 // for someone who has trained for years. "@slot" uses the move ladders in ./programs (L).
 // Amounts: a number = reps, "30s" / "2min" = time. Notes show under the move (grey).
@@ -29,6 +29,8 @@ export type LibWorkout = {
   prep: LibItem[];
   blocks: LibBlock[];
   cool: LibItem[];
+  /** Body parts it counts for on the body part pages, on top of what its moves work (owner, Dec 9: 10 per part). */
+  parts?: ("Chest" | "Back" | "Shoulders" | "Arms" | "Legs" | "Glutes" | "Core" | "Full body")[];
 };
 
 export type Category = { key: CategoryKey; name: string; line: string; fig: string; from: string; to: string };
@@ -42,7 +44,7 @@ export const CATEGORIES: Category[] = [
   { key: "cross", name: "Cross-Training", line: "Boxing, kickboxing, athletic drills and engine work.", fig: "2612", from: "#e8364a", to: "#4a0710" },
   { key: "yoga", name: "Yoga", line: "Flows for strength, balance and calm.", fig: "2368", from: "#18b6a4", to: "#03332e" },
   { key: "pilates", name: "Pilates", line: "Core control, glutes and posture on the mat.", fig: "3544", from: "#e267b8", to: "#43103a" },
-  { key: "mobility", name: "Mobility & Recovery", line: "Loosen up, move better, recover faster.", fig: "3013", from: "#f0a830", to: "#4a2c02" },
+  { key: "mobility", name: "Mobility & Recovery", line: "Loosen up, recover, and rebuild after an injury.", fig: "3013", from: "#f0a830", to: "#4a2c02" },
 ];
 
 // Home versions of the ladders: dumbbells all the way up (the program ladders end on barbells and machines).
@@ -72,6 +74,10 @@ const RUN_PREP: LibItem[] = [["Brisk walk", "3min"], ["Leg swings", 10, "Each si
 const RUN_COOL: LibItem[] = [["Easy walk", "3min"], ["Calf stretch on a wall", "30s", "Each side"], ["Standing quad stretch", "30s", "Each side"], ["Hip flexor stretch", "30s", "Each side"]];
 
 const SLOW = "Beginner: 4 s down, 2 s hold, 1 s up";
+
+import { CATS } from "./library-cats";
+import { REHAB } from "./library-rehab";
+import { MORE } from "./library-more";
 
 export const LIBRARY: LibWorkout[] = [
   // ---------- HIIT: big effort, short time (zone 3) ----------
@@ -354,4 +360,7 @@ export const LIBRARY: LibWorkout[] = [
     ],
     cool: [BREATHE],
   },
+  ...MORE,
+  ...CATS,
+  ...REHAB,
 ];

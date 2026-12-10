@@ -1,20 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import { PickField } from "@/components/FilterSheet";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Screen } from "@/components/Chrome";
+import { YourWorkoutsGrid } from "@/components/YourWorkouts";
+import { BodyTypePlans, ProgramTiles } from "@/components/ProgramCards";
 import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
-import { AREAS, AreaTile, BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb } from "@/components/LibraryCards";
+import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
+import { PARTS } from "@/lib/parts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
-import { LIBRARY, category, daysSinceLast, defaultFit, forArea, freshness, libWorkout, pickWhy, plan, todaysPick } from "@/lib/library";
+import { LIBRARY, defaultFit, libWorkout } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
+import { update } from "@/lib/store";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 
-// Workout tab (3.4, changed Dec 9): workouts first. Today's pick, View all, Browse by category (big cards), then
-// Your workouts: Saved / Scheduled / Completed / Made by me, plus Programs and Build your own.
+// Workout tab (3.4, changed Dec 10): workouts first. Your plan if you have one (no Today's pick), View all, Browse by category (big cards), then
+// Your workouts as a 2-column tile grid (Saved / Scheduled / Completed / Made by me open their list here).
 export default function WorkoutTab() {
   return (
     <Suspense>
@@ -47,16 +52,14 @@ function Body({ d }: { d: Data }) {
   const routines = Object.values(d.routines);
   const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : k.startsWith("l:") ? libWorkout(k.slice(2)) : d.routines[k.slice(2)]));
   const fit = defaultFit(d);
-  const pick = todaysPick(d, today);
   const myPlan = planState(d);
-  const rested = freshness(d, today);
-  const since = daysSinceLast(d, today);
-  const pickCat = category(pick.cat)!;
 
   const first = (params.get("tab") as Tile | null) ?? (planned.length || upcoming.length ? "scheduled" : completed.length ? "completed" : "scheduled");
   const [tile, setTile] = useState<Tile | null>(params.get("tab") ? first : null);
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<Sort>("recent");
+  const [by, setBy] = useState<"cat" | "part" | "prog">(() => { try { return (localStorage.getItem("giddit:browseBy") as "cat" | "part" | "prog") || "cat"; } catch { return "cat"; } });
+  useEffect(() => { try { localStorage.setItem("giddit:browseBy", by); } catch {} }, [by]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
     sort === "az" ? a.name.localeCompare(b.name)
@@ -73,8 +76,8 @@ function Body({ d }: { d: Data }) {
     { k: "completed", name: "Completed", sub: plural(completed.length), bg: "linear-gradient(140deg,#f0a830,#e8364a)", art: <Art d="M5 12.5l4.5 4.5L19 7.5" /> },
     { k: "mine", name: "Made by me", sub: plural(routines.length), bg: "linear-gradient(140deg,#e267b8,#8a4fd8)", art: <Art d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /> },
     { href: "/programs", name: "Programs", sub: "2–4 week plans", bg: "linear-gradient(140deg,#18b6a4,#7fae1f)", art: <Art d="M4 19h16M5 15l4-5 4 3 6-7" /> },
+    { href: "/coach", name: "Build workout", sub: "Pick a body part, I do the rest", bg: "linear-gradient(140deg,#ff6a3d,#e267b8)", art: <Art d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill /> },
     { href: "/workout/new", name: "Build your own", sub: "From scratch", bg: "linear-gradient(140deg,#5a6360,#242a26)", art: <Art d="M12 5v14M5 12h14" /> },
-    { href: "/plan", name: "Build my week", sub: "5 quick questions", bg: "linear-gradient(140deg,#f0a830,#7fae1f)", art: <Art d="M3.5 5h17v15h-17zM3.5 10h17M8 14h3M13 14h3M8 17h3" /> },
   ];
 
   const rows: React.ReactNode[] =
@@ -117,7 +120,6 @@ function Body({ d }: { d: Data }) {
     mine: "No routines yet. Build a workout and press Save as routine.",
   };
 
-  const pickPlan = plan(pick, fit);
   const pick1 = (t: Tile) => {
     const opening = tile !== t;
     setTile(opening ? t : null);
@@ -133,7 +135,6 @@ function Body({ d }: { d: Data }) {
         <div className="row" style={{ gap: 6 }}>
           <Link className="icon-btn" href="/exercises" aria-label="Search exercises"><SearchIcon /></Link>
           <button className="icon-btn" aria-label="Saved workouts" onClick={() => pick1("saved")}><BookmarkIcon on={tile === "saved"} size={20} /></button>
-          <Link className="icon-btn" href="/workout/new" aria-label="Build your own workout"><PlusIcon /></Link>
         </div>
       </div>
 
@@ -144,18 +145,16 @@ function Body({ d }: { d: Data }) {
         </Link>
       ))}
 
-      {myPlan ? <YourPlanCard d={d} /> : (
-      <Link href={`/workout/browse/${pick.key}`} className="card" style={{ flexDirection: "row", gap: 14, alignItems: "center", border: "1px solid var(--accent-border)" }}>
-        <LibThumb w={pick} size={88} />
+      <Link href="/coach" className="build-cta">
+        <span className="add-big-plus" aria-hidden>+</span>
         <span className="grow">
-          <span className="label accent">Today&apos;s pick for you</span>
-          <span style={{ display: "block", fontWeight: 700, fontSize: 17, margin: "3px 0" }}>{pick.name}</span>
-          <span className="small muted">{pickPlan.minutes} min · {pickCat.name} · {["Beginner", "Intermediate", "Advanced"][fit.level]}</span>
-          <span className="small" style={{ display: "block", marginTop: 4, color: "var(--accent)" }}>{pickWhy(d, today, pick)}</span>
+          <b>Build a workout</b>
+          <span className="small" style={{ display: "block", opacity: .8 }}>Pick what to work on. I&apos;ll pick the moves.</span>
         </span>
         <ChevronRight />
       </Link>
-      )}
+
+      {myPlan && <YourPlanCard d={d} />}
 
       <Link href="/workout/browse" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "18px 16px" }}>
         <span className="grow">
@@ -165,46 +164,13 @@ function Body({ d }: { d: Data }) {
         <ChevronRight />
       </Link>
 
-      <section className="stack">
-        <h2 className="title" style={{ fontSize: 22 }}>Browse by category</h2>
-        {CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)}
-      </section>
-
-      <section className="stack">
-        <div className="between" style={{ alignItems: "baseline" }}>
-          <h2 className="title" style={{ fontSize: 22 }}>Target an area</h2>
-          {since !== null && <span className="small muted">{since === 0 ? "Trained today" : `${since} day${since === 1 ? "" : "s"} since your last workout`}</span>}
-        </div>
-        <div className="hscroll">
-          {AREAS.map((a) => { const r = rested.find((x) => x.key === a.key)!; return <AreaTile key={a.key} a={a} count={forArea(a.key, fit).length} rest={since === null ? undefined : r} />; })}
-        </div>
-      </section>
-
-      <section className="stack">
-        <h2 className="title" style={{ fontSize: 22 }}>Your workouts</h2>
-        <div className="hscroll big-tiles">
-          {big.map((t) => {
-            const inner = (
-              <>
-                <span className="art" style={{ background: t.bg }}>{t.art}</span>
-                <b>{t.name}</b>
-                <span className="cnt">{t.sub}</span>
-              </>
-            );
-            return t.href
-              ? <Link key={t.name} href={t.href} className="big-tile">{inner}</Link>
-              : <button key={t.name} className="big-tile" aria-pressed={tile === t.k} onClick={() => pick1(t.k!)}>{inner}</button>;
-          })}
-        </div>
-      </section>
+      <YourWorkoutsGrid d={d} onPick={pick1} open={tile} />
 
       {tile && (
         <section id="your-list" className="card" style={{ gap: 0, scrollMarginBottom: 100 }}>
           {tile === "mine" && routines.length > 1 && (
-            <div className="chips" style={{ paddingBottom: 8 }}>
-              {([["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]] as const).map(([k, l]) => (
-                <button key={k} className={`chip ${sort === k ? "on" : ""}`} style={{ height: 30 }} aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>
-              ))}
+            <div style={{ paddingBottom: 8 }}>
+              <PickField label="Sort" value={[sort]} options={[["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]]} onChange={(v) => v[0] && setSort(v[0] as typeof sort)} />
             </div>
           )}
           {tile === "completed" && completed.length > 0 && (
@@ -217,6 +183,26 @@ function Body({ d }: { d: Data }) {
           )}
         </section>
       )}
+
+      <section className="stack">
+        <h2 className="title" style={{ fontSize: 22 }}>Browse by</h2>
+        <div className="seg browse-seg" role="group" aria-label="Browse by">
+          <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
+          <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
+          <button className={by === "prog" ? "on" : ""} aria-pressed={by === "prog"} onClick={() => setBy("prog")}>Programs</button>
+        </div>
+        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)
+          : by === "part" ? PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)
+          : (
+            <>
+              <span className="label">Ready to go</span>
+              <ProgramTiles />
+              <BodyTypePlans />
+              <Link className="btn block" href="/programs">Set up your own program ›</Link>
+            </>
+          )}
+      </section>
+
     </>
   );
 }

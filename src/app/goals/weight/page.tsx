@@ -62,7 +62,7 @@ function EditGoal({ d, today, onDone }: { d: Data; today: string; onDone: () => 
         <label className="field"><span className="label">Start (lb)</span><input className="input sm" inputMode="decimal" value={start} onChange={(e) => setStart(e.target.value)} /></label>
         <label className="field"><span className="label">Target (lb)</span><input className="input sm" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
         <label className="field"><span className="label">Months</span>
-          <select className="select" style={{ height: 38, fontSize: 14 }} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
+          <select className="select" style={{ height: 38 }} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => <option key={m} value={m}>{m}</option>)}
           </select></label>
       </div>

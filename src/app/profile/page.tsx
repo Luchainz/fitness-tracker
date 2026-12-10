@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PickField } from "@/components/FilterSheet";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -106,7 +107,7 @@ function Profile({ d }: { d: Data }) {
         <span className="row" style={{ gap: 8 }}><b style={{ fontSize: 18 }}>{name}</b>{admin && <span className="tag green">ADMIN</span>}</span>
         <span className="small muted">{a.user?.email ?? "On this device only"}{a.user ? ` · ${admin ? "Admin" : "Member"}` : ""}</span>
         <div className="stats" style={{ width: "100%" }}>
-          <Link href="/calendar" className="stat"><span className="big-num">{done}</span><span className="label">Workouts</span></Link>
+          <Link href="/progress" className="stat"><span className="big-num">{done}</span><span className="label">Workouts</span></Link>
           <Link href="/achievements" className="stat"><span className="big-num">{st0.now}</span><span className="label">Day streak</span></Link>
           <Link href="/achievements" className="stat"><span className="big-num">{earned}</span><span className="label">Badges</span></Link>
         </div>
@@ -190,16 +191,14 @@ function Profile({ d }: { d: Data }) {
           </div>
         </div>
         <div className="field">
-          <span style={{ fontWeight: 600 }}>Rest timer to start</span>
-          <div className="chips">
-            {RESTS.map((r) => <button key={r} className={`chip ${st.rest === r ? "on" : ""}`} onClick={() => setSettings((s) => { s.rest = r; })}>{r < 60 ? `${r} s` : r % 60 ? `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}` : `${r / 60} min`}</button>)}
-          </div>
+          <PickField label="Rest timer to start" value={[String(st.rest)]} options={RESTS.map((r) => [String(r), r < 60 ? `${r} sec` : r % 60 ? `${Math.floor(r / 60)} min ${r % 60} s` : `${r / 60} min`])}
+            onChange={(v) => v[0] && setSettings((s) => { s.rest = Number(v[0]); })} />
           <span className="small muted">New exercises start with this rest.</span>
         </div>
         <div className="between">
-          <span style={{ fontWeight: 600 }}>Muscle map body</span>
+          <span style={{ fontWeight: 600 }}>Show exercises on a</span>
           <div className="seg">
-            {(["male", "female"] as const).map((b) => <button key={b} className={(d.mapBody ?? "male") === b ? "on" : ""} onClick={() => update((x) => { x.mapBody = b; })}>{b === "male" ? "Male" : "Female"}</button>)}
+            {(["male", "female"] as const).map((b) => <button key={b} className={(d.mapBody ?? "male") === b ? "on" : ""} onClick={() => update((x) => { x.mapBody = b; })}>{b === "male" ? "Man" : "Woman"}</button>)}
           </div>
         </div>
       </section>

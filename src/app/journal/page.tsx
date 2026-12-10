@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Screen } from "@/components/Chrome";
+import { BackButton, Screen } from "@/components/Chrome";
 import { MicButton } from "@/components/MicButton";
+import { MediaStrip } from "@/components/MediaStrip";
+import { mediaWhere } from "@/lib/media";
 import { fromKey, shortDate, todayKey } from "@/lib/dates";
-import { FEELINGS, blankEntry, hasContent, workoutLength } from "@/lib/journal";
+import { DAY_TAGS, FEELINGS, MOODS, blankEntry, hasContent, workoutLength } from "@/lib/journal";
 import { uid, update } from "@/lib/store";
 import type { Data, JournalEntry, Meal, MealCategory } from "@/lib/types";
 import { sortedWorkouts } from "@/lib/workouts";
@@ -42,9 +44,12 @@ function Body({ d }: { d: Data }) {
   return (
     <>
       <div className="between">
+        <div className="row" style={{ gap: 12 }}>
+        <BackButton href="/more" label="Back to More" />
         <div>
           <span className="label">Journal</span>
           <h1 className="title">{shortDate(date)}{date === today ? "" : `, ${fromKey(date).getFullYear()}`}</h1>
+        </div>
         </div>
         {tab === "entry" && <SaveButton />}
       </div>
@@ -90,6 +95,16 @@ function Entry({ d, date }: { d: Data; date: string }) {
     undoTimer.current = window.setTimeout(() => setUndo(null), 6000);
   };
 
+  const [open, setOpen] = useState<null | "food" | "notes" | "body" | "files">(null);
+  const files = mediaWhere(d, (m) => m.where === "journal" && m.date === date);
+  const meals = e.meals.filter((m) => m.text.trim()).length;
+  const tiles = [
+    { k: "food" as const, emoji: "🍽", name: "Food", sub: meals ? `${meals} logged` : "What you ate" },
+    { k: "notes" as const, emoji: "📝", name: "Notes", sub: e.notes.trim() ? "Written" : "Anything else" },
+    { k: "files" as const, emoji: "📎", name: "Photos & files", sub: files.length ? `${files.length} added` : "Optional" },
+    { k: "body" as const, emoji: "😴", name: "Sleep & weight", sub: [e.sleepMin ? `${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m` : "", e.weight ? `${e.weight} lb` : ""].filter(Boolean).join(" · ") || "Optional" },
+  ];
+
   return (
     <>
       {workouts.map((w) => (
@@ -97,86 +112,135 @@ function Entry({ d, date }: { d: Data; date: string }) {
           <span className="small muted">From your workout · saved when you finished</span>
           <span className="row" style={{ gap: 8 }}>
             {w.feeling ? <span style={{ fontSize: 22 }} aria-hidden>{FEELINGS[w.feeling]}</span> : null}
-            <b>{w.name} · {workoutLength(w)}{w.kind ? ` · ${w.kind}` : ""}</b>
+            <b>{w.name} · {workoutLength(w)}{w.kind && w.kind !== w.name ? ` · ${w.kind}` : ""}</b>
           </span>
           {w.note.trim() ? <span style={{ whiteSpace: "pre-wrap" }}>{w.note}</span> : <span className="small muted">No note written.</span>}
           <span className="small accent">Linked to this workout · tap to open it</span>
         </Link>
       ))}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-        <section className="card" style={{ gap: 6 }}>
-          <span className="label">Sleep last night</span>
-          <div className="row" style={{ gap: 6 }}>
-            <input className="input sm" style={{ width: 52 }} inputMode="numeric" placeholder="7" aria-label="Hours slept" value={hours}
-              onChange={(ev) => set((x) => { const h = num(ev.target.value); x.sleepMin = h === undefined && !mins ? undefined : (h ?? 0) * 60 + Number(mins || 0); })} />
-            <span className="small muted">h</span>
-            <input className="input sm" style={{ width: 52 }} inputMode="numeric" placeholder="30" aria-label="Minutes slept" value={mins}
-              onChange={(ev) => set((x) => { const m = Math.min(59, num(ev.target.value) ?? 0); x.sleepMin = Number(hours || 0) * 60 + m || undefined; })} />
-            <span className="small muted">m</span>
-          </div>
-        </section>
-        <section className="card" style={{ gap: 6 }}>
-          <span className="label">Body weight</span>
-          <div className="row" style={{ gap: 6 }}>
-            <input className="input sm" inputMode="decimal" placeholder="lb" aria-label="Body weight in pounds" value={e.weight ?? ""}
-              onChange={(ev) => set((x) => { x.weight = num(ev.target.value); })} />
-            <span className="small muted">lb</span>
-          </div>
-        </section>
-      </div>
-      <span className="small faint" style={{ marginTop: -8 }}>Your journal and body weight are only ever seen by you.</span>
-
-      <section className="card">
-        <span className="label">How I felt waking up</span>
-        <div className="row" style={{ gap: 6 }}>
-          {WAKE.map((w, i) => (
-            <button key={w} className={`chip ${e.wake === i + 1 ? "on" : ""}`} style={{ flex: 1, justifyContent: "center", padding: 0, height: 44, flexDirection: "column", gap: 0, fontSize: 11 }}
-              aria-pressed={e.wake === i + 1} onClick={() => set((x) => { x.wake = x.wake === i + 1 ? undefined : i + 1; })}>
-              <b style={{ fontSize: 15 }}>{i + 1}</b>{w}
+      {/* 1. Quick check-in: two taps and you're done. */}
+      <section className="card" style={{ gap: 12 }}>
+        <div className="between">
+          <span className="card-title">How was today?</span>
+          {e.mood ? <span className="small accent">Saved ✓</span> : <span className="small muted">One tap</span>}
+        </div>
+        <div className="mood-row" role="group" aria-label="How was today">
+          {MOODS.map((m) => (
+            <button key={m.v} className={e.mood === m.v ? "on" : ""} aria-pressed={e.mood === m.v} onClick={() => set((x) => { x.mood = x.mood === m.v ? undefined : m.v; })}>
+              <span aria-hidden>{m.e}</span>{m.t}
             </button>
           ))}
         </div>
-      </section>
-
-      <section className="card">
-        <span className="label">Meals · All optional</span>
-        {e.meals.map((m, i) => {
-          const c = CATS.find((x) => x.k === m.cat)!;
-          return (
-            <div key={m.uid} className="stack-sm" style={{ borderTop: i ? "1px solid var(--divider)" : 0, paddingTop: i ? 10 : 0 }}>
-              <div className="row">
-                <span className={`tag ${m.cat === "beverage" ? "blue" : "green"}`} style={{ fontSize: 12, padding: "5px 9px" }}><span aria-hidden>{c.emoji}</span>&nbsp;{c.label}</span>
-                <input className="input sm" type="time" style={{ width: 118 }} value={m.time} aria-label={`${c.label} time`} onChange={(ev) => set((x) => { x.meals[i].time = ev.target.value; })} />
-                <span className="grow" />
-                <button className="icon-btn sm plain" aria-label={`Remove ${c.label}`} onClick={() => removeMeal(i)}>×</button>
-              </div>
-              <input className="input sm" placeholder={c.hint} value={m.text} aria-label={`${c.label}: what you had`} onChange={(ev) => set((x) => { x.meals[i].text = ev.target.value; })} />
-            </div>
-          );
-        })}
-        {undo && (
-          <div className="row small" role="status">
-            <span className="grow muted">{CATS.find((x) => x.k === undo.meal.cat)!.label} removed</span>
-            <button className="link" onClick={() => { set((x) => { x.meals.splice(Math.min(undo.index, x.meals.length), 0, undo.meal); }); setUndo(null); }}>Undo</button>
-          </div>
-        )}
-        <span className="small muted">+ Add more</span>
+        <span className="small muted">Tap any that fit</span>
         <div className="chips" style={{ gap: 6 }}>
-          {CATS.map((c) => (
-            <button key={c.k} className="chip" style={{ height: 34, borderStyle: "dashed", background: "transparent" }}
-              onClick={() => set((x) => { x.meals.push({ uid: uid(), cat: c.k, time: "", text: "" }); })}>
-              <span aria-hidden>{c.emoji}</span> {c.label}
-            </button>
-          ))}
+          {DAY_TAGS.map((t) => {
+            const on = !!e.tags?.includes(t);
+            return (
+              <button key={t} className={`chip ${on ? "on" : ""}`} style={{ height: 36 }} aria-pressed={on}
+                onClick={() => set((x) => { const cur = x.tags ?? []; x.tags = on ? cur.filter((y) => y !== t) : [...cur, t]; })}>{t}</button>
+            );
+          })}
         </div>
+        {(e.mood || e.tags?.length) ? <span className="small muted">That&apos;s all you need. Add more below only if you want to.</span> : null}
       </section>
 
-      <section className="card">
-        <span className="label">Anything else about today</span>
-        <textarea className="textarea" value={e.notes} placeholder="How training felt, stress, soreness, wins…" onChange={(ev) => set((x) => { x.notes = ev.target.value; })} aria-label="Notes" />
-        <MicButton label="Speak a note" onText={(t) => set((x) => { x.notes = x.notes ? `${x.notes.trimEnd()} ${t}` : t; })} />
-      </section>
+      {/* 2. Add more, one thing at a time. */}
+      <div className="j-tiles">
+        {tiles.map((t) => (
+          <button key={t.k} className={`j-tile ${open === t.k ? "on" : ""}`} aria-expanded={open === t.k} onClick={() => setOpen(open === t.k ? null : t.k)}>
+            <span className="j-emoji" aria-hidden>{t.emoji}</span>
+            <b>{t.name}</b>
+            <span className="small muted">{t.sub}</span>
+          </button>
+        ))}
+      </div>
+
+      {open === "food" && (
+        <section className="card">
+          <span className="label">Food · tap what you had</span>
+          {e.meals.map((m, i) => {
+            const c = CATS.find((x) => x.k === m.cat)!;
+            return (
+              <div key={m.uid} className="stack-sm" style={{ borderTop: i ? "1px solid var(--divider)" : 0, paddingTop: i ? 10 : 0 }}>
+                <div className="row">
+                  <span className={`tag ${m.cat === "beverage" ? "blue" : "green"}`} style={{ fontSize: 12, padding: "5px 9px" }}><span aria-hidden>{c.emoji}</span>&nbsp;{c.label}</span>
+                  <input className="input sm" type="time" style={{ width: 118 }} value={m.time} aria-label={`${c.label} time`} onChange={(ev) => set((x) => { x.meals[i].time = ev.target.value; })} />
+                  <span className="grow" />
+                  <button className="icon-btn sm plain" aria-label={`Remove ${c.label}`} onClick={() => removeMeal(i)}>×</button>
+                </div>
+                <input className="input sm" placeholder={c.hint} value={m.text} autoFocus={!m.text && i === e.meals.length - 1} aria-label={`${c.label}: what you had`} onChange={(ev) => set((x) => { x.meals[i].text = ev.target.value; })} />
+              </div>
+            );
+          })}
+          {undo && (
+            <div className="row small" role="status">
+              <span className="grow muted">{CATS.find((x) => x.k === undo.meal.cat)!.label} removed</span>
+              <button className="link" onClick={() => { set((x) => { x.meals.splice(Math.min(undo.index, x.meals.length), 0, undo.meal); }); setUndo(null); }}>Undo</button>
+            </div>
+          )}
+          <div className="chips" style={{ gap: 6 }}>
+            {CATS.map((c) => (
+              <button key={c.k} className="chip" style={{ height: 36, borderStyle: "dashed", background: "transparent" }}
+                onClick={() => set((x) => { x.meals.push({ uid: uid(), cat: c.k, time: "", text: "" }); })}>
+                <span aria-hidden>{c.emoji}</span> + {c.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {open === "notes" && (
+        <section className="card">
+          <span className="label">Notes</span>
+          <textarea className="textarea" autoFocus value={e.notes} placeholder="How training felt, stress, soreness, wins…" onChange={(ev) => set((x) => { x.notes = ev.target.value; })} aria-label="Notes" />
+          <MicButton label="Speak a note" onText={(t) => set((x) => { x.notes = x.notes ? `${x.notes.trimEnd()} ${t}` : t; })} />
+        </section>
+      )}
+
+      {open === "files" && (
+        <section className="card">
+          <span className="label">Photos, videos &amp; files</span>
+          <MediaStrip items={files} owner={{ where: "journal", date }} accept="*/*" addLabel="📎 Add a photo, video or file" size={72} />
+          <span className="small faint">Saved on this phone only, like the rest of your journal&apos;s photos.</span>
+        </section>
+      )}
+
+      {open === "body" && (
+        <section className="card" style={{ gap: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <div className="stack-sm" style={{ gap: 6 }}>
+              <span className="label">Sleep last night</span>
+              <div className="row" style={{ gap: 6 }}>
+                <input className="input sm" style={{ width: 52 }} inputMode="numeric" placeholder="7" aria-label="Hours slept" value={hours}
+                  onChange={(ev) => set((x) => { const h = num(ev.target.value); x.sleepMin = h === undefined && !mins ? undefined : (h ?? 0) * 60 + Number(mins || 0); })} />
+                <span className="small muted">h</span>
+                <input className="input sm" style={{ width: 52 }} inputMode="numeric" placeholder="30" aria-label="Minutes slept" value={mins}
+                  onChange={(ev) => set((x) => { const m = Math.min(59, num(ev.target.value) ?? 0); x.sleepMin = Number(hours || 0) * 60 + m || undefined; })} />
+                <span className="small muted">m</span>
+              </div>
+            </div>
+            <div className="stack-sm" style={{ gap: 6 }}>
+              <span className="label">Body weight</span>
+              <div className="row" style={{ gap: 6 }}>
+                <input className="input sm" inputMode="decimal" placeholder="lb" aria-label="Body weight in pounds" value={e.weight ?? ""}
+                  onChange={(ev) => set((x) => { x.weight = num(ev.target.value); })} />
+                <span className="small muted">lb</span>
+              </div>
+            </div>
+          </div>
+          <span className="label">How I felt waking up</span>
+          <div className="row" style={{ gap: 6 }}>
+            {WAKE.map((w, i) => (
+              <button key={w} className={`chip ${e.wake === i + 1 ? "on" : ""}`} style={{ flex: 1, justifyContent: "center", padding: 0, height: 44, flexDirection: "column", gap: 0, fontSize: 11 }}
+                aria-pressed={e.wake === i + 1} onClick={() => set((x) => { x.wake = x.wake === i + 1 ? undefined : i + 1; })}>
+                <b style={{ fontSize: 15 }}>{i + 1}</b>{w}
+              </button>
+            ))}
+          </div>
+          <span className="small faint">Your journal and body weight are only ever seen by you.</span>
+        </section>
+      )}
     </>
   );
 }
@@ -208,10 +272,11 @@ function AllEntries({ d, days, open }: { d: Data; days: string[]; open: (k: stri
           <button key={k} className="card" style={{ textAlign: "left", border: 0 }} onClick={() => open(k)}>
             <span className="between">
               <b>{shortDate(k)}{k === today ? " · Today" : ""}</b>
-              {w?.feeling ? <span aria-hidden style={{ fontSize: 20 }}>{FEELINGS[w.feeling]}</span> : null}
+              {e?.mood ? <span aria-hidden style={{ fontSize: 20 }}>{MOODS.find((m) => m.v === e.mood)!.e}</span> : w?.feeling ? <span aria-hidden style={{ fontSize: 20 }}>{FEELINGS[w.feeling]}</span> : null}
             </span>
             {w && <span className="tag" style={{ alignSelf: "flex-start", background: "#221A3A", color: "#A98BFF" }}>🏋 {w.kind || w.name} · {workoutLength(w)}</span>}
             {note && <span className="small" style={{ color: "var(--text-2)", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{note}</span>}
+            {e?.tags?.length ? <span className="small" style={{ color: "var(--text-2)" }}>{e.tags.join(" · ")}</span> : null}
             {bits.length > 0 && <span className="small muted">{bits.join(" · ")}</span>}
           </button>
         );

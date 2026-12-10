@@ -1,33 +1,50 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DayList } from "@/components/DayList";
 import { Logo, Screen } from "@/components/Chrome";
 import { GoalCard } from "@/components/GoalCard";
-import { WeekStrip } from "@/components/MonthGrid";
+import { ChevronRight, RepeatIcon } from "@/components/Icons";
+import { TodayCard } from "@/components/TodayCard";
+import { RepeatSheet } from "@/components/RepeatSheet";
 import { AccountLink, SentToYou } from "@/components/SentToYou";
-import { addDays, todayKey } from "@/lib/dates";
-import { settingsOf } from "@/lib/theme";
-import type { Data } from "@/lib/types";
-import { LESSONS } from "@/lib/content/learn";
+import { WeekStrip } from "@/components/MonthGrid";
+import { DayList } from "@/components/DayList";
+import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
+import { materialize, occurrences } from "@/lib/routines";
+import { update } from "@/lib/store";
+import type { Data, Workout } from "@/lib/types";
+import { PATH } from "@/lib/content/learn";
+import { countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
 
-// Home (3.1): logo, account, this week (7 days) with tap-a-day and Show calendar, Sent to you (signed in), My goals, Learn.
+// Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
+// day to see it), then the one focal card, "what am I doing today?", then Your workouts as a tile grid. A workout in progress → Continue. One planned
+// today → Start. Done today → Done ✓ and Do this again. Nothing on today → no card (Today's pick removed Dec 10).
+// Under it: Build workout (asks which day) and Repeat last. Then goals.
 export default function Home() {
   return <Screen>{(d) => <HomeBody d={d} />}</Screen>;
 }
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 function HomeBody({ d }: { d: Data }) {
   const today = todayKey();
-  const [selected, setSelected] = useState(today);
-  const dow = new Date(`${today}T12:00:00`).getDay();
-  const weekFrom = addDays(today, -(settingsOf(d).weekStart === "sun" ? dow : (dow + 6) % 7));
-  const weekTo = addDays(weekFrom, 6);
-  const doneThisWeek = new Set(
-    Object.values(d.workouts).filter((w) => w.status === "completed" && w.date >= weekFrom && w.date <= weekTo).map((w) => w.date),
-  ).size;
   const initial = (d.profile?.firstName[0] ?? "?").toUpperCase();
-  const active = Object.values(d.workouts).find((w) => w.status === "in_progress" || w.status === "paused");
+  const first = d.profile?.firstName?.trim();
+  const all = sortedWorkouts(d);
+
+  const [weekOpen, setWeekOpen] = useState(false);
+  const [day, setDay] = useState<string | null>(null);
+  // Coming up: planned workouts and scheduled routines in the next 7 days.
+  const coming = [
+    ...all.filter((w) => w.status === "planned" && w.date > today).map((w) => ({ key: w.id, date: w.date, name: w.name || "Workout", sub: `${countExercises(w)} exercises · about ${duration(estimateSeconds(w.blocks, w.extras))}`, href: `/workout/${w.id}` as string | null, occ: null as null | ReturnType<typeof occurrences>[number] })),
+    ...occurrences(d, addDays(today, 1), addDays(today, 7)).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, sub: "My routine", href: null, occ: o })),
+  ].filter((c) => c.date <= addDays(today, 7)).sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <>
@@ -36,29 +53,39 @@ function HomeBody({ d }: { d: Data }) {
         <AccountLink initial={initial} />
       </div>
 
-      {active && (
-        <Link href={`/workout/${active.id}`} className="card featured">
-          <span className="label accent">{active.status === "paused" ? "Paused" : "In progress"}</span>
-          <span className="between"><span className="card-title">{active.name || "Workout"}</span><span className="link">Continue ›</span></span>
+      <div className="stack-sm" style={{ gap: 2 }}>
+        <span className="label">{WEEKDAY[new Date(`${today}T12:00:00`).getDay()]}, {shortDate(today).replace(/^\w+, /, "")}</span>
+        <h1 className="title" style={{ fontSize: 28 }}>{greeting()}{first ? `, ${first}` : ""}</h1>
+      </div>
+
+      <section className="card week-card" aria-label="This week">
+        <WeekStrip d={d} selected={day} onSelect={(k) => { setDay(day === k ? null : k); setWeekOpen(true); }} />
+        <button className="week-toggle" onClick={() => { setWeekOpen(!weekOpen); setDay(null); }} aria-expanded={weekOpen}>
+          <span>{coming.length ? <><b>{coming.length} coming up</b> in the next 7 days</> : "Nothing planned in the next 7 days"}</span>
+          <span aria-hidden style={{ transform: weekOpen ? "rotate(180deg)" : undefined, transition: "transform .15s" }}>▾</span>
+        </button>
+        {weekOpen && (day ? <DayList d={d} date={day} /> : (
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {coming.map((c) => <ComingRow key={c.key} c={c} />)}
+            <div className="between" style={{ paddingTop: 10 }}>
+              <Link className="link small" href="/coach">+ Build workout</Link>
+              <Link className="link small" href="/progress">Full calendar ›</Link>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <TodayCard d={d} all={all} today={today} />
+
+      <QuickActions last={[...all].reverse().find((w) => w.status === "completed")} />
+
+      {d.profile?.goals.includes("Learn the basics") && PATH.some((id) => !d.learn.read.includes(id)) && (
+        <Link href="/learn" className="card row" style={{ gap: 12, color: "inherit", borderLeft: "4px solid var(--accent)" }}>
+          <span aria-hidden style={{ fontSize: 26 }}>📚</span>
+          <span className="grow"><b style={{ display: "block" }}>New here? Start with the basics</b><span className="small muted">{PATH.filter((id) => d.learn.read.includes(id)).length} of {PATH.length} short lessons read · about 2 min each</span></span>
+          <ChevronRight />
         </Link>
       )}
-
-      <section className="card" aria-label="Calendar">
-        <div className="between">
-          <h2 className="h2">This week</h2>
-          <span className="small muted">{doneThisWeek} of 7 days done</span>
-        </div>
-        <WeekStrip d={d} selected={selected} onSelect={setSelected} />
-        <div className="legend">
-          <span><i style={{ background: "var(--accent)" }} />Done</span>
-          <span><i style={{ boxShadow: "inset 0 0 0 2px var(--accent)" }} />Coming up</span>
-          <span>Tap a day</span>
-        </div>
-        <div style={{ borderTop: "1px solid var(--divider)", paddingTop: 12 }}>
-          <DayList d={d} date={selected} />
-        </div>
-        <Link href="/calendar" className="btn" style={{ width: "100%" }}>Show calendar ›</Link>
-      </section>
 
       <SentToYou />
 
@@ -81,22 +108,45 @@ function HomeBody({ d }: { d: Data }) {
         )}
       </section>
 
-      <Link href="/learn" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4z" /><path d="M5 17a3 3 0 013-3h10" /></svg>
-        <span className="grow">
-          <b>Educate</b>
-          <span className="small muted" style={{ display: "block" }}>
-            {d.learn.read.length ? `${d.learn.read.length} of ${LESSONS.length} lessons read · keep going` : "New to the gym? 7 short lessons to start. All free."}
-          </span>
-        </span>
-        <span className="link">›</span>
-      </Link>
-
-      {Object.keys(d.workouts).length === 0 && (
-        <p className="small muted" style={{ margin: 0 }}>
-          Nothing logged yet. Build a workout in the Workout tab; it shows here as Coming up, then Done.
-        </p>
-      )}
     </>
+  );
+}
+
+type Coming = { key: string; date: string; name: string; sub: string; href: string | null; occ: null | ReturnType<typeof occurrences>[number] };
+function ComingRow({ c }: { c: Coming }) {
+  const router = useRouter();
+  const day = new Date(`${c.date}T12:00:00`);
+  const inner = (
+    <>
+      <span className="coming-day"><b>{day.getDate()}</b><span>{WEEKDAY[day.getDay()].slice(0, 3)}</span></span>
+      <span className="grow" style={{ minWidth: 0 }}>
+        <b style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</b>
+        <span className="small muted">{c.date === addDays(todayKey(), 1) ? "Tomorrow · " : ""}{c.sub}</span>
+      </span>
+      <ChevronRight />
+    </>
+  );
+  return c.href
+    ? <Link href={c.href} className="coming-row">{inner}</Link>
+    : <button className="coming-row" onClick={() => router.push(`/workout/${materialize(c.occ!)}`)}>{inner}</button>;
+}
+
+/** One way to build (owner, Dec 10): Build workout (it asks which day), and Repeat your last one. Lists live on the
+ * Workouts tab, history on Progress, so Home doesn't repeat them. */
+function QuickActions({ last }: { last?: Workout }) {
+  return (
+    <div className="home-actions">
+      <Link href="/coach" className="build-cta">
+        <span className="add-big-plus" aria-hidden>+</span>
+        <span className="grow"><b>Build workout</b><span className="small" style={{ display: "block", opacity: .8 }}>Today or any day. I&apos;ll pick the moves.</span></span>
+      </Link>
+      {last && (
+        <Link href={`/workout/new?from=${last.id}`} className="repeat-cta">
+          <RepeatIcon size={20} />
+          <span className="grow" style={{ minWidth: 0 }}><b>Repeat last workout</b><span className="small muted" style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{last.name || "Workout"}</span></span>
+          <ChevronRight />
+        </Link>
+      )}
+    </div>
   );
 }

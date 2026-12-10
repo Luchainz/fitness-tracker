@@ -4,7 +4,7 @@ A workout tracker: build workouts, log every set, follow programs that level up,
 
 ## Start here
 1. Read `docs/GYM_APP_HANDOFF.md`, section 0 "Start here". It is the spec: every screen, rule and piece of data.
-2. `docs/starter-exercises.json`: the 91 starter exercises. Seed the exercise table from it.
+2. `docs/starter-exercises.json`: the 125 starter exercises. Seed the exercise table from it.
 3. `docs/schema.sql`: a first Postgres schema (tested: loads cleanly, 28 tables).
 4. `docs/design/`: the design boards (`.dc.html`), for reference only. Each one's sample data and rules are in the
    `<script>` at the bottom. Clickable versions are on the owner's design canvas (link in the handoff).
@@ -60,7 +60,7 @@ The exercise list is read straight from `docs/starter-exercises.json`.
 - **Programs**: 2–4 week plans that level up week by week; 6 ready to go or set your own; edit any day (every week or
   one week); Start puts every day on your calendar from next Monday.
 - **Build my week**: five questions, then your week, then Put my week on the calendar.
-- **Educate** (formerly Learn): 29 free lessons (incl. when to eat, 10 foods for before and 10 for after a workout), a 7-lesson starter path, Lamar's body-type guide, ready-made weeks by body type.
+- **Educate** (formerly Learn): 36 free lessons (incl. 7 on injury & rehab, when to eat, 10 foods for before and 10 for after a workout), a 7-lesson starter path, Lamar's body-type guide, ready-made weeks by body type.
 - Lesson text, programs and week plans live in `src/lib/content/`, copied from the design boards.
 
 ## Stage 5

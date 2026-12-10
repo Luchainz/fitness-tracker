@@ -120,7 +120,7 @@ function PickOrMix({ x, d }: { x: Inbox; d: Data }) {
       <>
         <div className="head"><BackButton href="/" /><h1 className="title grow">{a.options.length > 1 ? "Pick or mix" : a.options[0].name}</h1></div>
         <div className="card featured"><b>{done || `You already put this on your calendar. ${a.from_name} sees what you picked.`}</b></div>
-        <Link className="btn primary block" href="/calendar">Open my calendar</Link>
+        <Link className="btn primary block" href="/progress">Open my calendar</Link>
       </>
     );
 
