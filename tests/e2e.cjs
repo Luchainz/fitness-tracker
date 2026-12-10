@@ -143,7 +143,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
 
   // Home: week first, + Add, activity rings, For you today, Explore.
   await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
-  ok(await p.locator(".week-card").count() === 1 && await p.locator(".wk-list .ds-plus").count() === 1, "Home: week card with a round +");
+  ok(await p.locator(".week-card").count() === 1 && await p.locator(".wk-btn.add").count() === 1, "Home: week card with a round +");
   ok(await p.locator(".ql-btn").count() === 5, "Home: Quick log (meal, water, steps, weight, mood)");
   const meals0 = parseInt((await p.locator(".ql-btn", { hasText: "Meal" }).locator(".ql-sub").textContent()) || "0") || 0;
   await p.locator(".ql-btn", { hasText: "Meal" }).click(); await p.waitForTimeout(200);
@@ -219,11 +219,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
     el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [t(200 + dx)] }));
   }, dx);
   await swipe(120); await p.waitForTimeout(200); await swipe(120); await p.waitForTimeout(200);
-  ok(/–/.test(await p.locator(".week-name").textContent()) && (await p.locator(".wk-list .ds-titles").textContent()).includes("That week"), "Week: swipe right twice goes back 2 weeks");
+  ok(/–/.test(await p.locator(".week-name").textContent()) && (await p.locator(".wk-title").textContent()).includes("That week"), "Week: swipe right twice goes back 2 weeks");
   await swipe(-120); await p.waitForTimeout(200);
   ok((await p.locator(".week-name").textContent()).startsWith("Last week"), "Week: swipe left comes forward");
   await p.locator(".week-today").click(); await p.waitForTimeout(200);
-  await p.locator(".wk-list .ds-plus").click(); await p.waitForTimeout(300);
+  await p.locator(".wk-btn.add").click(); await p.waitForTimeout(300);
   ok(await p.locator(".add-opt").count() === 4, "+ Add: build, pick for me, ready-made, program");
   await p.locator(".add-day input").fill(await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 3); return d.toISOString().slice(0, 10); }));
   await p.locator(".add-opt", { hasText: "A ready-made workout" }).click(); await p.waitForURL(/\/workout$/); await p.waitForTimeout(600);

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
 import { ActivityCard, AlmostThere, ExploreGrid, ForYouToday, FriendsToday, LearnCard } from "@/components/HomeCards";
-import { ChevronRight } from "@/components/Icons";
+import { CalendarIcon, ChevronRight } from "@/components/Icons";
 import { TodayCard } from "@/components/TodayCard";
 import { AccountLink } from "@/components/SentToYou";
 import { WeekStrip, weekDays } from "@/components/MonthGrid";
@@ -73,9 +73,9 @@ function HomeBody({ d }: { d: Data }) {
   const list = day ? dayItems : inWeek;
   const n = list.length;
   const head = day
-    ? { title: day === today ? "Today" : shortDate(day), sub: n ? `${n} workout${n === 1 ? "" : "s"}` : day >= today ? "Nothing planned yet" : "Rest day" }
-    : wk === 0 ? { title: "Coming up", sub: n ? `${n} in the next 7 days` : "Nothing planned in the next 7 days" }
-    : { title: wk < 0 ? "That week" : "Planned", sub: n ? `${n} workout${n === 1 ? "" : "s"}` : `Nothing ${wk < 0 ? "logged" : "planned"} that week` };
+    ? { title: day === today ? "Today" : shortDate(day).replace(/^\w+, /, ""), sub: n ? `${n} workout${n === 1 ? "" : "s"}` : day >= today ? "Nothing planned" : "Rest day" }
+    : wk === 0 ? { title: "Coming up", sub: n ? `${n} this week` : "Nothing planned" }
+    : { title: wk < 0 ? "That week" : "Planned", sub: n ? `${n} workout${n === 1 ? "" : "s"}` : `Nothing ${wk < 0 ? "logged" : "planned"}` };
   return (
     <>
       <div className="between">
@@ -116,10 +116,13 @@ function HomeBody({ d }: { d: Data }) {
         </div>
         {/* Coming up (owner, Dec 10): the same card shape as the Journal: title + summary, a round +, then rows. */}
         <div className="wk-list">
-          <div className="ds-head">
-            <span className="ds-titles"><b>{head.title}</b><small>{head.sub}</small></span>
-            {day && <button className="link small" onClick={() => setDay(null)}>Whole week</button>}
-            <button className="ds-plus" onClick={() => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today)} aria-label={day ? `Add a workout on ${shortDate(day)}` : "Add a workout"}>+</button>
+          {/* One row under the calendar (owner, Dec 10): what's on, Calendar, + Add, all on one line and the same height. */}
+          <div className="wk-bar">
+            <span className="wk-title"><b>{head.title}</b>{n > 0 && !day ? <i className="wk-count" aria-label={`${n} ${wk < 0 ? "done" : "planned"}`}>{n}</i> : <span>{head.sub}</span>}</span>
+            {day
+              ? <button className="wk-btn" onClick={() => setDay(null)}>Week</button>
+              : <Link className="wk-btn icon" href="/progress" aria-label="Full calendar"><CalendarIcon size={18} /></Link>}
+            <button className="wk-btn add" onClick={() => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today)} aria-label={day ? `Add a workout on ${shortDate(day)}` : "Add a workout"}>+ Add</button>
           </div>
           {day && !list.length && day >= today && (
             // An empty day that helps (owner, Dec 10): three ways to fill it, each opening on this day.
@@ -135,10 +138,6 @@ function HomeBody({ d }: { d: Data }) {
               {list.length > 4 && <Link className="ds-more" href="/progress">+{list.length - 4} more · Full calendar</Link>}
             </div>
           )}
-          <div className="between wk-foot">
-            <span className="small faint">{day ? (day >= today ? "Tap + to add a workout this day" : "Tap another day, or Whole week") : "Tap a day to see it or add to it"}</span>
-            <Link className="link small" href="/progress">Full calendar ›</Link>
-          </div>
         </div>
       </section>
       {adding && <AddToDay date={adding} onClose={() => setAdding(null)} />}
