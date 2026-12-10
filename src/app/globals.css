@@ -534,3 +534,38 @@ input, select, textarea, .input, .input.sm, .select, .textarea { font-size: 16px
 .bottombar.above-tabs { bottom: 84px; padding-bottom: 12px; border-bottom: 1px solid #222822; }
 .cat-card .fig.body-fig { right: 16px; top: 10px; bottom: auto; }
 .cat-hero .fig.body-fig { top: calc(10px + env(safe-area-inset-top)); }
+
+/* Builder, rebuilt Dec 10 (owner): one plain list, full-screen tick-box picker, + / − steppers. No coloured edges. */
+.chip.sm { height: 32px; padding: 0 12px; font-size: 12.5px; }
+.add-big { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px; border-radius: 18px; border: 1.5px dashed var(--border); background: var(--surface); color: var(--text); text-align: left; }
+.add-big-plus { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 26px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.ex-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.steppers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.step { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.step-row { display: flex; align-items: center; height: 44px; background: var(--surface-2); border-radius: 12px; overflow: hidden; }
+.step-row > button:not(.step-val) { width: 34px; height: 100%; border: 0; background: transparent; color: var(--accent); font-size: 22px; font-weight: 600; flex: none; }
+.step-row > button:not(.step-val):active { background: var(--border); }
+.step-val { flex: 1; min-width: 0; text-align: center; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; color: var(--text); padding: 0; }
+button.step-val { text-decoration: underline dotted var(--text-faint); text-underline-offset: 4px; }
+.picker-full { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 20px 0; max-width: 520px; margin: 0 auto; }
+.picker-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.picker-head b { font-size: 17px; }
+.picker-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; margin: 0 -20px; padding: 0 20px 12px; overscroll-behavior: contain; }
+.check-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); text-align: left; min-height: 64px; }
+.check-row:disabled { opacity: .55; }
+.check-name { display: block; font-weight: 600; font-size: 15.5px; }
+.check-box { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--text-faint); display: grid; place-items: center; flex: none; font-weight: 800; font-size: 15px; color: var(--on-accent); }
+.check-row.on .check-box { background: var(--accent); border-color: var(--accent); }
+.picker-foot { display: flex; align-items: center; gap: 12px; margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--surface); }
+.picker-foot .btn { min-width: 120px; }
+
+/* Home, Dec 10: week strip card with a drop-down, and the Your workouts grid. */
+.week-card { gap: 10px; padding: 14px 14px 10px; }
+.week-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 0 4px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text-2); font-size: 14px; text-align: left; }
+.week-toggle b { color: var(--text); }
+.yw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.yw-tile { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.yw-tile:active { transform: scale(.98); }
+.yw-tile b { display: block; font-size: 15px; line-height: 1.2; }
+.yw-tile .small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yw-art { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; }

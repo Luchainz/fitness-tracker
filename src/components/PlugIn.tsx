@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { shortDate, todayKey } from "@/lib/dates";
+import { shortDate } from "@/lib/dates";
 import { READY_MADE, routineParts } from "@/lib/routines";
 import type { Block, Data } from "@/lib/types";
 import { copyBlocks, plugInLabel, sortedWorkouts } from "@/lib/workouts";
@@ -14,11 +14,8 @@ type Tab = "ready" | "routines" | "past";
 export function PlugIn({ d, onPlug }: { d: Data; onPlug: (blocks: Block[]) => void }) {
   const routines = Object.values(d.routines).sort((a, b) => b.createdAt - a.createdAt);
   const finished = sortedWorkouts(d).filter((w) => w.status === "completed" || w.status === "incomplete");
-  const lastDay = finished.length ? finished[finished.length - 1].date : todayKey();
   const [tab, setTab] = useState<Tab>("ready");
-  const [day, setDay] = useState(lastDay);
   const [done, setDone] = useState<string | null>(null);
-  const dayWorkouts = finished.filter((w) => w.date === day);
 
   const plug = (key: string, blocks: Block[]) => {
     onPlug(blocks);
@@ -62,19 +59,12 @@ export function PlugIn({ d, onPlug }: { d: Data; onPlug: (blocks: Block[]) => vo
             ))
         )}
         {tab === "past" && (
-          <>
-            <label className="row" style={{ padding: "6px 0" }}>
-              <span className="small muted">Day</span>
-              <input className="input sm grow" type="date" value={day} max={todayKey()} onChange={(e) => e.target.value && setDay(e.target.value)} />
-            </label>
-            {dayWorkouts.length === 0 && <span className="small muted" style={{ padding: "6px 0" }}>No finished workout on {shortDate(day)}.</span>}
-            {dayWorkouts.flatMap((w) =>
-              w.blocks.filter((b) => b.exercises.length).map((b) => (
-                <Row key={`${w.id}:${b.uid}`} k={`p:${w.id}:${b.uid}`} name={`${b.part} · ${shortDate(w.date)}${b.partner ? ` · with ${b.partner.name}` : ""}`} badge={["Past workout", "orange"]}
-                  what={b.exercises.map((e) => e.name).join(", ")} blocks={() => copyBlocks([b], plugInLabel(w))} />
-              )),
-            )}
-          </>
+          finished.length === 0
+            ? <span className="small muted" style={{ padding: "8px 0" }}>No finished workouts yet.</span>
+            : [...finished].reverse().slice(0, 15).map((w) => (
+              <Row key={w.id} k={`p:${w.id}`} name={`${w.name || "Workout"} · ${shortDate(w.date)}`} badge={["Past workout", "orange"]}
+                what={w.blocks.flatMap((b) => b.exercises.map((e) => e.name)).join(", ")} blocks={() => copyBlocks(w.blocks.filter((b) => b.exercises.length), plugInLabel(w))} />
+            ))
         )}
       </div>
     </div>

@@ -16,8 +16,8 @@ import type { Data, Routine, Workout } from "@/lib/types";
 import { update } from "@/lib/store";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 
-// Workout tab (3.4, changed Dec 9): workouts first. Today's pick, View all, Browse by category (big cards), then
-// Your workouts: Saved / Scheduled / Completed / Made by me, plus Programs and Build your own.
+// Workout tab (3.4, changed Dec 10): workouts first. Today's pick, View all, Browse by category (big cards), then
+// Your workouts as chips (Saved / Scheduled / Completed / Made by me). The big tiles moved to Home.
 export default function WorkoutTab() {
   return (
     <Suspense>
@@ -186,21 +186,12 @@ function Body({ d }: { d: Data }) {
         {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)}
       </section>
 
-      <section className="stack">
+      <section className="stack-sm">
         <h2 className="title" style={{ fontSize: 22 }}>Your workouts</h2>
-        <div className="hscroll big-tiles">
-          {big.map((t) => {
-            const inner = (
-              <>
-                <span className="art" style={{ background: t.bg }}>{t.art}</span>
-                <b>{t.name}</b>
-                <span className="cnt">{t.sub}</span>
-              </>
-            );
-            return t.href
-              ? <Link key={t.name} href={t.href} className="big-tile">{inner}</Link>
-              : <button key={t.name} className="big-tile" aria-pressed={tile === t.k} onClick={() => pick1(t.k!)}>{inner}</button>;
-          })}
+        <div className="chips" role="group" aria-label="Your workouts">
+          {big.filter((t) => t.k).map((t) => (
+            <button key={t.k} className={`chip ${tile === t.k ? "on" : ""}`} aria-pressed={tile === t.k} onClick={() => pick1(t.k!)}>{t.name} · {t.sub.split(" ")[0]}</button>
+          ))}
         </div>
       </section>
 

@@ -9,6 +9,9 @@ import { ChevronRight, PlusIcon, RepeatIcon } from "@/components/Icons";
 import { LibThumb } from "@/components/LibraryCards";
 import { RepeatSheet } from "@/components/RepeatSheet";
 import { AccountLink, SentToYou } from "@/components/SentToYou";
+import { WeekStrip } from "@/components/MonthGrid";
+import { DayList } from "@/components/DayList";
+import { YourWorkoutsGrid } from "@/components/YourWorkouts";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { category, defaultFit, pickWhy, plan, todaysPick, toWorkout } from "@/lib/library";
 import { materialize, occurrences } from "@/lib/routines";
@@ -17,10 +20,10 @@ import type { Data, Workout } from "@/lib/types";
 import { PATH } from "@/lib/content/learn";
 import { countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
 
-// Home (3.1, changed Dec 9): one focal point, "what am I doing today?". A workout in progress → Continue. One planned
+// Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
+// day to see it), then the one focal card, "what am I doing today?", then Your workouts as a tile grid. A workout in progress → Continue. One planned
 // today → Start. Done today → Done ✓ and Do this again. Nothing yet → Today's pick with Start, plus Build your own,
-// Repeat your last workout and Plan another day. Then Coming up (next planned days). The week and month views live
-// only in the Calendar tab now, so nothing is shown twice.
+// Repeat your last workout and Plan another day.
 export default function Home() {
   return <Screen>{(d) => <HomeBody d={d} />}</Screen>;
 }
@@ -37,11 +40,13 @@ function HomeBody({ d }: { d: Data }) {
   const first = d.profile?.firstName?.trim();
   const all = sortedWorkouts(d);
 
-  // Coming up: planned workouts and scheduled routines after today, the next 3.
+  const [weekOpen, setWeekOpen] = useState(false);
+  const [day, setDay] = useState<string | null>(null);
+  // Coming up: planned workouts and scheduled routines in the next 7 days.
   const coming = [
     ...all.filter((w) => w.status === "planned" && w.date > today).map((w) => ({ key: w.id, date: w.date, name: w.name || "Workout", sub: `${countExercises(w)} exercises · about ${duration(estimateSeconds(w.blocks, w.extras))}`, href: `/workout/${w.id}` as string | null, occ: null as null | ReturnType<typeof occurrences>[number] })),
-    ...occurrences(d, addDays(today, 1), addDays(today, 14)).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, sub: "My routine", href: null, occ: o })),
-  ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+    ...occurrences(d, addDays(today, 1), addDays(today, 7)).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, sub: "My routine", href: null, occ: o })),
+  ].filter((c) => c.date <= addDays(today, 7)).sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <>
@@ -55,7 +60,26 @@ function HomeBody({ d }: { d: Data }) {
         <h1 className="title" style={{ fontSize: 28 }}>{greeting()}{first ? `, ${first}` : ""}</h1>
       </div>
 
+      <section className="card week-card" aria-label="This week">
+        <WeekStrip d={d} selected={day} onSelect={(k) => { setDay(day === k ? null : k); setWeekOpen(true); }} />
+        <button className="week-toggle" onClick={() => { setWeekOpen(!weekOpen); setDay(null); }} aria-expanded={weekOpen}>
+          <span>{coming.length ? <><b>{coming.length} coming up</b> in the next 7 days</> : "Nothing planned in the next 7 days"}</span>
+          <span aria-hidden style={{ transform: weekOpen ? "rotate(180deg)" : undefined, transition: "transform .15s" }}>▾</span>
+        </button>
+        {weekOpen && (day ? <DayList d={d} date={day} /> : (
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {coming.map((c) => <ComingRow key={c.key} c={c} />)}
+            <div className="between" style={{ paddingTop: 10 }}>
+              <Link className="link small" href="/workout/new">+ Plan a workout</Link>
+              <Link className="link small" href="/calendar">Full calendar ›</Link>
+            </div>
+          </div>
+        ))}
+      </section>
+
       <TodayCard d={d} all={all} today={today} />
+
+      <YourWorkoutsGrid d={d} />
 
       {d.profile?.goals.includes("Learn the basics") && PATH.some((id) => !d.learn.read.includes(id)) && (
         <Link href="/learn" className="card row" style={{ gap: 12, color: "inherit", borderLeft: "4px solid var(--accent)" }}>
@@ -63,18 +87,6 @@ function HomeBody({ d }: { d: Data }) {
           <span className="grow"><b style={{ display: "block" }}>New here? Start with the basics</b><span className="small muted">{PATH.filter((id) => d.learn.read.includes(id)).length} of {PATH.length} short lessons read · about 2 min each</span></span>
           <ChevronRight />
         </Link>
-      )}
-
-      {coming.length > 0 && (
-        <section className="stack-sm" aria-label="Coming up">
-          <div className="between">
-            <span className="label">Coming up</span>
-            <Link className="link small" href="/calendar">Calendar ›</Link>
-          </div>
-          <div className="card" style={{ gap: 0, padding: "4px 16px" }}>
-            {coming.map((c) => <ComingRow key={c.key} c={c} />)}
-          </div>
-        </section>
       )}
 
       <SentToYou />

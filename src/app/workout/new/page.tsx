@@ -1,28 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { blockTint, partColor } from "@/lib/parts";
 import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { ExerciseControls, REST_OPTIONS, restText } from "@/components/ExerciseControls";
+import { REST_OPTIONS, restText } from "@/components/ExerciseControls";
+import { ExerciseChecklist, type Checked } from "@/components/ExerciseChecklist";
 import { PickField } from "@/components/FilterSheet";
-import { ExercisePicker } from "@/components/ExercisePicker";
-import { PlugIn } from "@/components/PlugIn";
 import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet";
 import { applyPlan, repeatDays } from "@/lib/repeat";
 import { defaultFit } from "@/lib/library";
 import { SaveRoutine } from "@/components/SaveRoutine";
 import { duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
-import { BODY_PARTS, KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type BlockPart, type Data, type WorkoutExercise } from "@/lib/types";
+import { KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type Data, type Workout, type WorkoutExercise } from "@/lib/types";
 import {
-  copyBlocks, countExercises, countSets, estimateSeconds, findExercise, newWorkoutExercise,
+  copyBlocks, countExercises, countSets, estimateSeconds, findExercise, lastTime, newWorkoutExercise,
   plugInLabel, STARTER,
 } from "@/lib/workouts";
 
-// Build a workout from scratch (3.9), with copy exercises from before and Repeat (?from=<workout id>).
+// Build a workout from scratch (3.9; rebuilt Dec 10 by the owner: one plain list, a tick-box picker, + / − for
+// sets, reps and weight so the keyboard stays away), with copy exercises from before and Repeat (?from=<workout id>).
 export default function NewWorkoutPage() {
   return (
     <Suspense>
@@ -61,10 +60,8 @@ function Builder({ d }: { d: Data }) {
     return out;
   });
   const [savingRoutine, setSavingRoutine] = useState(false);
-  const [pickerFor, setPickerFor] = useState<string | null>(null);
-  const [editBlock, setEditBlock] = useState<string | null>(null);
-  const [confirmBlock, setConfirmBlock] = useState<string | null>(null);
-  const [confirmEx, setConfirmEx] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [editEx, setEditEx] = useState<string | null>(null);
 
   useEffect(() => {
     if (getData().picks.length) update((dd) => { dd.picks = []; });
@@ -81,18 +78,41 @@ function Builder({ d }: { d: Data }) {
       return { ...b, exercises };
     });
 
-  // Add a section (owner, Dec 10): big tiles, tap one and its exercises open to pick from; no dragging.
-  // Sections reorder with ↑ ↓ under Edit. "Run" comes with a 10-minute run already in it.
-  const insertPiece = (part: string, at: number) => {
-    let b: Block;
-    if (part === "Run") {
-      const run = newWorkoutExercise({ id: "0685", name: "Run (treadmill)", equipment: "Machine" });
-      b = { uid: uid(), part: "Full body", from: "Run", exercises: [{ ...run, kind: "timed", rest: 0, sets: [{ done: false, target: 600, weight: "" }] }] };
-    } else b = { uid: uid(), part: part as BlockPart, exercises: [] };
-    setBlocks((bs) => [...bs.slice(0, at), b, ...bs.slice(at)]);
-    if (part !== "Run") setPickerFor(b.uid);
+  // Weight used the last time this exercise was finished, so + / − starts from it (owner, Dec 10).
+  const lastWeight = (exerciseId: string): string | null => {
+    const prev = lastTime(d, exerciseId, { id: "", date: "9999-12-31", createdAt: Infinity } as Workout);
+    const done = prev?.sets.filter((s) => s.done && s.weight.trim()) ?? [];
+    return done.length ? done[done.length - 1].weight.trim() : null;
   };
-  const [copyOpen, setCopyOpen] = useState(false);
+  const withLast = (e: WorkoutExercise): WorkoutExercise => {
+    const w = lastWeight(e.exerciseId);
+    return w ? { ...e, sets: e.sets.map((s) => ({ ...s, weight: w })) } : e;
+  };
+  // Ticked exercises go into the workout in one plain list; behind the scenes each body part keeps its own group.
+  const addChecked = (list: Checked[]) =>
+    setBlocks((bs) => {
+      const out = bs.map((b) => ({ ...b, exercises: [...b.exercises] }));
+      for (const c of list) {
+        let b = out.find((x) => x.part === c.part && x.from !== "Run");
+        if (!b) { b = { uid: uid(), part: c.part, exercises: [] }; out.push(b); }
+        b.exercises.push(withLast(newWorkoutExercise(c, { hiit: c.part === "HIIT" })));
+      }
+      return out;
+    });
+  const moveEx = (buid: string, i: number, dir: -1 | 1) =>
+    setBlock(buid, (b) => {
+      const j = i + dir;
+      if (j < 0 || j >= b.exercises.length) return b;
+      const ex = [...b.exercises];
+      [ex[i], ex[j]] = [ex[j], ex[i]];
+      return { ...b, exercises: ex };
+    });
+  const removeEx = (buid: string, e: WorkoutExercise) =>
+    setBlocks((bs) => {
+      setUndoBlocks({ text: `${e.name} removed`, blocks: bs });
+      setEditEx(null);
+      return bs.map((b) => (b.uid === buid ? { ...b, exercises: b.exercises.filter((x) => x.uid !== e.uid) } : b)).filter((b) => b.exercises.length);
+    });
   const [dayPlan, setDayPlan] = useState<DayPlan>({});
   const [moreOpen, setMoreOpen] = useState(false);
   const [undoBlocks, setUndoBlocks] = useState<{ text: string; blocks: Block[] } | null>(null);
@@ -101,15 +121,6 @@ function Builder({ d }: { d: Data }) {
     const t = setTimeout(() => setUndoBlocks(null), 6000);
     return () => clearTimeout(t);
   }, [undoBlocks]);
-  const moveBlock = (i: number, dir: -1 | 1) =>
-    setBlocks((bs) => {
-      const j = i + dir;
-      if (j < 0 || j >= bs.length) return bs;
-      const next = [...bs];
-      [next[i], next[j]] = [next[j], next[i]];
-      return next;
-    });
-
   const draft = { blocks };
   const nEx = countExercises(draft);
   const nSets = countSets(draft);
@@ -163,130 +174,85 @@ function Builder({ d }: { d: Data }) {
         </Link>
       )}
 
-      <section className="card">
-        <span className="card-title">1 · What do you want to work on?</span>
-        <span className="small muted">Tap one and pick its exercises. Add as many as you like: legs, then arms, then core…</span>
-        <div className="part-tiles" aria-label="Sections you can add">
-          {[...BODY_PARTS, "HIIT", "Run"].map((p) => (
-            <button key={p} className="part-tile" style={{ ["--c" as string]: p === "Run" ? partColor("Full body", "Run") : partColor(p) }}
-              onClick={() => insertPiece(p, blocks.length)} aria-label={`Add ${p} section`}>
-              <span>{p}</span><span aria-hidden className="part-plus">+</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
       <section className="stack-sm">
-        <span className="label">2 · Your sections</span>
-        {blocks.length === 0 && (
-          <div className="dashed-box">Tap Arms, Legs or anything above. Sections run in order, top to bottom.</div>
+        <div className="between">
+          <span className="card-title">Exercises{nEx ? ` · ${nEx}` : ""}</span>
+          {nEx > 0 && <button className="btn small primary" onClick={() => setPicking(true)}>+ Add exercises</button>}
+        </div>
+        {nEx === 0 && (
+          <button className="add-big" onClick={() => setPicking(true)}>
+            <span className="add-big-plus" aria-hidden>+</span>
+            <span><b>Add exercises</b><span className="small muted" style={{ display: "block" }}>Tick them off a list by body part, or copy a past workout</span></span>
+          </button>
         )}
-        {blocks.map((b, bi) => {
+        {blocks.map((b) => {
           const hiit = b.part === "HIIT";
-          const hiitMin = Math.round(estimateSeconds([b]) / 60);
+          const showHead = blocks.filter((x) => x.exercises.length).length > 1 && b.exercises.length > 0;
           return (
-            <div key={b.uid} style={{ display: "contents" }}>
-            <div data-uid={b.uid} className="piece" style={{ ["--c" as string]: blockTint(b) }}>
-              <span className="piece-top" />
-              <div className="between">
-                <div className="row" style={{ gap: 8 }}>
-                  <span className="card-title">{b.from === "Run" ? "Run" : b.part}</span>
-                  <span className={b.from ? "tag green" : "tag"}>{b.from === "Run" ? "Cardio" : b.from ?? "New"}</span>
-                </div>
-                <button className="btn tiny ghost" onClick={() => { setEditBlock(editBlock === b.uid ? null : b.uid); setConfirmBlock(null); }} aria-expanded={editBlock === b.uid}>Edit</button>
-              </div>
-              {hiit && <span className="small" style={{ color: "var(--warn)" }}>Each move: work, then rest · about {hiitMin} min</span>}
-              {editBlock === b.uid && (
-                <div className="panel">
-                  <div className="row">
-                    <span className="small grow">Move this section</span>
-                    <button className="btn tiny" onClick={() => moveBlock(bi, -1)} disabled={bi === 0} aria-label="Move up">↑</button>
-                    <button className="btn tiny" onClick={() => moveBlock(bi, 1)} disabled={bi === blocks.length - 1} aria-label="Move down">↓</button>
-                  </div>
-                  {confirmBlock === b.uid ? (
-                    <div className="confirm">
-                      <span className="small">Delete the {b.part} section and its {b.exercises.length} exercises?</span>
-                      <div className="row">
-                        <button className="btn small grow" onClick={() => setConfirmBlock(null)}>Keep it</button>
-                        <button className="btn small danger grow" onClick={() => setBlocks((bs) => { setUndoBlocks({ text: `${b.part} section removed`, blocks: bs }); return bs.filter((x) => x.uid !== b.uid); })}>Yes, delete</button>
-                      </div>
-                    </div>
-                  ) : (
-                    <button className="link" style={{ color: "var(--danger-text)", alignSelf: "flex-start" }} onClick={() => setConfirmBlock(b.uid)}>Delete this section…</button>
-                  )}
-                </div>
-              )}
-
+            <div key={b.uid} className="stack-sm">
+              {showHead && <span className="label" style={{ marginTop: 6 }}>{b.from === "Run" ? "Run" : b.part}{hiit ? ` · about ${Math.round(estimateSeconds([b]) / 60)} min` : ""}</span>}
               {b.exercises.map((e, ei) => {
                 const next = b.exercises[ei + 1];
                 const linked = !!e.superset && next?.superset === e.superset;
                 const inPair = !!e.superset && b.exercises.filter((x) => x.superset === e.superset).length > 1;
+                const open = editEx === e.uid;
                 return (
-                <div key={e.uid} className="ex-row" style={inPair ? { borderLeft: "3px solid var(--pink)", paddingLeft: 10 } : undefined}>
-                  {inPair && <span className="tag pink" style={{ alignSelf: "flex-start" }}>Superset {e.superset}</span>}
-                  <div className="between">
-                    <div className="grow">
-                      <div style={{ fontWeight: 600 }}>{e.name}</div>
-                      <div className="small muted">{e.equipment}</div>
+                  <div key={e.uid} className="ex-card">
+                    <div className="between" style={{ alignItems: "flex-start" }}>
+                      <div className="grow" style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 650, fontSize: 16 }}>{e.name}</div>
+                        <div className="small muted">{e.equipment}{inPair ? ` · Superset ${e.superset}` : ""}</div>
+                      </div>
+                      <button className="icon-btn sm plain" aria-label={`More for ${e.name}`} aria-expanded={open} onClick={() => setEditEx(open ? null : e.uid)}>⋯</button>
                     </div>
-                    {!hiit && (
-                      <div className="seg" role="group" aria-label="Reps or timed">
-                        <button className={e.kind === "reps" ? "on" : ""} style={{ height: 28, padding: "0 10px", fontSize: 12 }} onClick={() => setEx(b.uid, e.uid, (x) => ({ ...x, kind: "reps", sets: x.sets.map((s) => ({ ...s, target: 10 })) }))}>Reps</button>
-                        <button className={e.kind === "timed" ? "on" : ""} style={{ height: 28, padding: "0 10px", fontSize: 12 }} onClick={() => setEx(b.uid, e.uid, (x) => ({ ...x, kind: "timed", sets: x.sets.map((s) => ({ ...s, target: 45 })) }))}>Timed</button>
+                    <BuilderControls e={e} hiit={hiit} last={lastWeight(e.exerciseId)} onChange={(fn) => setEx(b.uid, e.uid, fn)} />
+                    {open && (
+                      <div className="panel" style={{ gap: 10 }}>
+                        {!hiit && (
+                          <div className="row wrap" style={{ gap: 8 }}>
+                            <span className="small grow">Count</span>
+                            <div className="seg" role="group" aria-label="Reps or timed">
+                              <button className={e.kind === "reps" ? "on" : ""} onClick={() => setEx(b.uid, e.uid, (x) => ({ ...x, kind: "reps", sets: x.sets.map((s) => ({ ...s, target: 10 })) }))}>Reps</button>
+                              <button className={e.kind === "timed" ? "on" : ""} onClick={() => setEx(b.uid, e.uid, (x) => ({ ...x, kind: "timed", sets: x.sets.map((s) => ({ ...s, target: 45 })) }))}>Timed</button>
+                            </div>
+                          </div>
+                        )}
+                        {!hiit && (
+                          <div className="stack-sm">
+                            <span className="small">Rest after each set</span>
+                            <div className="chips">
+                              {REST_OPTIONS.map((r) => (
+                                <button key={r} className={`chip sm ${e.rest === r ? "on" : ""}`} aria-pressed={e.rest === r} onClick={() => setEx(b.uid, e.uid, (x) => ({ ...x, rest: r }))}>{r ? restText(r) : "None"}</button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="row wrap" style={{ gap: 8 }}>
+                          <button className="btn tiny" onClick={() => moveEx(b.uid, ei, -1)} disabled={ei === 0} aria-label="Move up">↑ Up</button>
+                          <button className="btn tiny" onClick={() => moveEx(b.uid, ei, 1)} disabled={!next} aria-label="Move down">↓ Down</button>
+                          {!hiit && next && (
+                            <button className={`btn tiny ${linked ? "primary" : ""}`} aria-pressed={linked} onClick={() => setBlock(b.uid, (bb) => ({ ...bb, exercises: pairWithNext(bb.exercises, ei, blocks) }))}>
+                              {linked ? "⛓ Superset ✓" : "⛓ Superset with next"}
+                            </button>
+                          )}
+                          <button className="btn tiny danger" style={{ marginLeft: "auto" }} onClick={() => removeEx(b.uid, e)}>Remove</button>
+                        </div>
+                        {linked && <span className="small faint">Do one set of each back to back, then rest.</span>}
                       </div>
                     )}
                   </div>
-                  <ExerciseControls e={e} hiit={hiit} noRest={!hiit} onChange={(fn) => setEx(b.uid, e.uid, fn)} />
-                  {confirmEx === e.uid ? (
-                    <div className="row">
-                      <span className="small grow">Take {e.name} out?</span>
-                      <button className="btn tiny" onClick={() => setConfirmEx(null)}>Keep</button>
-                      <button className="btn tiny danger" onClick={() => { setEx(b.uid, e.uid, () => null); setConfirmEx(null); }}>Remove</button>
-                    </div>
-                  ) : (
-                    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                      {!hiit && (
-                        <select className="select" style={{ height: 34, width: 112, fontSize: 13 }} aria-label={`Rest after ${e.name}`} value={e.rest}
-                          onChange={(ev) => setEx(b.uid, e.uid, (x) => ({ ...x, rest: Number(ev.target.value) }))}>
-                          {REST_OPTIONS.map((r) => <option key={r} value={r}>{r ? `Rest ${restText(r)}` : "No rest"}</option>)}
-                        </select>
-                      )}
-                      {!hiit && next && (
-                        <button className={`btn tiny ${linked ? "primary" : ""}`} aria-pressed={linked} onClick={() => setBlock(b.uid, (bb) => ({ ...bb, exercises: pairWithNext(bb.exercises, ei, blocks) }))}>
-                          {linked ? "⛓ Superset ✓" : "⛓ Superset with next"}
-                        </button>
-                      )}
-                      <button className="link" style={{ color: "var(--text-muted)", fontWeight: 500, marginLeft: "auto" }} onClick={() => setConfirmEx(e.uid)}>Remove…</button>
-                    </div>
-                  )}
-                  {linked && <span className="small faint">Do one set of each back to back, then rest.</span>}
-                </div>
                 );
               })}
-
-              {b.part === "Legs" && b.exercises.length > 0 && <LegDayTip b={b} onAdd={(x) => setBlock(b.uid, (bb) => ({ ...bb, exercises: [...bb.exercises, newWorkoutExercise(x)] }))} />}
-              {pickerFor === b.uid ? (
-                <ExercisePicker
-                  d={d}
-                  part={b.part}
-                  onPick={(p) => setBlock(b.uid, (bb) => ({ ...bb, exercises: [...bb.exercises, newWorkoutExercise(p, { hiit })] }))}
-                  onClose={() => setPickerFor(null)}
-                />
-              ) : (
-                <button className="btn small ghost" onClick={() => setPickerFor(b.uid)}>+ Add exercise</button>
-              )}
-            </div>
+              {b.part === "Legs" && b.exercises.length > 0 && <LegDayTip b={b} onAdd={(x) => setBlock(b.uid, (bb) => ({ ...bb, exercises: [...bb.exercises, withLast(newWorkoutExercise(x))] }))} />}
             </div>
           );
         })}
+        {nEx > 0 && <button className="btn block ghost" onClick={() => setPicking(true)}>+ Add more exercises</button>}
       </section>
-      <section className="card" style={{ gap: 10 }}>
-        <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setCopyOpen(!copyOpen)} aria-expanded={copyOpen}>
-          <span><b>Copy exercises you&apos;ve done before</b><span className="small muted" style={{ display: "block" }}>A whole section at once from a starter set, your routines or a past workout. All editable.</span></span>
-          <span className="link">{copyOpen ? "Hide" : "Show"}</span>
-        </button>
-        {copyOpen && <PlugIn d={d} onPlug={(bs) => setBlocks((cur) => [...cur, ...bs])} />}
-      </section>
+      {picking && (
+        <ExerciseChecklist d={d} have={blocks.flatMap((b) => b.exercises.map((e) => e.exerciseId))}
+          onAdd={addChecked} onCopy={(bs) => setBlocks((cur) => [...cur, ...bs])} onClose={() => setPicking(false)} />
+      )}
       {undoBlocks && (
         <div className="undo-bar" role="status">
           <span className="grow">{undoBlocks.text}</span>
@@ -379,4 +345,68 @@ function pairWithNext(list: WorkoutExercise[], i: number, all: Block[]): Workout
   for (const e of out) if (merge && e.superset === merge) e.superset = letter;
   b.superset = letter;
   return out;
+}
+
+/** Sets, reps (or seconds) and weight with + / − buttons only (owner, Dec 10). Weight starts at last time's and moves
+ * in 5 lb steps; tap the number to type one. HIIT gets rounds, work and rest the same way. */
+function BuilderControls({ e, hiit, last, onChange }: {
+  e: WorkoutExercise; hiit: boolean; last: string | null;
+  onChange: (fn: (e: WorkoutExercise) => WorkoutExercise) => void;
+}) {
+  const n = e.sets.length;
+  const first = e.sets[0] ?? { target: 10, weight: "", done: false };
+  const setCount = (k: number) =>
+    onChange((x) => {
+      const c = Math.max(1, Math.min(10, k));
+      const tmpl = x.sets[x.sets.length - 1] ?? first;
+      return { ...x, sets: c <= x.sets.length ? x.sets.slice(0, c) : [...x.sets, ...Array.from({ length: c - x.sets.length }, () => ({ ...tmpl, done: false }))] };
+    });
+  const setAll = (patch: { target?: number; weight?: string }) => onChange((x) => ({ ...x, sets: x.sets.map((s) => ({ ...s, ...patch })) }));
+  const timed = hiit || e.kind === "timed";
+  const step = timed ? 5 : 1;
+  const w = first.weight.trim();
+  const wNum = /^\d+(\.\d+)?$/.test(w) ? Number(w) : w ? null : 0;
+  const [typing, setTyping] = useState(false);
+  const bumpW = (dir: 1 | -1) => setAll({ weight: String(Math.max(0, (wNum ?? 0) + dir * 5)).replace(/^0$/, "") });
+
+  return (
+    <div className="stack-sm" style={{ gap: 8 }}>
+      <div className="steppers">
+        <Step label={hiit ? "Rounds" : "Sets"} value={String(n)} onMinus={() => setCount(n - 1)} onPlus={() => setCount(n + 1)} />
+        <Step label={hiit ? "Work" : timed ? "Seconds" : "Reps"} value={timed ? `${first.target}s` : String(first.target)}
+          onMinus={() => setAll({ target: Math.max(step, first.target - step) })} onPlus={() => setAll({ target: Math.min(999, first.target + step) })} />
+        {hiit ? (
+          <Step label="Rest" value={`${e.rest}s`} onMinus={() => onChange((x) => ({ ...x, rest: Math.max(0, x.rest - 5) }))} onPlus={() => onChange((x) => ({ ...x, rest: Math.min(300, x.rest + 5) }))} />
+        ) : (
+          <Step label={wNum === 0 || wNum === null ? "Weight" : "Weight · lb"} value={wNum === 0 ? (e.equipment === "Bands" ? "Band" : "Body") : wNum === null ? w : String(wNum)}
+            onMinus={() => bumpW(-1)} onPlus={() => bumpW(1)} onTap={() => setTyping(true)} />
+        )}
+      </div>
+      {typing && (
+        <div className="row" style={{ gap: 8 }}>
+          <input className="input sm grow" autoFocus inputMode="decimal" placeholder="Weight in lb" defaultValue={w}
+            onKeyDown={(ev) => { if (ev.key === "Enter") (ev.target as HTMLInputElement).blur(); }}
+            onBlur={(ev) => { setAll({ weight: ev.target.value.trim().slice(0, 20) }); setTyping(false); }} aria-label="Weight in pounds" />
+          <button className="btn tiny" onMouseDown={(ev) => ev.preventDefault()} onClick={() => setTyping(false)}>Done</button>
+        </div>
+      )}
+      {!hiit && last && last !== w && (
+        <button className="chip sm" style={{ alignSelf: "flex-start" }} onClick={() => setAll({ weight: last })}>Last time: {/^\d/.test(last) ? `${last} lb` : last} · use it</button>
+      )}
+      {!hiit && last && last === w && <span className="small faint">Same as last time</span>}
+    </div>
+  );
+}
+
+function Step({ label, value, onMinus, onPlus, onTap }: { label: string; value: string; onMinus: () => void; onPlus: () => void; onTap?: () => void }) {
+  return (
+    <div className="step">
+      <span className="label">{label}</span>
+      <div className="step-row">
+        <button aria-label={`Less ${label.toLowerCase()}`} onClick={onMinus}>−</button>
+        {onTap ? <button className="step-val" onClick={onTap} aria-label={`Type ${label.toLowerCase()}`}>{value}</button> : <span className="step-val">{value}</span>}
+        <button aria-label={`More ${label.toLowerCase()}`} onClick={onPlus}>+</button>
+      </div>
+    </div>
+  );
 }
