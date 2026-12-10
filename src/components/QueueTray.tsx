@@ -7,11 +7,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { clearQueue, planQueue, planText, queueName, queueRoutine, queueSummary, queuedExercises, removeFromQueue, saveQueueRoutine, startQueue } from "@/lib/queue";
+import { clearQueue, cycleRounds, lastLifted, planQueue, queueBlocks, queueName, queueRoutine, queueSummary, removeFromQueue, roundsFor, saveQueueRoutine, startQueue } from "@/lib/queue";
+import { settingsOf } from "@/lib/theme";
+import { MusicButton } from "./MusicButton";
+import { BookmarkIcon } from "./LibraryCards";
 import { partColor } from "@/lib/parts";
-import { routineParts } from "@/lib/routines";
 import type { Data } from "@/lib/types";
-import { PlusIcon, RepeatIcon, XIcon } from "./Icons";
+import { CalendarIcon, ChevronLeft, PlusIcon, RepeatIcon, XIcon } from "./Icons";
 
 export function QueueTray({ d, aboveTabs = true }: { d: Data; aboveTabs?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -36,7 +38,8 @@ export function QueueTray({ d, aboveTabs = true }: { d: Data; aboveTabs?: boolea
 function QueueSheet({ d, onClose }: { d: Data; onClose: () => void }) {
   const router = useRouter();
   const s = queueSummary(d);
-  const exs = queuedExercises(d);
+  const blocks = queueBlocks(d);
+  const restSecs = settingsOf(d).rest;
   const routines = Object.values(d.routines).sort((a, b) => (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "") || b.createdAt - a.createdAt).slice(0, 6);
   const [mode, setMode] = useState<null | "save" | "plan">(null);
   const [name, setName] = useState("");
@@ -46,71 +49,100 @@ function QueueSheet({ d, onClose }: { d: Data; onClose: () => void }) {
   const start = () => { const id = startQueue(); onClose(); router.push(`/workout/${id}`); };
   const plan = () => { planQueue(day); setNote(`On your calendar for ${shortDate(day)} ✓`); setMode(null); };
   const save = () => { const n = name.trim() || queueName(s.parts); saveQueueRoutine(n); setNote(`Saved “${n}” to Made by me ✓`); setMode(null); setName(""); };
+  const restText = restSecs >= 60 && restSecs % 60 === 0 ? `${restSecs / 60} min` : `${restSecs} seconds`;
 
+  // Looks like a circuit card on a ready-made workout's page (owner, Dec 10): light sheet, one white card per body
+  // part with its "⟳ 3x", amount on the left and the move on the right, a grey note under it, a black Start pill.
   return (
     <div className="sheet-back" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Your workout queue" onClick={(e) => e.stopPropagation()}>
-        <div className="between" style={{ alignItems: "flex-start" }}>
-          <div className="grow">
-            <h2 className="h2">Your Workout Queue</h2>
-            <span className="small muted num">{s.n ? `${s.n} move${s.n === 1 ? "" : "s"} queued · ~${s.minutes} min${s.balance ? ` · ${s.balance}` : ""}` : "Empty. Tap + on any exercise to add it."}</span>
-          </div>
-          <button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button>
+      <div className="sheet qsheet" role="dialog" aria-modal="true" aria-label="Your workout queue" onClick={(e) => e.stopPropagation()}>
+        <div className="qtop">
+          <button className="qicon" aria-label="Close" onClick={onClose}><ChevronLeft size={24} /></button>
+          <span className="qtop-title">Your Workout Queue</span>
+          {s.n > 0 ? <button className="qtext" onClick={clearQueue}>Clear</button> : <span style={{ width: 44 }} />}
         </div>
 
-        {note && <div className="card featured" style={{ padding: 12 }}><span className="small accent">{note}</span>{note.startsWith("On your") && <Link className="link small" href="/workout?tab=scheduled" onClick={onClose}>See Scheduled ›</Link>}</div>}
+        <div className="qbody">
+          <p className="qsum num">{s.n ? `${s.n} move${s.n === 1 ? "" : "s"} · ~${s.minutes} min${s.balance ? ` · ${s.balance}` : ""}` : "Empty. Tap + on any exercise to add it."}</p>
 
-        {routines.length > 0 && (
-          <div className="stack-sm">
-            <span className="label">Reusable routines</span>
-            <div className="chips nowrap">
-              {routines.map((r) => (
-                <button key={r.id} className="chip" onClick={() => queueRoutine(r.id)} aria-label={`Add ${r.name} to the queue`}>
-                  <RepeatIcon size={14} /> {r.name} <span className="faint">· {routineParts(r)}</span>
-                </button>
-              ))}
+          {note && <div className="qnote">{note}{note.startsWith("On your") && <> · <Link href="/workout?tab=scheduled" onClick={onClose}>See Scheduled ›</Link></>}</div>}
+
+          {routines.length > 0 && (
+            <div className="qroutines">
+              <span className="qlabel">Reusable routines</span>
+              <div className="chips nowrap">
+                {routines.map((r) => (
+                  <button key={r.id} className="qchip" onClick={() => queueRoutine(r.id)} aria-label={`Add ${r.name} to the queue`}>
+                    <RepeatIcon size={14} /> {r.name}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        <ol className="queue-list">
-          {exs.map((e, i) => (
-            <li key={e.id} className="queue-item" style={{ "--c": partColor(e.body_part) } as React.CSSProperties}>
-              <span className="grow">
-                <b>{i + 1}. {e.name}</b>
-                <span className="small muted" style={{ display: "block" }}>{e.body_part} · {planText(e)} · {e.equipment}</span>
-              </span>
-              <button className="icon-btn sm" aria-label={`Remove ${e.name}`} onClick={() => removeFromQueue(e.id)}><XIcon size={16} /></button>
-            </li>
-          ))}
-        </ol>
+          {blocks.map((b) => {
+            const n = roundsFor(d, b.part);
+            return (
+              <section key={b.uid} className="qcard" style={{ "--c": partColor(b.part) } as React.CSSProperties}>
+                <div className="qcard-head">
+                  <h3>{b.part}</h3>
+                  <button className="qrounds num" onClick={() => cycleRounds(b.part)} aria-label={`${n} sets each. Tap to change`}>
+                    <RepeatIcon size={26} /> {n}x
+                  </button>
+                </div>
+                {b.exercises.map((e) => {
+                  const last = lastLifted(d, e.exerciseId, e.equipment);
+                  const amt = e.kind === "timed" ? `${e.sets[0].target} seconds` : `${e.sets[0].target} reps`;
+                  const w8 = e.sets[0].weight ? `${e.sets[0].weight} lb` : e.equipment === "Bodyweight" ? "Bodyweight" : e.equipment;
+                  return (
+                    <div key={e.uid} className="qline">
+                      <span className="qamt num">{amt}</span>
+                      <span className="qmove">
+                        <b>{e.name}</b>
+                        <span className="num">{w8}{last ? ` · Last: ${last}` : ""}</span>
+                      </span>
+                      <button className="qx" aria-label={`Remove ${e.name}`} onClick={() => removeFromQueue(e.exerciseId)}><XIcon size={16} /></button>
+                    </div>
+                  );
+                })}
+                {restSecs > 0 && (
+                  <div className="qline">
+                    <span className="qamt num">{restText}</span>
+                    <span className="qmove"><b>Rest</b><span>between sets</span></span>
+                  </div>
+                )}
+              </section>
+            );
+          })}
 
-        <Link className="btn dashed" href="/workout?by=part" onClick={onClose}><PlusIcon size={16} /> Add more</Link>
+          <Link className="qadd" href="/workout?by=part" onClick={onClose}><PlusIcon size={18} /> Add more</Link>
 
-        {s.n > 0 && (
-          <>
-            {mode === "save" ? (
-              <div className="card" style={{ background: "var(--surface-2)" }}>
-                <input className="input" value={name} placeholder={queueName(s.parts)} onChange={(e) => setName(e.target.value)} aria-label="Routine name" autoFocus />
-                <div className="row"><button className="btn small grow" onClick={() => setMode(null)}>Cancel</button><button className="btn small primary grow" onClick={save}>Save routine</button></div>
+          {s.n > 0 && (
+            mode === "save" ? (
+              <div className="qcard qform">
+                <input className="qinput" value={name} placeholder={queueName(s.parts)} onChange={(e) => setName(e.target.value)} aria-label="Routine name" autoFocus />
+                <div className="row"><button className="qbtn grow" onClick={() => setMode(null)}>Cancel</button><button className="qbtn dark grow" onClick={save}>Save routine</button></div>
               </div>
             ) : mode === "plan" ? (
-              <div className="card" style={{ background: "var(--surface-2)" }}>
-                <input className="input" type="date" value={day} min={todayKey()} onChange={(e) => e.target.value && setDay(e.target.value)} aria-label="Day" />
-                <div className="row"><button className="btn small grow" onClick={() => setMode(null)}>Cancel</button><button className="btn small primary grow" onClick={plan}>Put it on {shortDate(day)}</button></div>
+              <div className="qcard qform">
+                <input className="qinput" type="date" value={day} min={todayKey()} onChange={(e) => e.target.value && setDay(e.target.value)} aria-label="Day" />
+                <div className="row"><button className="qbtn grow" onClick={() => setMode(null)}>Cancel</button><button className="qbtn dark grow" onClick={plan}>Put it on {shortDate(day)}</button></div>
               </div>
             ) : (
-              <button className="btn ghost" onClick={() => setMode("save")}>💾 Save current mix as routine</button>
-            )}
-            <div className="row">
-              <button className="btn grow" onClick={() => setMode("plan")}>📅 Schedule</button>
-              <button className="btn primary grow" onClick={start}>▶ Start Session</button>
-            </div>
-            <div className="between">
-              <Link className="link small" href="/workout/new" onClick={onClose}>Fine-tune sets &amp; weights in builder ›</Link>
-              <button className="link small" style={{ color: "var(--text-muted)" }} onClick={clearQueue}>Clear</button>
-            </div>
-          </>
+              <div className="row">
+                <button className="qbtn grow" onClick={() => setMode("plan")}><CalendarIcon size={18} /> Schedule</button>
+                <button className="qbtn grow" onClick={() => setMode("save")}><BookmarkIcon on={false} size={18} /> Save as routine</button>
+              </div>
+            )
+          )}
+          {s.n > 0 && <Link className="qfine" href="/workout/new" onClick={onClose}>Fine-tune sets &amp; weights in builder ›</Link>}
+        </div>
+
+        {s.n > 0 && (
+          <div className="qcta">
+            <button className="qstart" onClick={start}>Start Workout</button>
+            <MusicButton d={d} className="qmusic" />
+          </div>
         )}
       </div>
     </div>

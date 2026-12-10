@@ -20,7 +20,7 @@ export function removeFromQueue(id: string) {
   update((d) => { d.picks = d.picks.filter((x) => x !== id); });
 }
 export function clearQueue() {
-  update((d) => { d.picks = []; });
+  update((d) => { d.picks = []; delete d.queueRounds; });
 }
 
 /** Put a saved routine's exercises in the queue (Reusable routines chips), after what's there. */
@@ -43,9 +43,24 @@ export function queueBlocks(d: Data): Block[] {
   for (const ex of queuedExercises(d)) {
     let b = out.find((x) => x.part === ex.body_part);
     if (!b) { b = { uid: uid(), part: ex.body_part, exercises: [] }; out.push(b); }
-    b.exercises.push(newWorkoutExercise(ex));
+    const we = newWorkoutExercise(ex);
+    const n = roundsFor(d, ex.body_part);
+    we.sets = Array.from({ length: n }, () => ({ ...we.sets[0] }));
+    b.exercises.push(we);
   }
   return out;
+}
+
+/** Sets per move for one body part in the queue (the "⟳ 3x" on its card). */
+export function roundsFor(d: Data, part: string): number {
+  return d.queueRounds?.[part] ?? 3;
+}
+/** Tap ⟳ 3x: 3 → 4 → 5 → 1 → 2 → 3. */
+export function cycleRounds(part: string) {
+  update((d) => {
+    const n = roundsFor(d, part);
+    d.queueRounds = { ...(d.queueRounds ?? {}), [part]: n >= 5 ? 1 : n + 1 };
+  });
 }
 
 /** "1 Arms · 1 Legs · 1 Core", in body part order. */
@@ -94,14 +109,14 @@ function queueWorkout(d: Data, date: string, status: Workout["status"]): Workout
 /** Start Session: the queue becomes today's workout, running now. Returns its id. The queue empties. */
 export function startQueue(): string {
   const w = queueWorkout(getData(), todayKey(), "in_progress");
-  update((d) => { d.workouts[w.id] = w; d.picks = []; });
+  update((d) => { d.workouts[w.id] = w; d.picks = []; delete d.queueRounds; });
   return w.id;
 }
 
 /** Schedule: the queue becomes a planned workout on that day. */
 export function planQueue(date: string): string {
   const w = queueWorkout(getData(), date, "planned");
-  update((d) => { d.workouts[w.id] = w; d.picks = []; });
+  update((d) => { d.workouts[w.id] = w; d.picks = []; delete d.queueRounds; });
   return w.id;
 }
 
