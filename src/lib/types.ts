@@ -143,8 +143,11 @@ export type JournalEntry = {
   feel?: string; // weight goal "How I feel"
   mood?: number; // Quick check-in (Dec 9): 1–5, Rough → Great
   tags?: string[]; // Quick check-in: one-tap "Slept well", "Sore", "Ate well"…
-  water?: number; // cups, Quick log on Home (owner, Dec 10)
+  water?: number; // cups, from before ounces (read through waterOz())
+  waterOz?: number; // total ounces today (owner, Dec 10: a cup, a 16 oz or 32 oz bottle, or type it)
+  waterLog?: { uid: string; oz: number; time: string }[];
   steps?: number; // typed in on Home (owner, Dec 10); from Apple Health once there is an iPhone app
+  times?: Partial<Record<"water" | "steps" | "weight" | "mood", string>>; // optional time of the last log, "HH:MM"
   updatedAt: number;
 };
 

@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { LESSONS, PATH, TOPICS } from "@/lib/content/learn";
 import { LIBRARY, defaultFit, plan, type LibWorkout } from "@/lib/library";
 import { workoutsFor } from "@/lib/parts";
-import { uid, update } from "@/lib/store";
+import { update } from "@/lib/store";
 import { blankEntry } from "@/lib/journal";
 import { shortDate } from "@/lib/dates";
 import { useAccount } from "@/lib/account";
@@ -16,7 +16,7 @@ import { cheer, loadFeed, loadFriends, type Activity, type Person } from "@/lib/
 import { ShelfCard } from "./Shelf";
 import { goalNow, goalPct, weightStatus } from "@/lib/goals";
 import { todayKey } from "@/lib/dates";
-import type { BodyPart, Data, JournalEntry, MealCategory } from "@/lib/types";
+import type { BodyPart, Data } from "@/lib/types";
 
 /** Learn something (owner, Dec 10): three lessons to swipe through. First the next one on the beginner path, then
  * two more from other topics (unread first), changing each day. */
@@ -320,81 +320,4 @@ export function ExploreGrid({ d }: { d: Data }) {
   );
 }
 
-// ---------- Quick log (owner, Dec 10): log the day in one tap without opening the Journal ----------
-const MEAL_KINDS: [MealCategory, string, string][] = [["breakfast", "Breakfast", "🍳"], ["lunch", "Lunch", "🥗"], ["dinner", "Dinner", "🍽"], ["snack", "Snack", "🍎"], ["beverage", "Drink", "🥤"]];
-const MOODS = ["😫", "😕", "😐", "🙂", "😄"];
-type LogKind = "meal" | "water" | "steps" | "weight" | "mood";
 
-export function QuickLog({ d }: { d: Data }) {
-  const today = todayKey();
-  const e = d.journal[today];
-  const [open, setOpen] = useState<LogKind | null>(null);
-  const [text, setText] = useState("");
-  const [cat, setCat] = useState<MealCategory>(() => { const h = new Date().getHours(); return h < 11 ? "breakfast" : h < 15 ? "lunch" : h < 21 ? "dinner" : "snack"; });
-  const [num, setNum] = useState("");
-  const [saved, setSaved] = useState<string | null>(null);
-  const set = (fn: (x: JournalEntry) => void, msg?: string) => {
-    update((x) => { const j = (x.journal[today] ??= blankEntry(today)); fn(j); j.updatedAt = Date.now(); });
-    if (msg) { setSaved(msg); setTimeout(() => setSaved(null), 1800); }
-  };
-  const meals = e?.meals.filter((m) => m.text.trim()).length ?? 0;
-  const items: { k: LogKind; ic: string; name: string; sub: string }[] = [
-    { k: "meal", ic: "🍽", name: "Meal", sub: meals ? `${meals} today` : "Log" },
-    { k: "water", ic: "💧", name: "Water", sub: e?.water ? `${e.water} cups` : "Log" },
-    { k: "steps", ic: "👣", name: "Steps", sub: e?.steps ? e.steps.toLocaleString() : "Log" },
-    { k: "weight", ic: "⚖️", name: "Weight", sub: e?.weight ? `${e.weight} lb` : "Log" },
-    { k: "mood", ic: e?.mood ? MOODS[e.mood - 1] : "😊", name: "Mood", sub: e?.mood ? "Saved" : "Log" },
-  ];
-  const openIt = (k: LogKind) => { setOpen(k); setText(""); setNum(k === "steps" ? String(e?.steps ?? "") : k === "weight" ? String(e?.weight ?? "") : ""); };
-  const close = () => setOpen(null);
-  const time = () => { const t = new Date(); return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`; };
-  return (
-    <section className="quicklog" aria-label="Quick log">
-      <div className="between"><span className="label">Quick log</span>{saved ? <span className="small accent">{saved}</span> : <Link className="link small" href="/journal">Journal ›</Link>}</div>
-      <div className="ql-row">
-        {items.map((it) => (
-          <button key={it.k} className={`ql-btn ${it.sub !== "Log" ? "on" : ""}`} onClick={() => openIt(it.k)} aria-label={`Log ${it.name.toLowerCase()}: ${it.sub}`}>
-            <span className="ql-ic" aria-hidden>{it.ic}</span><b>{it.name}</b><span className="ql-sub num">{it.sub}</span>
-          </button>
-        ))}
-      </div>
-      {open && (
-        <div className="sheet-back" onClick={close}>
-          <div className="sheet" role="dialog" aria-modal="true" aria-label={`Log ${open}`} onClick={(ev) => ev.stopPropagation()}>
-            <div className="between"><h2 className="h2">{items.find((x) => x.k === open)!.ic} {open === "meal" ? "What did you eat?" : open === "water" ? "Water today" : open === "steps" ? "Steps today" : open === "weight" ? "Body weight" : "How do you feel today?"}</h2><button className="icon-btn sm" aria-label="Close" onClick={close}>✕</button></div>
-            {open === "meal" && (
-              <form className="stack-sm" onSubmit={(ev) => { ev.preventDefault(); if (!text.trim()) return; set((j) => { j.meals.push({ uid: uid(), cat, time: time(), text: text.trim() }); }, `${MEAL_KINDS.find((m) => m[0] === cat)![1]} saved ✓`); close(); }}>
-                <div className="chips">{MEAL_KINDS.map(([k, l, ic]) => <button type="button" key={k} className={`chip sm ${cat === k ? "on" : ""}`} aria-pressed={cat === k} onClick={() => setCat(k)}>{ic} {l}</button>)}</div>
-                <input className="input" placeholder="Chicken, rice and broccoli" value={text} onChange={(ev) => setText(ev.target.value)} aria-label="What you ate" autoFocus />
-                <button className="btn primary block" type="submit" disabled={!text.trim()}>Save</button>
-              </form>
-            )}
-            {open === "water" && (
-              <div className="stack-sm" style={{ alignItems: "center" }}>
-                <div className="row" style={{ gap: 18, alignItems: "center" }}>
-                  <button className="ql-step" aria-label="One cup less" onClick={() => set((j) => { j.water = Math.max(0, (j.water ?? 0) - 1); })}>−</button>
-                  <span className="num" style={{ fontFamily: "var(--font-head)", fontSize: 44, fontWeight: 800 }}>{e?.water ?? 0}</span>
-                  <button className="ql-step" aria-label="One cup more" onClick={() => set((j) => { j.water = (j.water ?? 0) + 1; })}>+</button>
-                </div>
-                <span className="small muted">cups · about 8 a day is a good aim</span>
-                <button className="btn primary block" onClick={close}>Done</button>
-              </div>
-            )}
-            {(open === "steps" || open === "weight") && (
-              <form className="stack-sm" onSubmit={(ev) => { ev.preventDefault(); const n = Number(num); if (!n) return; set((j) => { if (open === "steps") j.steps = Math.round(n); else j.weight = Math.round(n * 10) / 10; }, open === "steps" ? "Steps saved ✓" : "Weight saved ✓"); close(); }}>
-                <input className="input" inputMode={open === "steps" ? "numeric" : "decimal"} placeholder={open === "steps" ? "e.g. 6400" : "lb"} value={num} onChange={(ev) => setNum(ev.target.value.replace(open === "steps" ? /[^\d]/g : /[^\d.]/g, ""))} aria-label={open === "steps" ? "Steps today" : "Body weight in pounds"} autoFocus />
-                {open === "steps" && <span className="small muted">From your watch or phone&apos;s Health app. Automatic once there&apos;s a GIDDIT iPhone app.</span>}
-                <button className="btn primary block" type="submit" disabled={!Number(num)}>Save</button>
-              </form>
-            )}
-            {open === "mood" && (
-              <div className="mood-pick">
-                {MOODS.map((m, i) => <button key={m} className={e?.mood === i + 1 ? "on" : ""} aria-label={`Mood ${i + 1} of 5`} onClick={() => { set((j) => { j.mood = i + 1; }, "Mood saved ✓"); close(); }}>{m}</button>)}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}

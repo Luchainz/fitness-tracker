@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
-import { ActivityCard, AlmostThere, ExploreGrid, ForYouToday, FriendsToday, LearnCard, QuickLog } from "@/components/HomeCards";
+import { ActivityCard, AlmostThere, ExploreGrid, ForYouToday, FriendsToday, LearnCard } from "@/components/HomeCards";
 import { ChevronRight } from "@/components/Icons";
 import { TodayCard } from "@/components/TodayCard";
 import { AccountLink } from "@/components/SentToYou";
 import { WeekStrip, weekDays } from "@/components/MonthGrid";
 import { AddToDay } from "@/components/AddToDay";
+import { DayLog } from "@/components/DayLog";
 import { DayList } from "@/components/DayList";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
@@ -115,7 +116,7 @@ function HomeBody({ d }: { d: Data }) {
       </section>
       {adding && <AddToDay date={adding} onClose={() => setAdding(null)} />}
 
-      <QuickLog d={d} />
+      <DayLog d={d} />
 
       <TodayCard d={d} all={all} today={today} />
 
