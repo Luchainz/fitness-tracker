@@ -269,7 +269,9 @@ button:disabled { cursor: default; opacity: 0.45; }
 .timer-strip.up { background: var(--accent-fill); color: var(--on-accent); }
 .timer-strip .t { font-family: var(--font-head); font-weight: 600; font-size: 24px; font-variant-numeric: tabular-nums; }
 
-.menu { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* Action menus are even rectangle cards, centered, like .wk-choice (owner, Dec 10: no pill menus). */
+.menu > .btn.btn { height: auto; min-height: 48px; padding: 10px 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); font-size: 14px; font-weight: 700; justify-content: center; text-align: center; white-space: normal; line-height: 1.2; }
 
 .avatar {
   width: 40px; height: 40px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); font-weight: 700;
@@ -1205,3 +1207,39 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .wlegend { margin-top: 2px; }
 .wk-btn.icon { width: 36px; padding: 0; justify-content: center; }
 .wk-count { font-style: normal; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center; align-self: center; background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 13.5px; }
+.wk-btn.icon { width: 38px; height: 38px; border-radius: 12px; }
+.wk-choices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wk-choice b { font-size: 15px; }
+.wk-choice small { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--text-muted); }
+.wk-choice.hot small { color: color-mix(in srgb, var(--on-accent) 75%, transparent); }
+.wk-choices.four .wk-choice { padding: 14px 10px; gap: 6px; } /* centered like every other card row (Dec 10) */
+.set-pen { margin-left: 6px; font-size: 13px; color: var(--accent); }
+
+/* Exercise tools (Swap · Timer · Photo): equal centered rectangle cards, same look as .wk-choice (owner, Dec 10). */
+.ex-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 8px; }
+.ex-tool { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 14px; line-height: 1.2; text-align: center; transition: transform .14s; }
+.ex-tool > span { font-size: 15px; line-height: 1; color: var(--accent); }
+.ex-tool:active { transform: scale(.96); }
+.ex-tool:disabled { opacity: .6; }
+.ex-tools.two { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ex-tool.danger, .ex-tool.danger > span { color: var(--danger-text); }
+
+/* One card language (owner, Dec 10): page-level choice cards sit on --surface with 16px corners and 10px gaps,
+   like Get ready; cards nested inside another card (.ex-tool) use --surface-2 so they still read as buttons. */
+.wk-choices { gap: 10px; }
+.wk-choice { border-radius: 16px; background: var(--surface); }
+.card .wk-choice, .wk-list .wk-choice { background: var(--surface-2); }
+.timer-strip { flex-wrap: wrap; row-gap: 2px; }
+.timer-strip .ts-label { flex: 0 0 100%; overflow-wrap: anywhere; }
+
+/* Slim last-time line (owner, Dec 10): one row, wraps the full reason underneath only when ⓘ is tapped. */
+.suggest.slim { flex-wrap: wrap; gap: 8px; padding: 4px 4px 4px 12px; min-height: 40px; border-radius: 12px; font-size: 14.5px; }
+.suggest.slim .btn.tiny { height: 32px; }
+.sg-short { font-weight: 600; min-width: 0; }
+.sg-info { width: 32px; height: 32px; border: 0; background: transparent; color: var(--accent); font-size: 16px; border-radius: 8px; }
+.sg-why { flex: 0 0 100%; padding: 0 8px 6px 0; color: var(--text-muted); font-size: 14px; line-height: 1.4; }
+.ex-tools.two .ex-tool { min-height: 44px; }
+.ex-tool { white-space: nowrap; font-size: 14px; padding: 6px 4px; gap: 5px; min-width: 0; }
+.sg-short { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suggest.slim { flex-wrap: wrap; column-gap: 4px; }
+.suggest.slim .sg-short { flex: 1 1 0; }

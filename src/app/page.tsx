@@ -10,10 +10,10 @@ import { TodayCard } from "@/components/TodayCard";
 import { AccountLink } from "@/components/SentToYou";
 import { WeekStrip, weekDays } from "@/components/MonthGrid";
 import { AddToDay } from "@/components/AddToDay";
+import { TrainChoices } from "@/components/TrainChoices";
 import { Gym } from "@/components/GymIcons";
 import { streaks } from "@/lib/achievements";
 import { inkOn, lookOf } from "@/lib/weekLook";
-import { setPlanFor } from "@/lib/planFor";
 import { DayLog } from "@/components/DayLog";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
@@ -35,7 +35,6 @@ function greeting() {
 const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function HomeBody({ d }: { d: Data }) {
-  const router = useRouter();
   const today = todayKey();
   const initial = (d.profile?.firstName[0] ?? "?").toUpperCase();
   const first = d.profile?.firstName?.trim();
@@ -120,17 +119,13 @@ function HomeBody({ d }: { d: Data }) {
           <div className="wk-bar">
             <span className="wk-title"><b>{head.title}</b>{n > 0 && !day ? <i className="wk-count" aria-label={`${n} ${wk < 0 ? "done" : "planned"}`}>{n}</i> : <span>{head.sub}</span>}</span>
             {day
-              ? <button className="wk-btn" onClick={() => setDay(null)}>Week</button>
-              : <Link className="wk-btn icon" href="/progress" aria-label="Full calendar"><CalendarIcon size={18} /></Link>}
-            <button className="wk-btn add" onClick={() => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today)} aria-label={day ? `Add a workout on ${shortDate(day)}` : "Add a workout"}>+ Add</button>
+              ? <button className="wk-btn icon" onClick={() => setDay(null)} aria-label="Back to the whole week"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+              : <Link className="wk-btn icon" href="/progress#calendar" aria-label="Full calendar"><CalendarIcon size={18} /></Link>}
+            <button className="wk-btn icon add" onClick={() => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today)} aria-label={day ? `Add a workout on ${shortDate(day)}` : "Add a workout"}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg></button>
           </div>
           {day && !list.length && day >= today && (
             // An empty day that helps (owner, Dec 10): three ways to fill it, each opening on this day.
-            <div className="wk-choices">
-              <Link href={`/coach?into=draft&date=${day}`} className="wk-choice hot"><Gym name="dumbbell" size={18} />Pick for me</Link>
-              <button className="wk-choice" onClick={() => { setPlanFor(day); router.push("/workout"); }}><Gym name="kettlebell" size={18} />Ready-made</button>
-              <Link href={`/workout/new?date=${day}`} className="wk-choice"><Gym name="barbell" size={18} />Build my own</Link>
-            </div>
+            <TrainChoices date={day} />
           )}
           {list.length > 0 && (
             <div className="ds-rows">

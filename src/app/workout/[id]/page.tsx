@@ -293,7 +293,8 @@ function WorkoutView({ d }: { d: Data }) {
             {status === "paused" ? <PlayIcon size={26} /> : <PauseIcon size={26} />}
           </button>
         </div>
-      ) : (
+      ) : status === "completed" && !editing ? null : (
+      // Finished: the celebration below says it all, so no status banner (owner, Dec 10: no duplicates).
       <div className={`banner ${status}`} role="status">
         <span className="dot" />
         <div className="grow">
@@ -309,7 +310,7 @@ function WorkoutView({ d }: { d: Data }) {
       {!editing && (
         <div className="row wrap" style={{ gap: 8 }}>
           {(w.status === "in_progress" || w.status === "paused" || w.status === "planned") && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
-          {(w.status === "planned" || w.status === "completed") && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
+          {w.status === "planned" && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
           {(w.status === "in_progress" || w.status === "paused") && more && !timerPanel && <button className="btn small" onClick={() => { setMore(false); setTimerPanel(true); }}><TimerIcon size={16} /> Stopwatch</button>}
           {(w.status === "in_progress" || w.status === "paused") && (
             <button className="btn small" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>
@@ -438,7 +439,7 @@ function WorkoutView({ d }: { d: Data }) {
               onSwap={() => setSwapFor(e.uid)}
               onTimer={canCheck ? () => setTimer(countDown(e.rest > 0 && b.part !== "HIIT" ? e.rest : 60, `Rest · ${e.name}`)) : undefined}
               suggestion={canCheck || w.status === "planned" ? suggestWeight(d, w, e) : null}
-              media={<ExerciseMedia d={d} w={w} name={e.name} />}
+              media={(tools) => <ExerciseMedia d={d} w={w} name={e.name} tools={tools} />}
             />
             {b.partner && (
               <div style={{ padding: "0 14px 12px" }}>
@@ -567,12 +568,11 @@ function WorkoutView({ d }: { d: Data }) {
       <div className="bottombar">
         {timer && (
           <div className={`timer-strip ${timeUp ? "up" : ""}`} role="timer" aria-live="off">
-            <div className="grow" style={{ minWidth: 0 }}>
-              <div className="label" style={{ color: timeUp ? "var(--on-accent)" : undefined, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {timeUp ? `Time's up${timer.next ? ` · ${timer.next}` : ""}` : timer.label}
-              </div>
-              <div className="t">{clock(Math.ceil(tLeft / 1000))}</div>
+            {/* The label gets its own full line so it never cuts off to "REST…" (owner, Dec 10). */}
+            <div className="label ts-label" style={{ color: timeUp ? "var(--on-accent)" : undefined }}>
+              {timeUp ? `Time's up${timer.next ? ` · ${timer.next}` : ""}` : timer.label}
             </div>
+            <div className="t grow">{clock(Math.ceil(tLeft / 1000))}</div>
             {timeUp ? (
               <button className="btn small" style={{ background: "var(--on-accent)", color: "var(--accent)" }} onClick={() => setTimer(null)}>Done</button>
             ) : (

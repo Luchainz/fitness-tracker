@@ -8,17 +8,18 @@ import { useState } from "react";
 import { shortDate, todayKey } from "@/lib/dates";
 import { setPlanFor } from "@/lib/planFor";
 import { XIcon } from "./Icons";
+import { Gym, type GymIcon } from "./GymIcons";
 
 export function AddToDay({ date, onClose }: { date: string; onClose: () => void }) {
   const router = useRouter();
   const today = todayKey();
   const [day, setDay] = useState(date >= today ? date : today);
   const ready = () => { setPlanFor(day); router.push("/workout"); };
-  const opts: { ic: string; title: string; sub: string; go: () => void }[] = [
-    { ic: "✍️", title: "Build it myself", sub: "Pick each move, sets and reps.", go: () => router.push(`/workout/new?date=${day}`) },
-    { ic: "✦", title: "Pick the moves for me", sub: "Choose body parts and time; the app fills it in.", go: () => router.push(`/coach?into=draft&date=${day}`) },
-    { ic: "📋", title: "A ready-made workout", sub: "Browse finished workouts, then plan one for this day.", go: ready },
-    { ic: "📅", title: "Follow a program", sub: "2–4 weeks of workouts that level up.", go: () => router.push("/programs") },
+  const opts: { ic: GymIcon; title: string; sub: string; go: () => void }[] = [
+    { ic: "dumbbell", title: "Pick for me", sub: "Body part and time; the app picks the moves.", go: () => router.push(`/coach?into=draft&date=${day}`) },
+    { ic: "kettlebell", title: "Ready-made", sub: "Finished workouts: pick one and plan it for this day.", go: ready },
+    { ic: "barbell", title: "Build my own", sub: "Pick every move, set and rep.", go: () => router.push(`/workout/new?date=${day}`) },
+    { ic: "chart", title: "Program", sub: "2–4 weeks of workouts that level up.", go: () => router.push("/programs") },
   ];
   return (
     <div className="sheet-back" onClick={onClose}>
@@ -37,7 +38,7 @@ export function AddToDay({ date, onClose }: { date: string; onClose: () => void 
         <div className="stack-sm">
           {opts.map((o) => (
             <button key={o.title} className="add-opt" onClick={o.go}>
-              <span className="add-opt-ic" aria-hidden>{o.ic}</span>
+              <span className="add-opt-ic" aria-hidden><Gym name={o.ic} size={20} /></span>
               <span className="grow" style={{ textAlign: "left" }}><b>{o.title}</b><span className="small muted" style={{ display: "block" }}>{o.sub}</span></span>
               <span aria-hidden className="muted">›</span>
             </button>
