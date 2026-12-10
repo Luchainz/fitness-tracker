@@ -36,7 +36,7 @@ function Body({ d }: { d: Data }) {
   const groups: Group[] = [
     { key: "parts", title: "Body part", options: BODY_PARTS.map((p) => [p, p]) },
     { key: "eq", title: "Equipment", options: EQUIPMENT.map((x) => [x, x]) },
-    { key: "place", title: "Fits my place", note: "Only moves you can do with what's there.", options: placesOf(d).map((p) => [p.id, `Fits ${p.name}`]) },
+    { key: "place", title: "Equipment", note: "Only moves you can do with what you have.", options: placesOf(d).map((p) => [p.id, "Only what I have"]) },
     { key: "more", title: "More", options: [["favs", "★ Favourites"], ["mine", "Made by me"]] },
   ];
   const filter = (pk: Pick) => {

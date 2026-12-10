@@ -93,7 +93,7 @@ function Body({ d }: { d: Data }) {
       <div className="stat-strip">
         <div className="stat"><span className="v">{p.minutes} min</span><span className="k">{fit.mins ? "Fitted time" : "Time"}</span></div>
         <div className="stat"><span className="v">{LEVEL_NAMES[fit.level]}</span><span className="k">{fit.joints ? "Easy on joints" : "Level"}</span></div>
-        <div className="stat"><span className="v">{place ? place.name : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">{place ? "Your place" : "Equipment"}</span></div>
+        <div className="stat"><span className="v">{place ? "What I have" : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">Equipment</span></div>
       </div>
 
       <div className="stack" style={{ gap: 12 }}>
@@ -108,12 +108,12 @@ function Body({ d }: { d: Data }) {
       <div className="fit-chips" role="group" aria-label="Fit this workout">
         <button className="fit-chip" onClick={() => setSheet("level")}>{LEVEL_NAMES[fit.level]}{fit.joints ? " · joints" : ""} <ChevronDown size={14} /></button>
         <button className="fit-chip" onClick={() => setSheet("time")}>{p.minutes} min <ChevronDown size={14} /></button>
-        <button className="fit-chip" onClick={() => setSheet("place")}>📍 {place?.name ?? "Anywhere"} <ChevronDown size={14} /></button>
+        <button className="fit-chip" onClick={() => setSheet("place")}>{place ? "Only what I have" : "Any equipment"} <ChevronDown size={14} /></button>
         <button className="fit-chip" style={{ borderColor: "var(--border)" }} onClick={() => setSheet("switch")}>⇄ Switch</button>
       </div>
       {changed > 0 && (
         <span className="small" style={{ color: "var(--accent)" }}>
-          {changed} move{changed === 1 ? "" : "s"} changed to fit {place ? `your ${place.name.toLowerCase()}` : "your swaps"}. Marked “instead of” below.
+          {changed} move{changed === 1 ? "" : "s"} changed to fit {place ? "what you have" : "your swaps"}. Marked “instead of” below.
         </span>
       )}
 
@@ -197,21 +197,13 @@ function Body({ d }: { d: Data }) {
             {sheet === "place" && (
               <div className="stack">
                 <div className="stack-sm">
-                  <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Anywhere</b><span className="muted">Moves as written</span></button>
-                  {places.map((pl) => (
-                    <button key={pl.id} className={`pick-row ${place?.id === pl.id ? "on" : ""}`} onClick={() => setPlace(pl.id)}>
-                      <b>{pl.name}</b><span className="muted small">{placeSummary(pl)}</span>
-                    </button>
-                  ))}
+                  <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Any equipment</b><span className="muted">Moves as written</span></button>
+                  <button className={`pick-row ${place ? "on" : ""}`} onClick={() => setPlace("mine")}>
+                    <b>Only what I have</b><span className="muted small">{placeSummary(places[0])}</span>
+                  </button>
                 </div>
-                {place && (
-                  <div className="stack-sm">
-                    <b>Your {place.name.toLowerCase()} has</b>
-                    <span className="small">{placeSummary(place)}</span>
-                    <Link className="btn small" href={`/places?edit=${place.id}`} style={{ alignSelf: "flex-start" }}>Change what&apos;s at {place.name} ›</Link>
-                    <span className="small muted">Moves that need anything you don&apos;t have are swapped for ones you can do. Saved for next time.</span>
-                  </div>
-                )}
+                <span className="small muted">Moves that need something you don&apos;t have are swapped for ones you can do.</span>
+                <Link className="link small" href="/places">Change my equipment ›</Link>
                 <button className="btn primary" onClick={() => setSheet(null)}>Done</button>
               </div>
             )}

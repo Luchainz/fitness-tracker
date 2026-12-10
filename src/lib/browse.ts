@@ -1,5 +1,5 @@
-// Filtering and sorting ready-made workouts (owner, Dec 9): the groups for the Filter sheet, "Fits my place"
-// (every move needs only what that place has, before any swaps), and the sorts.
+// Filtering and sorting ready-made workouts (owner, Dec 9): the groups for the Filter sheet, "Only what I have"
+// (every move needs only your equipment, before any swaps), and the sorts.
 import type { Group, Pick } from "@/components/FilterSheet";
 import { CATEGORIES, GOAL_FILTERS, placesOf, plan, type Fit, type LibWorkout } from "./library";
 import { matchExercise, parseMove } from "./moves";
@@ -16,7 +16,7 @@ export function workoutGroups(d: Data, hide: ("cats" | "parts")[] = []): Group[]
     ...(hide.includes("parts") ? [] : [{ key: "parts", title: "Body part", options: PARTS.map((p) => [p.part, p.part] as [string, string]) }]),
     { key: "goals", title: "Goal", options: GOAL_FILTERS.map((g) => [g.key, g.label] as [string, string]) },
     { key: "time", title: "Time", options: [["short", "25 min or less"], ["mid", "30–45 min"], ["long", "45+ min"]] },
-    { key: "place", title: "Fits my place", note: "Only workouts you can do with what's there, no swaps needed. Change what's at each place in More → Where I train.", options: placesOf(d).map((p) => [p.id, `Fits ${p.name}`] as [string, string]) },
+    { key: "place", title: "Equipment", note: "Only workouts you can do with what you have, no swaps needed. Change it in More → My equipment.", options: placesOf(d).map((p) => [p.id, "Only what I have"] as [string, string]) },
     { key: "gear", title: "Equipment", options: [["none", "No equipment"], ["home", "At home"], ["gym", "Full gym"]] },
     { key: "more", title: "More", options: [["low", "Low impact only"]] },
   ];

@@ -210,7 +210,9 @@ export type Data = {
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
   places?: { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] }[]; // Home / Gym / Outdoors: what each has (lib/places.ts)
-  place?: string; // where you are training now (a place id); unset = every move as written
+  place?: string; // "mine" = fit ready-made workouts to what I have; unset = every move as written
+  gear?: string[]; // what I usually have to train with (GEAR ids, lib/places.ts); unset = a full gym (owner, Dec 10)
+  gearCustom?: string[]; // things I typed that aren't on the list
   libSwaps?: Record<string, Record<string, string>>;
   music?: "spotify" | "apple"; // the music app the Music button opens // ready-made workout key → move name → the move to do instead ("Always")
   media?: Record<string, MediaMeta>; // photos, videos and files (Dec 9); the files themselves stay on this device (IndexedDB)

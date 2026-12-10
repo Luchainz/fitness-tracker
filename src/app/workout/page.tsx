@@ -144,6 +144,15 @@ function Body({ d }: { d: Data }) {
         </Link>
       ))}
 
+      <Link href="/coach" className="build-cta">
+        <span className="add-big-plus" aria-hidden>+</span>
+        <span className="grow">
+          <b>Build a workout</b>
+          <span className="small" style={{ display: "block", opacity: .8 }}>Pick what to work on. I&apos;ll pick the moves.</span>
+        </span>
+        <ChevronRight />
+      </Link>
+
       {myPlan && <YourPlanCard d={d} />}
 
       <Link href="/workout/browse" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "18px 16px" }}>
@@ -155,15 +164,13 @@ function Body({ d }: { d: Data }) {
       </Link>
 
       <section className="stack">
-        <div className="between" style={{ alignItems: "center" }}>
-          <h2 className="title" style={{ fontSize: 22 }}>Browse by</h2>
-          <div className="seg" role="group" aria-label="Browse by">
-            <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
-            <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
-          </div>
+        <h2 className="title" style={{ fontSize: 22 }}>Browse by</h2>
+        <div className="seg browse-seg" role="group" aria-label="Browse by">
+          <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
+          <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
         </div>
         {by === "part" && (
-          <div className="seg" role="group" aria-label="Body shape" style={{ alignSelf: "flex-end", marginTop: -6 }}>
+          <div className="seg" role="group" aria-label="Body shape" style={{ alignSelf: "flex-start" }}>
             {(["male", "female"] as const).map((x) => (
               <button key={x} className={(d.mapBody ?? "male") === x ? "on" : ""} aria-pressed={(d.mapBody ?? "male") === x} onClick={() => update((dd) => { dd.mapBody = x; })}>{x === "male" ? "Man" : "Woman"}</button>
             ))}

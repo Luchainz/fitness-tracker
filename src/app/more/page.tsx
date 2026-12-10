@@ -29,7 +29,7 @@ function Body({ d }: { d: Data }) {
     { href: "/learn", name: "Educate", sub: `${d.learn.read.length} of ${LESSONS.length} lessons read`, bg: "linear-gradient(140deg,#8a4fd8,#2f8cff)", d: "M2 7l10-4 10 4-10 4zM6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9" },
   ];
   const settings = [
-    { href: "/places", title: "Where I train", sub: "Home, Gym, Outdoors and what each one has" },
+    { href: "/places", title: "My equipment", sub: "What you usually have to train with" },
     { href: "/profile", title: "Profile & settings", sub: `${name} · change your name, training, notifications, privacy` },
     { href: "/theme", title: "App colour", sub: "Pick the colour the whole app uses" },
     { href: "/account", title: "Account", sub: a.user ? "Signed in · sync and sign out" : "Sign in to sync and add friends" },

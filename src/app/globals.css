@@ -583,3 +583,13 @@ button.step-val { text-decoration: underline dotted var(--text-faint); text-unde
 .quick-ways a:first-child svg { color: var(--on-accent); }
 .yw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .yw-tile { min-width: 0; }
+/* My equipment (Dec 10): tap boxes, no places */
+.gear-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gear-box { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-align: left; }
+.gear-box.on { border-color: var(--accent); background: var(--accent-soft-bg); }
+.gear-box.on .check-box { background: var(--accent); border-color: var(--accent); }
+.build-cta { display: flex; align-items: center; gap: 14px; padding: 18px 16px; border-radius: 20px; background: var(--accent); color: var(--on-accent); }
+.build-cta b { font-size: 19px; font-family: var(--font-head); }
+.build-cta .add-big-plus { background: var(--on-accent); color: var(--accent); }
+.browse-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.browse-seg button { height: 44px; font-size: 15px; }

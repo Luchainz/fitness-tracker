@@ -4,7 +4,8 @@
 // change anything, then Start now or put it on the calendar. Logic: src/lib/coach.ts.
 import Link from "next/link";
 import { PickField } from "@/components/FilterSheet";
-import { placeSummary } from "@/lib/places";
+import { gearPlace, myGear, placeSummary } from "@/lib/places";
+import { GearPicker } from "@/components/GearPicker";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -37,10 +38,11 @@ function Body({ d }: { d: Data }) {
   const today = todayKey();
   const monday = nextMonday();
   const first = params.get("part") as BodyPart | null;
-  const [placeId, setPlaceId] = useState((d.place === "travel" ? "outdoors" : d.place) ?? "gym");
+  const usual = myGear(d);
+  const [gearOpen, setGearOpen] = useState(false);
   const [a, setA] = useState<CoachAnswers>(() => ({
     parts: first && BODY_PARTS.includes(first) ? [first] : [], span: params.get("span") === "week" ? "week" : "day", days: 3, start: "today",
-    mins: 45, count: null, equipment: places.find((p) => p.id === placeId)?.equipment ?? ["Bodyweight"], place: places.find((p) => p.id === placeId), max: null, goal: "muscle",
+    mins: 45, count: null, equipment: usual.equipment, place: usual, max: null, goal: "muscle",
     level: (d.profile?.level ?? 0) as 0 | 1 | 2, warmup: [],
   }));
   const [plan, setPlan] = useState<DayPlan[]>(() => buildPlan(a, today, monday));
@@ -135,20 +137,26 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <section className="card">
-        <span className="card-title">4. Where are you training?</span>
-        <div className="chips">
-          {places.map((p) => chip(placeId === p.id, () => { setPlaceId(p.id); set({ equipment: p.equipment, place: p }); }, p.name, p.id))}
-        </div>
-        <span className="small muted">{a.place ? placeSummary(a.place) : a.equipment.join(", ")} · <Link className="link small" href="/places">Change what&apos;s there ›</Link></span>
+        <span className="card-title">4. What do you have today?</span>
+        <span className="small muted">{a.place ? placeSummary(a.place) : "Bodyweight only"}</span>
+        <button className="btn small ghost" style={{ alignSelf: "flex-start" }} aria-expanded={gearOpen} onClick={() => setGearOpen(!gearOpen)}>{gearOpen ? "Done" : "Change for today"}</button>
+        {gearOpen && (
+          <GearPicker items={a.place?.items ?? []} usual={usual.items}
+            onChange={(items) => { const pl = gearPlace(items, usual.custom); set({ equipment: pl.equipment, place: pl }); }} />
+        )}
       </section>
 
       <section className="card">
         <span className="card-title">5. Heaviest weight you&apos;d use?</span>
-        <div className="row" style={{ gap: 8, alignItems: "center" }}>
-          <input type="number" inputMode="numeric" placeholder="No limit" value={a.max ?? ""} style={{ width: 120 }}
-            onChange={(e) => set({ max: e.target.value ? Math.max(1, Number(e.target.value)) : null })} />
-          <span className="small muted">lb. I won&apos;t suggest more than this.</span>
+        <div className="row" style={{ gap: 12, alignItems: "center" }}>
+          <div className="step-row" style={{ width: 170 }}>
+            <button aria-label="Less weight" onClick={() => set({ max: a.max === null ? null : a.max <= 5 ? null : a.max - 5 })}>−</button>
+            <span className="step-val">{a.max === null ? "No limit" : `${a.max} lb`}</span>
+            <button aria-label="More weight" onClick={() => set({ max: (a.max ?? 0) + 5 })}>+</button>
+          </div>
+          {a.max !== null && <button className="link small" onClick={() => set({ max: null })}>No limit</button>}
         </div>
+        <span className="small muted">I won&apos;t suggest more than this.</span>
       </section>
 
       <section className="card">
@@ -243,7 +251,7 @@ function DayCard({ p, a, week, onChange }: { p: DayPlan; a: CoachAnswers; week: 
         </div>
       ))}
 
-      {p.items.length === 0 && <span className="small muted">No moves fit this gear yet. Try another place, or add one below.</span>}
+      {p.items.length === 0 && <span className="small muted">No moves fit this equipment yet. Change what you have today, or add one below.</span>}
       {p.items.map((it, i) => {
         const e = exerciseById(it.exId);
         const c = partColor(e.body_part);

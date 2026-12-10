@@ -48,7 +48,7 @@ const byId = new Map(GEAR.map((g) => [g.id, g]));
 
 export type Place = { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] };
 
-const ALL_GYM = GEAR.filter((g) => g.group !== "Outdoors").map((g) => g.id);
+export const ALL_GYM = GEAR.filter((g) => g.group !== "Outdoors").map((g) => g.id);
 export const DEFAULT_PLACES: Place[] = [
   { id: "home", name: "Home", items: ["dumbbells", "bands", "mat"], equipment: [] },
   { id: "gym", name: "Gym", items: ALL_GYM, equipment: [] },
@@ -107,4 +107,15 @@ export const placeSummary = (p: Place) => {
   return all.length ? (all.length > 4 ? `${all.slice(0, 4).join(", ")} +${all.length - 4} more` : all.join(", ")) : "Bodyweight only";
 };
 
-export const placesFrom = (d: Data) => normalizePlaces(d.places as Place[] | undefined);
+/**
+ * What I have (owner, Dec 10): no more Home / Gym / Outdoors to set up. One list of the equipment you usually have
+ * (a full gym unless you change it), and Build a workout asks what you have today, so a home day or a run outside is
+ * a few taps, not a setting. People who set up places before keep their gym's list.
+ */
+export function myGear(d: Data): Place {
+  const old = d.places?.length ? normalizePlaces(d.places as Place[]).find((p) => p.id === "gym") : undefined;
+  return withEquipment({ id: "mine", name: "What I have", items: d.gear ?? old?.items ?? ALL_GYM, custom: d.gearCustom ?? old?.custom, equipment: [] });
+}
+export const gearPlace = (items: string[], custom?: string[]): Place => withEquipment({ id: "mine", name: "What I have", items, custom, equipment: [] });
+
+export const placesFrom = (d: Data) => [myGear(d)];
