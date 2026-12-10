@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { WorkoutExercise, SetEntry } from "@/lib/types";
 
 export const REST_OPTIONS = [0, 30, 45, 60, 90, 120, 180, 300];
@@ -72,27 +72,27 @@ export function ExerciseControls({ e, hiit, onChange }: {
 
   return (
     <div className="stack-sm" style={{ gap: 8 }}>
-      <div style={{ width: 130 }}>
-        <Step label="Sets" value={String(n)} onMinus={() => setCount(n - 1)} onPlus={() => setCount(n + 1)} />
+      {/* One clean table (owner, Dec 10): a row per set, + Add set at the bottom, × on each row. */}
+      <div className="sets-top">
+        <b className="num">{n} set{n === 1 ? "" : "s"}</b>
+        {hasWeight && (
+          <span className="sets-quick">
+            {!allSame && <button className="mini-chip" onClick={() => setAll({ weight: first.weight })}>Same {first.weight} lb</button>}
+            <button className="mini-chip" onClick={() => ramp(5)} aria-label="Go up 5 lb a set">+5 lb/set</button>
+            <button className="mini-chip" onClick={() => ramp(10)} aria-label="Go up 10 lb a set">+10 lb/set</button>
+          </span>
+        )}
       </div>
-      {hasWeight && (
-        <div className="chips" style={{ gap: 6 }}>
-          {!allSame && <button className="chip sm" onClick={() => setAll({ weight: first.weight })}>Same weight: {first.weight} lb</button>}
-          <button className="chip sm" onClick={() => ramp(5)}>Go up 5 lb a set</button>
-          <button className="chip sm" onClick={() => ramp(10)}>Go up 10 lb a set</button>
-        </div>
-      )}
-      <div className="set-grid del" role="group" aria-label="Each set">
-        <span />
-        <span className="label">{timed ? "Seconds" : "Reps"}</span>
-        <span className="label">Weight · lb</span>
-        <span />
+      <div className="set-table" role="group" aria-label="Each set">
+        <div className="set-head" aria-hidden><span>Set</span><span>{timed ? "Seconds" : "Reps"}</span><span>Weight · lb</span><span /></div>
         {e.sets.map((s, i) => (
-          <Fragment key={i}>
-            <SetLine i={i} s={s} timed={timed} step={step} equipment={e.equipment} onChange={(p) => setOne(i, p)} />
+          <div key={i} className={`set-row2 ${s.done ? "done" : ""}`}>
+            <span className="set-num" aria-label={`Set ${i + 1}${s.done ? ", done" : ""}`}>{s.done ? "✓" : i + 1}</span>
+            <SetLine bare i={i} s={s} timed={timed} step={step} equipment={e.equipment} onChange={(p) => setOne(i, p)} />
             <button className="set-x" aria-label={`Remove set ${i + 1}`} disabled={s.done || n === 1} onClick={() => removeSet(i)}>×</button>
-          </Fragment>
+          </div>
         ))}
+        <button className="set-add" onClick={() => setCount(n + 1)} disabled={n >= 10}>+ Add set</button>
       </div>
       {removed && (
         <div className="row small" role="status">

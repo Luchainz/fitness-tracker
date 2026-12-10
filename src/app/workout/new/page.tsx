@@ -18,6 +18,7 @@ import { KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type Data, type Extra, type
 import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
 import { RepeatTimes } from "@/components/Icons";
 import { blockTint } from "@/lib/parts";
+import { ExerciseThumb } from "@/components/ExerciseFigure";
 import {
   copyBlocks, countExercises, countSets, estimateSeconds, findExercise, lastTime, newWorkoutExercise,
   plugInLabel, STARTER,
@@ -241,9 +242,14 @@ function Builder({ d }: { d: Data }) {
                 const open = editEx === e.uid;
                 return (
                   <div key={e.uid} className="ex-card">
-                    <div className="between" style={{ alignItems: "flex-start" }}>
+                    <div className="ex-head">
+                      {!e.exerciseId.startsWith("move:") && (
+                        <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} aria-label={`How to do ${e.name}`} style={{ flex: "none" }}>
+                          <ExerciseThumb id={e.exerciseId} size={48} equipment={e.equipment} />
+                        </Link>
+                      )}
                       <div className="grow" style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 650, fontSize: 16 }}>{e.name}</div>
+                        <div className="ex-name">{e.name}</div>
                         <div className="small muted">{e.equipment}{inPair ? ` · Superset ${e.superset}` : ""}</div>
                       </div>
                       <button className="icon-btn sm plain" aria-label={`More for ${e.name}`} aria-expanded={open} onClick={() => setEditEx(open ? null : e.uid)}>⋯</button>
