@@ -166,9 +166,9 @@ function Builder({ d }: { d: Data }) {
       <section className="card">
         <span className="card-title">1 · What do you want to work on?</span>
         <span className="small muted">Tap one and pick its exercises. Add as many as you like: legs, then arms, then core…</span>
-        <div className="part-tiles" role="list" aria-label="Sections you can add">
+        <div className="part-tiles" aria-label="Sections you can add">
           {[...BODY_PARTS, "HIIT", "Run"].map((p) => (
-            <button key={p} role="listitem" className="part-tile" style={{ ["--c" as string]: p === "Run" ? partColor("Full body", "Run") : partColor(p) }}
+            <button key={p} className="part-tile" style={{ ["--c" as string]: p === "Run" ? partColor("Full body", "Run") : partColor(p) }}
               onClick={() => insertPiece(p, blocks.length)} aria-label={`Add ${p} section`}>
               <span>{p}</span><span aria-hidden className="part-plus">+</span>
             </button>
