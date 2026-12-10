@@ -5,8 +5,9 @@ import { placesFrom, type Place, myGear } from "./places";
 import { CATEGORIES, LIBRARY, type Amount, type CategoryKey, type LibItem, type LibWorkout, type Three } from "./content/library";
 import { matchExercise, parseMove, toExercise } from "./moves";
 import { swapOptions } from "./swap";
-import { uid } from "./store";
+import { uid, update } from "./store";
 import { STARTER, estimateSeconds } from "./workouts";
+import { todayKey } from "./dates";
 import type { Block, BodyPart, Data, Equipment, Extra, Profile, Workout } from "./types";
 
 export { CATEGORIES, LIBRARY };
@@ -206,6 +207,29 @@ export function toWorkout(w: LibWorkout, fit: Fit, date: string, status: Workout
     startedAt: status === "in_progress" ? now : undefined, runningSince: status === "in_progress" ? now : undefined,
     blocks: buildBlocks(p), extras: buildExtras(p), note: "", libraryId: w.key,
   };
+}
+
+// Take one part of a ready-made workout (owner, Dec 10): "+ Add to my workout" on a section puts just that circuit,
+// with its rounds and reps, into the workout being built (d.draft). Its label says where it came from.
+export const sectionFrom = (w: LibWorkout, section: string) => `${w.name} · ${section}`;
+export function sectionInDraft(d: Data, w: LibWorkout, section: string): boolean {
+  return !!d.draft?.blocks.some((b) => b.from === sectionFrom(w, section));
+}
+/** Add (or take back out) section `bi` of the plan. */
+export function toggleSection(w: LibWorkout, fit: Fit, bi: number) {
+  const p = plan(w, fit);
+  const sec = p.blocks[bi];
+  if (!sec) return;
+  const label = sectionFrom(w, sec.name);
+  update((d) => {
+    if (d.draft?.blocks.some((b) => b.from === label)) {
+      d.draft.blocks = d.draft.blocks.filter((b) => b.from !== label);
+      return;
+    }
+    const blk = { ...buildBlocks({ ...p, blocks: [sec] })[0], from: label };
+    d.draft ??= { name: "", kind: "", date: todayKey(), blocks: [], extras: [] };
+    d.draft.blocks.push(blk);
+  });
 }
 
 /** How many times this ready-made workout was finished, and when last. */

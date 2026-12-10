@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { LESSONS, PATH, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
+import { LESSONS, PATH, STARTERS, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
 import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
 import { todayKey } from "@/lib/dates";
 import { update } from "@/lib/store";
@@ -78,6 +78,18 @@ function Body({ d }: { d: Data }) {
         </div>
       </div>
 
+
+      {/* Start here (owner, Dec 10): start slow, lift safely, form, and what body types are (and aren't). */}
+      <section className="card start-here" aria-label="Start here">
+        <div className="between"><span className="card-title">Start here</span><span className="small muted">{STARTERS.filter((id) => read.has(id)).length} of {STARTERS.length} read</span></div>
+        {STARTERS.map((id) => LESSONS.find((l) => l.id === id)).filter((l): l is Lesson => !!l).map((l) => (
+          <button key={l.id} className="start-row" onClick={() => { setQ(""); setPick({ sel: {}, sort: SORTS[0] }); setOpen(l.id); setTimeout(() => document.getElementById(`lesson-${l.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}>
+            <span className="start-emoji" aria-hidden>{l.emoji}</span>
+            <span className="grow" style={{ minWidth: 0, textAlign: "left" }}><b style={{ display: "block" }}>{l.title}</b><span className="small muted">{l.short}</span></span>
+            <span className={read.has(l.id) ? "accent" : "faint"} aria-label={read.has(l.id) ? "Read" : "Not read yet"}>{read.has(l.id) ? "✓" : `${l.mins} min`}</span>
+          </button>
+        ))}
+      </section>
 
       <input className="input" type="search" placeholder="Search: protein, warm-up, chest…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search lessons" />
       <FilterBar pick={pick} groups={groups} sorts={SORTS} noun={["lesson", "lessons"]} count={(p) => filter(p).length} onChange={setPick} />

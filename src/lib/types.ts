@@ -143,6 +143,7 @@ export type JournalEntry = {
   feel?: string; // weight goal "How I feel"
   mood?: number; // Quick check-in (Dec 9): 1–5, Rough → Great
   tags?: string[]; // Quick check-in: one-tap "Slept well", "Sore", "Ate well"…
+  water?: number; // cups, Quick log on Home (owner, Dec 10)
   steps?: number; // typed in on Home (owner, Dec 10); from Apple Health once there is an iPhone app
   updatedAt: number;
 };

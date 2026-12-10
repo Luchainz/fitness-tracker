@@ -21,6 +21,7 @@ import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
 import { update } from "@/lib/store";
+import { getPlanFor, setPlanFor } from "@/lib/planFor";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 
 // Workout tab (3.4, changed Dec 10): browsing. Your plan if you have one, the shelves (Categories first), Your workouts, then
@@ -128,6 +129,8 @@ function Body({ d }: { d: Data }) {
           <button className="icon-btn" aria-label="Saved workouts" onClick={() => pick1("saved")}><BookmarkIcon on={tile === "saved"} size={20} /></button>
         </div>
       </div>
+
+      <PlanForBanner />
 
       <label className="search-field">
         <SearchIcon size={18} />
@@ -237,6 +240,19 @@ function ProgramRow({ name, onRemove }: { name: string; onRemove: () => void }) 
       <div className="grow"><b>{name}</b><div className="small muted">Program · saved for later</div></div>
       <button className="icon-btn sm plain" style={{ color: "var(--accent)" }} aria-label={`Unsave ${name}`} onClick={onRemove}><BookmarkIcon on /></button>
       <Link className="btn tiny primary" href="/programs">Open</Link>
+    </div>
+  );
+}
+
+/** "Picking a workout for Sat, Dec 12" after + Add → A ready-made workout on Home (owner, Dec 10). */
+function PlanForBanner() {
+  const [pf, setPf] = useState<string | null>(null);
+  useEffect(() => { setPf(getPlanFor()); }, []);
+  if (!pf) return null;
+  return (
+    <div className="planfor-banner" role="status">
+      <span className="grow">Pick a workout for <b>{shortDate(pf)}</b>, then tap <b>Plan for</b>.</span>
+      <button className="link small" onClick={() => { setPlanFor(null); setPf(null); }}>Cancel</button>
     </div>
   );
 }

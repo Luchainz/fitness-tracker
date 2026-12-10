@@ -19,6 +19,7 @@ import { ExercisePicker } from "@/components/ExercisePicker";
 import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import { MusicButton } from "@/components/MusicButton";
+import { HeadphonesButton } from "@/components/GetReady";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { RepeatSheet } from "@/components/RepeatSheet";
@@ -599,6 +600,7 @@ function WorkoutView({ d }: { d: Data }) {
         ) : w.status === "in_progress" || w.status === "paused" ? (
           <div className="row" style={{ gap: 10 }}>
             <button className="btn primary block grow" onClick={() => (doneSets >= total ? finish() : setConfirm("finish"))}>Finish workout</button>
+            <HeadphonesButton />
             <MusicButton d={d} />
           </div>
         ) : w.status === "completed" ? (

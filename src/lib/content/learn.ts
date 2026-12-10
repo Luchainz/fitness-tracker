@@ -36,6 +36,17 @@ const L = (k: string, title: string) => ({ ...SRC[k], title });
 
 export type Lesson = { id: string; topic: string; emoji: string; mins: number; title: string; short: string; why: string; dos?: string[]; muscles?: string[]; tryList?: string[]; links?: { site: string; abbr: string; url: string; title: string }[]; note?: string };
 export const LESSONS: Lesson[] = [
+  { id: 'slow', topic: 'basics', emoji: '🐢', mins: 2, title: 'Start slow: your first month', short: 'Do less than you think you can. That is how you keep going.',
+    why: 'Most people who quit or get hurt in the first weeks did too much, too soon. Muscles get stronger quickly, but tendons, joints and habits take longer to catch up. A calm first month builds the base everything else stands on.',
+    dos: ['2–3 workouts a week, with a rest day between.', 'Pick weights you could lift 3–4 more times. Finish each workout feeling you had more in you.', 'Add a little at a time: one rep, one set or a small weight jump, not all three at once.', 'Some soreness for a day or two is normal. Sharp or joint pain is not: stop and rest.'],
+    note: 'If you are new, older, pregnant, or have a health condition, check with a doctor before you start.',
+    links: [L('guide', 'Physical Activity Guidelines for Americans'), L('nhsEx', 'Exercise guidelines for adults')] },
+  { id: 'lift', topic: 'basics', emoji: '🏋️', mins: 3, title: 'How to lift safely', short: 'Brace, keep a long spine, control the weight, breathe.',
+    why: 'Good lifting mechanics put the load on the muscles you are training instead of your lower back, knees and shoulders. The same few rules apply to almost every lift.',
+    dos: ['Brace: take a breath and tighten your stomach like someone is about to poke it, before each rep.', 'Keep your back long and neutral: no rounding or over-arching, chest proud, eyes ahead.', 'Keep the weight close to your body when you pick it up or carry it.', 'Lift with your legs and hips: push the floor away, don\u2019t yank with your back.', 'Control the way down (about 2–3 seconds). Don\u2019t drop or bounce the weight.', 'Breathe out as you push or pull; breathe in on the way back.', 'Knees follow your toes on squats and lunges; don\u2019t let them cave in.'],
+    tryList: ['Goblet squat', 'Romanian deadlift', 'Dumbbell row'],
+    note: 'Not sure about a move? Film one set from the side, or ask a coach to watch. Tap any move in a workout to see its how-to.',
+    links: [L('exrx', 'Exercise technique library'), L('nhsBack', 'Back pain: lifting safely')] },
   { id: 'sets', topic: 'basics', emoji: '🔢', mins: 2, title: 'Sets, reps and rest', short: 'The three words every workout is written in.',
     why: 'A rep is one lift. A set is a group of reps in a row. Rest is the break between sets. Change these three and you change what the workout builds.',
     dos: ['8–12 reps a set is a great place to start.', 'Do 2–4 sets of each exercise.', 'Rest 1–2 min between sets; 2–3 min for heavy lifts.'],
@@ -92,7 +103,7 @@ export const LESSONS: Lesson[] = [
   { id: 'types', topic: 'body', emoji: '🧍', mins: 3, title: 'The three body types', short: 'Ectomorph, mesomorph, endomorph: what they mean.',
     why: 'These are common names for body shapes. Ectomorph: naturally lean and narrow, finds it hard to gain. Mesomorph: naturally muscular, gains fairly easily. Endomorph: wider build, gains muscle and fat more easily.',
     dos: ['Pick the one that sounds most like you, then read its card.', 'Most people are a mix of two.', 'Training and food change your shape over time.'],
-    note: 'Honest note: body types are a handy way to talk about shape, not a science test. Your genes matter, but anyone can build muscle and lose fat with the basics.',
+    note: 'Honest note: body types are a handy way to talk about shape, not a science test, and most people are a mix. That is why GIDDIT doesn\u2019t build programs by body type: train for your goal and your level, and anyone can build muscle and lose fat with the basics.',
     links: [L('ace', 'Body types and training')] },
   { id: 'ecto', topic: 'body', emoji: '🥢', mins: 2, title: 'Naturally lean (ectomorph)', short: 'Hard to gain? Eat more and lift heavy.',
     why: 'If you stay thin whatever you eat, you probably need more food than you think to build muscle.',
@@ -200,6 +211,7 @@ export const TAGS: Record<string, [string[], string[]]> = {
   cal: [['Full body'], ['Lose fat', 'Build muscle']], water: [['Full body'], ['Fitness', 'Recovery']], timing: [['Full body'], ['Build muscle', 'Fitness']], fuelfoods: [['Full body'], ['Fitness']], recoverfoods: [['Full body'], ['Build muscle', 'Recovery']],
   'rehab-phases': [['Full body'], ['Recovery']], 'rehab-pain': [['Full body'], ['Recovery']], 'rehab-old': [['Full body', 'Legs'], ['Recovery']], 'rehab-hamstring': [['Legs'], ['Recovery']],
   'rehab-knee-ankle': [['Legs'], ['Recovery']], 'rehab-back-shoulder': [['Back', 'Shoulders', 'Core'], ['Recovery']], 'rehab-help': [['Full body'], ['Recovery']],
+  slow: [['Full body'], ['Fitness', 'Get stronger']], lift: [['Back', 'Legs', 'Core'], ['Get stronger', 'Build muscle']],
   sleep: [['Full body'], ['Recovery']], sore: [['Full body'], ['Recovery']], restday: [['Full body'], ['Recovery']], spot: [['Core'], ['Lose fat', 'Tone up']], bulky: [['Full body'], ['Tone up', 'Build muscle']],
 };
 export const PLANS = [
@@ -207,7 +219,9 @@ export const PLANS = [
   { name: 'Mesomorph week', days: '4 days', how: 'Moderate-heavy, 8–12 reps, mix the tempo, 1–2 short cardio sessions.', week: ['Mon · Upper', 'Tue · Lower', 'Thu · Upper', 'Fri · Lower'] },
   { name: 'Endomorph week', days: '5 days', how: 'Full-body circuits, 10–15 reps, short rests, plus HIIT and daily walks.', week: ['Mon · Full body', 'Tue · HIIT', 'Wed · Full body', 'Fri · Full body', 'Sat · HIIT'] },
 ];
-export const PATH = ['sets', 'warm', 'form', 'overload', 'often', 'why', 'build'];
+export const PATH = ['slow', 'lift', 'types', 'sets', 'warm', 'form', 'overload', 'often', 'why', 'build'];
+/** Start here (owner, Dec 10): what everyone should know before the first workout. */
+export const STARTERS = ['slow', 'lift', 'form', 'types'];
 
 export type GuideRow = { tag: string; lines?: [string, string][]; bar?: [number, number, number] };
 export const GUIDE: { key: string; name: string; title: string; tip?: string; rows: Record<string, GuideRow> }[] = [

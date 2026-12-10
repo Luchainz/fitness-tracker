@@ -18,11 +18,18 @@ function dayStates(d: Data, from: string, to: string) {
 }
 
 /** The 7 days of this week (Home 3.1): same colours as the month grid. Starts Monday, or Sunday if Profile says so. */
-export function WeekStrip({ d, selected, onSelect }: { d: Data; selected?: string | null; onSelect: (key: string) => void }) {
+export function weekDays(d: Data, offset = 0): string[] {
   const today = todayKey();
   const sun = settingsOf(d).weekStart === "sun";
   const back = sun ? fromKey(today).getDay() : (fromKey(today).getDay() + 6) % 7;
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - back));
+  return Array.from({ length: 7 }, (_, i) => addDays(today, i - back + offset * 7));
+}
+
+/** `offset` weeks from this one (owner, Dec 10: swipe back and forward as far as you like). */
+export function WeekStrip({ d, selected, onSelect, offset = 0 }: { d: Data; selected?: string | null; onSelect: (key: string) => void; offset?: number }) {
+  const today = todayKey();
+  const sun = settingsOf(d).weekStart === "sun";
+  const days = weekDays(d, offset);
   const { done, coming } = dayStates(d, days[0], days[6]);
   return (
     <div className="stack-sm">

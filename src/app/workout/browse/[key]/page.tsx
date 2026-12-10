@@ -10,8 +10,9 @@ import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { timeOptions, switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
+import { timeOptions, switchOptions, sectionInDraft, toggleSection, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
+import { getPlanFor, setPlanFor } from "@/lib/planFor";
 import { howtoHref } from "@/lib/moves";
 import type { Data, Equipment } from "@/lib/types";
 import { SwapSheet } from "@/components/workout/SwapSheet";
@@ -39,6 +40,8 @@ function Body({ d }: { d: Data }) {
   const [swapAt, setSwapAt] = useState<[number, number] | null>(null); // block, line
   const [watch, setWatch] = useState<{ title: string; lines: Line[] } | null>(null);
   const [planning, setPlanning] = useState(false);
+  const [planFor, setPf] = useState<string | null>(null);
+  useEffect(() => { const pf = getPlanFor(); if (pf) { setPf(pf); setDay(pf); } }, []);
   useEffect(() => { if (new URLSearchParams(window.location.search).get("plan")) { setPlanning(true); setTimeout(() => document.getElementById("plan-day")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); } }, []);
   const [day, setDay] = useState(addDays(todayKey(), 1));
   const [more, setMore] = useState(false);
@@ -75,9 +78,16 @@ function Body({ d }: { d: Data }) {
     update((x) => { x.workouts[nw.id] = nw; });
     router.push(`/workout/${nw.id}`);
   };
+  const planItFor = (date: string) => {
+    const nw = toWorkout(w, fit, date, "planned");
+    update((x) => { x.workouts[nw.id] = nw; });
+    setPlanFor(null);
+    router.push("/");
+  };
   const planIt = () => {
     const nw = toWorkout(w, fit, day, "planned");
     update((x) => { x.workouts[nw.id] = nw; });
+    setPlanFor(null);
     router.push("/workout?tab=scheduled");
   };
 
@@ -128,7 +138,8 @@ function Body({ d }: { d: Data }) {
       {planSecs.map((b, i) => {
         const bi = i - (p.prep.length ? 1 : 0);
         const swappable = bi >= 0 && bi < p.blocks.length;
-        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} open={folds.isOpen(String(i))} onToggle={() => folds.toggle(String(i))} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })} />;
+        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} open={folds.isOpen(String(i))} onToggle={() => folds.toggle(String(i))} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })}
+          added={swappable ? sectionInDraft(d, w, b.name) : undefined} onAdd={swappable ? () => toggleSection(w, fit, bi) : undefined} />;
       })}
 
       <section className="card" style={{ gap: 8 }}>
@@ -234,15 +245,17 @@ function Body({ d }: { d: Data }) {
       {watch && <WatchMoves title={watch.title} lines={watch.lines} onClose={() => setWatch(null)} />}
 
       <div className="sticky-cta">
-        <button className="btn grow" style={{ flex: "0 0 30%" }} onClick={() => setPlanning(true)}>Plan</button>
-        <button className="btn primary grow" onClick={start}>Start · {p.minutes} min</button>
+        {planFor
+          ? <button className="btn primary grow" onClick={() => { setDay(planFor); planItFor(planFor); }}>Plan for {shortDate(planFor).replace(/^\w+, /, "")}</button>
+          : <button className="btn grow" style={{ flex: "0 0 30%" }} onClick={() => setPlanning(true)}>Plan</button>}
+        <button className={`btn grow ${planFor ? "" : "primary"}`} onClick={start}>{planFor ? "Start now" : `Start · ${p.minutes} min`}</button>
         <MusicButton d={d} />
       </div>
     </>
   );
 }
 
-function Section({ n, name, rounds, rest, lines, open, onToggle, onSwap, onWatch }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; open: boolean; onToggle: () => void; onSwap?: (i: number) => void; onWatch: () => void }) {
+function Section({ n, name, rounds, rest, lines, open, onToggle, onSwap, onWatch, added, onAdd }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; open: boolean; onToggle: () => void; onSwap?: (i: number) => void; onWatch: () => void; added?: boolean; onAdd?: () => void }) {
   return (
     <section className={`sec-card ${open ? "" : "closed"}`}>
       <div className="sec-head">
@@ -268,6 +281,12 @@ function Section({ n, name, rounds, rest, lines, open, onToggle, onSwap, onWatch
         <div className="sec-line rest"><span className="grow">Rest, then go again</span><span className="amt-pill">{clock(rest)}</span></div>
       )}
       <button className="watch-btn" onClick={onWatch}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the moves <span className="muted">· {lines.length}</span></button>
+      {onAdd && (
+        <div className="sec-add-row">
+          <button className={`sec-add ${added ? "on" : ""}`} aria-pressed={!!added} onClick={onAdd}>{added ? "✓ In my workout" : "+ Add just this part to my workout"}</button>
+          {added && <Link className="link small" href="/workout/new">Review ›</Link>}
+        </div>
+      )}
       </>}
     </section>
   );

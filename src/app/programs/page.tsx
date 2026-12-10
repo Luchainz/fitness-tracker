@@ -6,7 +6,6 @@ import { shareLink, shareUrl } from "@/lib/share";
 import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { BodyTypePlans } from "@/components/ProgramCards";
 import { BackButton, Screen } from "@/components/Chrome";
 import { BODY, KINDS, L, LV, MUSCLE, MUSCLES, PRESETS } from "@/lib/content/programs";
 import { shortDate, todayKey } from "@/lib/dates";
@@ -99,8 +98,6 @@ function Body({ d }: { d: Data }) {
         </div>
       </section>
 
-      <BodyTypePlans />
-
       <section className="card">
         <span className="card-title">Or set your own</span>
         {/* Big picker rows (owner, Dec 9), same look as Filter, instead of five rows of small chips. */}
@@ -109,10 +106,9 @@ function Body({ d }: { d: Data }) {
           <PickField label="Days a week" value={[String(c.days)]} options={[3, 5, 7].map((n) => [String(n), `${n} days`])} onChange={(v) => v[0] && choose({ days: Number(v[0]) })} />
           <PickField label="How long" value={[String(c.weeks)]} options={[2, 3, 4].map((n) => [String(n), `${n} weeks`])} onChange={(v) => v[0] && choose({ weeks: Number(v[0]) })} />
           <PickField label="Start at" value={[String(c.lv)]} options={LV.map((l, i) => [String(i), l[0]])} onChange={(v) => v[0] && choose({ lv: Number(v[0]) })} />
-          <PickField label="Made for" value={[c.body]} options={[["any", "Any body"], ["ecto", "Ectomorph"], ["meso", "Mesomorph"], ["endo", "Endomorph"]]} onChange={(v) => v[0] && setC((x) => ({ ...x, body: v[0] }))} />
         </div>
         <span className="small muted">{["Start at Beginner: new, or back after a break. You learn each move first.", "Start at Intermediate: you train 2–4 times a week and know the basics.", "Start at Advanced: you train often. Heavier weights and harder moves from day one."][c.lv]}</span>
-        <span className="small faint">Plans for a body type are for anyone; nothing is saved about you.</span>
+        <span className="small faint">Programs are built around your goal and level, not body type. <Link className="link" href="/learn?open=types">Why? ›</Link></span>
       </section>
 
       <section className="card" style={{ borderTop: `4px solid ${K.color}` }}>

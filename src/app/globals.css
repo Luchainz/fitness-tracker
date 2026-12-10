@@ -914,3 +914,57 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .act-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .act-btn { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; text-align: center; }
 .act-btn:active { transform: scale(.98); }
+
+/* Get ready (Train) and Quick log (Home), owner Dec 10 */
+.ready { display: flex; flex-direction: column; gap: 10px; }
+.ready-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ready-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13.5px; }
+.ready-ic { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: 24px; border: 0; color: var(--text); }
+.ready-ic.music { padding: 0; }
+.ready-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; font-size: 15px; }
+.quicklog { display: flex; flex-direction: column; gap: 8px; }
+.ql-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ql-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); min-width: 0; }
+.ql-btn.on { border-color: var(--accent-border); background: var(--accent-done-bg); }
+.ql-btn b { font-size: 12.5px; }
+.ql-ic { font-size: 22px; line-height: 1.1; }
+.ql-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ql-btn.on .ql-sub { color: var(--accent); }
+.ql-step { width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 28px; font-weight: 700; }
+.mood-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.mood-pick button { height: 64px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); font-size: 32px; }
+.mood-pick button.on { border-color: var(--accent); background: var(--accent-soft-bg); }
+
+/* Square filter chips (owner, Dec 10): multi-select, tap again to take one off. */
+.chip.sq { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 13.5px; gap: 5px; }
+.chip.sq span[aria-hidden] { font-weight: 800; font-size: 12px; }
+
+/* Home week: swipe or ‹ › through weeks */
+.week-nav { display: flex; align-items: center; gap: 6px; margin: -2px -4px 0; }
+.week-name { flex: 1; text-align: center; font-weight: 700; font-size: 14.5px; }
+.week-arrow { width: 36px; height: 32px; border-radius: 10px; border: 0; background: var(--surface-2); color: var(--text); font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.week-today { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--accent); font-size: 12px; font-weight: 700; }
+.week-swipe { touch-action: pan-y; }
+.week-swipe.next { animation: week-in-r .22s ease-out; }
+.week-swipe.prev { animation: week-in-l .22s ease-out; }
+@keyframes week-in-r { from { transform: translateX(24px); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes week-in-l { from { transform: translateX(-24px); opacity: .3; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .week-swipe.next, .week-swipe.prev { animation: none; } }
+button.week-add { border: 0; border-radius: 12px; height: 40px; }
+
+/* Add a workout sheet */
+.add-day { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
+.add-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+.add-opt b { font-size: 15.5px; }
+.add-opt-ic { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--surface-3); font-size: 19px; color: var(--accent); }
+.planfor-banner { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft-bg); border: 1px solid var(--accent); font-size: 14px; }
+
+/* Take one part of a ready-made workout */
+.sec-add-row { display: flex; align-items: center; gap: 12px; margin: 10px 16px 14px; }
+.sec-add { flex: 1; height: 44px; border-radius: 12px; border: 1px dashed var(--accent); background: none; color: var(--accent); font-weight: 700; font-size: 14px; }
+.sec-add.on { border-style: solid; background: var(--accent); color: var(--on-accent); }
+
+/* Learn: Start here */
+.start-here { gap: 8px; }
+.start-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 4px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); }
+.start-emoji { width: 38px; height: 38px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); font-size: 18px; }

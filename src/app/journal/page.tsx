@@ -102,7 +102,7 @@ function Entry({ d, date }: { d: Data; date: string }) {
     { k: "food" as const, emoji: "🍽", name: "Food", sub: meals ? `${meals} logged` : "What you ate" },
     { k: "notes" as const, emoji: "📝", name: "Notes", sub: e.notes.trim() ? "Written" : "Anything else" },
     { k: "files" as const, emoji: "📎", name: "Photos & files", sub: files.length ? `${files.length} added` : "Optional" },
-    { k: "body" as const, emoji: "😴", name: "Sleep & weight", sub: [e.sleepMin ? `${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m` : "", e.weight ? `${e.weight} lb` : ""].filter(Boolean).join(" · ") || "Optional" },
+    { k: "body" as const, emoji: "😴", name: "Sleep & weight", sub: [e.sleepMin ? `${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m` : "", e.weight ? `${e.weight} lb` : "", e.water ? `${e.water} cups water` : "", e.steps ? `${e.steps.toLocaleString()} steps` : ""].filter(Boolean).join(" · ") || "Optional" },
   ];
 
   return (

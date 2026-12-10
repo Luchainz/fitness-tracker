@@ -117,7 +117,7 @@ function Builder({ d }: { d: Data }) {
     setBlocks((bs) => {
       const out = bs.map((b) => ({ ...b, exercises: [...b.exercises] }));
       for (const c of list) {
-        let b = out.find((x) => x.part === c.part && x.from !== "Run");
+        let b = out.find((x) => x.part === c.part && !x.from);
         if (!b) { b = { uid: uid(), part: c.part, exercises: [] }; out.push(b); }
         b.exercises.push(withLast(newWorkoutExercise(c, { hiit: c.part === "HIIT" })));
       }
@@ -225,7 +225,7 @@ function Builder({ d }: { d: Data }) {
               <div className="sec-head">
                 <button className="row sec-toggle" style={{ gap: 12, alignItems: "center" }} onClick={() => folds.toggle(b.uid)} aria-expanded={open}>
                   <span className="sec-n" style={{ background: blockTint(b), color: "#0b0b0b" }}>{bi + 1}</span>
-                  <span className="sec-titles"><h3>{b.from === "Run" ? "Run" : b.part}</h3><small className="num">{b.exercises.length} move{b.exercises.length === 1 ? "" : "s"} · about {Math.max(1, Math.round(estimateSeconds([b]) / 60))} min{open ? "" : " · tap to open"}</small></span>
+                  <span className="sec-titles"><h3>{b.from === "Run" ? "Run" : b.part}</h3><small className="num">{b.from && b.from !== "Run" ? `${b.from} · ` : ""}{b.exercises.length} move{b.exercises.length === 1 ? "" : "s"} · about {Math.max(1, Math.round(estimateSeconds([b]) / 60))} min{open ? "" : " · tap to open"}</small></span>
                   <FoldChevron open={open} />
                 </button>
                 <button className={`repeat-badge ${sets > 1 ? "" : "one"}`} style={{ background: "none", border: 0 }} onClick={() => cycleSets(b.uid)} aria-label={`${sets} sets each. Tap to change`}>

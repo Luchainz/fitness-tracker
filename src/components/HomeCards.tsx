@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { LESSONS, PATH, TOPICS } from "@/lib/content/learn";
 import { LIBRARY, defaultFit, plan, type LibWorkout } from "@/lib/library";
 import { workoutsFor } from "@/lib/parts";
-import { update } from "@/lib/store";
+import { uid, update } from "@/lib/store";
 import { blankEntry } from "@/lib/journal";
 import { shortDate } from "@/lib/dates";
 import { useAccount } from "@/lib/account";
@@ -16,7 +16,7 @@ import { cheer, loadFeed, loadFriends, type Activity, type Person } from "@/lib/
 import { ShelfCard } from "./Shelf";
 import { goalNow, goalPct, weightStatus } from "@/lib/goals";
 import { todayKey } from "@/lib/dates";
-import type { BodyPart, Data } from "@/lib/types";
+import type { BodyPart, Data, JournalEntry, MealCategory } from "@/lib/types";
 
 export function LearnCard({ d }: { d: Data }) {
   const read = new Set(d.learn.read);
@@ -99,12 +99,13 @@ export function ActivityCard({ d }: { d: Data }) {
   const goal = USUAL_WEEK[d.profile?.workoutsAWeek ?? "2-4"] ?? 3;
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(steps ? String(steps) : "");
-  const [watch, setWatch] = useState(false);
   const save = () => {
     const n = Math.max(0, Math.min(100000, Math.round(Number(val) || 0)));
     update((x) => { const e = (x.journal[today] ??= blankEntry(today)); e.steps = n; e.updatedAt = Date.now(); });
     setEditing(false);
   };
+  // Only once there's something to show (owner, Dec 10): steps logged, minutes trained today, or a workout this week.
+  if (!steps && !mins && !week && !editing) return null;
   return (
     <section className="activity-card" aria-label="Today's activity">
       <svg width="96" height="96" viewBox="0 0 120 120" role="img" aria-label={`${steps} steps, ${mins} active minutes, ${week} of ${goal} workouts this week`}>
@@ -123,21 +124,10 @@ export function ActivityCard({ d }: { d: Data }) {
           </form>
         ) : (
           <div className="act-btns">
-            <button className="act-btn" onClick={() => setEditing(true)}>+ Add steps</button>
-            <button className="act-btn" onClick={() => setWatch(true)}>⌚ Connect watch</button>
+            <button className="act-btn" onClick={() => setEditing(true)}>{steps ? "Change steps" : "+ Add steps"}</button>
           </div>
         )}
       </div>
-      {watch && (
-        <div className="sheet-back" onClick={() => setWatch(false)}>
-          <div className="sheet" role="dialog" aria-modal="true" aria-label="Connect your watch" onClick={(e) => e.stopPropagation()}>
-            <div className="between"><h2 className="h2">⌚ Apple Watch &amp; Apple Health</h2><button className="icon-btn sm" aria-label="Close" onClick={() => setWatch(false)}>✕</button></div>
-            <p className="small" style={{ margin: 0, lineHeight: 1.5 }}>Steps, rings, heart rate and workouts timed on your watch will sync here automatically with the <b>GIDDIT iPhone app</b>. Apple only lets an iPhone app read Apple Health, not a website, so it can&apos;t connect from here yet.</p>
-            <p className="small muted" style={{ margin: 0, lineHeight: 1.5 }}>For now: tap <b>+ Steps</b> to type today&apos;s steps from your watch, and GIDDIT counts your workout minutes for you.</p>
-            <button className="btn primary" onClick={() => { setWatch(false); setEditing(true); }}>Type today&apos;s steps</button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
@@ -158,12 +148,20 @@ export function nextParts(d: Data): { parts: BodyPart[]; why: string } {
   return { parts, why: `${name} last time, so today: ${parts.join(" + ").toLowerCase()}.` };
 }
 
+/** Time chips, each "this long or less" (owner: if it says 20 min, it's 20 min or less): 15 = up to 15 min,
+ * 20 = 16–20, 30 = 21–30, 45+ = longer. Few ready-made workouts are under 12 min, so the first chip is 15. */
+export const TIME_BUCKETS: [number, string][] = [[15, "15 min"], [20, "20 min"], [30, "30 min"], [45, "45+ min"]];
+export function timeBucket(m: number): number {
+  return m <= 15 ? 15 : m <= 20 ? 20 : m <= 30 ? 30 : 45;
+}
+
 export function ForYouToday({ d }: { d: Data }) {
-  const [time, setTime] = useState<number | null>(null);
+  // Time filter (owner, Dec 10): square chips, tap as many as you like (15 + 20 + 30), tap again to take one off.
+  const [times, setTimes] = useState<number[]>([]);
   const fit = defaultFit(d);
   const next = nextParts(d);
   const mins = (w: LibWorkout) => plan(w, fit).minutes;
-  const fits = (w: LibWorkout) => time === null || (mins(w) <= time && mins(w) > time - 25);
+  const fits = (w: LibWorkout) => !times.length || times.includes(timeBucket(mins(w)));
   const day = Math.floor(Date.now() / 864e5);
   const doneKeys = new Set(Object.values(d.workouts).filter((w) => w.libraryId).map((w) => w.libraryId!));
   const used = new Set<string>();
@@ -184,14 +182,20 @@ export function ForYouToday({ d }: { d: Data }) {
     { why: "Get your heart up", w: pick([...byCats(MOOD_CATS.cardio), ...byCats(MOOD_CATS.hiit)]) },
     { why: "Try something new", w: pick(LIBRARY.filter((w) => !doneKeys.has(w.key))) },
   ];
+  // With a time picked, fill the row with more that fit (up to 10 cards), so "10 min" really shows the 10s.
+  if (times.length) for (let i = 0; i < 10 && ideas.filter((x) => x.w).length < 10; i++) {
+    const w = pick(LIBRARY);
+    if (!w) break;
+    ideas.push({ why: `${TIME_BUCKETS.find((b) => b[0] === timeBucket(mins(w)))![1]}`, w });
+  }
   const shown = ideas.filter((x): x is { why: string; w: LibWorkout } => !!x.w);
-  const chip = (on: boolean, label: string, onClick: () => void) => <button key={label} className={`chip sm ${on ? "on" : ""}`} aria-pressed={on} onClick={onClick}>{label}</button>;
+  const chip = (on: boolean, label: string, onClick: () => void) => <button key={label} className={`chip sq ${on ? "on" : ""}`} aria-pressed={on} onClick={onClick}>{on && <span aria-hidden>✓</span>}{label}</button>;
   return (
     <section className="stack-sm" aria-label="For you today">
       <div className="between"><h2 className="shelf-title" style={{ margin: 0 }}>For you today</h2><Link className="link small" href="/workout">All workouts ›</Link></div>
-      <div className="chips nowrap">
-        {chip(time === null, "Any time", () => setTime(null))}
-        {[20, 45, 60].map((m) => chip(time === m, `${m} min`, () => setTime(m)))}
+      <div className="chips nowrap" role="group" aria-label="How long">
+        {chip(!times.length, "Any time", () => setTimes([]))}
+        {TIME_BUCKETS.map(([m, label]) => chip(times.includes(m), label, () => setTimes(times.includes(m) ? times.filter((x) => x !== m) : [...times, m].sort((a, b) => a - b))))}
       </div>
       {shown.length ? (
         <div className="hscroll shelf-row">
@@ -203,7 +207,7 @@ export function ForYouToday({ d }: { d: Data }) {
           ))}
         </div>
       ) : (
-        <span className="small muted">Nothing that fits {time} minutes. Try another time, or <Link className="link" href="/workout/new">build one</Link>.</span>
+        <span className="small muted">Nothing that fits {times.map((t) => TIME_BUCKETS.find((b) => b[0] === t)![1]).join(" or ")}. Try another time, or <Link className="link" href="/workout/new">build one</Link>.</span>
       )}
     </section>
   );
@@ -293,6 +297,85 @@ export function ExploreGrid({ d }: { d: Data }) {
           </Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+// ---------- Quick log (owner, Dec 10): log the day in one tap without opening the Journal ----------
+const MEAL_KINDS: [MealCategory, string, string][] = [["breakfast", "Breakfast", "🍳"], ["lunch", "Lunch", "🥗"], ["dinner", "Dinner", "🍽"], ["snack", "Snack", "🍎"], ["beverage", "Drink", "🥤"]];
+const MOODS = ["😫", "😕", "😐", "🙂", "😄"];
+type LogKind = "meal" | "water" | "steps" | "weight" | "mood";
+
+export function QuickLog({ d }: { d: Data }) {
+  const today = todayKey();
+  const e = d.journal[today];
+  const [open, setOpen] = useState<LogKind | null>(null);
+  const [text, setText] = useState("");
+  const [cat, setCat] = useState<MealCategory>(() => { const h = new Date().getHours(); return h < 11 ? "breakfast" : h < 15 ? "lunch" : h < 21 ? "dinner" : "snack"; });
+  const [num, setNum] = useState("");
+  const [saved, setSaved] = useState<string | null>(null);
+  const set = (fn: (x: JournalEntry) => void, msg?: string) => {
+    update((x) => { const j = (x.journal[today] ??= blankEntry(today)); fn(j); j.updatedAt = Date.now(); });
+    if (msg) { setSaved(msg); setTimeout(() => setSaved(null), 1800); }
+  };
+  const meals = e?.meals.filter((m) => m.text.trim()).length ?? 0;
+  const items: { k: LogKind; ic: string; name: string; sub: string }[] = [
+    { k: "meal", ic: "🍽", name: "Meal", sub: meals ? `${meals} today` : "Log" },
+    { k: "water", ic: "💧", name: "Water", sub: e?.water ? `${e.water} cups` : "Log" },
+    { k: "steps", ic: "👣", name: "Steps", sub: e?.steps ? e.steps.toLocaleString() : "Log" },
+    { k: "weight", ic: "⚖️", name: "Weight", sub: e?.weight ? `${e.weight} lb` : "Log" },
+    { k: "mood", ic: e?.mood ? MOODS[e.mood - 1] : "😊", name: "Mood", sub: e?.mood ? "Saved" : "Log" },
+  ];
+  const openIt = (k: LogKind) => { setOpen(k); setText(""); setNum(k === "steps" ? String(e?.steps ?? "") : k === "weight" ? String(e?.weight ?? "") : ""); };
+  const close = () => setOpen(null);
+  const time = () => { const t = new Date(); return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`; };
+  return (
+    <section className="quicklog" aria-label="Quick log">
+      <div className="between"><span className="label">Quick log</span>{saved ? <span className="small accent">{saved}</span> : <Link className="link small" href="/journal">Journal ›</Link>}</div>
+      <div className="ql-row">
+        {items.map((it) => (
+          <button key={it.k} className={`ql-btn ${it.sub !== "Log" ? "on" : ""}`} onClick={() => openIt(it.k)} aria-label={`Log ${it.name.toLowerCase()}: ${it.sub}`}>
+            <span className="ql-ic" aria-hidden>{it.ic}</span><b>{it.name}</b><span className="ql-sub num">{it.sub}</span>
+          </button>
+        ))}
+      </div>
+      {open && (
+        <div className="sheet-back" onClick={close}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label={`Log ${open}`} onClick={(ev) => ev.stopPropagation()}>
+            <div className="between"><h2 className="h2">{items.find((x) => x.k === open)!.ic} {open === "meal" ? "What did you eat?" : open === "water" ? "Water today" : open === "steps" ? "Steps today" : open === "weight" ? "Body weight" : "How do you feel today?"}</h2><button className="icon-btn sm" aria-label="Close" onClick={close}>✕</button></div>
+            {open === "meal" && (
+              <form className="stack-sm" onSubmit={(ev) => { ev.preventDefault(); if (!text.trim()) return; set((j) => { j.meals.push({ uid: uid(), cat, time: time(), text: text.trim() }); }, `${MEAL_KINDS.find((m) => m[0] === cat)![1]} saved ✓`); close(); }}>
+                <div className="chips">{MEAL_KINDS.map(([k, l, ic]) => <button type="button" key={k} className={`chip sm ${cat === k ? "on" : ""}`} aria-pressed={cat === k} onClick={() => setCat(k)}>{ic} {l}</button>)}</div>
+                <input className="input" placeholder="Chicken, rice and broccoli" value={text} onChange={(ev) => setText(ev.target.value)} aria-label="What you ate" autoFocus />
+                <button className="btn primary block" type="submit" disabled={!text.trim()}>Save</button>
+              </form>
+            )}
+            {open === "water" && (
+              <div className="stack-sm" style={{ alignItems: "center" }}>
+                <div className="row" style={{ gap: 18, alignItems: "center" }}>
+                  <button className="ql-step" aria-label="One cup less" onClick={() => set((j) => { j.water = Math.max(0, (j.water ?? 0) - 1); })}>−</button>
+                  <span className="num" style={{ fontFamily: "var(--font-head)", fontSize: 44, fontWeight: 800 }}>{e?.water ?? 0}</span>
+                  <button className="ql-step" aria-label="One cup more" onClick={() => set((j) => { j.water = (j.water ?? 0) + 1; })}>+</button>
+                </div>
+                <span className="small muted">cups · about 8 a day is a good aim</span>
+                <button className="btn primary block" onClick={close}>Done</button>
+              </div>
+            )}
+            {(open === "steps" || open === "weight") && (
+              <form className="stack-sm" onSubmit={(ev) => { ev.preventDefault(); const n = Number(num); if (!n) return; set((j) => { if (open === "steps") j.steps = Math.round(n); else j.weight = Math.round(n * 10) / 10; }, open === "steps" ? "Steps saved ✓" : "Weight saved ✓"); close(); }}>
+                <input className="input" inputMode={open === "steps" ? "numeric" : "decimal"} placeholder={open === "steps" ? "e.g. 6400" : "lb"} value={num} onChange={(ev) => setNum(ev.target.value.replace(open === "steps" ? /[^\d]/g : /[^\d.]/g, ""))} aria-label={open === "steps" ? "Steps today" : "Body weight in pounds"} autoFocus />
+                {open === "steps" && <span className="small muted">From your watch or phone&apos;s Health app. Automatic once there&apos;s a GIDDIT iPhone app.</span>}
+                <button className="btn primary block" type="submit" disabled={!Number(num)}>Save</button>
+              </form>
+            )}
+            {open === "mood" && (
+              <div className="mood-pick">
+                {MOODS.map((m, i) => <button key={m} className={e?.mood === i + 1 ? "on" : ""} aria-label={`Mood ${i + 1} of 5`} onClick={() => { set((j) => { j.mood = i + 1; }, "Mood saved ✓"); close(); }}>{m}</button>)}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -120,7 +120,8 @@ function Body({ d }: { d: Data }) {
 }
 
 /** Category or Body part, one tap (owner, Dec 10): the two filters people use most, right under Filter & sort.
- * Same selection as the sheet, so they stay in step; tap a chip again (or All) to clear it. */
+ * Same selection as the sheet, so they stay in step. Tap as many as you like; tap one again to take it off, All clears
+ * (owner, Dec 10: filters work like a sorter, not one-at-a-time). */
 function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => void }) {
   const [by, setBy] = useState<"cats" | "parts">(() => (pick.sel.parts?.length ? "parts" : "cats"));
   const opts: [string, string][] = by === "cats" ? CATEGORIES.map((c) => [c.key, c.name]) : PARTS.map((p) => [p.part, p.part]);
@@ -133,10 +134,10 @@ function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => vo
         <button className={by === "parts" ? "on" : ""} aria-pressed={by === "parts"} onClick={() => setBy("parts")}>Body part</button>
       </div>
       <div className="chips" role="group" aria-label={by === "cats" ? "Categories" : "Body parts"}>
-        <button className={`chip ${!cur.length ? "on" : ""}`} aria-pressed={!cur.length} onClick={() => set([])}>All</button>
+        <button className={`chip sq ${!cur.length ? "on" : ""}`} aria-pressed={!cur.length} onClick={() => set([])}>All</button>
         {opts.map(([k, label]) => {
           const on = cur.includes(k);
-          return <button key={k} className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={() => set(on ? [] : [k])}>{label}</button>;
+          return <button key={k} className={`chip sq ${on ? "on" : ""}`} aria-pressed={on} onClick={() => set(on ? cur.filter((x) => x !== k) : [...cur, k])}>{on && <span aria-hidden>✓</span>}{label}</button>;
         })}
       </div>
     </div>

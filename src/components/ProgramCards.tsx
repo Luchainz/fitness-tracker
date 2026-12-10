@@ -4,7 +4,7 @@ import Link from "next/link";
 import { KINDS, LV, PRESETS } from "@/lib/content/programs";
 import { ChevronRight } from "./Icons";
 
-// Ready-made programs and plans by body type (owner, Dec 10). Shown on Programs, on Workouts → Browse by → Programs.
+// Ready-made programs (owner, Dec 10; plans by body type moved to Learn the same day). Shown on Programs, on Workouts → Browse by → Programs.
 
 /** The ready-to-go programs as tiles. Each opens Programs with that one picked. */
 export function ProgramTiles() {
@@ -26,20 +26,3 @@ export function ProgramTiles() {
   );
 }
 
-/** Plans by body type: each opens Build my week set up for it. */
-export function BodyTypePlans() {
-  return (
-    <section className="stack-sm" aria-label="Plans by body type">
-      <span className="label">By body type</span>
-      <div className="stack-sm" style={{ gap: 8 }}>
-        {([["ecto", "Naturally lean", "Ectomorph · 3 days · heavy, 6–8 reps", "ppl", 3], ["meso", "Naturally muscular", "Mesomorph · 4 days · 8–12 reps", "ul", 4], ["endo", "Gains easily", "Endomorph · 5 days · circuits and HIIT", "full", 5]] as const).map(([k, name, sub, kind, days]) => (
-          <Link key={k} href={`/plan?kind=${kind}&days=${days}&body=${k}`} className="repeat-cta">
-            <span className="grow"><b>{name}</b><span className="small muted" style={{ display: "block" }}>{sub}</span></span>
-            <ChevronRight />
-          </Link>
-        ))}
-      </div>
-      <Link className="link small" href="/learn?topic=body">What are body types? ›</Link>
-    </section>
-  );
-}

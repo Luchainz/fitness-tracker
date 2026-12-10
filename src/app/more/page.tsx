@@ -30,6 +30,7 @@ function Body({ d }: { d: Data }) {
   ];
   const settings = [
     { href: "/places", title: "Equipment", sub: "Full gym or bodyweight, and what you have" },
+    { href: "/train?ready=watch", title: "Watch & Health", sub: "Apple Watch, steps and rings · comes with the iPhone app" },
     { href: "/profile", title: "Profile & settings", sub: `${name} · change your name, training, notifications, privacy` },
     { href: "/theme", title: "App colour", sub: "Pick the colour the whole app uses" },
     { href: "/account", title: "Account", sub: a.user ? "Signed in · sync and sign out" : "Sign in to sync and add friends" },

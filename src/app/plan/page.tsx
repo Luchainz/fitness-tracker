@@ -94,7 +94,7 @@ function Body({ d }: { d: Data }) {
   const params = useSearchParams();
   const myGoal = d.profile?.goals.find((g) => g in GOAL_SCHEME);
   const [a, setA] = useState<Answers>({
-    kind: params.get("kind") ?? "ppl", days: Number(params.get("days")) || 3, by: params.get("body") ? "body" : "goal", body: params.get("body") ?? "meso",
+    kind: params.get("kind") ?? "ppl", days: Number(params.get("days")) || 3, by: "goal", body: params.get("body") ?? "meso",
     focus: params.get("kind") ? [] : ["Glutes"], goal: myGoal ?? "Build muscle", level: (d.profile?.level ?? 0) as 0 | 1 | 2,
   });
   const [saved, setSaved] = useState<string | null>(null);
@@ -144,12 +144,7 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <section className="card">
-        <span className="card-title">Build it around…</span>
-        <div className="seg" role="group" aria-label="Build it around" style={{ alignSelf: "flex-start" }}>
-          <button className={a.by === "goal" ? "on" : ""} aria-pressed={a.by === "goal"} onClick={() => set({ by: "goal" })}>My goal</button>
-          <button className={a.by === "body" ? "on" : ""} aria-pressed={a.by === "body"} onClick={() => set({ by: "body" })}>My body type</button>
-        </div>
-        {a.by === "goal" ? (
+        <span className="card-title">Your goal</span>
           <div className="stack-sm">
             {GOALS.map((g) => (
               <button key={g} style={card(a.goal === g)} aria-pressed={a.goal === g} onClick={() => set({ goal: g })}>
@@ -157,18 +152,7 @@ function Body({ d }: { d: Data }) {
               </button>
             ))}
           </div>
-        ) : (
-          <>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              {BODIES.map(([k, name, sub]) => (
-                <button key={k} style={card(a.body === k)} aria-pressed={a.body === k} onClick={() => set({ body: k })}>
-                  <b style={{ fontSize: 13.5 }}>{name}</b><span className="small muted">{sub}</span>
-                </button>
-              ))}
-            </div>
-            <span className="small muted">Pick the one that sounds closest; nothing is saved about you. Body type is a starting point, not a rule: your goal and progress matter more. <Link className="link" href="/learn?topic=body">What are body types? ›</Link></span>
-          </>
-        )}
+        <span className="small muted">Built around your goal and level, not body type. <Link className="link" href="/learn?open=types">Why? ›</Link></span>
       </section>
 
       <section className="card">

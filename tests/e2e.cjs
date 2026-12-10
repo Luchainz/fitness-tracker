@@ -102,6 +102,15 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.getByText("Clear and start over").click(); await p.waitForTimeout(300);
   ok(await p.locator(".fill-card").count() === 3, "Clear and start over empties the builder");
 
+  // Train: Get ready (headphones, watch, music).
+  await p.goto(BASE + "/train", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.locator(".ready-item").count() === 3, "Train: Get ready row");
+  await p.locator(".ready-item", { hasText: "Headphones" }).click(); await p.waitForTimeout(200);
+  ok(await p.getByText("Swipe down from the top-right corner").count() === 1, "Headphones: two-step guide");
+  await p.getByRole("button", { name: "Done" }).click();
+  await p.goto(BASE + "/train?ready=watch", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.getByText("Apple Watch & Apple Health").count() === 1, "Settings → Watch & Health opens the watch sheet");
+
   // Progress: This week, Strength snapshot (tap for chart), Muscles worked.
   await p.goto(BASE + "/progress", { waitUntil: "networkidle" }); await p.waitForTimeout(800);
   ok(await p.locator(".week-glance .wb").count() === 7, "Progress: This week with 7 day bars");
@@ -120,15 +129,31 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   // Home: week first, + Add, activity rings, For you today, Explore.
   await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
   ok(await p.locator(".week-card").count() === 1 && await p.locator(".week-add").count() === 1, "Home: week card with + Add");
-  ok(await p.locator(".activity-card").count() === 1, "Home: activity rings");
-  await p.locator(".activity-card .act-btn", { hasText: "Add steps" }).click(); await p.waitForTimeout(200);
-  await p.locator('.activity-card input[aria-label="Steps today"]').fill("6400"); await p.getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
-  ok(await p.locator(".activity-card").getByText("6,400").count() === 1, "Home: type today's steps");
+  ok(await p.locator(".ql-btn").count() === 5, "Home: Quick log (meal, water, steps, weight, mood)");
+  await p.locator(".ql-btn", { hasText: "Meal" }).click(); await p.waitForTimeout(200);
+  const meals0 = parseInt((await p.locator(".ql-btn", { hasText: "Meal" }).locator(".ql-sub").textContent()) || "0") || 0;
+  await p.locator('input[aria-label="What you ate"]').fill("Chicken and rice"); await p.getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
+  ok(await p.locator(".ql-btn", { hasText: `${meals0 + 1} today` }).count() === 1, "Quick log: a meal");
+  await p.locator(".ql-btn", { hasText: "Water" }).click(); await p.waitForTimeout(200);
+  await p.getByRole("button", { name: "One cup more" }).click(); await p.getByRole("button", { name: "One cup more" }).click(); await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(200);
+  ok(await p.locator(".ql-btn", { hasText: "2 cups" }).count() === 1, "Quick log: water");
+  await p.locator(".ql-btn", { hasText: "Steps" }).click(); await p.waitForTimeout(200);
+  await p.locator('input[aria-label="Steps today"]').fill("6400"); await p.getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(400);
+  ok(await p.locator(".activity-card").getByText("6,400").count() === 1, "Quick log steps: activity rings show up with them");
   ok(await p.getByText("For you today").count() === 1, "Home: For you today");
   ok(await p.locator(".idea").count() >= 4, "For you today: several suggestion cards, each with a reason");
-  await p.getByRole("button", { name: "20 min", exact: true }).click(); await p.waitForTimeout(300);
-  const fy = (await p.locator('section[aria-label="For you today"] .shelf-badge').allTextContents()).map((t) => parseInt(t));
-  ok(fy.every((m) => m <= 20), `For you · 20 min: all 20 min or less (${fy.join(",")})`);
+  // Time chips are multi-select: 15 → up to 15 min; + 20 → up to 20; 20 again → back to up to 15.
+  const fyMins = async () => (await p.locator('section[aria-label="For you today"] .shelf-badge').allTextContents()).map((t) => parseInt(t));
+  const tb = (name) => p.locator('section[aria-label="For you today"] button.chip', { hasText: name });
+  await tb("15 min").click(); await p.waitForTimeout(300);
+  const f10 = await fyMins();
+  ok(f10.length >= 4 && f10.every((m) => m <= 15), `For you · 15 min: all 15 min or less (${f10.join(",")})`);
+  await tb("20 min").click(); await p.waitForTimeout(300);
+  const f20 = await fyMins();
+  ok(f20.every((m) => m <= 20) && f20.some((m) => m > 15) && await p.locator('section[aria-label="For you today"] button.chip.on').count() === 2, `For you · 15 + 20 min together (${f20.join(",")})`);
+  await tb("20 min").click(); await p.waitForTimeout(300);
+  ok((await fyMins()).every((m) => m <= 15), "For you · tap 20 again takes it off");
+  await tb("Any time").click(); await p.waitForTimeout(200);
   ok(await p.locator(".explore-tile").count() === 6, "Home: Explore tiles");
   ok(!(await p.getByText("Ready-made · just press start").count()), "What's New moved off Home");
 
@@ -154,6 +179,57 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.locator(".li-txt").first().click(); await p.waitForTimeout(800);
   await p.locator(".sec-toggle").first().click(); await p.waitForTimeout(200);
   ok(await p.locator(".sec-card.closed").count() === 1, "plan section folds");
+
+  // Home week: ‹ › and swipe through weeks; + Add opens the chooser.
+  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  ok((await p.locator(".week-name").textContent()).startsWith("This week"), "Week: starts on this week");
+  await p.getByRole("button", { name: "Next week" }).click(); await p.waitForTimeout(200);
+  ok((await p.locator(".week-name").textContent()).startsWith("Next week"), "Week: › goes to next week");
+  await p.getByRole("button", { name: "Next week" }).click(); await p.getByRole("button", { name: "Next week" }).click(); await p.waitForTimeout(200);
+  ok(/–/.test(await p.locator(".week-name").textContent()), "Week: keeps going forward (" + await p.locator(".week-name").textContent() + ")");
+  await p.locator(".week-today").click(); await p.waitForTimeout(200);
+  const swipe = async (dx) => p.locator(".week-swipe").evaluate((el, dx) => {
+    const t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 100 });
+    el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [t(200)], changedTouches: [t(200)] }));
+    el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [t(200 + dx)] }));
+  }, dx);
+  await swipe(120); await p.waitForTimeout(200); await swipe(120); await p.waitForTimeout(200);
+  ok(/–/.test(await p.locator(".week-name").textContent()) && (await p.locator(".week-toggle").textContent()).includes("that week"), "Week: swipe right twice goes back 2 weeks");
+  await swipe(-120); await p.waitForTimeout(200);
+  ok((await p.locator(".week-name").textContent()).startsWith("Last week"), "Week: swipe left comes forward");
+  await p.locator(".week-today").click(); await p.waitForTimeout(200);
+  await p.locator(".week-add").click(); await p.waitForTimeout(300);
+  ok(await p.locator(".add-opt").count() === 4, "+ Add: build, pick for me, ready-made, program");
+  await p.locator(".add-day input").fill(await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 3); return d.toISOString().slice(0, 10); }));
+  await p.locator(".add-opt", { hasText: "A ready-made workout" }).click(); await p.waitForURL(/\/workout$/); await p.waitForTimeout(600);
+  ok(await p.locator(".planfor-banner").count() === 1, "Ready-made: Workouts says which day you're picking for");
+  await p.goto(BASE + "/workout/browse?c=strength", { waitUntil: "networkidle" });
+  await p.locator(".li-txt").first().click(); await p.waitForTimeout(800);
+  const planBtn = p.getByRole("button", { name: /^Plan for / });
+  ok(await planBtn.count() === 1, "Ready-made page: Plan for that day");
+  await planBtn.click(); await p.waitForURL(BASE + "/"); await p.waitForTimeout(600);
+  ok(await p.locator(".coming-row").count() >= 1, "Planned: shows in coming up on Home");
+  // Tap an empty future day → + Add a workout on it.
+  const days = p.locator(".week-swipe .day");
+  await days.nth(6).click(); await p.waitForTimeout(200);
+  ok(await p.getByRole("button", { name: /\+ Add a workout on/ }).count() === 1, "Tap a day: + Add a workout on it");
+
+  // Take one part of a ready-made workout into my workout.
+  await p.goto(BASE + "/workout/browse?c=strength", { waitUntil: "networkidle" });
+  await p.locator(".li-txt").nth(1).click(); await p.waitForTimeout(800);
+  await p.locator(".sec-add").first().click(); await p.waitForTimeout(300);
+  ok(await p.locator(".sec-add.on").count() === 1, "+ Add just this part → In my workout");
+  const secTitle = await p.locator(".sec-card h3").nth(1).textContent();
+  await p.goto(BASE + "/workout/new", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.locator(".sec-titles small", { hasText: secTitle }).count() >= 1, `Builder shows the part, labelled with where it came from (${secTitle})`);
+
+  // Learn: Start here; no body-type programs.
+  await p.goto(BASE + "/learn", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.locator(".start-row").count() === 4, "Learn: Start here (start slow, lift safely, form, body types)");
+  await p.locator(".start-row", { hasText: "How to lift safely" }).click(); await p.waitForTimeout(400);
+  ok(await p.getByText("Brace: take a breath").isVisible(), "Start here opens the lesson");
+  await p.goto(BASE + "/programs", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(!(await p.getByText(/Ectomorph|Endomorph|By body type/).count()), "Programs: no body-type plans");
 
   ok(errs.length === 0, "no page errors: " + errs.slice(0, 3).join(" | "));
   console.log(`${passes} passed, ${fails} failed`);

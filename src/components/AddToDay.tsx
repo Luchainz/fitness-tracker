@@ -1,0 +1,50 @@
+"use client";
+
+// + Add on Home's week, or tapping a day (owner, Dec 10): pick the day, then how — build it yourself, let the app pick
+// the moves, pick a ready-made workout, or follow a program.
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { shortDate, todayKey } from "@/lib/dates";
+import { setPlanFor } from "@/lib/planFor";
+import { XIcon } from "./Icons";
+
+export function AddToDay({ date, onClose }: { date: string; onClose: () => void }) {
+  const router = useRouter();
+  const today = todayKey();
+  const [day, setDay] = useState(date >= today ? date : today);
+  const ready = () => { setPlanFor(day); router.push("/workout"); };
+  const opts: { ic: string; title: string; sub: string; go: () => void }[] = [
+    { ic: "✍️", title: "Build it myself", sub: "Pick each move, sets and reps.", go: () => router.push(`/workout/new?date=${day}`) },
+    { ic: "✦", title: "Pick the moves for me", sub: "Choose body parts and time; the app fills it in.", go: () => router.push(`/coach?into=draft&date=${day}`) },
+    { ic: "📋", title: "A ready-made workout", sub: "Browse finished workouts, then plan one for this day.", go: ready },
+    { ic: "📅", title: "Follow a program", sub: "2–4 weeks of workouts that level up.", go: () => router.push("/programs") },
+  ];
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Add a workout" onClick={(e) => e.stopPropagation()}>
+        <div className="between">
+          <h2 className="h2" style={{ margin: 0 }}>Add a workout</h2>
+          <button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button>
+        </div>
+        <label className="add-day">
+          <span className="label">Day</span>
+          <span className="row" style={{ gap: 10, alignItems: "center" }}>
+            <b className="grow">{day === today ? "Today" : shortDate(day)}</b>
+            <input className="input sm" type="date" value={day} min={today} onChange={(e) => e.target.value && setDay(e.target.value)} aria-label="Pick the day" style={{ width: "auto" }} />
+          </span>
+        </label>
+        <div className="stack-sm">
+          {opts.map((o) => (
+            <button key={o.title} className="add-opt" onClick={o.go}>
+              <span className="add-opt-ic" aria-hidden>{o.ic}</span>
+              <span className="grow" style={{ textAlign: "left" }}><b>{o.title}</b><span className="small muted" style={{ display: "block" }}>{o.sub}</span></span>
+              <span aria-hidden className="muted">›</span>
+            </button>
+          ))}
+        </div>
+        <Link className="link small" href="/progress" style={{ alignSelf: "center" }}>Open the full calendar ›</Link>
+      </div>
+    </div>
+  );
+}
