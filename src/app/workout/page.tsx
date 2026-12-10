@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { YourWorkoutsGrid } from "@/components/YourWorkouts";
+import { BodyTypePlans, ProgramTiles } from "@/components/ProgramCards";
 import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
 import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
 import { PARTS } from "@/lib/parts";
@@ -57,7 +58,7 @@ function Body({ d }: { d: Data }) {
   const [tile, setTile] = useState<Tile | null>(params.get("tab") ? first : null);
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<Sort>("recent");
-  const [by, setBy] = useState<"cat" | "part">(() => { try { return (localStorage.getItem("giddit:browseBy") as "cat" | "part") || "cat"; } catch { return "cat"; } });
+  const [by, setBy] = useState<"cat" | "part" | "prog">(() => { try { return (localStorage.getItem("giddit:browseBy") as "cat" | "part" | "prog") || "cat"; } catch { return "cat"; } });
   useEffect(() => { try { localStorage.setItem("giddit:browseBy", by); } catch {} }, [by]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
@@ -188,8 +189,18 @@ function Body({ d }: { d: Data }) {
         <div className="seg browse-seg" role="group" aria-label="Browse by">
           <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
           <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
+          <button className={by === "prog" ? "on" : ""} aria-pressed={by === "prog"} onClick={() => setBy("prog")}>Programs</button>
         </div>
-        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)}
+        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)
+          : by === "part" ? PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)
+          : (
+            <>
+              <span className="label">Ready to go</span>
+              <ProgramTiles />
+              <BodyTypePlans />
+              <Link className="btn block" href="/programs">Set up your own program ›</Link>
+            </>
+          )}
       </section>
 
     </>

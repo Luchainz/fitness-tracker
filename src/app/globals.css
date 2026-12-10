@@ -591,7 +591,7 @@ button.step-val { text-decoration: underline dotted var(--text-faint); text-unde
 .build-cta { display: flex; align-items: center; gap: 14px; padding: 18px 16px; border-radius: 20px; background: var(--accent); color: var(--on-accent); }
 .build-cta b { font-size: 19px; font-family: var(--font-head); }
 .build-cta .add-big-plus { background: var(--on-accent); color: var(--accent); }
-.browse-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.browse-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
 .browse-seg button { height: 44px; font-size: 15px; }
 .home-actions { display: flex; flex-direction: column; gap: 10px; }
 .repeat-cta { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
@@ -606,3 +606,9 @@ button.yw-tile { text-align: left; width: 100%; }
 .live-dot { position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 0 2px var(--accent); }
 @keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 5px var(--tabbar), 0 0 0 5px rgba(183,244,60,0); } 50% { box-shadow: 0 0 0 5px var(--tabbar), 0 0 0 10px rgba(183,244,60,.35); } }
 @media (prefers-reduced-motion: reduce) { .tabbar .train-tab.live .train-ic { animation: none; } }
+/* Train page (Dec 10): two big cards */
+.train-card { display: flex; align-items: center; gap: 16px; min-height: 120px; padding: 20px 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.train-card b { display: block; font-family: var(--font-head); font-size: 22px; margin-bottom: 4px; }
+.train-card.build { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.train-card.build .add-big-plus { background: var(--on-accent); color: var(--accent); width: 52px; height: 52px; }
+.train-card-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #17877a; color: #fff; flex: none; }

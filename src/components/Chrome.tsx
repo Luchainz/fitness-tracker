@@ -29,7 +29,7 @@ export function Logo() {
 }
 
 // Tabs (owner, Dec 10): Home · Workouts · Train · Progress · More. Train in the middle always goes to the workout
-// that matters right now: the one running, else today's planned one, else Build a workout. Calendar lives inside
+// that matters right now: the one running, else today's planned one, else Train (Build a workout or Programs). Calendar lives inside
 // Progress. More holds Journal, Friends, Educate, Equipment and Settings.
 const MORE = ["/more", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send", "/places"];
 const PROGRESS = ["/progress", "/goals", "/achievements", "/report", "/calendar"];
@@ -41,21 +41,21 @@ function trainTarget(d: Data): { href: string; live: boolean; label: string } {
   const today = todayKey();
   const planned = ws.filter((w) => w.date === today && w.status === "planned").sort((a, b) => a.createdAt - b.createdAt)[0];
   if (planned) return { href: `/workout/${planned.id}`, live: false, label: "Today" };
-  return { href: "/coach", live: false, label: "Train" };
+  return { href: "/train", live: false, label: "Train" };
 }
 
 export function TabBar({ d }: { d: Data }) {
   const path = usePathname();
   const t = trainTarget(d);
-  const onTrain = path === t.href || (t.href === "/coach" && path.startsWith("/coach")) || (path.startsWith("/workout/") && !path.startsWith("/workout/browse") && !path.startsWith("/workout/new"));
+  const onTrain = path === t.href || (t.href === "/train" && (path.startsWith("/train") || path.startsWith("/coach") || path.startsWith("/programs") || path.startsWith("/plan"))) || (path.startsWith("/workout/") && !path.startsWith("/workout/browse") && !path.startsWith("/workout/new"));
   const tab = (href: string, label: string, Icon: (p: { size?: number }) => ReactNode, on: boolean) => (
     <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><Icon />{label}</Link>
   );
   return (
     <nav className="tabbar" aria-label="Main">
       {tab("/", "Home", HomeIcon, path === "/")}
-      {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/programs") || path.startsWith("/exercises"))}
-      <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? "live" : ""}`} aria-label={t.live ? "Back to your workout in progress" : t.label === "Today" ? "Today's workout" : "Build a workout"}>
+      {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/exercises"))}
+      <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? "live" : ""}`} aria-label={t.live ? "Back to your workout in progress" : t.label === "Today" ? "Today's workout" : "Train: build a workout or follow a program"}>
         <span className="train-ic">{t.live ? <span className="live-dot" aria-hidden /> : null}<PlayIcon size={22} /></span>
         {t.label}
       </Link>
