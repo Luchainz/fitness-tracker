@@ -3,7 +3,9 @@
 A workout tracker: build workouts, log every set, follow programs that level up, learn the basics, train with friends.
 
 ## Start here
-1. Read `docs/GYM_APP_HANDOFF.md`, section 0 "Start here". It is the spec: every screen, rule and piece of data.
+1. Read `docs/HANDOFF_FULL.md` first: the app as it is now (frontend done, Dec 10), the design system, every
+   screen, the data model and the backend (what exists, what's still needed). `docs/GYM_APP_HANDOFF.md` is the
+   history and its Change log explains every decision.
 2. `docs/starter-exercises.json`: the 125 starter exercises. Seed the exercise table from it.
 3. `docs/schema.sql`: a first Postgres schema (tested: loads cleanly, 28 tables).
 4. `docs/design/`: the design boards (`.dc.html`), for reference only. Each one's sample data and rules are in the
