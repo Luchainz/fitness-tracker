@@ -129,7 +129,10 @@ export type Schedule = {
 };
 
 export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
-export type Meal = { uid: string; cat: MealCategory; time: string; text: string; serving?: string; kcal?: number; protein?: number; carbs?: number; fat?: number };
+export type Meal = {
+  uid: string; cat: MealCategory; time: string; text: string; serving?: string; kcal?: number; protein?: number; carbs?: number; fat?: number;
+  counted?: "auto" | "none"; // auto = GIDDIT estimated the numbers from the words; none = it found no food in them
+};
 
 /** Journal entry (3.8): one per day. Body weight here is also the day's weigh-in for the weight goal (3.11). */
 export type JournalEntry = {

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { MicButton } from "./MicButton";
 import { MediaStrip } from "./MediaStrip";
 import { mediaWhere } from "@/lib/media";
-import { macroLine, totals } from "@/lib/food";
+import { autoCount, macroLine, totals } from "@/lib/food";
 import { AddFood, FoodTotals } from "./FoodLog";
 import { DAY_TAGS, MOODS, blankEntry, logValue, logsOf, parseClock, removeLog, sleepBetween } from "@/lib/journal";
 import { uid, update } from "@/lib/store";
@@ -48,6 +48,9 @@ export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data;
   const [open, setOpen] = useState<LogKind | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   useEffect(() => { if (start) setOpen(start); }, [start]);
+  // Meals typed without numbers get counted in the background (≈ estimates).
+  const uncounted = (e?.meals ?? []).filter((m) => m.text.trim() && m.kcal === undefined && !m.counted).length;
+  useEffect(() => { if (uncounted) void autoCount(date); }, [uncounted, date]);
   const set = (fn: (x: JournalEntry) => void, msg?: string) => {
     update((x) => { const j = (x.journal[date] ??= blankEntry(date)); fn(j); j.updatedAt = Date.now(); });
     if (msg) { setSaved(msg); window.setTimeout(() => setSaved(null), 1800); }
@@ -204,7 +207,8 @@ function detail(k: LogKind, e: JournalEntry | undefined, files: { createdAt: num
     case "meal": {
       const ms = byTime(e.meals.filter((m) => m.text.trim()));
       const t = totals(ms);
-      return { summary: ms.length ? (t.kcal ? macroLine(t) : `${ms.length} logged`) : "", rows: ms.map((m) => ({ time: m.time, text: m.text, sub: [MEAL_CATS.find((c) => c.k === m.cat)?.label, m.kcal ? `${m.kcal} cal` : ""].filter(Boolean).join(" · ") })) };
+      const est = ms.some((m) => m.counted === "auto") ? "≈ " : "";
+      return { summary: ms.length ? (t.kcal ? `${est}${macroLine(t)}` : `${ms.length} logged`) : "", rows: ms.map((m) => ({ time: m.time, text: m.text, sub: [MEAL_CATS.find((c) => c.k === m.cat)?.label, m.kcal ? `${m.counted === "auto" ? "≈ " : ""}${m.kcal} cal · ${m.protein ?? 0}g protein` : ""].filter(Boolean).join(" · ") })) };
     }
     case "water": {
       const oz = waterOz(e);

@@ -3,6 +3,7 @@
 // Food (owner, Dec 10): calories, protein, carbs and fat for meals and drinks. Three ways in: type it and let GIDDIT
 // estimate, snap a photo, or scan a barcode (Open Food Facts, free and open). Everything stays editable.
 import { api } from "./api";
+import { getData, update } from "./store";
 import type { Meal } from "./types";
 
 export type Food = { name: string; serving: string; kcal: number; protein: number; carbs: number; fat: number };
@@ -17,9 +18,9 @@ export const sumFoods = (fs: Food[]): Macros => fs.reduce((t, f) => ({ kcal: t.k
 export const macroLine = (m: Partial<Macros>) => [m.kcal ? `${m.kcal.toLocaleString()} cal` : "", m.protein ? `${m.protein}g protein` : "", m.carbs ? `${m.carbs}g carbs` : "", m.fat ? `${m.fat}g fat` : ""].filter(Boolean).join(" · ");
 
 /** Photo or words → foods with their numbers (server route /api/food). */
-export async function recognize(input: { image?: string; mediaType?: string; text?: string }): Promise<{ items: Food[]; note?: string } | { error: string }> {
+export async function recognize(input: { image?: string; mediaType?: string; text?: string }): Promise<{ items: Food[]; note?: string } | { error: string; code?: string }> {
   const res = await api<{ items?: Food[]; note?: string; message?: string }>("/api/food", input);
-  if (res.error || !res.items) return { error: res.message ?? res.error ?? "Couldn't estimate that." };
+  if (res.error || !res.items) return { error: res.message ?? res.error ?? "Couldn't estimate that.", code: res.error };
   return { items: res.items.map((f) => ({ name: f.name, serving: f.serving, kcal: r(f.kcal), protein: r(f.protein), carbs: r(f.carbs), fat: r(f.fat) })), note: res.note };
 }
 
@@ -56,5 +57,36 @@ export async function photoToBase64(file: File): Promise<{ image: string; mediaT
     return { image: c.toDataURL("image/jpeg", 0.82).split(",")[1], mediaType: "image/jpeg" };
   } finally {
     URL.revokeObjectURL(url);
+  }
+}
+
+// ---------- Automatic numbers (owner, Dec 10: "can we automatically have the calories?") ----------
+// A meal typed without numbers is counted once in the background: its words go to /api/food and the estimate fills
+// calories, protein, carbs and fat (marked ≈). If recognition isn't switched on, or you're signed out, it stops asking
+// for this visit and tries again next time. Numbers you typed yourself are never touched.
+let paused = false;
+const asking = new Set<string>();
+const LABEL: Record<string, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack", beverage: "Drink" };
+export async function autoCount(date: string) {
+  if (paused || typeof window === "undefined") return;
+  const todo = (getData().journal[date]?.meals ?? []).filter((m) => m.text.trim() && m.kcal === undefined && !m.counted && !asking.has(m.uid)).slice(0, 6);
+  for (const m of todo) {
+    asking.add(m.uid);
+    const r = await recognize({ text: `${LABEL[m.cat] ?? "Meal"}: ${m.text}` });
+    asking.delete(m.uid);
+    if ("error" in r) {
+      // "none": nothing it could read as food, so don't ask about this meal again. Anything else: pause this visit.
+      if (r.code === "none") { update((x) => { const mm = x.journal[date]?.meals.find((y) => y.uid === m.uid); if (mm && mm.kcal === undefined) mm.counted = "none"; }); continue; }
+      paused = true;
+      return;
+    }
+    const t = sumFoods(r.items);
+    update((x) => {
+      const mm = x.journal[date]?.meals.find((y) => y.uid === m.uid);
+      if (!mm || mm.kcal !== undefined || mm.text !== m.text) return;
+      if (!r.items.length) { mm.counted = "none"; return; }
+      Object.assign(mm, { kcal: Math.round(t.kcal), protein: Math.round(t.protein), carbs: Math.round(t.carbs), fat: Math.round(t.fat), counted: "auto" as const });
+      if (!mm.serving && r.items.length === 1) mm.serving = r.items[0].serving;
+    });
   }
 }

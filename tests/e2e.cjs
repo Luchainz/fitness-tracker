@@ -300,6 +300,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   // Food: count it, scan a barcode, daily goal; sleep from bedtime and wake-up (owner, Dec 10). Services are faked here.
   await p.route("**/api/food", (r) => r.fulfill({ json: { items: [{ name: "Eggs, scrambled", serving: "2 large", kcal: 180, protein: 12, carbs: 2, fat: 14 }, { name: "Whole-wheat toast", serving: "1 slice", kcal: 80, protein: 4, carbs: 14, fat: 1 }], note: "" } }));
   await p.route("https://world.openfoodfacts.org/**", (r) => r.fulfill({ json: { status: 1, product: { product_name: "Protein Bar", brands: "Acme", serving_size: "1 bar (60 g)", nutriments: { "energy-kcal_serving": 210, proteins_serving: 20, carbohydrates_serving: 21, fat_serving: 5 } } } }));
+  // Meals typed without numbers get counted by themselves (≈).
+  await p.goto(BASE + "/journal", { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
+  ok((await p.locator(".day-sec", { hasText: "Meals" }).textContent()).includes("≈"), "Food: typed meals get their calories automatically (≈)");
   await p.goto(BASE + "/journal?open=meal", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   await p.locator('input[aria-label="What you ate"]').fill("2 eggs and toast"); await p.getByRole("button", { name: "✦ Count it" }).click(); await p.waitForTimeout(400);
   ok(await p.locator(".food-item").count() === 2, "Food: Count it lists each food with its numbers");
