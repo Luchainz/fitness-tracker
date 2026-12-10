@@ -11,6 +11,7 @@ import type { Category } from "@/lib/content/library";
 import { exerciseCount, workoutsFor, type PartInfo } from "@/lib/parts";
 import { WorkoutMenu } from "./RowMenus";
 import { CategoryIcon } from "./CategoryIcons";
+import { BodyFigure } from "./BodyFigure";
 
 const wash = (c: Category) => ({ "--from": c.from, "--to": c.to }) as CSSProperties;
 
@@ -36,7 +37,7 @@ export function PartCard({ p, fit, hero = false, female = false }: { p: PartInfo
   const ex = exerciseCount(p.part);
   const inner = (
     <>
-      <span className="cat-emblem"><CategoryIcon k={`part:${p.part}`} size={hero ? 96 : 84} /></span>
+      <span className="fig body-fig"><BodyFigure part={p.part} female={female} height={hero ? 180 : 148} color="#FF5A1F" /></span>
       <span className="txt">
         <span className="name">{p.part}</span>
         <span className="sub">{p.line}</span>

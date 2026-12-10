@@ -20,7 +20,7 @@ export const PART_GROUPS: Record<string, { front?: string[]; back?: string[] }> 
   "Full body": { front: ["chest", "shoulders", "abs", "quads", "biceps"], back: ["lats", "glutes", "hamstrings", "calves", "triceps"] },
 };
 
-function One({ list, lit, female, height }: { list: [string, string, string][]; lit: string[]; female: boolean; height: number }) {
+function One({ list, lit, female, height, color }: { list: [string, string, string][]; lit: string[]; female: boolean; height: number; color: string }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 200 420" style={{ height, width: "auto", overflow: "visible" }} aria-hidden>
@@ -36,7 +36,7 @@ function One({ list, lit, female, height }: { list: [string, string, string][]; 
           const on = lit.includes(g);
           return (
             <path key={g + (tf ?? "")} d={warp(d, female)} transform={tf}
-              fill={on ? "#FFFFFF" : "rgba(255,255,255,.10)"} stroke={on ? "#FFFFFF" : "rgba(255,255,255,.18)"} strokeWidth=".8"
+              fill={on ? color : "rgba(255,255,255,.10)"} stroke={on ? color : "rgba(255,255,255,.18)"} strokeWidth=".8"
               filter={on ? `url(#${id}g)` : undefined} />
           );
         }))}
@@ -44,15 +44,16 @@ function One({ list, lit, female, height }: { list: [string, string, string][]; 
   );
 }
 
-export function BodyFigure({ part, female = false, height = 180 }: { part: string; female?: boolean; height?: number }) {
+/** `color`: the lit muscles (owner, Dec 10: red-orange on the body part cards so the part stands out). */
+export function BodyFigure({ part, female = false, height = 180, color = "#FFFFFF" }: { part: string; female?: boolean; height?: number; color?: string }) {
   const g = PART_GROUPS[part] ?? {};
   const both = g.front && g.back;
   const h = height;
   return (
     <span style={{ display: "inline-flex", gap: both ? 2 : 0, alignItems: "flex-end" }} role="img"
       aria-label={`${female ? "Woman" : "Man"} standing${g.back && !g.front ? ", seen from behind" : both ? ", front and back" : ""}, ${part.toLowerCase()} highlighted`}>
-      {g.front && <One list={FRONT} lit={g.front} female={female} height={h} />}
-      {g.back && <One list={BACK} lit={g.back} female={female} height={h} />}
+      {g.front && <One list={FRONT} lit={g.front} female={female} height={h} color={color} />}
+      {g.back && <One list={BACK} lit={g.back} female={female} height={h} color={color} />}
     </span>
   );
 }
