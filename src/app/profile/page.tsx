@@ -107,7 +107,7 @@ function Profile({ d }: { d: Data }) {
         <span className="row" style={{ gap: 8 }}><b style={{ fontSize: 18 }}>{name}</b>{admin && <span className="tag green">ADMIN</span>}</span>
         <span className="small muted">{a.user?.email ?? "On this device only"}{a.user ? ` · ${admin ? "Admin" : "Member"}` : ""}</span>
         <div className="stats" style={{ width: "100%" }}>
-          <Link href="/calendar" className="stat"><span className="big-num">{done}</span><span className="label">Workouts</span></Link>
+          <Link href="/progress" className="stat"><span className="big-num">{done}</span><span className="label">Workouts</span></Link>
           <Link href="/achievements" className="stat"><span className="big-num">{st0.now}</span><span className="label">Day streak</span></Link>
           <Link href="/achievements" className="stat"><span className="big-num">{earned}</span><span className="label">Badges</span></Link>
         </div>

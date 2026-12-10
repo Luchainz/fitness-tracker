@@ -56,7 +56,7 @@ function Body({ d }: { d: Data }) {
           <b>{c.weeks} weeks · {c.days} days a week</b>
           <span className="small muted">Every day goes on your calendar from next Monday. You can open and change any day.</span>
         </section>
-        {msg ? <><span className="accent" role="status">{msg}</span><Link className="btn primary block" href="/calendar">See it on the calendar</Link></>
+        {msg ? <><span className="accent" role="status">{msg}</span><Link className="btn primary block" href="/progress">See it on the calendar</Link></>
           : <button className="btn primary block big" onClick={start}>Start this program</button>}
       </>
     );

@@ -210,7 +210,7 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <button className="btn primary block" onClick={put} disabled={!!saved}>{saved ?? "Put my week on the calendar"}</button>
-      {saved && <Link className="link" href="/calendar" style={{ alignSelf: "flex-start" }}>See it on the calendar ›</Link>}
+      {saved && <Link className="link" href="/progress" style={{ alignSelf: "flex-start" }}>See it on the calendar ›</Link>}
       <span className="small faint">Each day shows as Coming up; open it to start, change or delete it.</span>
     </>
   );

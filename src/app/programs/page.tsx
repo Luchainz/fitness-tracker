@@ -172,7 +172,7 @@ function Body({ d }: { d: Data }) {
           <button className="btn grow" onClick={saveForLater}>Save for later</button>
           <button className="btn primary grow" disabled={msg.startsWith("Started")} onClick={() => { start(); }}>{msg.startsWith("Started") ? "Started ✓" : edits ? "Start my version" : "Start this program"}</button>
         </div>
-        {msg.startsWith("Started") && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => router.push("/calendar")}>See it on the calendar ›</button>}
+        {msg.startsWith("Started") && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => router.push("/progress")}>See it on the calendar ›</button>}
         <button className="btn small ghost" style={{ alignSelf: "flex-start" }} onClick={async () => setMsg(await shareLink(title, shareUrl({ v: 1, t: "p", from: d.profile?.firstName, c: { ...c, name: title } })))}>↗ Share this plan with someone</button>
       </section>
     </>

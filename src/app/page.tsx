@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
 import { GoalCard } from "@/components/GoalCard";
-import { ChevronRight, PlusIcon, RepeatIcon } from "@/components/Icons";
+import { ChevronRight, RepeatIcon } from "@/components/Icons";
 import { RepeatSheet } from "@/components/RepeatSheet";
 import { AccountLink, SentToYou } from "@/components/SentToYou";
 import { WeekStrip } from "@/components/MonthGrid";
 import { DayList } from "@/components/DayList";
-import { YourWorkoutsGrid } from "@/components/YourWorkouts";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
 import { update } from "@/lib/store";
@@ -21,7 +20,7 @@ import { countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorko
 // Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
 // day to see it), then the one focal card, "what am I doing today?", then Your workouts as a tile grid. A workout in progress → Continue. One planned
 // today → Start. Done today → Done ✓ and Do this again. Nothing on today → no card (Today's pick removed Dec 10).
-// Under it, always: Build workout · Repeat · All workouts · Plan a day.
+// Under it: Build workout (asks which day) and Repeat last. Then goals.
 export default function Home() {
   return <Screen>{(d) => <HomeBody d={d} />}</Screen>;
 }
@@ -68,8 +67,8 @@ function HomeBody({ d }: { d: Data }) {
           <div style={{ display: "flex", flexDirection: "column" }}>
             {coming.map((c) => <ComingRow key={c.key} c={c} />)}
             <div className="between" style={{ paddingTop: 10 }}>
-              <Link className="link small" href="/workout/new">+ Plan a workout</Link>
-              <Link className="link small" href="/calendar">Full calendar ›</Link>
+              <Link className="link small" href="/coach">+ Build workout</Link>
+              <Link className="link small" href="/progress">Full calendar ›</Link>
             </div>
           </div>
         ))}
@@ -78,8 +77,6 @@ function HomeBody({ d }: { d: Data }) {
       <TodayCard d={d} all={all} today={today} />
 
       <QuickActions last={[...all].reverse().find((w) => w.status === "completed")} />
-
-      <YourWorkoutsGrid d={d} />
 
       {d.profile?.goals.includes("Learn the basics") && PATH.some((id) => !d.learn.read.includes(id)) && (
         <Link href="/learn" className="card row" style={{ gap: 12, color: "inherit", borderLeft: "4px solid var(--accent)" }}>
@@ -190,7 +187,7 @@ function TodayCard({ d, all, today }: { d: Data; all: Workout[]; today: string }
           <Link href={`/workout/${next.id}`} className="btn grow">View &amp; edit</Link>
           <button className="btn primary grow big" onClick={() => startPlanned(next)}>Start</button>
         </div>
-        {more > 0 && <Link className="link small" href="/calendar">+{more} more planned today ›</Link>}
+        {more > 0 && <Link className="link small" href="/progress">+{more} more planned today ›</Link>}
       </section>
     );
   }
@@ -216,16 +213,22 @@ function TodayCard({ d, all, today }: { d: Data; all: Workout[]; today: string }
   return null;
 }
 
-/** The four ways in (owner, Dec 10): Build workout first (the app picks the moves with you, like a trainer), Repeat
- * your last one, All workouts, Plan a day. */
+/** One way to build (owner, Dec 10): Build workout (it asks which day), and Repeat your last one. Lists live on the
+ * Workouts tab, history on Progress, so Home doesn't repeat them. */
 function QuickActions({ last }: { last?: Workout }) {
-  const icon = (d: string) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
   return (
-    <nav className="today-ways quick-ways" aria-label="Start something">
-      <Link href="/coach"><PlusIcon size={22} /><span>Build workout</span></Link>
-      {last && <Link href={`/workout/new?from=${last.id}`}><RepeatIcon size={22} /><span>Repeat {last.name.length > 14 ? "last workout" : last.name}</span></Link>}
-      <Link href="/workout/browse">{icon("M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z")}<span>All workouts</span></Link>
-      <Link href="/calendar">{icon("M3.5 5h17v15h-17zM3.5 10h17M8 3v4M16 3v4")}<span>Plan a day</span></Link>
-    </nav>
+    <div className="home-actions">
+      <Link href="/coach" className="build-cta">
+        <span className="add-big-plus" aria-hidden>+</span>
+        <span className="grow"><b>Build workout</b><span className="small" style={{ display: "block", opacity: .8 }}>Today or any day. I&apos;ll pick the moves.</span></span>
+      </Link>
+      {last && (
+        <Link href={`/workout/new?from=${last.id}`} className="repeat-cta">
+          <RepeatIcon size={20} />
+          <span className="grow" style={{ minWidth: 0 }}><b>Repeat last workout</b><span className="small muted" style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{last.name || "Workout"}</span></span>
+          <ChevronRight />
+        </Link>
+      )}
+    </div>
   );
 }

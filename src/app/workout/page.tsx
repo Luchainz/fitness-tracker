@@ -5,6 +5,7 @@ import { PickField } from "@/components/FilterSheet";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Screen } from "@/components/Chrome";
+import { YourWorkoutsGrid } from "@/components/YourWorkouts";
 import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
 import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
 import { PARTS } from "@/lib/parts";
@@ -17,7 +18,7 @@ import { update } from "@/lib/store";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 
 // Workout tab (3.4, changed Dec 10): workouts first. Your plan if you have one (no Today's pick), View all, Browse by category (big cards), then
-// Your workouts as chips (Saved / Scheduled / Completed / Made by me). The big tiles moved to Home.
+// Your workouts as a 2-column tile grid (Saved / Scheduled / Completed / Made by me open their list here).
 export default function WorkoutTab() {
   return (
     <Suspense>
@@ -133,7 +134,6 @@ function Body({ d }: { d: Data }) {
         <div className="row" style={{ gap: 6 }}>
           <Link className="icon-btn" href="/exercises" aria-label="Search exercises"><SearchIcon /></Link>
           <button className="icon-btn" aria-label="Saved workouts" onClick={() => pick1("saved")}><BookmarkIcon on={tile === "saved"} size={20} /></button>
-          <Link className="icon-btn" href="/coach" aria-label="Build a workout"><PlusIcon /></Link>
         </div>
       </div>
 
@@ -163,23 +163,7 @@ function Body({ d }: { d: Data }) {
         <ChevronRight />
       </Link>
 
-      <section className="stack">
-        <h2 className="title" style={{ fontSize: 22 }}>Browse by</h2>
-        <div className="seg browse-seg" role="group" aria-label="Browse by">
-          <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
-          <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
-        </div>
-        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)}
-      </section>
-
-      <section className="stack-sm">
-        <h2 className="title" style={{ fontSize: 22 }}>Your workouts</h2>
-        <div className="chips" role="group" aria-label="Your workouts">
-          {big.filter((t) => t.k).map((t) => (
-            <button key={t.k} className={`chip ${tile === t.k ? "on" : ""}`} aria-pressed={tile === t.k} onClick={() => pick1(t.k!)}>{t.name} · {t.sub.split(" ")[0]}</button>
-          ))}
-        </div>
-      </section>
+      <YourWorkoutsGrid d={d} onPick={pick1} open={tile} />
 
       {tile && (
         <section id="your-list" className="card" style={{ gap: 0, scrollMarginBottom: 100 }}>
@@ -198,6 +182,16 @@ function Body({ d }: { d: Data }) {
           )}
         </section>
       )}
+
+      <section className="stack">
+        <h2 className="title" style={{ fontSize: 22 }}>Browse by</h2>
+        <div className="seg browse-seg" role="group" aria-label="Browse by">
+          <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
+          <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
+        </div>
+        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)}
+      </section>
+
     </>
   );
 }

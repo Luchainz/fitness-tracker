@@ -30,14 +30,14 @@ function Body({ d }: { d: Data }) {
     return (
       <div className="stack" style={{ paddingTop: 40 }}>
         <h1 className="title">Workout not found</h1>
-        <Link className="btn primary" href="/calendar">Back to calendar</Link>
+        <Link className="btn primary" href="/progress">Back to calendar</Link>
       </div>
     );
   }
   return (
     <>
       <div className="head">
-        <BackButton href="/calendar" />
+        <BackButton href="/progress" />
         <div className="grow stack-sm" style={{ gap: 4 }}>
           <span className="row wrap" style={{ gap: 8 }}>
             <span className="label">{labelDate(w.date)}{w.startedAt ? ` · ${timeOfDay(w.startedAt)}` : ""}</span>

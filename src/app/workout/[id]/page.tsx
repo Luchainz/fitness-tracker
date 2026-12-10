@@ -581,7 +581,7 @@ function WorkoutView({ d }: { d: Data }) {
             <button className="btn primary grow" onClick={beginEdit}>Edit workout</button>
           </div>
         ) : (
-          <Link className="btn block" href="/calendar">Back to calendar</Link>
+          <Link className="btn block" href="/progress">Back to calendar</Link>
         )}
       </div>
     </>

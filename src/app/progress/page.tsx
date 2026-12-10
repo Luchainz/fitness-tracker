@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarView } from "@/components/CalendarView";
 import { weightRange } from "@/components/ExerciseControls";
 import Link from "next/link";
 import { useState } from "react";
@@ -50,12 +51,13 @@ function Body({ d }: { d: Data }) {
     return (
       <>
         <h1 className="title">Progress</h1>
+        <CalendarView d={d} embedded />
         <Hub d={d} />
         <ProgressPhotos d={d} />
         <section className="card">
           <span className="card-title">Nothing to chart yet</span>
           <span className="muted small">Finish a workout with weights or reps checked off. Your charts, sets per muscle and records fill in from there.</span>
-          <Link className="btn primary" href="/workout/new">Build a workout</Link>
+          <Link className="btn primary" href="/coach">Build a workout</Link>
         </section>
       </>
     );
@@ -64,6 +66,7 @@ function Body({ d }: { d: Data }) {
   return (
     <>
       <h1 className="title">Progress</h1>
+      <CalendarView d={d} embedded />
       <Hub d={d} />
       <ProgressPhotos d={d} />
 

@@ -5,7 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useData } from "@/lib/store";
 import type { Data } from "@/lib/types";
-import { CalendarIcon, ChartIcon, ChevronLeft, DumbbellIcon, HomeIcon, PlusIcon } from "./Icons";
+import { ChartIcon, ChevronLeft, DotsIcon, DumbbellIcon, HomeIcon, PlayIcon } from "./Icons";
+import { todayKey } from "@/lib/dates";
 
 /** GIDDIT wordmark: "GIDDI" + a T drawn as a racked barbell (section 2). */
 export function Logo() {
@@ -27,38 +28,39 @@ export function Logo() {
   );
 }
 
-const TABS = [
-  { href: "/", label: "Home", Icon: HomeIcon },
-  { href: "/workout", label: "Workouts", Icon: DumbbellIcon },
-  { href: "/calendar", label: "Calendar", Icon: CalendarIcon },
-  { href: "/progress", label: "Progress", Icon: ChartIcon },
-];
-// The + tab (owner, Dec 9): Journal, Friends, Educate, Goals, Badges and Settings live behind it, so each tab does one job.
-const MORE = ["/more", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send"];
-const PROGRESS = ["/progress", "/goals", "/achievements", "/report"];
+// Tabs (owner, Dec 10): Home · Workouts · Train · Progress · More. Train in the middle always goes to the workout
+// that matters right now: the one running, else today's planned one, else Build a workout. Calendar lives inside
+// Progress. More holds Journal, Friends, Educate, Equipment and Settings.
+const MORE = ["/more", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send", "/places"];
+const PROGRESS = ["/progress", "/goals", "/achievements", "/report", "/calendar"];
 
-export function TabBar() {
+function trainTarget(d: Data): { href: string; live: boolean; label: string } {
+  const ws = Object.values(d.workouts);
+  const live = ws.find((w) => w.status === "in_progress" || w.status === "paused");
+  if (live) return { href: `/workout/${live.id}`, live: true, label: "Live" };
+  const today = todayKey();
+  const planned = ws.filter((w) => w.date === today && w.status === "planned").sort((a, b) => a.createdAt - b.createdAt)[0];
+  if (planned) return { href: `/workout/${planned.id}`, live: false, label: "Today" };
+  return { href: "/coach", live: false, label: "Train" };
+}
+
+export function TabBar({ d }: { d: Data }) {
   const path = usePathname();
+  const t = trainTarget(d);
+  const onTrain = path === t.href || (t.href === "/coach" && path.startsWith("/coach")) || (path.startsWith("/workout/") && !path.startsWith("/workout/browse") && !path.startsWith("/workout/new"));
+  const tab = (href: string, label: string, Icon: (p: { size?: number }) => ReactNode, on: boolean) => (
+    <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><Icon />{label}</Link>
+  );
   return (
     <nav className="tabbar" aria-label="Main">
-      {TABS.map(({ href, label, Icon }) => {
-        const on = href === "/" ? path === "/" : href === "/progress" ? PROGRESS.some((p) => path.startsWith(p)) : path.startsWith(href);
-        return (
-          <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
-            <Icon />
-            {label}
-          </Link>
-        );
-      })}
-      {(() => {
-        const on = MORE.some((m) => path.startsWith(m));
-        return (
-          <Link href="/more" className={`plus-tab ${on ? "on" : ""}`} aria-current={path === "/more" ? "page" : undefined} aria-label="More: journal, friends, settings">
-            <span className="plus-ic"><PlusIcon size={20} /></span>
-            More
-          </Link>
-        );
-      })()}
+      {tab("/", "Home", HomeIcon, path === "/")}
+      {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/programs") || path.startsWith("/exercises"))}
+      <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? "live" : ""}`} aria-label={t.live ? "Back to your workout in progress" : t.label === "Today" ? "Today's workout" : "Build a workout"}>
+        <span className="train-ic">{t.live ? <span className="live-dot" aria-hidden /> : null}<PlayIcon size={22} /></span>
+        {t.label}
+      </Link>
+      {tab("/progress", "Progress", ChartIcon, PROGRESS.some((p) => path.startsWith(p)))}
+      {tab("/more", "More", DotsIcon, MORE.some((m) => path.startsWith(m)))}
     </nav>
   );
 }
@@ -98,7 +100,7 @@ export function Screen({
   return (
     <>
       <main className={tabs ? "screen" : "screen no-tabs"}>{children(d)}</main>
-      {tabs && <TabBar />}
+      {tabs && <TabBar d={d} />}
     </>
   );
 }

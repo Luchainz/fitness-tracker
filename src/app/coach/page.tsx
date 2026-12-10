@@ -13,7 +13,7 @@ import {
   buildPlan, COACH_GOALS, nearParts, countFor, dayName, exerciseById, focusOf, FOCUSES, itemFor, minutes, options, pickItems, tips,
   toWorkoutFromPlan, weekTips, type CoachAnswers, type DayPlan,
 } from "@/lib/coach";
-import { shortDate, todayKey } from "@/lib/dates";
+import { shortDate, todayKey, addDays } from "@/lib/dates";
 import { LEVEL_NAMES, placesOf } from "@/lib/library";
 import { partColor } from "@/lib/parts";
 import { nextMonday } from "@/lib/programs";
@@ -35,7 +35,10 @@ function Body({ d }: { d: Data }) {
   const params = useSearchParams();
   const router = useRouter();
   const places = placesOf(d);
-  const today = todayKey();
+  const realToday = todayKey();
+  const pDate = params.get("date");
+  const [day, setDay] = useState(pDate && pDate >= realToday ? pDate : realToday);
+  const today = day; // the day this workout is for (one build button, owner Dec 10)
   const monday = nextMonday();
   const first = params.get("part") as BodyPart | null;
   const usual = myGear(d);
@@ -104,10 +107,11 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <section className="card">
-        <span className="card-title">2. For today or the week?</span>
-        <div className="seg" role="group" aria-label="Today or the week" style={{ alignSelf: "flex-start" }}>
-          <button className={a.span === "day" ? "on" : ""} aria-pressed={a.span === "day"} onClick={() => set({ span: "day" })}>Today</button>
-          <button className={a.span === "week" ? "on" : ""} aria-pressed={a.span === "week"} onClick={() => set({ span: "week" })}>This week</button>
+        <span className="card-title">2. When?</span>
+        <div className="chips">
+          {Array.from({ length: 7 }, (_, i) => addDays(realToday, i)).map((k, i) => chip(a.span === "day" && day === k, () => { setDay(k); const next = { ...a, span: "day" as const }; setA(next); setPlan(buildPlan(next, k, monday)); setSaved(null); },
+            i === 0 ? "Today" : i === 1 ? "Tomorrow" : shortDate(k).replace(/,.*$/, "") + " " + Number(k.slice(8)), k))}
+          {chip(a.span === "week", () => { setDay(realToday); const next = { ...a, span: "week" as const }; setA(next); setPlan(buildPlan(next, realToday, monday)); setSaved(null); }, "A whole week", "week")}
         </div>
         {a.span === "week" && (
           <>
@@ -196,13 +200,19 @@ function Body({ d }: { d: Data }) {
 
           {a.span === "day" ? (
             <div className="row" style={{ gap: 10 }}>
-              <button className="btn grow" onClick={putOnCalendar} disabled={!plan[0]?.items.length}>Save for later</button>
-              <button className="btn primary grow big" onClick={startNow} disabled={!plan[0]?.items.length}>Start now</button>
+              {day === realToday ? (
+                <>
+                  <button className="btn grow" onClick={putOnCalendar} disabled={!plan[0]?.items.length}>Save for later</button>
+                  <button className="btn primary grow big" onClick={startNow} disabled={!plan[0]?.items.length}>Start now</button>
+                </>
+              ) : (
+                <button className="btn primary grow big" onClick={putOnCalendar} disabled={!plan[0]?.items.length}>Plan for {shortDate(day)}</button>
+              )}
             </div>
           ) : (
             <>
               <button className="btn primary block" onClick={putOnCalendar} disabled={!!saved}>{saved ?? "Put my week on the calendar"}</button>
-              {saved && <Link className="link" href="/calendar" style={{ alignSelf: "flex-start" }}>See it on the calendar ›</Link>}
+              {saved && <Link className="link" href="/progress" style={{ alignSelf: "flex-start" }}>See it on the calendar ›</Link>}
             </>
           )}
           <span className="small faint">Everything stays changeable: open any day to edit sets, swap moves or add more.</span>

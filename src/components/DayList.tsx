@@ -33,7 +33,7 @@ export function DayList({ d, date }: { d: Data; date: string }) {
       {total === 0 && (
         <div className="small muted">
           Nothing on this day.{" "}
-          <Link className="link" href={`/workout/new?date=${date}`}>Plan a workout ›</Link>
+          {date >= todayKey() && <Link className="link" href={`/coach?date=${date}`}>Build a workout for this day ›</Link>}
         </div>
       )}
       {routineDays.map((o) => (
