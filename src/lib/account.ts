@@ -211,7 +211,9 @@ async function publish(d: Data) {
   const c = sb();
   if (!c || !session) return;
   const me = session.user.id;
-  const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  // What friends can see (owner, Dec 10): past workouts (90 days, or only this week), badges, plans. All on unless turned off.
+  const share = { history: d.share?.history !== false, badges: d.share?.badges !== false, plans: d.share?.plans !== false };
+  const since = new Date(Date.now() - (share.history ? 90 : 7) * 864e5).toISOString().slice(0, 10);
   const rows: { user_id: string; kind: string; title: string; detail: string; day: string; ref: string }[] = [];
   for (const w of Object.values(d.workouts)) {
     if (w.status !== "completed" || w.date < since) continue;
@@ -224,18 +226,24 @@ async function publish(d: Data) {
     const nums = tops.map((t) => `${t.name} ${Math.round(t.w)}×${t.r}`).join(" · ");
     rows.push({ user_id: me, kind: "workout", title: w.name, detail: `${n} exercise${n === 1 ? "" : "s"}${w.elapsedMs ? ` · ${Math.round(w.elapsedMs / 60000)} min` : ""}${nums ? ` · ${nums}` : ""}`, day: w.date, ref: `w:${w.id}` });
   }
-  for (const b of badges(d)) {
+  for (const b of share.badges ? badges(d) : []) {
     if (b.earned && b.earned >= since) rows.push({ user_id: me, kind: "badge", title: b.name, detail: b.how, day: b.earned, ref: `b:${b.name}` });
   }
   for (const p of d.programs) {
     if (p.startDate && p.startDate >= since && p.status !== "saved") rows.push({ user_id: me, kind: "program", title: p.name, detail: `${p.weeks} weeks · ${p.days} days a week`, day: p.startDate, ref: `p:${p.id}` });
   }
   if (rows.length) await c.from("activity").upsert(rows, { onConflict: "user_id,kind,ref", ignoreDuplicates: true });
+  // Turned something off: take what was already shared back down (own rows only; RLS allows owners to delete).
+  try {
+    if (!share.history) await c.from("activity").delete().eq("user_id", me).eq("kind", "workout").lt("day", since);
+    if (!share.badges) await c.from("activity").delete().eq("user_id", me).eq("kind", "badge");
+    if (!share.plans) await c.from("activity").delete().eq("user_id", me).eq("kind", "plan");
+  } catch { /* offline: next sync tries again */ }
   // What I plan this week, so friends see "Plans today" (needs migration 0003; skipped quietly until it's run).
   const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
   const today = new Date().toISOString().slice(0, 10);
   const plans = Object.values(d.workouts).filter((w) => w.status === "planned" && w.date >= today && w.date <= week)
-    .map((w) => ({ user_id: me, kind: "plan", title: w.name || w.kind || "Workout", detail: `${w.blocks.reduce((t, b) => t + b.exercises.length, 0)} exercises`, day: w.date, ref: `plan:${w.id}` }));
+    .filter(() => share.plans).map((w) => ({ user_id: me, kind: "plan", title: w.name || w.kind || "Workout", detail: `${w.blocks.reduce((t, b) => t + b.exercises.length, 0)} exercises`, day: w.date, ref: `plan:${w.id}` }));
   if (plans.length) { try { await c.from("activity").upsert(plans, { onConflict: "user_id,kind,ref" }); } catch { /* migration 0003 not run yet */ } }
   const last = Object.values(d.workouts).filter((w) => w.status === "completed").sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   await c.from("profiles").update({

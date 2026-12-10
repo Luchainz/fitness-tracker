@@ -91,10 +91,19 @@ export async function loadFeed(friendIds: string[], days = 7): Promise<Activity[
   const { data: ch } = rows.length ? await c.from("cheers").select("activity_id, user_id").in("activity_id", rows.map((r) => r.id)) : { data: [] };
   return rows.map((r) => ({ ...r, cheers: (ch ?? []).filter((x) => x.activity_id === r.id).map((x) => x.user_id as string) }));
 }
-export async function friendActivity(id: string): Promise<Activity[]> {
-  const { data } = await sb()!.from("activity").select("id, user_id, kind, title, detail, day").eq("user_id", id).eq("kind", "workout").order("day", { ascending: false }).limit(8);
-  return ((data ?? []) as Omit<Activity, "cheers">[]).map((r) => ({ ...r, cheers: [] }));
+/** One friend's page (owner, Dec 10): their profile and everything they share from the last 90 days, with cheers. */
+export async function friendPage(id: string): Promise<{ person: Person | null; acts: Activity[] }> {
+  const c = sb()!;
+  const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const [{ data: p }, { data }] = await Promise.all([
+    c.from("profiles").select(PERSON).eq("id", id).maybeSingle(),
+    c.from("activity").select("id, user_id, kind, title, detail, day").eq("user_id", id).gte("day", since).order("day", { ascending: false }).limit(150),
+  ]);
+  const rows = (data ?? []) as Omit<Activity, "cheers">[];
+  const { data: ch } = rows.length ? await c.from("cheers").select("activity_id, user_id").in("activity_id", rows.map((r) => r.id)) : { data: [] };
+  return { person: (p as Person) ?? null, acts: rows.map((r) => ({ ...r, cheers: (ch ?? []).filter((x) => x.activity_id === r.id).map((x) => x.user_id) })) };
 }
+
 export async function cheer(activityId: string, on: boolean, owner?: string) {
   const c = sb()!;
   const id = await me();

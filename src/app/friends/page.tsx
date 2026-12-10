@@ -6,8 +6,8 @@ import { BackButton, Screen } from "@/components/Chrome";
 import { Avatar, NeedAccount } from "@/components/NeedAccount";
 import { shortDate } from "@/lib/dates";
 import {
-  answerRequest, cancelRequest, cheer, findByEmail, friendActivity, fullName, loadFeed, loadFriends, loadSent, PERSON,
-  removeFriend, sendRequest, type Activity, type Person, type Request,
+  answerRequest, cancelRequest, cheer, findByEmail, fullName, loadFeed, loadFriends, PERSON,
+  sendRequest, type Activity, type Person, type Request,
 } from "@/lib/social";
 import { sb } from "@/lib/supabase";
 
@@ -26,7 +26,6 @@ const ICON: Record<Activity["kind"], string> = { workout: "💪", badge: "🏅",
 function Friends({ me }: { me: string }) {
   const [s, setS] = useState<State | null>(null);
   const [adding, setAdding] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
   const [linkFrom, setLinkFrom] = useState<Person | null>(null);
   const [linkSent, setLinkSent] = useState(false);
 
@@ -89,17 +88,14 @@ function Friends({ me }: { me: string }) {
         <span className="label">Your friends ({s.friends.length})</span>
         {s.friends.length === 0 && <div className="dashed-box small">No friends yet. Tap + Add to find someone by email, or share your invite link.</div>}
         {s.friends.map((f) => (
-          <div key={f.id} className="card">
-            <button className="row" style={{ gap: 10, background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setOpen(open === f.id ? null : f.id)} aria-expanded={open === f.id}>
-              <Avatar name={fullName(f)} color={f.color} />
-              <span className="grow">
-                <b>{fullName(f)}</b> {s.coaches.has(f.id) && <span className="tag blue">Coach</span>}
-                <span className="small muted" style={{ display: "block" }}>{f.last_workout ? `Last: ${f.last_workout.split(" · ")[0]}` : "No workouts shared yet"}{f.streak ? ` · ${f.streak}-day streak` : ""}</span>
-              </span>
-              <span className="link">{open === f.id ? "⌃" : "›"}</span>
-            </button>
-            {open === f.id && <FriendDetail f={f} reload={load} />}
-          </div>
+          <Link key={f.id} href={`/friends/${f.id}`} className="card friend-link">
+            <Avatar name={fullName(f)} color={f.color} />
+            <span className="grow">
+              <b>{fullName(f)}</b> {s.coaches.has(f.id) && <span className="tag blue">Coach</span>}
+              <span className="small muted" style={{ display: "block" }}>{f.last_workout ? `Last: ${f.last_workout.split(" · ")[0]}` : "No workouts shared yet"}{f.streak ? ` · ${f.streak}-day streak` : ""}</span>
+            </span>
+            <span className="link" aria-hidden>›</span>
+          </Link>
         ))}
       </section>
 
@@ -188,34 +184,3 @@ function AddPanel({ me, reload, known }: { me: string; reload: () => Promise<voi
   );
 }
 
-function FriendDetail({ f, reload }: { f: Person; reload: () => Promise<void> }) {
-  const [acts, setActs] = useState<Activity[] | null>(null);
-  const [confirm, setConfirm] = useState(false);
-  const [sentCount, setSentCount] = useState(0);
-  useEffect(() => {
-    void friendActivity(f.id).then(setActs);
-    void loadSent().then((ss) => setSentCount(ss.filter((x) => x.recipients.some((r) => r.receiver_id === f.id)).length));
-  }, [f.id]);
-  return (
-    <div className="stack-sm" style={{ borderTop: "1px solid var(--divider)", paddingTop: 10 }}>
-      <span className="label">Recent workouts</span>
-      {acts === null ? <span className="small faint">Loading…</span> : acts.length === 0 ? <span className="small muted">Nothing shared yet.</span> : acts.map((a) => (
-        <span key={a.id} className="small">{a.title} <span className="faint">· {shortDate(a.day)}{a.detail ? ` · ${a.detail}` : ""}</span></span>
-      ))}
-      {sentCount > 0 && <span className="small faint">You&apos;ve sent {f.first_name || "them"} {sentCount} workout{sentCount === 1 ? "" : "s"}.</span>}
-      <div className="row" style={{ gap: 8 }}>
-        <Link className="btn small primary grow" href={`/send?to=${f.id}`}>Send a workout</Link>
-        <Link className="btn small ghost grow" href={`/workout/new?with=${f.id}&wname=${encodeURIComponent(f.first_name || fullName(f))}&wcolor=${encodeURIComponent(f.color)}`}>Train together</Link>
-      </div>
-      {confirm ? (
-        <div className="row" style={{ gap: 8 }}>
-          <span className="small grow">Remove {f.first_name || "them"}? Workouts you already did stay in both histories.</span>
-          <button className="btn tiny ghost" onClick={() => setConfirm(false)}>Keep</button>
-          <button className="btn tiny danger" onClick={async () => { await removeFriend(f.id); void reload(); }}>Remove</button>
-        </div>
-      ) : (
-        <button className="link" style={{ alignSelf: "flex-start", color: "var(--danger-text)" }} onClick={() => setConfirm(true)}>Remove friend…</button>
-      )}
-    </div>
-  );
-}

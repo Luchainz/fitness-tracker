@@ -254,6 +254,20 @@ function Profile({ d }: { d: Data }) {
             </div>
           </>
         )}
+        {a.user && (
+          <div className="stack-sm" style={{ gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>What friends can see</span>
+            {([["history", "Past workouts", "The last 90 days with your top lifts. Off: only this week."], ["badges", "Badges", "So you can compare and compete."], ["plans", "Plans", "What you've planned for the week ahead."]] as const).map(([k, t, sub]) => {
+              const on = d.share?.[k] !== false;
+              return (
+                <div key={k} className="switch-row">
+                  <span><b>{t}</b><span className="small muted" style={{ display: "block" }}>{sub}</span></span>
+                  <button role="switch" aria-checked={on} aria-label={`Share ${t.toLowerCase()} with friends`} className={`switch ${on ? "on" : ""}`} onClick={() => update((x) => { x.share = { ...(x.share ?? {}), [k]: !on }; })}><i /></button>
+                </div>
+              );
+            })}
+          </div>
+        )}
         <span className="small muted">Your journal and body weight are always only you.</span>
         <div className="row wrap" style={{ gap: 8 }}>
           <button className="btn small" onClick={() => download(`giddit-workouts-${new Date().toISOString().slice(0, 10)}.csv`, workoutsCsv(d))}>Download my workouts</button>

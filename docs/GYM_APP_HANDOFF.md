@@ -1053,6 +1053,21 @@ A friend's sets in a shared block are saved under the friend, so their history s
 9. **AI service** (for 3.27 journal autofill and 3.28 Snap a machine): a server route that calls an AI model with
    vision (e.g. Claude) using a key kept in the host's secret settings, never in the app. Decide: which provider,
    a monthly cost cap, and a short privacy note (photos and spoken journal text are sent to it).
+10. **Friends: what the server still needs** (owner, Dec 10; for the backend agent). The friend page works today on the
+   existing tables (`profiles`, `friendships`, `activity`, `cheers`): it reads one friend's `activity` rows for the last
+   90 days. Sharing choices (past workouts / badges / plans) are kept on the device (`Data.share`) and enforced when the
+   app publishes: what is off is not written, and rows already written are deleted. To finish it on the server:
+   - Store the three sharing switches on `profiles` (`share_history`, `share_badges`, `share_plans`, default true) and
+     check them in the `activity friends` select policy, so a second device or an old client can't over-share.
+   - A `friend_stats` view or function per friend for "This month": workouts this month, current and best streak,
+     badges earned, minutes trained, so the page doesn't count rows on the phone.
+   - Personal records as their own `activity` kind (`record`, already in the type): "Bench 185 × 5, new best".
+   - Optional leaderboards for a group of friends (weekly workouts, streaks), opt-in per person.
+   - Push a notification when a friend cheers, beats your monthly count, or starts a program (the push routes exist).
+   - Retention: delete `activity` rows older than 90 days nightly (the app only reads 90 days).
+   - **Food recognition** (`/api/food`): set `ANTHROPIC_API_KEY`; consider a per-user daily cap and require sign-in.
+   - **Everything the frontend stores** lives in one `Data` object (`src/lib/types.ts`), synced whole to `user_data`;
+     a full field-by-field handoff will be written when the owner says the frontend is done.
 
 ---
 
@@ -1303,3 +1318,4 @@ Add a line every time the design changes, newest first. Update the screen's sect
 - Dec 10, 2026 (v7.53, owner): **× on a set, Save… choices.** Every set row in the builder has an **×** to take that set out (with **Undo**; not a finished set, never the last one); a live workout has the same × on sets not done yet. The builder's **Save…** button (was "Save for today") opens **For today**, **Another day** (pick a date → Plan it) or **As a routine**.
 - Dec 10, 2026 (v7.54, owner): **Light look and motion.** The app is light by default: slate-200 background, white cards with a soft shadow, dark text; the neon green stays as the fill for buttons and done days (`--accent-fill`), with a deeper green (`--accent`) for green text and lines so it reads on white. **Dark** is one tap away in More → Look & colour (Appearance: Light / Dark); every theme colour works in both. Builder: the three tools are tiles (**Pick for me** in green with a sparkle, **Add moves**, **Start from…**) that tilt back a little in 3D when pressed; each section has a wash and side bar in its body part's colour, a glowing number, and the sets ring spins when the count changes; sections rise in, open with a soft unfold, and set rows slide in. The Start button has a slow light sweep, the week turns like a page when you swipe it, logged Quick log icons pop, and buttons press in. All motion is off for people who ask their phone for reduced motion. Exercise cards: sets as one table (numbered rows, + Add set, × per row), quick "+5 lb/set" chips, and a picture next to the name.
 - Dec 10, 2026 (v7.55, owner): **Bigger text, new fonts, one less Switch option.** Body text 16px and every size up about 1px; headings and numbers in **Bricolage Grotesque**, text in **Figtree**. Filter & sort is one clear button with a sliders icon and the count beside it. **Switch** (during a workout) now has two choices, Shorter version or Something else: "Same muscles, different equipment" is gone, since equipment is chosen when you build a workout and any one move can still be swapped with ⇄.
+- Dec 10, 2026 (v7.56, owner): **Friends: one page each, no duplicate card.** Home no longer shows a "Train with friends" sign-in card (Friends is in Explore); "Friends today" appears only once you have friends. Tap any friend (Home or Friends) to open **their page**: avatar, last active, streak, this week as 7 days, **This month: you vs them** (workouts, streak, badges, with bars), what they plan next, their workouts with top lifts and 👏 cheers, badges and programs, and Send a workout / Train together / Remove. **Profile → Privacy → What friends can see**: Past workouts (90 days; off = this week only), Badges, Plans; switching one off also removes what was shared. Equipment → Bodyweight only now lists **Dip bars**. Server work left for friends is in section 7, item 10.

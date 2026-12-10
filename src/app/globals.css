@@ -1061,3 +1061,27 @@ button.week-add { border: 0; border-radius: 12px; height: 40px; }
 .filter-count b { font-family: var(--font-head); font-size: 19px; color: var(--text); margin-right: 2px; }
 /* Headings in Bricolage Grotesque: a little bolder and tighter (owner, Dec 10) */
 .title, .h2, .shelf-title, .sec-head h3 { font-weight: 700; letter-spacing: -0.02em; }
+
+/* A friend's page (owner, Dec 10) */
+.friend-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 18px 16px 16px; border-radius: 22px; background: linear-gradient(160deg, color-mix(in srgb, var(--fc) 22%, var(--surface)), var(--surface) 70%); box-shadow: var(--shadow); animation: rise .38s cubic-bezier(.2, .8, .2, 1) both; }
+.friend-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; width: 100%; margin-top: 8px; }
+.fw-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fw-day small { font-size: 12px; color: var(--text-faint); font-weight: 700; }
+.fw-day i { width: 100%; max-width: 34px; height: 34px; border-radius: 10px; background: var(--surface-2); }
+.fw-day.done i { background: var(--accent-fill); animation: pop .4s cubic-bezier(.2, .8, .2, 1) both; }
+.fw-day.today i { outline: 2px solid var(--text); outline-offset: -2px; }
+.vs-card { gap: 10px; }
+.vs-grid { display: grid; grid-template-columns: 82px 1fr 1fr; gap: 10px 12px; align-items: center; }
+.vs-who { font-size: 14px; text-align: left; }
+.vs-val { position: relative; display: flex; align-items: center; height: 30px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.vs-val i { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent-fill) 55%, transparent); border-radius: 8px; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.vs-val.them i { background: color-mix(in srgb, var(--friend) 30%, transparent); }
+.vs-val b { position: relative; z-index: 1; padding-left: 10px; font-family: var(--font-head); font-size: 17px; }
+.vs-val.lead b::after { content: " ▲"; font-size: 10px; color: var(--accent); }
+.vs-val.them.lead b::after { color: var(--friend); }
+.friend-act { flex-direction: row !important; align-items: center; gap: 12px; }
+.friend-act > span[aria-hidden] { font-size: 22px; }
+.friend-nums { display: block; color: var(--text-2); margin-top: 2px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; }
+.friend-link { flex-direction: row !important; align-items: center; gap: 12px; color: inherit; }

@@ -247,15 +247,8 @@ export function FriendsToday() {
     })();
   }, [a.user]);
   if (!a.backend) return null;
-  if (!a.user || (st && !st.friends.length)) {
-    return (
-      <Link href="/friends" className="friends-card empty">
-        <span className="friends-ic" aria-hidden>👥</span>
-        <span className="grow"><b style={{ display: "block" }}>Train with friends</b><span className="small muted">{a.user ? "Add a friend to see what they're doing today, their numbers, and cheer them on." : "Sign in and add friends to see their workouts and cheer them on."}</span></span>
-        <span className="link small">{a.user ? "Add ›" : "Sign in ›"}</span>
-      </Link>
-    );
-  }
+  // No sign-in / add-friends card here (owner, Dec 10): Friends is in Explore below. This shows once you have friends.
+  if (!a.user || (st && !st.friends.length)) return null;
   if (!st) return null;
   const today = todayKey();
   const rows = st.friends.map((f) => {
@@ -271,15 +264,15 @@ export function FriendsToday() {
         const cheered = done?.cheers.includes(st.me);
         return (
           <div key={f.id} className="friend-row">
-            <span className="avatar sm" style={{ background: f.color }}>{(f.first_name[0] ?? "?").toUpperCase()}</span>
-            <span className="grow" style={{ minWidth: 0 }}>
+            <Link href={`/friends/${f.id}`} className="avatar sm" style={{ background: f.color }} aria-label={`${f.first_name}'s page`}>{(f.first_name[0] ?? "?").toUpperCase()}</Link>
+            <Link href={`/friends/${f.id}`} className="grow" style={{ minWidth: 0, color: "inherit" }}>
               <b>{f.first_name}</b>
               <span className="small muted" style={{ display: "block" }}>
                 {done ? `${done.day === today ? "Did today" : "Yesterday"}: ${done.title}` : planned ? `Plans today: ${planned.title}` : f.last_workout ? `Last workout ${shortDate(f.last_workout)}` : "No workout yet this week"}
                 {f.streak ? ` · 🔥 ${f.streak}` : ""}
               </span>
               {done?.detail && <span className="small num" style={{ display: "block" }}>{done.detail}</span>}
-            </span>
+            </Link>
             {done && <button className={`chip sm ${cheered ? "on" : ""}`} aria-pressed={cheered} aria-label={cheered ? "Take back cheer" : `Cheer ${f.first_name}`}
               onClick={async () => { await cheer(done.id, !cheered, f.id); setSt((s) => s && ({ ...s, feed: s.feed.map((x) => (x.id === done.id ? { ...x, cheers: cheered ? x.cheers.filter((c) => c !== s.me) : [...x.cheers, s.me] } : x)) })); }}>👏 {done.cheers.length || ""}</button>}
           </div>

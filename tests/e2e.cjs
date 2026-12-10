@@ -10,7 +10,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.goto(BASE + "/welcome", { waitUntil: "networkidle", timeout: 120000 });
   await p.getByText("Just looking?").click(); await p.waitForTimeout(800);
 
-  const routes = ["/", "/workout", "/workout?by=part", "/workout/browse", "/workout/browse?shelf=quick", "/workout/browse?shelf=calm", "/workout/browse?shelf=start", "/workout/browse?shelf=again", "/workout/browse?c=pilates", "/workout/browse?part=Arms", "/exercises", "/train", "/progress", "/more", "/workout/new", "/coach", "/programs"];
+  const routes = ["/", "/workout", "/workout?by=part", "/workout/browse", "/workout/browse?shelf=quick", "/workout/browse?shelf=calm", "/workout/browse?shelf=start", "/workout/browse?shelf=again", "/workout/browse?c=pilates", "/workout/browse?part=Arms", "/exercises", "/train", "/progress", "/more", "/workout/new", "/coach", "/programs", "/friends/someone"];
   for (const r of routes) {
     await p.goto(BASE + r, { waitUntil: "networkidle", timeout: 120000 }); await p.waitForTimeout(400);
     const sw = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -178,6 +178,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   ok((await fyMins()).every((m) => m <= 15), "For you · tap 20 again takes it off");
   await tb("Any time").click(); await p.waitForTimeout(200);
   ok(await p.locator(".explore-tile").count() === 6, "Home: Explore tiles");
+  ok(!(await p.getByText("Train with friends").count()), "Home: no Train with friends card (Friends is in Explore)");
   ok(!(await p.getByText("Ready-made · just press start").count()), "What's New moved off Home");
 
   // Workouts: What's New with Preview Blocks.
