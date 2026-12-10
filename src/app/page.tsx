@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
-import { GoalCard } from "@/components/GoalCard";
+import { AlmostThere, LearnCard } from "@/components/HomeCards";
 import { ChevronRight } from "@/components/Icons";
 import { TodayCard } from "@/components/TodayCard";
 import { RepeatSheet } from "@/components/RepeatSheet";
@@ -16,7 +16,6 @@ import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
 import { update } from "@/lib/store";
 import type { Data, Workout } from "@/lib/types";
-import { PATH } from "@/lib/content/learn";
 import { countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
 
 // Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
@@ -80,36 +79,14 @@ function HomeBody({ d }: { d: Data }) {
 
       <QuickActions />
 
-      {d.profile?.goals.includes("Learn the basics") && PATH.some((id) => !d.learn.read.includes(id)) && (
-        <Link href="/learn" className="card row" style={{ gap: 12, color: "inherit", borderLeft: "4px solid var(--accent)" }}>
-          <span aria-hidden style={{ fontSize: 26 }}>📚</span>
-          <span className="grow"><b style={{ display: "block" }}>New here? Start with the basics</b><span className="small muted">{PATH.filter((id) => d.learn.read.includes(id)).length} of {PATH.length} short lessons read · about 2 min each</span></span>
-          <ChevronRight />
-        </Link>
-      )}
-
       <SentToYou />
+
+      <AlmostThere d={d} />
 
       <WhatsNew d={d} />
 
-      <section className="stack-sm" aria-label="My goals">
-        <div className="between">
-          <span className="label">My goals</span>
-          <span className="small"><Link className="link" href="/goals">+ New goal</Link> <span className="muted">·</span> <Link className="link" href="/goals">See all</Link></span>
-        </div>
-        {d.weightGoal && (
-          <Link href="/goals/weight" className="card">
-            <span className="label">Weight</span>
-            <span className="between"><b>{d.weightGoal.startLb} → {d.weightGoal.targetLb} lb</b><span className="link">Open ›</span></span>
-          </Link>
-        )}
-        {d.goals.filter((g) => g.type === "strength").slice(0, 1).map((g) => <GoalCard key={g.id} d={d} g={g} compact />)}
-        {!d.weightGoal && d.goals.length === 0 && (
-          <Link href="/goals" className="card" style={{ border: "2px dashed var(--surface-3)", background: "transparent" }}>
-            <span className="small muted">Set a strength, weight or fitness goal, and track it here.</span>
-          </Link>
-        )}
-      </section>
+      <LearnCard d={d} />
+
 
     </>
   );

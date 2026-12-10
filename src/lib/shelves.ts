@@ -26,12 +26,22 @@ export function weekNumber(date = new Date()): number {
 /** The fit a shelf shows minutes and level with (Start here shows the beginner version). */
 export const shelfFit = (key: ShelfKey, fit: Fit): Fit => (SHELVES[key].beginner ? { ...fit, level: 0 } : fit);
 
+/** Take turns across categories (owner, Dec 10: not five Mobility cards in a row), keeping each category's order. */
+function mix(list: LibWorkout[]): LibWorkout[] {
+  const by = new Map<string, LibWorkout[]>();
+  for (const w of list) by.set(w.cat, [...(by.get(w.cat) ?? []), w]);
+  const out: LibWorkout[] = [];
+  const queues = [...by.values()];
+  while (queues.some((q) => q.length)) for (const q of queues) { const w = q.shift(); if (w) out.push(w); }
+  return out;
+}
+
 /** Every workout on a shelf, in shelf order. */
 export function shelfList(key: ShelfKey, d: Data, fit: Fit): LibWorkout[] {
   const f = shelfFit(key, fit);
   const mins = (w: LibWorkout) => plan(w, f).minutes;
   switch (key) {
-    case "quick": return LIBRARY.filter((w) => mins(w) <= 20).sort((a, b) => mins(a) - mins(b));
+    case "quick": return mix(LIBRARY.filter((w) => mins(w) <= 20).sort((a, b) => mins(a) - mins(b)));
     case "calm": return LIBRARY.filter((w) => w.cat === "pilates" || w.cat === "yoga" || w.cat === "mobility");
     case "start": return LIBRARY.filter((w) => mins(w) <= 25).sort((a, b) => (a.impact === "low" ? 0 : 1) - (b.impact === "low" ? 0 : 1) || mins(a) - mins(b));
     case "again": {

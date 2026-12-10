@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { LESSONS, PATH, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
 import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
@@ -30,7 +30,9 @@ function Body({ d }: { d: Data }) {
   const [saved0, setPick] = useSavedPick(d, "learn", { sel: {}, sort: SORTS[0] });
   const topicParam = params.get("topic");
   const pick: Pick = topicParam && !saved0.sel.topic?.length ? { ...saved0, sel: { ...saved0.sel, topic: [topicParam] } } : saved0;
-  const [open, setOpen] = useState<string | null>(null);
+  // From Home's Learn something card (owner, Dec 10): /learn?open=<lesson id> opens that lesson.
+  const [open, setOpen] = useState<string | null>(() => params.get("open"));
+  useEffect(() => { const o = params.get("open"); if (o) setTimeout(() => document.getElementById(`lesson-${o}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 250); }, [params]);
   const [ask, setAsk] = useState("");
   const [thanks, setThanks] = useState("");
   const read = new Set(d.learn.read), saved = new Set(d.learn.saved);

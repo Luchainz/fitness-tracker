@@ -6,15 +6,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { YourWorkoutsGrid } from "@/components/YourWorkouts";
-import { BodyTypePlans, ProgramTiles } from "@/components/ProgramCards";
 import { CalendarIcon, SearchIcon } from "@/components/Icons";
 import { BookmarkIcon, LibRow } from "@/components/LibraryCards";
-import { MoveRow, PartShelf } from "@/components/PartShelf";
+import { MoveRow } from "@/components/PartShelf";
 import { QueueTray } from "@/components/QueueTray";
-import { CategoryShelf, ShelfFor } from "@/components/Shelf";
+import { BrowseRow, ShelfFor } from "@/components/Shelf";
 import { keywordMatch } from "@/lib/queue";
 import { allExercises } from "@/lib/workouts";
-import { PARTS } from "@/lib/parts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
 import { LIBRARY, category, defaultFit, libWorkout } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
@@ -56,12 +54,8 @@ function Body({ d }: { d: Data }) {
   const [tile, setTile] = useState<Tile | null>(params.get("tab") ? first : null);
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<Sort>("recent");
-  // Browse by Body part or Programs (owner, Dec 10): categories are the Categories row above, so no Category tab.
-  const [by, setBy] = useState<"part" | "prog">(() => { const q = params.get("by"); if (q === "part" || q === "prog") return q; try { return localStorage.getItem("giddit:browseBy") === "prog" ? "prog" : "part"; } catch { return "part"; } });
-  const [openPart, setOpenPart] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  useEffect(() => { if (params.get("by")) setTimeout(() => document.getElementById("browse-by")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }, [params]);
-  useEffect(() => { try { localStorage.setItem("giddit:browseBy", by); } catch {} }, [by]);
+  useEffect(() => { if (params.get("by")) setTimeout(() => document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }, [params]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
     sort === "az" ? a.name.localeCompare(b.name)
@@ -128,10 +122,25 @@ function Body({ d }: { d: Data }) {
       <div className="between">
         <h1 className="title">Workouts</h1>
         <div className="row" style={{ gap: 6 }}>
-          <button className="icon-btn" aria-label="Search workouts and exercises" onClick={() => { const el = document.getElementById("browse-search") as HTMLInputElement | null; el?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => el?.focus(), 300); }}><SearchIcon /></button>
+          <Link className="icon-btn" href="/places" aria-label="My equipment">🎒</Link>
           <button className="icon-btn" aria-label="Saved workouts" onClick={() => pick1("saved")}><BookmarkIcon on={tile === "saved"} size={20} /></button>
         </div>
       </div>
+
+      <label className="search-field">
+        <SearchIcon size={18} />
+        <input id="browse-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search workouts, exercises, dumbbells…" aria-label="Search workouts and exercises" enterKeyHint="search" />
+        {q && <button aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
+      </label>
+      {text && (
+        <div className="stack-sm">
+          {wHits.length > 0 && <span className="label">Workouts</span>}
+          {wHits.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} />)}
+          {exHits.length > 0 && <span className="label" style={{ marginTop: 6 }}>Exercises · tap + to add to your workout</span>}
+          {exHits.map((e) => <MoveRow key={e.id} d={d} e={e} />)}
+          {!wHits.length && !exHits.length && <span className="small muted">Nothing for “{q}”. Try a body part, a move, or equipment like dumbbell or kettlebell.</span>}
+        </div>
+      )}
 
       {active.map((w) => (
         <Link key={w.id} href={`/workout/${w.id}`} className="card featured">
@@ -142,7 +151,7 @@ function Body({ d }: { d: Data }) {
 
       {myPlan && <YourPlanCard d={d} />}
 
-      <CategoryShelf />
+      <BrowseRow d={d} fit={fit} />
       <ShelfFor k="again" d={d} fit={fit} sub="Done before · go again" />
       <ShelfFor k="quick" d={d} fit={fit} />
 
@@ -165,48 +174,6 @@ function Body({ d }: { d: Data }) {
           )}
         </section>
       )}
-
-      <ShelfFor k="calm" d={d} fit={fit} />
-
-      <section className="stack" id="browse-by" style={{ scrollMarginTop: 12 }}>
-        <div className="between">
-          <h2 className="title" style={{ fontSize: 26 }}>Browse by</h2>
-          <Link className="pill-btn" href="/places">🎒 My equipment</Link>
-        </div>
-        <div className="seg browse-seg" role="group" aria-label="Browse by">
-          <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
-          <button className={by === "prog" ? "on" : ""} aria-pressed={by === "prog"} onClick={() => setBy("prog")}>Programs</button>
-        </div>
-        <label className="search-field">
-          <SearchIcon size={18} />
-          <input id="browse-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises, Pilates, dumbbells…" aria-label="Search exercises and workouts" enterKeyHint="search" />
-          {q && <button aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
-        </label>
-        {text ? (
-          <div className="stack-sm">
-            {wHits.length > 0 && <span className="label">Workouts</span>}
-            {wHits.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} />)}
-            {exHits.length > 0 && <span className="label" style={{ marginTop: 6 }}>Exercises · tap + to queue</span>}
-            {exHits.map((e) => <MoveRow key={e.id} d={d} e={e} />)}
-            {!wHits.length && !exHits.length && <span className="small muted">Nothing for “{q}”. Try a body part, a move, or equipment like dumbbell or kettlebell.</span>}
-          </div>
-        ) : by === "part" ? PARTS.map((p) => (
-            <PartShelf key={p.part} d={d} p={p} fit={fit} open={openPart === p.part}
-              onToggle={() => {
-                const next = openPart === p.part ? null : p.part;
-                setOpenPart(next);
-                if (next) setTimeout(() => document.getElementById(`part-${p.part.replace(/\s/g, "-")}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-              }} />
-          ))
-          : (
-            <>
-              <span className="label">Ready to go</span>
-              <ProgramTiles />
-              <BodyTypePlans />
-              <Link className="btn block" href="/programs">Set up your own program ›</Link>
-            </>
-          )}
-      </section>
 
       <QueueTray d={d} />
     </>

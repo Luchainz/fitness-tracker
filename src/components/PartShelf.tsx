@@ -40,7 +40,7 @@ export function PartShelf({ d, p, fit, open, onToggle }: { d: Data; p: PartInfo;
   );
 }
 
-function PartExercises({ d, p, workouts }: { d: Data; p: PartInfo; workouts: number }) {
+export function PartExercises({ d, p, workouts, onPage = false }: { d: Data; p: PartInfo; workouts: number; onPage?: boolean }) {
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const pool = allExercises(d).filter((e) => p.part === "Full body" || e.body_part === p.part);
@@ -74,7 +74,7 @@ function PartExercises({ d, p, workouts }: { d: Data; p: PartInfo; workouts: num
       {shown.map((e) => <MoveRow key={e.id} d={d} e={e} />)}
       {list.length === 0 && <span className="small muted">Nothing for “{q}” in {p.part.toLowerCase()}. Try another word, or <button className="link" onClick={() => setQ("")}>clear</button>.</span>}
       {!q && !all && list.length > 6 && <button className="btn small" onClick={() => setAll(true)}>Show all {list.length} {p.part.toLowerCase()} exercises</button>}
-      <Link className="link small" style={{ padding: "4px 2px" }} href={`/workout/browse?part=${encodeURIComponent(p.part)}`}>See {workouts} ready-made {p.part.toLowerCase()} workouts ›</Link>
+      {!onPage && <Link className="link small" style={{ padding: "4px 2px" }} href={`/workout/browse?part=${encodeURIComponent(p.part)}`}>See {workouts} ready-made {p.part.toLowerCase()} workouts ›</Link>}
     </div>
   );
 }

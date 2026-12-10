@@ -6,6 +6,9 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { ChevronRight } from "./Icons";
+import { useState } from "react";
+import { BodyFigure } from "./BodyFigure";
+import { PARTS, workoutsFor } from "@/lib/parts";
 import { CategoryIcon } from "./CategoryIcons";
 import { SHELVES, shelfFit, shelfList, type ShelfKey } from "@/lib/shelves";
 import type { Data } from "@/lib/types";
@@ -39,6 +42,43 @@ export function ShelfCard({ w, fit, sub }: { w: LibWorkout; fit: Fit; sub?: stri
 }
 
 export { weekNumber } from "@/lib/shelves";
+
+/** Browse (owner, Dec 10): one row at the top of Workouts, Category or Body part, small square cards. Categories
+ * open their list; body parts open their page (ready-made workouts, then every exercise with + and search). */
+export function BrowseRow({ d, fit }: { d: Data; fit: Fit }) {
+  const [by, setBy] = useState<"cat" | "part">(() => { try { return localStorage.getItem("giddit:browseRow") === "part" ? "part" : "cat"; } catch { return "cat"; } });
+  const pick = (v: "cat" | "part") => { setBy(v); try { localStorage.setItem("giddit:browseRow", v); } catch { /* blocked */ } };
+  return (
+    <section className="shelf" id="browse" aria-label="Browse">
+      <div className="between">
+        <h2 className="shelf-title" style={{ margin: 0 }}>Browse</h2>
+        <div className="seg" role="group" aria-label="Browse by" style={{ background: "var(--surface)" }}>
+          <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => pick("cat")}>Category</button>
+          <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => pick("part")}>Body part</button>
+        </div>
+      </div>
+      <div className="hscroll shelf-row">
+        {by === "cat" ? CATEGORIES.map((c) => (
+          <Link key={c.key} href={`/workout/browse?c=${c.key}`} className="shelf-card sm">
+            <span className="shelf-art" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>
+              <span className="shelf-badge num">{inCategory(c.key).length}</span>
+              <span className="shelf-icon"><CategoryIcon k={c.key} size={56} /></span>
+            </span>
+            <span className="shelf-name">{c.name}</span>
+          </Link>
+        )) : PARTS.map((p) => (
+          <Link key={p.part} href={`/workout/browse?part=${encodeURIComponent(p.part)}`} className="shelf-card sm">
+            <span className="shelf-art part-art" style={{ "--from": p.color, "--to": p.to } as CSSProperties}>
+              <span className="shelf-badge num">{workoutsFor(p.part, fit).length}</span>
+              <span className="part-fig"><BodyFigure part={p.part} female={d.mapBody === "female"} height={104} color="#FF5A1F" /></span>
+            </span>
+            <span className="shelf-name">{p.part}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /** Categories (owner, Dec 10, instead of "New this week"): one square per category, its name big, how many workouts. */
 export function CategoryShelf() {

@@ -7,9 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryCards";
-import { ExercisePicker } from "@/components/ExercisePicker";
+import { PartExercises } from "@/components/PartShelf";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
-import { toggleQueue } from "@/lib/queue";
 import { QueueTray } from "@/components/QueueTray";
 import { CATEGORIES, LIBRARY, category, defaultFit } from "@/lib/library";
 import type { Data } from "@/lib/types";
@@ -36,7 +35,6 @@ function Body({ d }: { d: Data }) {
   const shelfKey = params.get("shelf") as ShelfKey | null;
   const shelf = shelfKey && SHELVES[shelfKey] ? SHELVES[shelfKey] : null;
   const [shelfPick, setShelfPick] = useState<FPick>({ sel: {}, sort: WORKOUT_SORTS[0] });
-  const picks = d.picks;
   const fit = shelf ? shelfFit(shelf.key, defaultFit(d)) : defaultFit(d);
   const base = shelf ? shelfList(shelf.key, d, defaultFit(d)) : (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
   const hide = [...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])];
@@ -110,11 +108,10 @@ function Body({ d }: { d: Data }) {
       </section>
 
       {pt && (
-        <section className="stack-sm" style={{ paddingBottom: picks.length ? 90 : 0 }}>
+        <section className="stack-sm" id="part-exercises">
           <h2 className="title" style={{ fontSize: 22, margin: "10px 0 0" }}>{pt.part} exercises</h2>
-          <span className="small muted">Tap + to put it in your workout queue. Tap again to take it out.</span>
-          <ExercisePicker d={d} part={pt.part} autoFocus={false} doneLabel={null} picked={picks} onClose={() => {}}
-            onPick={(x) => toggleQueue(x.id)} />
+          <span className="small muted">Tap + to add it to your workout. Tap again to take it out.</span>
+          <PartExercises d={d} p={pt} workouts={list.length} onPage />
         </section>
       )}
       <QueueTray d={d} />

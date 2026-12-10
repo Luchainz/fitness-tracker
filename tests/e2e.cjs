@@ -10,7 +10,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.goto(BASE + "/welcome", { waitUntil: "networkidle", timeout: 120000 });
   await p.getByText("Just looking?").click(); await p.waitForTimeout(800);
 
-  const routes = ["/", "/workout", "/workout?by=part", "/workout?by=cat", "/workout/browse", "/workout/browse?shelf=quick", "/workout/browse?shelf=calm", "/workout/browse?shelf=start", "/workout/browse?shelf=again", "/workout/browse?c=pilates", "/workout/browse?part=Arms", "/exercises", "/train", "/progress", "/more", "/workout/new", "/coach", "/programs"];
+  const routes = ["/", "/workout", "/workout?by=part", "/workout/browse", "/workout/browse?shelf=quick", "/workout/browse?shelf=calm", "/workout/browse?shelf=start", "/workout/browse?shelf=again", "/workout/browse?c=pilates", "/workout/browse?part=Arms", "/exercises", "/train", "/progress", "/more", "/workout/new", "/coach", "/programs"];
   for (const r of routes) {
     await p.goto(BASE + r, { waitUntil: "networkidle", timeout: 120000 }); await p.waitForTimeout(400);
     const sw = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -25,13 +25,14 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   const mins = (await p.locator(".min-art b").allTextContents()).map(Number);
   ok(mins.length > 0 && mins.every((m) => m <= 20), `Quick hits page all ≤ 20 min (${Math.max(...mins)})`);
 
-  // Body part → keyword → + → tray → queue sheet → fold → Start.
-  await p.goto(BASE + "/workout?by=part", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
-  await p.locator("#part-Arms .cat-card").click(); await p.waitForTimeout(400);
-  await p.locator("#part-Arms input").fill("dumbbell"); await p.waitForTimeout(300);
-  const names = await p.locator("#part-Arms .li-txt span").allTextContents();
+  // Browse → Body part → Arms page → keyword → + → tray → builder → Start.
+  await p.goto(BASE + "/workout", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  await p.getByRole("button", { name: "Body part", exact: true }).click(); await p.waitForTimeout(300);
+  await p.locator("#browse a", { hasText: "Arms" }).first().click(); await p.waitForURL(/part=Arms/); await p.waitForTimeout(600);
+  await p.locator("#part-exercises input").fill("dumbbell"); await p.waitForTimeout(300);
+  const names = await p.locator("#part-exercises .li-txt span").allTextContents();
   ok(names.length > 0 && names.every((t) => t.includes("Dumbbells")), "Arms + dumbbell shows only dumbbell moves");
-  await p.locator("#part-Arms .li-add").first().click(); await p.locator("#part-Arms .li-add").nth(1).click();
+  await p.locator("#part-exercises .li-add").first().click(); await p.locator("#part-exercises .li-add").nth(1).click();
   ok(await p.getByText("2 moves in your workout").isVisible(), "tray shows 2 moves in your workout");
   await p.getByText("Review & Go →").click(); await p.waitForURL(/\/workout\/new/); await p.waitForTimeout(600);
   ok(await p.locator(".sec-card.live").count() >= 1, "Review & Go opens the one builder with the moves in section cards");
@@ -42,9 +43,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   ok(await p.locator(".sec-card.live.closed").count() === 1, "builder section folds");
   await p.locator(".sec-card.live .sec-toggle").first().click(); await p.waitForTimeout(200);
   // Leave and come back: the draft is kept; + elsewhere adds to it.
-  await p.goto(BASE + "/workout?by=part", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
-  await p.locator("#part-Legs .cat-card").click(); await p.waitForTimeout(300);
-  await p.locator("#part-Legs .li-add").first().click(); await p.waitForTimeout(200);
+  await p.goto(BASE + "/workout/browse?part=Legs", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  await p.locator("#part-exercises .li-add").first().click(); await p.waitForTimeout(200);
   ok(await p.getByText("3 moves in your workout").isVisible(), "draft kept: + adds a third move");
   await p.goto(BASE + "/workout/new", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(await p.locator(".sec-card.live").count() === 2, "builder shows Arms and Legs sections");
@@ -101,6 +101,21 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   } else ok(false, "Pick for me: could not pick a body part");
   await p.getByText("Clear and start over").click(); await p.waitForTimeout(300);
   ok(await p.locator(".fill-card").count() === 3, "Clear and start over empties the builder");
+
+  // Progress: This week, Strength snapshot (tap for chart), Muscles worked.
+  await p.goto(BASE + "/progress", { waitUntil: "networkidle" }); await p.waitForTimeout(800);
+  ok(await p.locator(".week-glance .wb").count() === 7, "Progress: This week with 7 day bars");
+  ok(await p.locator(".lift-tile").count() >= 1, "Progress: Strength cards");
+  await p.locator(".lift-tile").first().click(); await p.waitForTimeout(300);
+  ok(await p.locator(".lift-grid + section svg").count() >= 1, "tap a lift: its chart opens");
+  ok(await p.locator(".heat-fig").count() === 2, "Progress: muscle heat map front and back");
+  // Home: Learn something; no plain goals list.
+  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  ok(await p.locator(".learn-card").count() === 1, "Home: Learn something card");
+  ok(!(await p.getByText("My goals").count()), "Home: no plain goals list");
+  const lessonHref = await p.locator(".learn-card a.btn").getAttribute("href");
+  await p.goto(BASE + lessonHref, { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  ok(await p.locator(`#lesson-${lessonHref.split("=")[1]} button, #lesson-${lessonHref.split("=")[1]}`).count() > 0, "Read it opens that lesson on Educate");
 
   // Home: featured, Preview Blocks, fold all.
   await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
