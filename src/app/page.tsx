@@ -11,6 +11,7 @@ import { RepeatSheet } from "@/components/RepeatSheet";
 import { AccountLink, SentToYou } from "@/components/SentToYou";
 import { WeekStrip } from "@/components/MonthGrid";
 import { DayList } from "@/components/DayList";
+import { WhatsNew } from "@/components/WhatsNew";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
 import { update } from "@/lib/store";
@@ -88,6 +89,8 @@ function HomeBody({ d }: { d: Data }) {
       )}
 
       <SentToYou />
+
+      <WhatsNew d={d} />
 
       <section className="stack-sm" aria-label="My goals">
         <div className="between">
