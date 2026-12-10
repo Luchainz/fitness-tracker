@@ -5,6 +5,9 @@ with this frontend without losing any idea or visual. It describes the app **as 
 `claude/real-workouts`. The older `docs/GYM_APP_HANDOFF.md` is the history (sections 0–7 and a long Change log,
 v1 → v7.68). Where the two disagree, **this file and the code win**; the Change log explains why things changed.
 
+**Taking over? Read `docs/BACKEND_HANDOFF.md` first.** It moves the backend into the DJ app's Supabase (schema
+`giddit`) on the new owner's Vercel and replaces §9.1 setup, §9.5 item 1 and the hosting/merge lines below.
+
 **Repository rules (from README; keep them):**
 - Build what the handoff describes. When an idea changes, change the handoff first and add a Change log line
   (append to `docs/GYM_APP_HANDOFF.md` §8, next version v7.69).
