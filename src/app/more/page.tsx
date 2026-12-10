@@ -50,7 +50,7 @@ function Body({ d }: { d: Data }) {
         <span className="label">Settings</span>
         <div className="card" style={{ gap: 0, padding: "4px 16px" }}>
           {settings.map((s) => (
-            <Link key={s.href} href={s.href} className="coming-row">
+            <Link key={s.href} href={s.href} className="set-link">
               <span className="grow"><b style={{ display: "block" }}>{s.title}</b><span className="small muted">{s.sub}</span></span>
               <ChevronRight />
             </Link>

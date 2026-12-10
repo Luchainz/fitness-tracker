@@ -459,11 +459,6 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
 .today-card.done { background: var(--surface); }
 .today-name { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 30px; line-height: 1.1; }
 .btn.big { height: 56px; font-size: 19px; }
-.coming-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--divider); background: none; color: var(--text); width: 100%; text-align: left; }
-.coming-row:last-child { border-bottom: 0; }
-.coming-day { display: flex; flex-direction: column; align-items: center; width: 44px; flex: none; }
-.coming-day b { font-family: var(--font-head); font-size: 22px; line-height: 1; }
-.coming-day span { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 /* + tab and More */
 
 .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -528,8 +523,6 @@ button.step-val { text-decoration: underline dotted var(--text-faint); text-unde
 
 /* Home, Dec 10: week strip card with a drop-down, and the Your workouts grid. */
 .week-card { gap: 10px; padding: 14px 14px 10px; }
-.week-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 0 4px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text-2); font-size: 15.5px; text-align: left; }
-.week-toggle b { color: var(--text); }
 .yw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .yw-tile { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 .yw-tile:active { transform: scale(.98); }
@@ -815,7 +808,6 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .part-fig { display: flex; justify-content: center; padding-bottom: 4px; }
 
 /* Home: Activity rings, Friends, Explore, compact Learn (owner, Dec 10) */
-.week-add { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent); font-weight: 800; font-size: 15.5px; }
 .activity-card { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
 .activity-card > svg { flex: none; }
 .act-row { display: flex; align-items: baseline; gap: 6px; }
@@ -873,7 +865,6 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 @keyframes week-in-r { from { transform: translateX(24px); opacity: .3; } to { transform: none; opacity: 1; } }
 @keyframes week-in-l { from { transform: translateX(-24px); opacity: .3; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .week-swipe.next, .week-swipe.prev { animation: none; } }
-button.week-add { border: 0; border-radius: 12px; height: 40px; }
 
 /* Add a workout sheet */
 .add-day { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
@@ -1001,8 +992,8 @@ button.week-add { border: 0; border-radius: 12px; height: 40px; }
 
 /* Cards: a soft shadow on light, and press feedback everywhere */
 .card, .sec-card, .ql-btn, .tool-tile, .add-opt, .learn-card, .ready-item, .train-card, .day-sec, .explore-tile { box-shadow: var(--shadow); }
-.btn, .ql-btn, .add-opt, .day-sec, .chip, .tool-tile, .water-add, .food-modes button, .set-add, .week-add { transition: transform .14s ease, box-shadow .14s ease, background-color .15s; }
-.btn:active, .ql-btn:active, .add-opt:active, .day-sec:active, .chip:active, .water-add:active, .week-add:active { transform: scale(.97); }
+.btn, .ql-btn, .add-opt, .day-sec, .chip, .tool-tile, .water-add, .food-modes button, .set-add, .ds-plus { transition: transform .14s ease, box-shadow .14s ease, background-color .15s; }
+.btn:active, .ql-btn:active, .add-opt:active, .day-sec:active, .chip:active, .water-add:active { transform: scale(.97); }
 
 /* Builder tools: three tiles that tilt back when pressed */
 .tool-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1110,3 +1101,17 @@ button.week-add { border: 0; border-radius: 12px; height: 40px; }
 .log-time, .log-time-input { font-size: 13.5px; font-weight: 700; color: var(--text-muted); }
 .log-time-input { width: 58px; padding: 0; border: 0; background: none; font-family: inherit; }
 .log-time-input::-webkit-calendar-picker-indicator { display: none; }
+
+/* Home week: Coming up in the Journal card shape (owner, Dec 10) */
+.wk-list { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--divider); padding-top: 12px; }
+.wk-list .ds-head .ds-plus { border: 0; cursor: pointer; }
+.wk-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--divider); background: none; color: var(--text); text-align: left; }
+.wk-row:last-child { border-bottom: 0; }
+.wk-row .ds-text b { display: block; font-size: 16px; font-weight: 700; }
+.wk-row svg { color: var(--text-faint); }
+.wk-date { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.wk-date b { font-family: var(--font-head); font-size: 22px; }
+.wk-date small { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+.wk-foot { padding-top: 2px; }
+.set-link { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--divider); color: var(--text); }
+.set-link:last-child { border-bottom: 0; }

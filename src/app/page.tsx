@@ -11,11 +11,10 @@ import { AccountLink } from "@/components/SentToYou";
 import { WeekStrip, weekDays } from "@/components/MonthGrid";
 import { AddToDay } from "@/components/AddToDay";
 import { DayLog } from "@/components/DayLog";
-import { DayList } from "@/components/DayList";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
 import type { Data } from "@/lib/types";
-import { STATUS_TEXT, countExercises, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
+import { STATUS_TEXT, countExercises, estimateSeconds, sortedWorkouts, workoutsOn } from "@/lib/workouts";
 
 // Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
 // day to see it), then the one focal card, "what am I doing today?", then Your workouts as a tile grid. A workout in progress → Continue. One planned
@@ -37,7 +36,6 @@ function HomeBody({ d }: { d: Data }) {
   const first = d.profile?.firstName?.trim();
   const all = sortedWorkouts(d);
 
-  const [weekOpen, setWeekOpen] = useState<boolean | null>(null);
   const [day, setDay] = useState<string | null>(null);
   // Swipe the week (owner, Dec 10): left for next week, right for last week, as far as you like. ‹ › do the same.
   const [wk, setWk] = useState(0);
@@ -61,8 +59,17 @@ function HomeBody({ d }: { d: Data }) {
     ...(later ? occurrences(d, later, days[6]).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, sub: "My routine", href: null, occ: o })) : []),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
-  // What's coming up shows by default when there is something (owner, Dec 10: the week first).
-  const weekShown = weekOpen ?? (wk !== 0 || coming.length > 0);
+  // The day you tapped: its workouts and routines (done, planned or in progress).
+  const dayItems: Coming[] = day ? [
+    ...workoutsOn(d, day).map((w) => ({ key: w.id, date: w.date, name: w.name || "Workout", sub: `${STATUS_TEXT[w.status]} · ${countExercises(w)} exercises`, href: w.status === "completed" ? `/day/${w.id}` : `/workout/${w.id}`, occ: null })),
+    ...occurrences(d, day, day).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, sub: "My routine", href: null, occ: o })),
+  ] : [];
+  const list = day ? dayItems : inWeek;
+  const n = list.length;
+  const head = day
+    ? { title: day === today ? "Today" : shortDate(day), sub: n ? `${n} workout${n === 1 ? "" : "s"}` : day >= today ? "Nothing planned yet" : "Nothing logged" }
+    : wk === 0 ? { title: "Coming up", sub: n ? `${n} in the next 7 days` : "Nothing planned in the next 7 days" }
+    : { title: wk < 0 ? "That week" : "Planned", sub: n ? `${n} workout${n === 1 ? "" : "s"}` : `Nothing ${wk < 0 ? "logged" : "planned"} that week` };
   return (
     <>
       <div className="between">
@@ -93,26 +100,26 @@ function HomeBody({ d }: { d: Data }) {
             if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
           }}
         >
-          <WeekStrip d={d} offset={wk} selected={day} onSelect={(k) => { setDay(day === k ? null : k); setWeekOpen(true); }} />
+          <WeekStrip d={d} offset={wk} selected={day} onSelect={(k) => setDay(day === k ? null : k)} />
         </div>
-        <div className="row" style={{ gap: 8 }}>
-          <button className="week-toggle grow" onClick={() => { setWeekOpen(!weekShown); setDay(null); }} aria-expanded={weekShown}>
-            <span>{wk === 0
-              ? (coming.length ? <><b>{coming.length} coming up</b> in the next 7 days</> : "Nothing planned in the next 7 days")
-              : (inWeek.length ? <><b>{inWeek.length} workout{inWeek.length === 1 ? "" : "s"}</b> {wk < 0 ? "that week" : "planned"}</> : `Nothing ${wk < 0 ? "logged" : "planned"} that week`)}</span>
-            <span aria-hidden style={{ transform: weekShown ? "rotate(180deg)" : undefined, transition: "transform .15s" }}>▾</span>
-          </button>
-          <button className="week-add" onClick={() => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today)} aria-label="Add a workout">+ Add</button>
-        </div>
-        {weekShown && (day ? <DayList d={d} date={day} onAdd={setAdding} /> : (
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            {inWeek.map((c) => <ComingRow key={c.key} c={c} />)}
-            <div className="between" style={{ paddingTop: 10 }}>
-              <span className="small faint">Tap a day to see it or add to it</span>
-              <Link className="link small" href="/progress">Full calendar ›</Link>
-            </div>
+        {/* Coming up (owner, Dec 10): the same card shape as the Journal: title + summary, a round +, then rows. */}
+        <div className="wk-list">
+          <div className="ds-head">
+            <span className="ds-titles"><b>{head.title}</b><small>{head.sub}</small></span>
+            {day && <button className="link small" onClick={() => setDay(null)}>Whole week</button>}
+            <button className="ds-plus" onClick={() => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today)} aria-label={day ? `Add a workout on ${shortDate(day)}` : "Add a workout"}>+</button>
           </div>
-        ))}
+          {list.length > 0 && (
+            <div className="ds-rows">
+              {list.slice(0, 4).map((c) => <ComingRow key={c.key} c={c} />)}
+              {list.length > 4 && <Link className="ds-more" href="/progress">+{list.length - 4} more · Full calendar</Link>}
+            </div>
+          )}
+          <div className="between wk-foot">
+            <span className="small faint">{day ? (day >= today ? "Tap + to add a workout this day" : "Tap another day, or Whole week") : "Tap a day to see it or add to it"}</span>
+            <Link className="link small" href="/progress">Full calendar ›</Link>
+          </div>
+        </div>
       </section>
       {adding && <AddToDay date={adding} onClose={() => setAdding(null)} />}
 
@@ -143,16 +150,13 @@ function ComingRow({ c }: { c: Coming }) {
   const day = new Date(`${c.date}T12:00:00`);
   const inner = (
     <>
-      <span className="coming-day"><b>{day.getDate()}</b><span>{WEEKDAY[day.getDay()].slice(0, 3)}</span></span>
-      <span className="grow" style={{ minWidth: 0 }}>
-        <b style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</b>
-        <span className="small muted">{c.date === addDays(todayKey(), 1) ? "Tomorrow · " : ""}{c.sub}</span>
-      </span>
+      <span className="wk-date"><b className="num">{day.getDate()}</b><small>{WEEKDAY[day.getDay()].slice(0, 3)}</small></span>
+      <span className="ds-text"><b>{c.name}</b><small>{c.date === addDays(todayKey(), 1) ? "Tomorrow · " : ""}{c.sub}</small></span>
       <ChevronRight />
     </>
   );
   return c.href
-    ? <Link href={c.href} className="coming-row">{inner}</Link>
-    : <button className="coming-row" onClick={() => router.push(`/workout/${materialize(c.occ!)}`)}>{inner}</button>;
+    ? <Link href={c.href} className="wk-row">{inner}</Link>
+    : <button className="wk-row" onClick={() => router.push(`/workout/${materialize(c.occ!)}`)}>{inner}</button>;
 }
 
