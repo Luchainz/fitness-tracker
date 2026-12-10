@@ -89,8 +89,8 @@ function Body({ d }: { d: Data }) {
                 style={{ position: "relative", height: 82, padding: "10px 12px", borderRadius: 14, textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 2,
                   border: `1px solid ${on ? k.color : "var(--border)"}`, background: `linear-gradient(150deg, ${k.color}33, var(--surface) 70%)` }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={k.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", top: 10, right: 10 }} aria-hidden><path d={k.icon} /></svg>
-                <b style={{ fontSize: 13.5 }}>{name}</b>
-                <span className="small muted" style={{ fontSize: 11.5 }}>{weeks} wks · {days} days · {LV[lv][0]}</span>
+                <b style={{ fontSize: 15 }}>{name}</b>
+                <span className="small muted" style={{ fontSize: 12.5 }}>{weeks} wks · {days} days · {LV[lv][0]}</span>
               </button>
             );
           })}
@@ -128,8 +128,8 @@ function Body({ d }: { d: Data }) {
             return (
               <button key={w} aria-pressed={on} onClick={() => { setWk(w); setEditDayIdx(-1); }}
                 style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "8px 4px", borderRadius: 12, border: `1px solid ${on ? col[1] : "var(--border)"}`, background: on ? col[2] : "var(--tabbar)" }}>
-                <b style={{ fontSize: 13 }}>Week {w + 1}</b>
-                <span style={{ fontSize: 10.5, color: col[1], fontWeight: 700, textAlign: "center" }}>{levelName(v)}</span>
+                <b style={{ fontSize: 14.5 }}>Week {w + 1}</b>
+                <span style={{ fontSize: 11.5, color: col[1], fontWeight: 700, textAlign: "center" }}>{levelName(v)}</span>
               </button>
             );
           })}
@@ -159,7 +159,7 @@ function Body({ d }: { d: Data }) {
             <span className="label">How one move levels up</span>
             {ladder.map(({ w, lv }) => (
               <div key={w} className="row">
-                <span style={{ width: 36, height: 36, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: LV[lv][2], color: LV[lv][1] }}>W{w + 1}</span>
+                <span style={{ width: 36, height: 36, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13.5, fontWeight: 800, background: LV[lv][2], color: LV[lv][1] }}>W{w + 1}</span>
                 <span className="grow"><b>{L[first][lv]}</b><span className="small muted" style={{ display: "block" }}>{LV[lv][0]} · week {w + 1}</span></span>
               </div>
             ))}
@@ -216,8 +216,8 @@ function DayCard({ c, setC, day, w, editing, onEdit, onDone, scope, setScope }: 
               <div key={j} className="stack-sm" style={{ gap: 4, borderTop: "1px solid var(--divider)", paddingTop: 8 }}>
                 <div className="row">
                   <span className="grow">
-                    <b style={{ fontSize: 13.5 }}>{moveName(it, lv)}</b>
-                    <span style={{ display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: shown === null ? "#C9B8FF" : LV[shown][1] }}>
+                    <b style={{ fontSize: 15 }}>{moveName(it, lv)}</b>
+                    <span style={{ display: "block", fontSize: 11.5, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: shown === null ? "#C9B8FF" : LV[shown][1] }}>
                       {it.own ? "Your own" : `${MUSCLE[it.slot!]} · ${LV[shown!][0]}${it.lv != null && it.lv !== lv ? " (changed)" : ""}`}
                     </span>
                   </span>
@@ -265,7 +265,7 @@ function Picker({ sug, pick, setPick, own, setOwn, title, onChoose, onOwn }: {
   setPick: (p: { mode: "swap" | "add"; idx: number; muscle: string; lvf: number }) => void; own: string; setOwn: (s: string) => void; title: string;
   onChoose: (slot: string, l: number) => void; onOwn: (name: string) => void;
 }) {
-  const small = (on: boolean) => ({ height: 28, padding: "0 9px", borderRadius: 999, fontSize: 11, fontWeight: 700, border: `1px solid ${on ? "var(--accent)" : "var(--border)"}`, background: on ? "var(--accent)" : "transparent", color: on ? "var(--on-accent)" : "#C9CDD3" });
+  const small = (on: boolean) => ({ height: 28, padding: "0 9px", borderRadius: 999, fontSize: 12, fontWeight: 700, border: `1px solid ${on ? "var(--accent)" : "var(--border)"}`, background: on ? "var(--accent)" : "transparent", color: on ? "var(--on-accent)" : "#C9CDD3" });
   const muscles: [string, string][] = [["same", `${pick.mode === "swap" ? "Same muscles" : "Like this day"} (${sug.home})`], ...MUSCLES.filter((m) => m !== sug.home).map((m) => [m, m] as [string, string]), ["All", "Any muscle"]];
   return (
     <div className="panel">
@@ -275,8 +275,8 @@ function Picker({ sug, pick, setPick, own, setOwn, title, onChoose, onOwn }: {
       {sug.options.length === 0 && <span className="small muted">Nothing matches. Try another muscle or level.</span>}
       {sug.options.slice(0, 8).map((o) => (
         <button key={o.slot + o.l} className="between" style={{ background: "none", border: 0, padding: "6px 0", textAlign: "left" }} onClick={() => onChoose(o.slot, o.l)}>
-          <span><b style={{ fontSize: 13 }}>{L[o.slot][o.l]}</b><span className="small muted" style={{ display: "block" }}>{o.why}</span></span>
-          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: LV[o.l][1] }}>{LV[o.l][0]}</span>
+          <span><b style={{ fontSize: 14.5 }}>{L[o.slot][o.l]}</b><span className="small muted" style={{ display: "block" }}>{o.why}</span></span>
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: LV[o.l][1] }}>{LV[o.l][0]}</span>
         </button>
       ))}
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (own.trim()) onOwn(own.trim()); }}>

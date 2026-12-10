@@ -53,7 +53,7 @@ function Body() {
             <span className="card-title">How to do it</span>
             {h.steps.map((s, i) => (
               <div key={i} className="row" style={{ alignItems: "flex-start" }}>
-                <span style={{ flex: "none", width: 24, height: 24, borderRadius: "50%", background: "var(--accent-fill)", color: "var(--on-accent)", fontWeight: 700, fontSize: 12, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
+                <span style={{ flex: "none", width: 24, height: 24, borderRadius: "50%", background: "var(--accent-fill)", color: "var(--on-accent)", fontWeight: 700, fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
                 <span style={{ color: "var(--text-2)" }}>{s}</span>
               </div>
             ))}

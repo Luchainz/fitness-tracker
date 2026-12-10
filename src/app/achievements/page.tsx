@@ -61,12 +61,12 @@ function Body({ d }: { d: Data }) {
         <div className="row" style={{ justifyContent: "space-between" }}>
           {strip.map((s) => (
             <span key={s.key} className="stack-sm" style={{ alignItems: "center", gap: 3 }}>
-              <span style={{ width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700,
+              <span style={{ width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13.5, fontWeight: 700,
                 ...(s.state === "done" ? { background: "var(--warn)", color: "#2A1500" } : s.state === "rest" ? { border: "1.5px dashed #6B5A45", color: "#C9A27A" } : s.state === "today" ? { border: "2px solid var(--warn)" } : { border: "1px solid var(--border)" }) }}
                 aria-label={`${s.key}: ${s.state === "done" ? "worked out" : s.state === "rest" ? "rest day" : s.state}`}>
                 {s.state === "done" ? "✓" : s.state === "rest" ? "R" : ""}
               </span>
-              <span className="faint" style={{ fontSize: 10.5 }}>{s.letter}</span>
+              <span className="faint" style={{ fontSize: 11.5 }}>{s.letter}</span>
             </span>
           ))}
         </div>
@@ -82,8 +82,8 @@ function Body({ d }: { d: Data }) {
           <button key={b.name} onClick={() => setPick(b.name)} aria-pressed={pick === b.name}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "10px 4px", borderRadius: 14, background: "var(--surface)", color: b.earned ? "var(--text)" : "var(--text-muted)", border: `1px solid ${pick === b.name ? "var(--accent)" : "transparent"}` }}>
             <BadgeIcon b={b} />
-            <b style={{ fontSize: 12, textAlign: "center" }}>{b.name}</b>
-            <span style={{ fontSize: 11 }} className={b.earned ? "accent" : "muted"}>{b.earned ? `Earned ${dateShort(b.earned)}` : `${b.have} of ${b.need}`}</span>
+            <b style={{ fontSize: 13.5, textAlign: "center" }}>{b.name}</b>
+            <span style={{ fontSize: 12 }} className={b.earned ? "accent" : "muted"}>{b.earned ? `Earned ${dateShort(b.earned)}` : `${b.have} of ${b.need}`}</span>
           </button>
         ))}
         {shown.length === 0 && <span className="small muted" style={{ gridColumn: "1 / -1" }}>Nothing here yet.</span>}

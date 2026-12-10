@@ -144,9 +144,9 @@ function SleepSheet({ e, set, close }: { e?: JournalEntry; set: SetFn; close: ()
       <span className="label">How you felt waking up</span>
       <div className="row" style={{ gap: 6 }}>
         {WAKE.map((wk, i) => (
-          <button key={wk} className={`chip sq ${e?.wake === i + 1 ? "on" : ""}`} style={{ flex: 1, justifyContent: "center", padding: 0, height: 48, flexDirection: "column", gap: 0, fontSize: 11 }}
+          <button key={wk} className={`chip sq ${e?.wake === i + 1 ? "on" : ""}`} style={{ flex: 1, justifyContent: "center", padding: 0, height: 48, flexDirection: "column", gap: 0, fontSize: 12 }}
             aria-pressed={e?.wake === i + 1} onClick={() => set((x) => { x.wake = x.wake === i + 1 ? undefined : i + 1; })}>
-            <b style={{ fontSize: 15 }}>{i + 1}</b>{wk}
+            <b style={{ fontSize: 16.5 }}>{i + 1}</b>{wk}
           </button>
         ))}
       </div>

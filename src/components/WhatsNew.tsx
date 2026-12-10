@@ -99,7 +99,7 @@ function BlocksSheet({ d, w, secs, minutes, onStart, onClose }: { d: Data; w: Li
       <div className="sheet qsheet" role="dialog" aria-modal="true" aria-label={`${w.name}: the blocks`} onClick={(e) => e.stopPropagation()}>
         <div className="qtop">
           <button className="qicon" aria-label="Close" onClick={onClose}><ChevronLeft size={24} /></button>
-          <span className="qtop-title" style={{ flex: 1, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textTransform: "uppercase", letterSpacing: ".06em", fontSize: 13, color: "var(--text-muted)" }}>{w.name}</span>
+          <span className="qtop-title" style={{ flex: 1, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textTransform: "uppercase", letterSpacing: ".06em", fontSize: 14.5, color: "var(--text-muted)" }}>{w.name}</span>
           <span style={{ width: 44 }} />
         </div>
         <div className="qbody">

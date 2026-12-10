@@ -124,7 +124,7 @@ function Body({ d }: { d: Data }) {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {KINDS.map(([k, name, sub]) => (
             <button key={k} style={card(a.kind === k)} aria-pressed={a.kind === k} onClick={() => set({ kind: k })}>
-              <b style={{ fontSize: 13.5 }}>{name}</b><span className="small muted">{sub}</span>
+              <b style={{ fontSize: 15 }}>{name}</b><span className="small muted">{sub}</span>
             </button>
           ))}
         </div>
@@ -135,7 +135,7 @@ function Body({ d }: { d: Data }) {
         <span className="card-title">How many days this week?</span>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6 }}>
           {[2, 3, 4, 5, 6, 7].map((n) => (
-            <button key={n} className={`chip ${a.days === n ? "on" : ""}`} style={{ justifyContent: "center", height: 44, fontSize: 16, padding: 0 }} aria-pressed={a.days === n} onClick={() => set({ days: n })}>{n}</button>
+            <button key={n} className={`chip ${a.days === n ? "on" : ""}`} style={{ justifyContent: "center", height: 44, fontSize: 17, padding: 0 }} aria-pressed={a.days === n} onClick={() => set({ days: n })}>{n}</button>
           ))}
         </div>
         <span className="small muted">
@@ -148,7 +148,7 @@ function Body({ d }: { d: Data }) {
           <div className="stack-sm">
             {GOALS.map((g) => (
               <button key={g} style={card(a.goal === g)} aria-pressed={a.goal === g} onClick={() => set({ goal: g })}>
-                <b style={{ fontSize: 14.5 }}>{GOAL_LABEL[g] ?? g}</b><span className="small muted">{GOAL_SCHEME[g].text}</span>
+                <b style={{ fontSize: 16 }}>{GOAL_LABEL[g] ?? g}</b><span className="small muted">{GOAL_SCHEME[g].text}</span>
               </button>
             ))}
           </div>
@@ -160,7 +160,7 @@ function Body({ d }: { d: Data }) {
         <div className="stack-sm">
           {LEVELS.map(([name, sub], i) => (
             <button key={name} style={card(a.level === i)} aria-pressed={a.level === i} onClick={() => set({ level: i as 0 | 1 | 2 })}>
-              <b style={{ fontSize: 14.5 }}>{name}</b><span className="small muted">{sub}</span>
+              <b style={{ fontSize: 16 }}>{name}</b><span className="small muted">{sub}</span>
             </button>
           ))}
         </div>
@@ -185,7 +185,7 @@ function Body({ d }: { d: Data }) {
         <span className="small" style={{ color: "var(--text-2)" }}>{a.by === "goal" ? GOAL_LABEL[a.goal] ?? a.goal : BODIES.find((b) => b[0] === a.body)![1]} · {LEVELS[a.level][0]}: {scheme}</span>
         {week.map((w) => (
           <div key={w.weekday} className="card" style={{ borderLeft: `5px solid ${w.color}`, gap: 6 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: w.color }}>{shortDate(w.date)}</span>
+            <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: w.color }}>{shortDate(w.date)}</span>
             <div className="between"><b>{w.name}</b><span className="small muted">{w.ex.length + w.extras.length} parts · ~{w.mins} min</span></div>
             <span className="small" style={{ color: "var(--text-2)" }}>{w.ex.join(" · ")}</span>
             {w.extras.length > 0 && <span className="small accent">+ {w.extras.join(" · ")}</span>}

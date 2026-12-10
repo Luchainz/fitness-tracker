@@ -104,7 +104,7 @@ function Profile({ d }: { d: Data }) {
       {/* 1. Who you are */}
       <section className="card" style={{ alignItems: "center", textAlign: "center" }}>
         <span className="avatar" style={{ width: 64, height: 64, fontSize: 26 }}>{(p.firstName[0] ?? "?").toUpperCase()}</span>
-        <span className="row" style={{ gap: 8 }}><b style={{ fontSize: 18 }}>{name}</b>{admin && <span className="tag green">ADMIN</span>}</span>
+        <span className="row" style={{ gap: 8 }}><b style={{ fontSize: 19 }}>{name}</b>{admin && <span className="tag green">ADMIN</span>}</span>
         <span className="small muted">{a.user?.email ?? "On this device only"}{a.user ? ` · ${admin ? "Admin" : "Member"}` : ""}</span>
         <div className="stats" style={{ width: "100%" }}>
           <Link href="/progress" className="stat"><span className="big-num">{done}</span><span className="label">Workouts</span></Link>

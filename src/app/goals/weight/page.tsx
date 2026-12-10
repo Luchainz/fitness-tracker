@@ -30,7 +30,7 @@ function Body({ d }: { d: Data }) {
           <h1 className="title" style={{ fontSize: 24 }}>Weight goal</h1>
           <div className="row">
             <div className="seg" style={{ background: "var(--surface)" }}>
-              <Link href="/progress" style={{ height: 32, padding: "0 14px", display: "inline-flex", alignItems: "center", color: "#C9CDD3", fontWeight: 600, fontSize: 13 }}>Lifts</Link>
+              <Link href="/progress" style={{ height: 32, padding: "0 14px", display: "inline-flex", alignItems: "center", color: "#C9CDD3", fontWeight: 600, fontSize: 14.5 }}>Lifts</Link>
               <button className="on">Weight</button>
             </div>
             {g && <button className={`btn tiny ${editing ? "primary" : "ghost"}`} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit goal"}</button>}
@@ -125,7 +125,7 @@ function Plan({ d, g, today }: { d: Data; g: WeightGoal; today: string }) {
             <button key={k} role="tab" aria-selected={by === k} className={by === k ? "on" : ""} onClick={() => setBy(k)}>{k[0].toUpperCase() + k.slice(1)}</button>
           ))}
         </div>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15 }}>
           <thead>
             <tr className="label" style={{ textAlign: "right" }}>
               <th style={{ textAlign: "left", fontWeight: 600, padding: "4px 0" }}>{by === "days" ? "Day" : by === "weeks" ? "Week" : "Month"}</th>

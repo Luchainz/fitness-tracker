@@ -26,7 +26,7 @@ export function JoinBlock({ partner, suggest, onAdd, onRemove, locked }: {
     return (
       <div className="row" style={{ gap: 8 }}>
         <span className="row" style={{ gap: 0 }}>
-          <span className="avatar" style={{ width: 26, height: 26, fontSize: 12 }} aria-hidden>Y</span>
+          <span className="avatar" style={{ width: 26, height: 26, fontSize: 13.5 }} aria-hidden>Y</span>
           <span style={{ marginLeft: -8, boxShadow: "0 0 0 2px var(--bg)", borderRadius: "50%", display: "inline-flex" }}><Avatar name={partner.name} color={partner.color || "var(--friend)"} size={26} /></span>
         </span>
         <span className="small grow" style={{ color: "var(--friend-text)" }}>{locked ? `Logged by ${partner.name}, with you` : `${partner.name} is doing this block with you`}</span>

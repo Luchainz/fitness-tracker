@@ -179,7 +179,7 @@ function Body({ d }: { d: Data }) {
         <div className="stack-sm">
           {COACH_GOALS.map((g) => (
             <button key={g.key} style={card(a.goal === g.key)} aria-pressed={a.goal === g.key} onClick={() => set({ goal: g.key, count: null })}>
-              <b style={{ fontSize: 14.5 }}>{g.name}</b><span className="small muted">{g.line}</span>
+              <b style={{ fontSize: 16 }}>{g.name}</b><span className="small muted">{g.line}</span>
             </button>
           ))}
         </div>
@@ -249,7 +249,7 @@ function DayCard({ p, a, week, onChange }: { p: DayPlan; a: CoachAnswers; week: 
 
   return (
     <div className="card" style={{ borderLeft: `5px solid ${color}`, gap: 8 }}>
-      {week && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color }}>{shortDate(p.date)}</span>}
+      {week && <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color }}>{shortDate(p.date)}</span>}
       <div className="between"><b>{dayName(p.parts)}</b><span className="small muted">{p.items.length} moves · ~{minutes(p.items, a.goal, a.level, a.warmup.length > 0)} min</span></div>
 
       {notes.map((t) => (

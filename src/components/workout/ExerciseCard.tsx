@@ -69,9 +69,9 @@ export function ExerciseCard({
         <div className="grow stack-sm" style={{ gap: 4 }}>
           <div className="row wrap" style={{ gap: 6 }}>
             {isLibrary ? (
-              <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</Link>
+              <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} style={{ fontWeight: 700, fontSize: 16.5 }}>{e.name}</Link>
             ) : (
-              <Link href={howtoHref(e.name, e.exerciseId)} style={{ fontWeight: 700, fontSize: 15 }}>{e.name} <span className="small faint">ⓘ</span></Link>
+              <Link href={howtoHref(e.name, e.exerciseId)} style={{ fontWeight: 700, fontSize: 16.5 }}>{e.name} <span className="small faint">ⓘ</span></Link>
             )}
             <span className={timed ? "tag blue" : "tag"}>{timed ? "Timed" : "Reps"}</span>
             {e.superset && <span className="tag pink">Superset {e.superset}{partner ? ` · with ${partner.name}` : ""}</span>}

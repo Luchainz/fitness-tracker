@@ -32,12 +32,17 @@ export function FilterBar({ pick, groups, sorts, noun, count, onChange }: {
   const sorted = sorts && pick.sort && pick.sort !== sorts[0];
   return (
     <>
-      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <button className={`btn ${n ? "primary" : ""}`} style={{ height: 46, padding: "0 18px", fontSize: 16 }} onClick={() => setOpen(true)} aria-haspopup="dialog">
-          ☰ Filter{sorts ? " & sort" : ""}{n ? ` · ${n}` : ""}
+      {/* Filter bar (owner, Dec 10): one clear control with the count beside it, bigger text. */}
+      <div className="filter-bar">
+        <button className={`filter-btn ${n ? "on" : ""}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2.2" /><circle cx="10" cy="17" r="2.2" />
+          </svg>
+          <span>Filter{sorts ? " & sort" : ""}</span>
+          {n > 0 && <b className="filter-n">{n}</b>}
         </button>
-        <span className="small muted grow">{shown} {shown === 1 ? noun[0] : noun[1]}{sorted ? ` · ${pick.sort}` : ""}</span>
-        {(n > 0 || sorted) && <button className="link" onClick={() => onChange({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear all</button>}
+        <span className="filter-count"><b className="num">{shown}</b> {shown === 1 ? noun[0] : noun[1]}{sorted ? <span className="muted"> · {pick.sort}</span> : null}</span>
+        {(n > 0 || sorted) && <button className="link" onClick={() => onChange({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear</button>}
       </div>
       {chips.length > 0 && (
         <div className="chips">
@@ -76,7 +81,7 @@ function CheckSheet({ pick, groups, sorts, noun, count, onApply, onClose }: {
               {sorts.map((s) => (
                 <label key={s} className="row" style={box(p.sort === s)}>
                   <input type="radio" name="sort" checked={p.sort === s} onChange={() => setP((x) => ({ ...x, sort: s }))} style={{ width: 20, height: 20, accentColor: "var(--accent)", flex: "none" }} />
-                  <span style={{ fontSize: 15, fontWeight: 600 }}>{s}</span>
+                  <span style={{ fontSize: 16.5, fontWeight: 600 }}>{s}</span>
                 </label>
               ))}
             </div>
@@ -103,7 +108,7 @@ function CheckSheet({ pick, groups, sorts, noun, count, onApply, onClose }: {
                   return (
                     <label key={v} className="row" style={box(on)}>
                       <input type="checkbox" checked={on} onChange={() => setGroup(g.key, on ? cur.filter((x) => x !== v) : [...cur, v])} style={{ width: 20, height: 20, accentColor: "var(--accent)", flex: "none" }} />
-                      <span style={{ fontSize: 15, fontWeight: 600 }}>{label}</span>
+                      <span style={{ fontSize: 16.5, fontWeight: 600 }}>{label}</span>
                     </label>
                   );
                 })}
@@ -136,9 +141,9 @@ export function PickField({ label, value, options, onChange, multi = false, plac
         style={{ width: "100%", minHeight: 54, padding: "8px 16px", borderRadius: 14, border: `1px solid ${value.length ? "var(--accent)" : "var(--border)"}`, background: "var(--tabbar)", color: "inherit", textAlign: "left", gap: 10 }}>
         <span className="grow" style={{ minWidth: 0 }}>
           <span className="label" style={{ display: "block" }}>{label}</span>
-          <span style={{ fontSize: 16, fontWeight: 600, color: shown ? "var(--text)" : "var(--text-muted)" }}>{shown ?? emptyLabel ?? placeholder}</span>
+          <span style={{ fontSize: 17, fontWeight: 600, color: shown ? "var(--text)" : "var(--text-muted)" }}>{shown ?? emptyLabel ?? placeholder}</span>
         </span>
-        <span aria-hidden style={{ fontSize: 18, color: "var(--accent)" }}>▾</span>
+        <span aria-hidden style={{ fontSize: 19, color: "var(--accent)" }}>▾</span>
       </button>
       {open && <PickSheet title={label} value={value} options={options} multi={multi} own={own} onClose={() => setOpen(false)} onDone={(v) => { onChange(v); setOpen(false); }} />}
     </>
@@ -174,7 +179,7 @@ function PickSheet({ title, value, options, multi, own, onClose, onDone }: {
             return (
               <label key={v} className="row" style={box(on)}>
                 <input type={multi ? "checkbox" : "radio"} name={title} checked={on} onChange={() => pick(v)} onClick={() => { if (!multi && on) pick(v); }} style={{ width: 20, height: 20, accentColor: "var(--accent)", flex: "none" }} />
-                <span style={{ fontSize: 15, fontWeight: 600 }}>{l}</span>
+                <span style={{ fontSize: 16.5, fontWeight: 600 }}>{l}</span>
               </label>
             );
           })}

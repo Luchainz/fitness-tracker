@@ -84,7 +84,7 @@ export function AlmostThere({ d }: { d: Data }) {
       </span>
       <span className="grow" style={{ minWidth: 0 }}>
         <span className="label" style={{ color: "#FFD84D" }}>🏅 Almost there</span>
-        <b style={{ display: "block", fontSize: 17 }}>{g.title}</b>
+        <b style={{ display: "block", fontSize: 18 }}>{g.title}</b>
         <span className="small muted">{g.left} · tap to see your goal</span>
       </span>
     </Link>

@@ -114,7 +114,7 @@ function Body({ d }: { d: Data }) {
         <div className="info-row">{FORMAT}<span>{w.format}{w.impact === "low" ? " · Low impact" : ""}</span></div>
       </div>
 
-      <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{w.desc}</p>
+      <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{w.desc}</p>
 
       {/* Personal trainer: three chips fit the same workout to the person */}
       <div className="fit-chips" role="group" aria-label="Fit this workout">

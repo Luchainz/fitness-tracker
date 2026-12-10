@@ -66,7 +66,7 @@ export function MuscleMap({
           })}
           <path d={extra} fill="none" stroke="#6A6F69" strokeWidth=".8" />
         </svg>
-        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".08em", color: "#B9BDB8" }}>{view.toUpperCase()}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".08em", color: "#B9BDB8" }}>{view.toUpperCase()}</span>
       </div>
     );
   };

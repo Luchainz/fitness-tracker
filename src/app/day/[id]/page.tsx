@@ -160,12 +160,12 @@ function TogetherCard({ w }: { w: Workout }) {
     <section className="card" style={{ border: "1px solid var(--friend-border)" }}>
       <div className="row" style={{ gap: 10 }}>
         <span className="row" style={{ gap: 0 }}>
-          <span className="avatar" style={{ width: 34, height: 34, fontSize: 11 }} aria-hidden>You</span>
+          <span className="avatar" style={{ width: 34, height: 34, fontSize: 12 }} aria-hidden>You</span>
           <span style={{ marginLeft: -10, boxShadow: "0 0 0 2px var(--surface)", borderRadius: "50%", display: "inline-flex" }}><Avatar name={who.name} color={who.color} size={34} /></span>
         </span>
         <span className="grow"><b>{title}</b><span className="small muted" style={{ display: "block" }}>{w.together ? `${who.name} logged this with you` : joinedLine(w, who.name)}</span></span>
       </div>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14.5 }}>
         <thead>
           <tr>
             <th className="label" style={{ textAlign: "left", fontWeight: 600, padding: "4px 0" }}>Exercise</th>

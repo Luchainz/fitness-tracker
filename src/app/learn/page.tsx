@@ -130,10 +130,10 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
       <button className="row" style={{ background: "none", border: 0, padding: 0, textAlign: "left", alignItems: "flex-start" }} onClick={onToggle} aria-expanded={open}>
         <span style={{ width: 40, height: 40, flex: "none", borderRadius: 10, background: topicBg(t), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }} aria-hidden>{l.emoji}</span>
         <span className="grow">
-          <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: topicInk(t) }}>
+          <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: topicInk(t) }}>
             {t.name} · {l.mins} min read{read ? " · ✓ read" : ""}
           </span>
-          <b style={{ display: "block", fontSize: 15 }}>{l.title}</b>
+          <b style={{ display: "block", fontSize: 16.5 }}>{l.title}</b>
           <span className="small muted">{l.short}</span>
         </span>
         <span className="small" style={{ color: topicInk(t), fontWeight: 700, whiteSpace: "nowrap" }}>{open ? "Close" : "Explore ›"}</span>
@@ -147,20 +147,20 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
           )}
           {l.muscles && (
             <div className="stack-sm"><span className="label">Works these muscles</span>
-              <div className="chips" style={{ gap: 6 }}>{l.muscles.map((m) => <Link key={m} href={`/exercises?q=${encodeURIComponent(m)}`} className="tag red" style={{ fontSize: 12, padding: "5px 9px" }}>● {m}</Link>)}</div></div>
+              <div className="chips" style={{ gap: 6 }}>{l.muscles.map((m) => <Link key={m} href={`/exercises?q=${encodeURIComponent(m)}`} className="tag red" style={{ fontSize: 13.5, padding: "5px 9px" }}>● {m}</Link>)}</div></div>
           )}
           {l.tryList && (
             <div className="stack-sm"><span className="label">Try these exercises</span>
               <div className="chips" style={{ gap: 6 }}>{l.tryList.map((n) => {
                 const id = exId(n);
-                return id ? <Link key={n} href={`/exercises/${id}`} className="tag green" style={{ fontSize: 12, padding: "5px 9px" }}>{n} ›</Link> : <span key={n} className="tag">{n}</span>;
+                return id ? <Link key={n} href={`/exercises/${id}`} className="tag green" style={{ fontSize: 13.5, padding: "5px 9px" }}>{n} ›</Link> : <span key={n} className="tag">{n}</span>;
               })}</div></div>
           )}
           {l.links && l.links.length > 0 && (
             <div className="stack-sm"><span className="label">Free reading</span>
               {l.links.map((x) => (
                 <a key={x.url + x.title} href={x.url} target="_blank" rel="noopener noreferrer" className="row" style={{ padding: "4px 0" }}>
-                  <span style={{ width: 38, height: 30, flex: "none", borderRadius: 8, background: "var(--surface-2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 800 }}>{x.abbr}</span>
+                  <span style={{ width: 38, height: 30, flex: "none", borderRadius: 8, background: "var(--surface-2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800 }}>{x.abbr}</span>
                   <span className="grow"><span style={{ fontWeight: 600 }}>{x.title}</span><span className="small muted" style={{ display: "block" }}>{x.site} · free</span></span>
                   <span className="muted" aria-hidden>↗</span>
                   <span className="sr-only">(opens outside the app)</span>

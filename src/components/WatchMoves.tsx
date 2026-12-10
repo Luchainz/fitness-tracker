@@ -48,7 +48,7 @@ export function WatchMoves({ title, lines, onClose }: { title: string; lines: Li
               </div>
               <div className="watch-body">
                 <div className="between" style={{ alignItems: "flex-start" }}>
-                  <b style={{ fontSize: 17 }}>{l.name}</b>
+                  <b style={{ fontSize: 18 }}>{l.name}</b>
                   <span className="amt-pill">{l.secs !== null ? `${Math.floor(l.secs / 60)}:${String(l.secs % 60).padStart(2, "0")}` : `×${l.reps}`}</span>
                 </div>
                 {(l.extra || l.note) && <span className="small muted">{[l.extra, l.note].filter(Boolean).join(" · ")}</span>}

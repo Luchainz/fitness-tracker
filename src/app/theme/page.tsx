@@ -59,11 +59,11 @@ function ThemeBody({ d }: { d: Data }) {
       <div className="card" aria-label="Preview" style={{ gap: 12, border: "1px solid var(--border)" }}>
         <div className="between">
           <span style={{ transform: "scale(0.8)", transformOrigin: "left center" }}><Logo /></span>
-          <span className="avatar" style={{ width: 32, height: 32, fontSize: 14 }}>{(d.profile?.firstName[0] ?? "G").toUpperCase()}</span>
+          <span className="avatar" style={{ width: 32, height: 32, fontSize: 15.5 }}>{(d.profile?.firstName[0] ?? "G").toUpperCase()}</span>
         </div>
         <div className="month" aria-hidden style={{ gap: 5 }}>
           {Array.from({ length: 14 }, (_, i) => (
-            <span key={i} className={`day ${[0, 2, 3, 5, 8, 9].includes(i) ? "done" : i === 11 ? "coming" : ""}`} style={{ maxHeight: 30, fontSize: 11 }}>{i + 1}</span>
+            <span key={i} className={`day ${[0, 2, 3, 5, 8, 9].includes(i) ? "done" : i === 11 ? "coming" : ""}`} style={{ maxHeight: 30, fontSize: 12 }}>{i + 1}</span>
           ))}
         </div>
         <div className="row" style={{ gap: 8 }}>

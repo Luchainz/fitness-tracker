@@ -39,7 +39,7 @@ export function WeekCard({ d }: { d: Data }) {
         </div>
         <div className="grow" style={{ minWidth: 0 }}>
           <span className="label">This week</span>
-          <b style={{ display: "block", fontSize: 18, lineHeight: 1.25 }}>
+          <b style={{ display: "block", fontSize: 19, lineHeight: 1.25 }}>
             {s.thisWeek >= goal ? "Week done. Nice work." : `${goal - s.thisWeek} more to hit your usual week`}
           </b>
           <span className="small muted num" style={{ display: "block" }}>

@@ -87,7 +87,7 @@ export function YourPlanCard({ d }: { d: Data }) {
         <span className="label accent">Your plan · week {current + 1} of {run.weeks}</span>
         <Link className="link" href="/programs">All weeks ›</Link>
       </div>
-      <b style={{ fontSize: 18 }}>{run.name}</b>
+      <b style={{ fontSize: 19 }}>{run.name}</b>
       <WeekTiles d={d} days={weeks[current]} next={next} first={first} />
       {next ? (
         <button className="btn primary" onClick={start}>
