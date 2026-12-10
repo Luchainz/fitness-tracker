@@ -129,12 +129,14 @@ export type Schedule = {
 };
 
 export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
-export type Meal = { uid: string; cat: MealCategory; time: string; text: string };
+export type Meal = { uid: string; cat: MealCategory; time: string; text: string; serving?: string; kcal?: number; protein?: number; carbs?: number; fat?: number };
 
 /** Journal entry (3.8): one per day. Body weight here is also the day's weigh-in for the weight goal (3.11). */
 export type JournalEntry = {
   date: string;
   sleepMin?: number;
+  bed?: string; // "HH:MM" went to sleep (owner, Dec 10: ask bedtime and wake-up, work out the hours)
+  woke?: string; // "HH:MM" woke up
   weight?: number; // lb
   wake?: number; // 1–5, Drained → Great
   meals: Meal[];
@@ -207,6 +209,7 @@ export type Data = {
   picks: string[]; // exercises picked in the library, waiting for the builder (the workout queue, lib/queue.ts)
   queueRounds?: Record<string, number>;
   /** The one workout being built (owner, Dec 10: one builder). Kept between visits, so + anywhere adds to it. */
+  foodGoal?: { kcal?: number; protein?: number }; // daily food goal (owner, Dec 10)
   draft?: Draft; // queue: sets for every move of a body part ("⟳ 3x" on its card); unset = 3
   mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
   routines: Record<string, Routine>;

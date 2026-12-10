@@ -106,3 +106,10 @@ Never put the service-role key, the JWT secret or the Postgres URLs in the app; 
 ### Friends see your plans (once)
 Supabase **SQL Editor**: run `supabase/migrations/0003_friend_plans.sql`. Until then friends see finished workouts
 (with the top sets) but not what you plan; nothing else changes.
+
+### Food recognition (once)
+"Count it" and food photos call Claude from the server route `/api/food`. In Vercel → Settings → Environment
+Variables, add `ANTHROPIC_API_KEY` (sensitive; from console.anthropic.com → API keys) for Production and Preview, then
+redeploy. Never put it in the app or in git. Until it's added, typing the numbers yourself and barcode scanning
+(Open Food Facts, no key) still work, and Count it / Photo say recognition isn't switched on yet. Once accounts are
+switched on, only signed-in people can use it. Each photo or description is one Claude request, billed to that key.

@@ -4,6 +4,7 @@ import { SHELVES, shelfList, type ShelfKey } from "../src/lib/shelves";
 import { filterWorkouts } from "../src/lib/browse";
 import { estimateSeconds, STARTER } from "../src/lib/workouts";
 import { keywordMatch, balanceText } from "../src/lib/queue";
+import { parseClock, sleepBetween } from "../src/lib/journal";
 import type { Data } from "../src/lib/types";
 
 let fails = 0, passes = 0;
@@ -69,5 +70,17 @@ ok(STARTER.filter((e) => keywordMatch(e, "curls")).length > 0, "curls finds curl
 ok(STARTER.filter((e) => keywordMatch(e, "bench")).length > 0, "bench finds bench moves");
 ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).slice(0, 3)).length > 0, "balance text");
 
+// Sleep from bedtime and wake-up (owner, Dec 10).
+{
+  const cases: [string, "bed" | "wake", string | null][] = [
+    ["10:30pm", "bed", "22:30"], ["1030", "bed", "22:30"], ["10:30", "bed", "22:30"], ["22:30", "bed", "22:30"], ["12", "bed", "00:00"], ["1am", "bed", "01:00"], ["7:26", "bed", "19:26"],
+    ["510", "wake", "05:10"], ["5:10", "wake", "05:10"], ["6:15am", "wake", "06:15"], ["12", "wake", "12:00"], ["7 a.m.", "wake", "07:00"], ["25:00", "wake", null], ["abc", "bed", null],
+  ];
+  for (const [t, k, want] of cases) ok(parseClock(t, k) === want, `parseClock("${t}", ${k}) = ${parseClock(t, k)}, want ${want}`);
+  ok(sleepBetween("22:30", "05:10") === 400, "10:30pm to 5:10am is 6h 40m");
+  ok(sleepBetween("01:00", "08:00") === 420, "1am to 8am is 7h");
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 if (fails) process.exit(1);
+

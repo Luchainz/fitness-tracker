@@ -273,6 +273,33 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.goto(BASE + "/journal?open=water", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(await p.getByRole("dialog", { name: "Water" }).count() === 1, "Open in Journal opens that sheet");
 
+  // Food: count it, scan a barcode, daily goal; sleep from bedtime and wake-up (owner, Dec 10). Services are faked here.
+  await p.route("**/api/food", (r) => r.fulfill({ json: { items: [{ name: "Eggs, scrambled", serving: "2 large", kcal: 180, protein: 12, carbs: 2, fat: 14 }, { name: "Whole-wheat toast", serving: "1 slice", kcal: 80, protein: 4, carbs: 14, fat: 1 }], note: "" } }));
+  await p.route("https://world.openfoodfacts.org/**", (r) => r.fulfill({ json: { status: 1, product: { product_name: "Protein Bar", brands: "Acme", serving_size: "1 bar (60 g)", nutriments: { "energy-kcal_serving": 210, proteins_serving: 20, carbohydrates_serving: 21, fat_serving: 5 } } } }));
+  await p.goto(BASE + "/journal?open=meal", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  await p.locator('input[aria-label="What you ate"]').fill("2 eggs and toast"); await p.getByRole("button", { name: "✦ Count it" }).click(); await p.waitForTimeout(400);
+  ok(await p.locator(".food-item").count() === 2, "Food: Count it lists each food with its numbers");
+  await p.locator(".food-item").first().getByRole("button", { name: "More" }).click(); await p.waitForTimeout(100);
+  ok(await p.locator('.food-item input[aria-label="Eggs, scrambled kcal"]').inputValue() === "270", "Food: 1.5 servings → 270 cal");
+  await p.getByRole("button", { name: "Save 2 items" }).click(); await p.waitForTimeout(300);
+  ok(await p.locator(".sheet .log-item", { hasText: "Whole-wheat toast" }).count() === 1 && (await p.locator(".sheet .log-item", { hasText: "Eggs, scrambled" }).textContent()).includes("270 cal"), "Food: saved with calories");
+  await p.getByRole("tab", { name: /Scan/ }).click(); await p.waitForTimeout(300);
+  await p.locator('input[aria-label="Barcode number"]').fill("012345678905"); await p.getByRole("button", { name: "Look up" }).click(); await p.waitForTimeout(400);
+  ok(await p.locator('.food-item input[aria-label="Food name"]').inputValue() === "Acme Protein Bar", "Barcode: product found");
+  await p.locator(".sheet").getByRole("button", { name: "Save", exact: true }).click(); await p.waitForTimeout(300);
+  ok(await p.locator(".sheet .log-item", { hasText: "Acme Protein Bar" }).count() === 1, "Barcode: saved");
+  await p.getByRole("button", { name: "Set a goal" }).click(); await p.locator('input[aria-label="Daily calorie goal"]').fill("2200"); await p.locator(".food-totals").getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
+  const left = await p.locator(".food-eq").getAttribute("aria-label");
+  const mm = /^2200 goal minus (\d+) food equals (-?\d+) left$/.exec(left);
+  ok(!!mm && Number(mm[1]) >= 480 && 2200 - Number(mm[1]) === Number(mm[2]), "Food: goal − food = left (" + left + ")");
+  await p.getByRole("button", { name: "Close" }).click(); await p.waitForTimeout(200);
+  ok((await p.locator(".day-sec", { hasText: "Meals" }).textContent()).includes("protein"), "Journal: meals card shows the day's calories and protein");
+  await p.locator(".ql-btn", { hasText: "Sleep" }).click(); await p.waitForTimeout(200);
+  await p.locator('input[aria-label="Went to sleep"]').fill("1030"); await p.locator('input[aria-label="Woke up"]').fill("510"); await p.waitForTimeout(100);
+  ok((await p.locator(".sleep-total").textContent()).includes("6h 40m"), "Sleep: 1030 to 510 = 6h 40m");
+  await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(300);
+  ok((await p.locator(".day-sec", { hasText: "Sleep" }).textContent()).includes("10:30p to 5:10a"), "Journal: sleep card shows bedtime to wake-up");
+
   ok(errs.length === 0, "no page errors: " + errs.slice(0, 3).join(" | "));
   console.log(`${passes} passed, ${fails} failed`);
   await b.close();
