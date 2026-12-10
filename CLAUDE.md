@@ -1,6 +1,11 @@
 # Working notes for Claude
 
-- After every change that is pushed, end the reply with the live preview link: find the newest READY Vercel
-  deployment for the branch (Vercel project `fitness-tracker`, team `lamboprogrammings-projects`) and give its URL.
-  Also give the main app link: https://fitness-tracker-ten-snowy-96.vercel.app (updates after a merge to main).
-- The owner merges pull requests themselves; don't merge unless asked.
+- **Start with `docs/BACKEND_HANDOFF.md`**, then `docs/HANDOFF_FULL.md`. The hard rules in BACKEND_HANDOFF §3 always
+  apply: GIDDIT shares its Supabase database with another live app (the DJ app), and GIDDIT only ever touches the
+  `giddit` schema. Never touch other schemas, never add triggers on `auth.users`, never delete or ban logins, and
+  never run schema-sync tools (`supabase db push/reset`, `prisma db push`, `drizzle-kit push`) on it.
+- Hosting: the new owner's Vercel project (fill in when created: project `<name>`, team `<team-slug>`, production
+  link `<https://…>`). After every pushed change, end the reply with the newest READY preview link for the branch and
+  the production link.
+- The new owner merges their own pull requests.
+- Never commit secrets: the repo is public.

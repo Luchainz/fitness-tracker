@@ -3,7 +3,9 @@
 A workout tracker: build workouts, log every set, follow programs that level up, learn the basics, train with friends.
 
 ## Start here
-1. Read `docs/HANDOFF_FULL.md` first: the app as it is now (frontend done, Dec 10), the design system, every
+0. **Taking over the project? Read `docs/BACKEND_HANDOFF.md` first.** It covers hosting on your own Vercel and putting
+   the backend in the DJ app's Supabase database (own `giddit` schema), plus the hard rules for sharing it.
+1. Read `docs/HANDOFF_FULL.md` next: the app as it is now (frontend done, Dec 10), the design system, every
    screen, the data model and the backend (what exists, what's still needed). `docs/GYM_APP_HANDOFF.md` is the
    history and its Change log explains every decision.
 2. `docs/starter-exercises.json`: the 125 starter exercises. Seed the exercise table from it.
@@ -73,6 +75,9 @@ The exercise list is read straight from `docs/starter-exercises.json`.
   with several options **pick or mix** pieces into their own workout, and you see what they chose.
 
 ### Switching on the backend (once)
+> **Out of date for the shared database:** follow `docs/BACKEND_HANDOFF.md` §2 instead. The steps below are
+> for a database GIDDIT has to itself.
+
 The app reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel adds both when Supabase is
 connected). Without them it runs on the device only, as before. Then, in the Supabase dashboard:
 1. **SQL Editor → New query**: paste all of `supabase/migrations/0001_accounts_friends_sending.sql`, **Run**.
