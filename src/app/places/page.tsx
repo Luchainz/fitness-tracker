@@ -1,7 +1,8 @@
 "use client";
 
-// My equipment (owner, Dec 10; was Where I train with Home, Gym and Outdoors): just what you usually have to train
-// with. Build a workout starts from this and lets you change it for the day (a home day, a run outside).
+// My equipment (owner, Dec 10; was Where I train with Home, Gym and Outdoors): Full gym or Bodyweight only, tick
+// what's there, then Save. Build a workout starts from this and can change it for any day.
+import { useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { GearPicker } from "@/components/GearPicker";
 import { myGear } from "@/lib/places";
@@ -13,25 +14,25 @@ export default function PlacesPage() {
 }
 
 function Body({ d }: { d: Data }) {
-  const mine = myGear(d);
+  const saved = myGear(d).items ?? [];
+  const [items, setItems] = useState(saved);
+  const [done, setDone] = useState(false);
+  const changed = items.length !== saved.length || items.some((x) => !saved.includes(x));
   return (
     <>
       <div className="head">
         <BackButton />
         <div className="grow">
-          <h1 className="title">My equipment</h1>
-          <span className="small muted">What you usually have. Build a workout starts from this, and you can change it for any day.</span>
+          <h1 className="title">Equipment</h1>
+          <span className="small muted">What you usually have. You can change it for any workout.</span>
         </div>
       </div>
-      {(mine.custom ?? []).length > 0 && (
-        <div className="chips">
-          {(mine.custom ?? []).map((c) => (
-            <button key={c} className="chip" aria-label={`Remove ${c}`} onClick={() => update((dd) => { dd.gearCustom = (dd.gearCustom ?? mine.custom ?? []).filter((x) => x !== c); })}>{c} ✕</button>
-          ))}
-        </div>
-      )}
-      <GearPicker items={mine.items ?? []} onChange={(items) => update((dd) => { dd.gear = items; })} />
-      <span className="small faint">Bodyweight moves always count. Saved as you tap.</span>
+      <GearPicker items={items} onChange={(x) => { setItems(x); setDone(false); }} />
+      <div className="bottombar">
+        <button className="btn primary block" disabled={!changed && !done} onClick={() => { update((dd) => { dd.gear = items; }); setDone(true); }}>
+          {done && !changed ? "Saved ✓" : "Save"}
+        </button>
+      </div>
     </>
   );
 }

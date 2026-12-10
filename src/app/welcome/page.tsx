@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
 import { ChevronLeft } from "@/components/Icons";
 import { sampleData } from "@/lib/sample";
-import { resetAll, update } from "@/lib/store";
+import { getData, resetAll, update } from "@/lib/store";
 import type { Profile } from "@/lib/types";
 
 // Welcome after sign-up (3.21). Until sign-in exists (backend stage), the email-code step is skipped and the
@@ -36,6 +36,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
   const [often, setOften] = useState<Profile["workoutsAWeek"] | null>(existing?.workoutsAWeek ?? null);
   const [goals, setGoals] = useState<string[]>(existing?.goals ?? []);
   const [enjoys, setEnjoys] = useState<string[]>(existing?.enjoys ?? []);
+  const [body, setBody] = useState<"male" | "female" | null>(() => (existing ? getData().mapBody ?? "male" : null));
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -47,11 +48,12 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
         firstName: first.trim(), lastName: last.trim(), birthday, tips, workoutsAWeek: o.v, level: o.level,
         goals, enjoys, createdAt: d.profile?.createdAt ?? Date.now(),
       };
+      d.mapBody = body ?? "male";
     });
     setStep(4);
   };
 
-  const ready = step === 1 ? first.trim().length > 0 && agreed : step === 2 ? !!often : true;
+  const ready = step === 1 ? first.trim().length > 0 && agreed && !!body : step === 2 ? !!often : true;
 
   return (
     <>
@@ -79,6 +81,15 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
           <p className="muted" style={{ margin: 0 }}>Train, track and look back on every workout. Everything stays on this device for now.</p>
           <label className="field"><span className="label">First name</span>
             <input className="input" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" /></label>
+          <div className="field" role="group" aria-label="Show exercises on">
+            <span className="label">Show exercises on a</span>
+            <div className="seg browse-seg">
+              {(["male", "female"] as const).map((b) => (
+                <button key={b} className={body === b ? "on" : ""} aria-pressed={body === b} onClick={() => setBody(b)}>{b === "male" ? "Man's body" : "Woman's body"}</button>
+              ))}
+            </div>
+            <span className="small muted">The 3D figures and muscle maps match it. Change it any time in Profile.</span>
+          </div>
           <label className="field"><span className="label">Last name · optional</span>
             <input className="input" value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" /></label>
           <label className="field"><span className="label">Birthday · optional</span>

@@ -39,7 +39,7 @@ function Body({ d }: { d: Data }) {
   const monday = nextMonday();
   const first = params.get("part") as BodyPart | null;
   const usual = myGear(d);
-  const [gearOpen, setGearOpen] = useState(false);
+  const [gearSaved, setGearSaved] = useState(false);
   const [a, setA] = useState<CoachAnswers>(() => ({
     parts: first && BODY_PARTS.includes(first) ? [first] : [], span: params.get("span") === "week" ? "week" : "day", days: 3, start: "today",
     mins: 45, count: null, equipment: usual.equipment, place: usual, max: null, goal: "muscle",
@@ -137,13 +137,17 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <section className="card">
-        <span className="card-title">4. What do you have today?</span>
-        <span className="small muted">{a.place ? placeSummary(a.place) : "Bodyweight only"}</span>
-        <button className="btn small ghost" style={{ alignSelf: "flex-start" }} aria-expanded={gearOpen} onClick={() => setGearOpen(!gearOpen)}>{gearOpen ? "Done" : "Change for today"}</button>
-        {gearOpen && (
-          <GearPicker items={a.place?.items ?? []} usual={usual.items}
-            onChange={(items) => { const pl = gearPlace(items, usual.custom); set({ equipment: pl.equipment, place: pl }); }} />
-        )}
+        <span className="card-title">4. Equipment</span>
+        <GearPicker items={a.place?.items ?? []} onChange={(items) => { const pl = gearPlace(items, usual.custom); set({ equipment: pl.equipment, place: pl }); setGearSaved(false); }} />
+        {(() => {
+          const cur = a.place?.items ?? [];
+          const same = cur.length === (usual.items ?? []).length && cur.every((x) => usual.items?.includes(x));
+          return (
+            <button className="btn small block" disabled={same || gearSaved} onClick={() => { update((dd) => { dd.gear = cur; }); setGearSaved(true); }}>
+              {gearSaved ? "Saved as my equipment ✓" : same ? "This is your saved equipment" : "Save as my equipment"}
+            </button>
+          );
+        })()}
       </section>
 
       <section className="card">
@@ -251,7 +255,7 @@ function DayCard({ p, a, week, onChange }: { p: DayPlan; a: CoachAnswers; week: 
         </div>
       ))}
 
-      {p.items.length === 0 && <span className="small muted">No moves fit this equipment yet. Change what you have today, or add one below.</span>}
+      {p.items.length === 0 && <span className="small muted">No moves fit this equipment yet. Change Equipment above, or add one below.</span>}
       {p.items.map((it, i) => {
         const e = exerciseById(it.exId);
         const c = partColor(e.body_part);

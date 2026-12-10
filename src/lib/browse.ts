@@ -16,7 +16,7 @@ export function workoutGroups(d: Data, hide: ("cats" | "parts")[] = []): Group[]
     ...(hide.includes("parts") ? [] : [{ key: "parts", title: "Body part", options: PARTS.map((p) => [p.part, p.part] as [string, string]) }]),
     { key: "goals", title: "Goal", options: GOAL_FILTERS.map((g) => [g.key, g.label] as [string, string]) },
     { key: "time", title: "Time", options: [["short", "25 min or less"], ["mid", "30–45 min"], ["long", "45+ min"]] },
-    { key: "place", title: "Equipment", note: "Only workouts you can do with what you have, no swaps needed. Change it in More → My equipment.", options: placesOf(d).map((p) => [p.id, "Only what I have"] as [string, string]) },
+    { key: "place", title: "Equipment", note: "Only workouts you can do with what you have, no swaps needed. Change it in More → Equipment.", options: placesOf(d).map((p) => [p.id, "Only what I have"] as [string, string]) },
     { key: "gear", title: "Equipment", options: [["none", "No equipment"], ["home", "At home"], ["gym", "Full gym"]] },
     { key: "more", title: "More", options: [["low", "Low impact only"]] },
   ];

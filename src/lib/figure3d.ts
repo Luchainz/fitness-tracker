@@ -602,7 +602,9 @@ export type Figure = { group: any; update: (s: Solved, time: number) => void; di
 
 const LEN = { ua: 20 * S3, fa: 19 * S3, th: 26 * S3, sh: 25 * S3 };
 
-export function buildFigure(THREE: any, m: Move, main: string | null, helpers: string[]): Figure {
+/** female (owner, Dec 10): the body type picked at sign-up. Narrower shoulders and waist, wider hips, a sports top,
+ * slimmer arms and a ponytail; same joints and moves, so every exercise works for both. */
+export function buildFigure(THREE: any, m: Move, main: string | null, helpers: string[], female = false): Figure {
   const group = new THREE.Group();
   const owned: any[] = [];
   const own = <X,>(x: X) => (owned.push(x), x);
@@ -647,11 +649,18 @@ export function buildFigure(THREE: any, m: Move, main: string | null, helpers: s
   // ----- torso (front = +X) -----
   const TL = 36 * S3;
   const torso = bone();
-  torso.add(lathe([[0.03, -0.12], [0.1, -0.08], [0.118, 0.02], [0.112, 0.16], [0.1, 0.36], [0.112, 0.55], [0.128, 0.72], [0.13, 0.84], [0.112, 0.95], [0.06, 1.0], [0.02, 1.01]], TL, base, 0.72, 1.38));
-  const pants = lathe([[0.03, -0.14], [0.108, -0.1], [0.124, 0.0], [0.12, 0.14], [0.112, 0.2], [0.02, 0.21]], TL, shorts, 0.76, 1.42);
+  const F = female;
+  torso.add(lathe(F
+    ? [[0.03, -0.12], [0.106, -0.08], [0.13, 0.02], [0.124, 0.16], [0.092, 0.38], [0.098, 0.55], [0.112, 0.72], [0.115, 0.84], [0.1, 0.95], [0.055, 1.0], [0.02, 1.01]]
+    : [[0.03, -0.12], [0.1, -0.08], [0.118, 0.02], [0.112, 0.16], [0.1, 0.36], [0.112, 0.55], [0.128, 0.72], [0.13, 0.84], [0.112, 0.95], [0.06, 1.0], [0.02, 1.01]], TL, base, 0.72, 1.38));
+  const pants = lathe(F
+    ? [[0.03, -0.14], [0.114, -0.1], [0.136, 0.0], [0.13, 0.14], [0.118, 0.2], [0.02, 0.21]]
+    : [[0.03, -0.14], [0.108, -0.1], [0.124, 0.0], [0.12, 0.14], [0.112, 0.2], [0.02, 0.21]], TL, shorts, 0.76, 1.42);
   torso.add(pants);
+  if (F) torso.add(lathe([[0.02, 0.6], [0.1, 0.62], [0.112, 0.72], [0.116, 0.84], [0.11, 0.9], [0.02, 0.91]], TL, shorts, 0.76, 1.4)); // sports top
   for (const s of [-1, 1]) {
-    ell(torso, mus("chest"), [0.05, 0.79 * TL, s * 0.066], [0.04, 0.062, 0.078], [0, 0, 0.12]);
+    if (F) ell(torso, mus("chest") === skin ? shorts : mus("chest"), [0.062, 0.77 * TL, s * 0.056], [0.05, 0.056, 0.058]);
+    else ell(torso, mus("chest"), [0.05, 0.79 * TL, s * 0.066], [0.04, 0.062, 0.078], [0, 0, 0.12]);
     ell(torso, mus("obliques"), [0.03, 0.4 * TL, s * 0.1], [0.04, 0.09, 0.034]);
     ell(torso, mus("lats"), [-0.035, 0.6 * TL, s * 0.105], [0.045, 0.14, 0.048], [s * 0.18, 0, 0]);
     ell(torso, mus("lowback"), [-0.062, 0.26 * TL, s * 0.03], [0.026, 0.1, 0.03]);
@@ -664,19 +673,22 @@ export function buildFigure(THREE: any, m: Move, main: string | null, helpers: s
   const head = bone();
   head.add(lathe([[0.042, 0], [0.04, 0.5], [0.036, 1]], 0.1, skin));
   ell(head, skin, [0.005, 0.16, 0], [0.085, 0.105, 0.08]);
-  ell(head, skin, [0.035, 0.115, 0], [0.06, 0.05, 0.062]); // jaw
+  ell(head, skin, [0.035, 0.115, 0], F ? [0.052, 0.044, 0.054] : [0.06, 0.05, 0.062]); // jaw
   ell(head, skin, [0.085, 0.15, 0], [0.014, 0.022, 0.012]); // nose
-  ell(head, hair, [-0.022, 0.2, 0], [0.078, 0.068, 0.082]);
+  ell(head, hair, [-0.022, 0.2, 0], F ? [0.084, 0.074, 0.086] : [0.078, 0.068, 0.082]);
+  if (F) { ell(head, hair, [-0.1, 0.2, 0], [0.034, 0.034, 0.034]); ell(head, hair, [-0.12, 0.12, 0], [0.026, 0.07, 0.026], [0, 0, -0.35]); } // ponytail
   for (const s of [-1, 1]) ell(head, skin, [-0.005, 0.155, s * 0.078], [0.012, 0.022, 0.008]);
 
   // ----- limbs (front = −X) -----
+  const k = F ? 0.86 : 1; // arm thickness
+  const kr = (prof: [number, number][]) => prof.map(([r, t]) => [r * k, t] as [number, number]);
   const limb = (side: 1 | -1) => {
     const ua = bone(), fa = bone(), th = bone(), sh = bone(), ft = bone();
-    ua.add(lathe([[0.045, -0.02], [0.05, 0.12], [0.046, 0.5], [0.037, 0.9], [0.033, 1]], LEN.ua, base));
-    ell(ua, mus("delt"), [0.0, 0.03, side * 0.012], [0.062, 0.08, 0.06]);
+    ua.add(lathe(kr([[0.045, -0.02], [0.05, 0.12], [0.046, 0.5], [0.037, 0.9], [0.033, 1]]), LEN.ua, base));
+    ell(ua, mus("delt"), [0.0, 0.03, side * 0.012], F ? [0.052, 0.07, 0.05] : [0.062, 0.08, 0.06]);
     ell(ua, mus("biceps"), [-0.022, 0.56 * LEN.ua, 0], [0.032, 0.095, 0.035]);
     ell(ua, mus("triceps"), [0.022, 0.42 * LEN.ua, 0], [0.034, 0.12, 0.038]);
-    fa.add(lathe([[0.034, -0.02], [0.042, 0.18], [0.034, 0.6], [0.024, 0.97], [0.02, 1]], LEN.fa, base));
+    fa.add(lathe(kr([[0.034, -0.02], [0.042, 0.18], [0.034, 0.6], [0.024, 0.97], [0.02, 1]]), LEN.fa, base));
     ell(fa, mus("fore"), [-0.012, 0.26 * LEN.fa, side * 0.008], [0.03, 0.09, 0.032]);
     ell(fa, skin, [0, LEN.fa + 0.045, 0], [0.026, 0.05, 0.04]); // hand
     th.add(lathe([[0.07, -0.03], [0.08, 0.15], [0.07, 0.6], [0.05, 0.95], [0.046, 1]], LEN.th, base));

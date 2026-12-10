@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 import { BACK, BODY, FRONT, GROUPS_FOR, NAMES, warp } from "@/lib/bodymap";
-import { update } from "@/lib/store";
 
 // Muscles worked card (3.3): front and back figures, main muscle red with a glow, helpers orange, the rest grey.
 // Male / Female swaps the shape and is remembered. Tap a legend chip to light up only that muscle.
@@ -76,13 +75,6 @@ export function MuscleMap({
     <section className="card">
       <div className="between">
         <span className="card-title">Muscles worked</span>
-        <div className="seg" role="group" aria-label="Body shape" style={{ background: "var(--surface-2)" }}>
-          {(["male", "female"] as const).map((b) => (
-            <button key={b} className={body === b ? "on" : ""} aria-pressed={body === b} onClick={() => update((d) => { d.mapBody = b; })}>
-              {b === "male" ? "Male" : "Female"}
-            </button>
-          ))}
-        </div>
       </div>
       <div style={{ display: "flex", gap: 4, borderRadius: 16, padding: "12px 6px 8px", background: "radial-gradient(ellipse at 50% 35%, #4E534E 0%, #2E322E 70%, #252825 100%)" }}>
         {figure(FRONT, "front", "M100,80 L100,120")}

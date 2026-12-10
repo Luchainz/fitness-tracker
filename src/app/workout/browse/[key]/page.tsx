@@ -203,7 +203,7 @@ function Body({ d }: { d: Data }) {
                   </button>
                 </div>
                 <span className="small muted">Moves that need something you don&apos;t have are swapped for ones you can do.</span>
-                <Link className="link small" href="/places">Change my equipment ›</Link>
+                <Link className="link small" href="/places">Change equipment ›</Link>
                 <button className="btn primary" onClick={() => setSheet(null)}>Done</button>
               </div>
             )}

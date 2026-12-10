@@ -1,38 +1,37 @@
 "use client";
 
-import { ALL_GYM, GEAR, GEAR_GROUPS } from "@/lib/places";
+import { useState } from "react";
+import { ALL_GYM, GEAR } from "@/lib/places";
 
-// Tap what you have (owner, Dec 10): one list of equipment, no places. Quick buttons for a full gym or nothing at
-// all; everything else is a tap. Bodyweight moves always count.
-export function GearPicker({ items, onChange, usual }: {
-  items: string[];
-  onChange: (items: string[]) => void;
-  usual?: string[]; // "My usual" quick button (Build a workout)
-}) {
+// Equipment (owner, Dec 10): two choices. Full gym starts with everything ticked; untick what isn't there.
+// Bodyweight only shows the few small things you might still have (bands, a mat…), or nothing at all.
+export const BODYWEIGHT_EXTRAS = ["bands", "minibands", "mat", "jumprope", "pullupbar", "path"];
+
+export function GearPicker({ items, onChange }: { items: string[]; onChange: (items: string[]) => void }) {
+  const [mode, setMode] = useState<"gym" | "bw">(() => (items.every((x) => BODYWEIGHT_EXTRAS.includes(x)) ? "bw" : "gym"));
   const on = new Set(items);
   const toggle = (id: string) => onChange(on.has(id) ? items.filter((x) => x !== id) : [...items, id]);
-  const same = (a: string[]) => a.length === items.length && a.every((x) => on.has(x));
-  const quick: [string, string[]][] = [
-    ...(usual ? [["My usual", usual] as [string, string[]]] : []),
-    ["Full gym", ALL_GYM],
-    ["Run & outdoors", ["path", "space", "stairs", "hill", "mat"]],
-    ["Bodyweight only", []],
-  ];
+  const pick = (m: "gym" | "bw") => { setMode(m); onChange(m === "gym" ? ALL_GYM : []); };
+  const list = mode === "gym" ? GEAR.filter((g) => ALL_GYM.includes(g.id)) : GEAR.filter((g) => BODYWEIGHT_EXTRAS.includes(g.id));
+  const groups = [...new Set(list.map((g) => g.group))];
+
   return (
     <div className="stack-sm" style={{ gap: 14 }}>
-      <div className="chips">
-        {quick.map(([label, ids]) => (
-          <button key={label} className={`chip ${same(ids) ? "on" : ""}`} aria-pressed={same(ids)} onClick={() => onChange(ids)}>{label}</button>
-        ))}
+      <div className="seg browse-seg" role="radiogroup" aria-label="Equipment">
+        <button role="radio" aria-checked={mode === "gym"} className={mode === "gym" ? "on" : ""} onClick={() => pick("gym")}>Full gym</button>
+        <button role="radio" aria-checked={mode === "bw"} className={mode === "bw" ? "on" : ""} onClick={() => pick("bw")}>Bodyweight only</button>
       </div>
-      {GEAR_GROUPS.map((group) => (
-        <div key={group} className="stack-sm" role="group" aria-label={group}>
-          <span className="label">{group}</span>
+      <span className="small muted">
+        {mode === "gym" ? "Untick anything that isn't there." : items.length ? "Plus what's ticked below." : "Nothing at all, or tick what you have below."}
+      </span>
+      {(mode === "gym" ? groups : [null]).map((group) => (
+        <div key={group ?? "bw"} className="stack-sm" role="group" aria-label={group ?? "Small equipment"}>
+          {group && <span className="label">{group}</span>}
           <div className="gear-grid">
-            {GEAR.filter((g) => g.group === group).map((g) => (
+            {list.filter((g) => !group || g.group === group).map((g) => (
               <button key={g.id} className={`gear-box ${on.has(g.id) ? "on" : ""}`} role="checkbox" aria-checked={on.has(g.id)} onClick={() => toggle(g.id)}>
                 <span className="check-box" aria-hidden>{on.has(g.id) ? "✓" : ""}</span>
-                <span>{g.name}</span>
+                <span>{g.id === "path" ? "Somewhere to run" : g.name}</span>
               </button>
             ))}
           </div>

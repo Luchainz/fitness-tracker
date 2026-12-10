@@ -169,13 +169,6 @@ function Body({ d }: { d: Data }) {
           <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
           <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
         </div>
-        {by === "part" && (
-          <div className="seg" role="group" aria-label="Body shape" style={{ alignSelf: "flex-start" }}>
-            {(["male", "female"] as const).map((x) => (
-              <button key={x} className={(d.mapBody ?? "male") === x ? "on" : ""} aria-pressed={(d.mapBody ?? "male") === x} onClick={() => update((dd) => { dd.mapBody = x; })}>{x === "male" ? "Man" : "Woman"}</button>
-            ))}
-          </div>
-        )}
         {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />) : PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)}
       </section>
 
