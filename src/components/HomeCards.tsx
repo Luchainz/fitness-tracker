@@ -18,23 +18,42 @@ import { goalNow, goalPct, weightStatus } from "@/lib/goals";
 import { todayKey } from "@/lib/dates";
 import type { BodyPart, Data, JournalEntry, MealCategory } from "@/lib/types";
 
-export function LearnCard({ d }: { d: Data }) {
+/** Learn something (owner, Dec 10): three lessons to swipe through. First the next one on the beginner path, then
+ * two more from other topics (unread first), changing each day. */
+export function learnPicks(d: Data, n = 3, day = Math.floor(Date.now() / 864e5)) {
   const read = new Set(d.learn.read);
-  const unreadPath = PATH.find((id) => !read.has(id));
-  const unread = LESSONS.filter((l) => !read.has(l.id));
-  const day = Math.floor(Date.now() / 864e5);
-  const l = LESSONS.find((x) => x.id === unreadPath) ?? unread[day % Math.max(1, unread.length)] ?? LESSONS[day % LESSONS.length];
-  const t = TOPICS[l.topic];
+  const out: typeof LESSONS = [];
+  const first = LESSONS.find((x) => x.id === PATH.find((id) => !read.has(id)));
+  if (first) out.push(first);
+  const unread = LESSONS.filter((l) => !read.has(l.id) && !out.includes(l));
+  const pool = unread.length >= n ? unread : [...unread, ...LESSONS.filter((l) => read.has(l.id))];
+  const rotated = [...pool.slice(day % Math.max(1, pool.length)), ...pool.slice(0, day % Math.max(1, pool.length))];
+  for (const l of rotated) { if (out.length >= n) break; if (!out.some((o) => o.topic === l.topic)) out.push(l); }
+  for (const l of rotated) { if (out.length >= n) break; if (!out.includes(l)) out.push(l); }
+  return out;
+}
+
+export function LearnCard({ d }: { d: Data }) {
+  const picks = learnPicks(d);
   return (
-    <Link href={`/learn?open=${l.id}`} className="learn-card" aria-label={`Learn something: ${l.title}, ${l.mins} minute read`}>
-      <span className="learn-emoji" style={{ background: t?.bg }} aria-hidden>{l.emoji}</span>
-      <span className="grow" style={{ minWidth: 0 }}>
-        <span className="learn-topic" style={{ color: t?.color }}>Learn something · {l.mins} min</span>
-        <b className="learn-title">{l.title}</b>
-        <span className="small muted">{l.short}</span>
-      </span>
-      <span className="link small" style={{ alignSelf: "center" }}>Read ›</span>
-    </Link>
+    <section className="stack-sm" aria-label="Learn something">
+      <div className="between"><span className="label">Learn something</span><Link className="link small" href="/learn">All lessons ›</Link></div>
+      <div className="hscroll learn-row">
+        {picks.map((l) => {
+          const t = TOPICS[l.topic];
+          return (
+            <Link key={l.id} href={`/learn?open=${l.id}`} className="learn-card" aria-label={`${l.title}, ${l.mins} minute read`}>
+              <span className="learn-emoji" style={{ background: t?.bg }} aria-hidden>{l.emoji}</span>
+              <span className="grow" style={{ minWidth: 0 }}>
+                <span className="learn-topic" style={{ color: t?.color }}>{t?.name ?? "Lesson"} · {l.mins} min</span>
+                <b className="learn-title">{l.title}</b>
+                <span className="small muted learn-short">{l.short}</span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

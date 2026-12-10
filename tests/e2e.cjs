@@ -120,9 +120,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   ok(await p.locator(".heat-fig").count() === 2, "Progress: muscle heat map front and back");
   // Home: Learn something; no plain goals list.
   await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
-  ok(await p.locator(".learn-card").count() === 1, "Home: Learn something card");
+  ok(await p.locator(".learn-card").count() === 3, "Home: Learn something, 3 lessons to swipe");
+  const lt = await p.locator(".learn-card .learn-title").allTextContents();
+  ok(new Set(lt).size === 3, "Learn something: 3 different lessons (" + lt.join(" / ") + ")");
   ok(!(await p.getByText("My goals").count()), "Home: no plain goals list");
-  const lessonHref = await p.locator("a.learn-card").getAttribute("href");
+  const lessonHref = await p.locator("a.learn-card").nth(2).getAttribute("href");
   await p.goto(BASE + lessonHref, { waitUntil: "networkidle" }); await p.waitForTimeout(600);
   ok(await p.locator(`#lesson-${lessonHref.split("=")[1]} button, #lesson-${lessonHref.split("=")[1]}`).count() > 0, "Read it opens that lesson on Educate");
 
