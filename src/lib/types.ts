@@ -8,7 +8,17 @@ export type BlockPart = BodyPart | "HIIT";
 export const EQUIPMENT = ["Dumbbells", "Kettlebell", "Barbell", "Bands", "Machine", "Cable", "Bodyweight", "Other"] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
-export const KINDS_OF_DAY = ["Leg day", "Push day", "Pull day", "Upper body", "Full body", "HIIT", "Cardio", "Core"];
+// Kinds of day (owner, Dec 10): lifting days, then cardio and classes, then the easy days. "Type your own" covers the rest.
+export const KINDS_OF_DAY = [
+  "Leg day", "Push day", "Pull day", "Upper body", "Full body", "Arms", "Glutes", "Core",
+  "HIIT", "Cardio", "Running", "Boxing", "Yoga", "Pilates",
+  "Stretch & mobility", "Rest & recovery", "Rehab",
+];
+/** Kinds of day that have ready-made workouts to start from (Builder shows a link). */
+export const KIND_TO_CATEGORY: Record<string, string> = {
+  HIIT: "hiit", Cardio: "running", Running: "running", Boxing: "cross", Yoga: "yoga", Pilates: "pilates",
+  "Stretch & mobility": "mobility", "Rest & recovery": "mobility", Rehab: "mobility",
+};
 
 export type Exercise = {
   id: string;

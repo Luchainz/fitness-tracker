@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { blockTint, partColor } from "@/lib/parts";
 import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
@@ -16,7 +17,7 @@ import { SaveRoutine } from "@/components/SaveRoutine";
 import { usePieceDrag, type DropResult } from "@/components/PieceDrag";
 import { duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
-import { BODY_PARTS, KINDS_OF_DAY, type Block, type BlockPart, type Data, type WorkoutExercise } from "@/lib/types";
+import { BODY_PARTS, KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type BlockPart, type Data, type WorkoutExercise } from "@/lib/types";
 import {
   copyBlocks, countExercises, countSets, estimateSeconds, findExercise, newWorkoutExercise,
   plugInLabel, STARTER,
@@ -174,8 +175,13 @@ function Builder({ d }: { d: Data }) {
       </label>
 
       <PickField label="What kind of day?" placeholder="Optional · Leg day, Push day…" value={finalKind ? [finalKind] : []}
-        options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Glute day, Deload, Mobility…"
+        options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Deload, Sprints, Hike…"
         onChange={(v) => { const k = v[0] ?? ""; if (!k || KINDS_OF_DAY.includes(k)) { setKind(k); setCustomOpen(false); } else { setKind("__custom"); setCustomKind(k); } }} />
+      {KIND_TO_CATEGORY[finalKind] && (
+        <Link className="link small" style={{ marginTop: -6 }} href={finalKind === "Rehab" ? "/workout/browse?c=mobility#rebuild" : `/workout/browse?c=${KIND_TO_CATEGORY[finalKind]}`}>
+          {finalKind === "Rest & recovery" ? "Want it done for you? Easy stretch and recovery sessions ›" : finalKind === "Rehab" ? "Rebuild after an injury: physio-style plans ›" : `Or start from a ready-made ${finalKind.toLowerCase()} workout ›`}
+        </Link>
+      )}
 
       <section className="card">
         <span className="card-title">1 · Add a section</span>

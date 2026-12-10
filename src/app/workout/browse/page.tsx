@@ -62,7 +62,7 @@ function Body({ d }: { d: Data }) {
       )}
 
       {cat?.key === "mobility" && (
-        <section className="card" style={{ gap: 10, borderLeft: "4px solid #FF7A7A" }}>
+        <section id="rebuild" className="card" style={{ gap: 10, borderLeft: "4px solid #FF7A7A", scrollMarginTop: 16 }}>
           <b>Hurt something? Rebuild it</b>
           <span className="small muted">Physio-style comeback plans in 3 phases: pick yours with the Level button on the workout. Check with a doctor or physio first for a new or serious injury.</span>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
