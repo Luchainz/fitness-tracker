@@ -1,6 +1,6 @@
 // Category emblems (owner, Dec 10): one simple line drawing in the middle of each category square, no figures.
 // HIIT a stopwatch with a lightning bolt, Strength a kettlebell, For the Gym a loaded barbell, Running a shoe with
-// speed lines, Cross-Training a boxing glove, Yoga a lotus, Pilates a Pilates ring, Mobility & Recovery a foam roller.
+// speed lines, Cross-Training a boxing glove, Yoga a figure sitting cross-legged, Pilates a Pilates ring, Mobility & Recovery a foam roller.
 import type { ReactNode } from "react";
 
 const S = { fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -48,10 +48,13 @@ const ICONS: Record<string, ReactNode> = {
   ),
   yoga: (
     <g {...S}>
-      <path d="M24 12c-4 5-5 11-5 15s2 8 5 10c3-2 5-6 5-10s-1-10-5-15z" />
-      <path d="M19 29c-4-5-9-7-13-7 0 8 6 15 18 15" />
-      <path d="M29 29c4-5 9-7 13-7 0 8-6 15-18 15" />
-      <path d="M12 41h24" />
+      <circle cx="24" cy="8" r="4" />
+      <path d="M19 15.5c1.5-1.2 3.2-1.8 5-1.8s3.5.6 5 1.8l-1.3 12.5h-7.4z" />
+      <path d="M19.3 17c-3.2 2-5.4 5.2-6.8 9.5M28.7 17c3.2 2 5.4 5.2 6.8 9.5" />
+      <circle cx="12" cy="28.5" r="1.8" fill="currentColor" stroke="none" />
+      <circle cx="36" cy="28.5" r="1.8" fill="currentColor" stroke="none" />
+      <path d="M6 35c5-5 12-6.5 18-3.5 6-3 13-1.5 18 3.5" />
+      <path d="M8 35.5c5 4 27 4 32 0" />
     </g>
   ),
   pilates: (
@@ -68,6 +71,71 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M13 15h22c3 0 5 4 5 9s-2 9-5 9H13" />
       <path d="M20 15v18M27 15v18M34 15v18" opacity=".55" />
       <path d="M6 40c6 3 30 3 36 0" />
+    </g>
+  ),
+  // Body parts (owner, Dec 10): same emblem treatment as the categories.
+  "part:Chest": (
+    <g {...S}>
+      <path d="M5 11h38" />
+      <rect x="7" y="6" width="4" height="10" rx="1" /><rect x="37" y="6" width="4" height="10" rx="1" />
+      <path d="M18 11v13M30 11v13" />
+      <circle cx="10" cy="26" r="3.2" />
+      <path d="M13.5 26.5h24l3 5" />
+      <path d="M8 31h32M12 31v9M36 31v9" />
+    </g>
+  ),
+  "part:Back": (
+    <g {...S}>
+      <path d="M5 6h38" />
+      <path d="M16 6l3 9M32 6l-3 9" />
+      <circle cx="24" cy="17" r="3.5" />
+      <path d="M17.5 21.5c2-1 4.2-1.5 6.5-1.5s4.5.5 6.5 1.5l-2 10h-9z" />
+      <path d="M21 31.5l-1.5 10M27 31.5l1.5 10" />
+    </g>
+  ),
+  "part:Shoulders": (
+    <g {...S}>
+      <path d="M8 7v8M16 7v8M8 11h8M32 7v8M40 7v8M32 11h8" />
+      <path d="M14 15l3 15M34 15l-3 15" />
+      <circle cx="24" cy="24" r="4.5" />
+      <path d="M11 43c0-7 5.5-11 13-11s13 4 13 11" />
+    </g>
+  ),
+  "part:Arms": (
+    <g {...S}>
+      <path d="M7 41v-8c0-5 4-8 9-8h6c0-5-1-10-3-13.5-1-2 .5-4 3-3.5l4 1c2 .5 2 3 1 4.5l-1.5 2.5c3.5 2 5.5 5 6.5 9 5-1 9.5 2 9.5 7.5 0 6-5 9.5-11 9.5z" />
+      <path d="M22 25c3-3.2 7.5-3.4 10.5-1" />
+    </g>
+  ),
+  "part:Legs": (
+    <g {...S}>
+      <circle cx="16" cy="8" r="3.5" />
+      <path d="M8 15h20" />
+      <circle cx="8" cy="15" r="3" fill="currentColor" stroke="none" />
+      <path d="M19 12.5l12 13" />
+      <path d="M31 25.5L17 28.5" />
+      <path d="M17 28.5l4.5 12.5M21.5 41h-8" />
+    </g>
+  ),
+  "part:Glutes": (
+    <g {...S}>
+      <path d="M3 41h42" />
+      <circle cx="7" cy="36" r="3.2" />
+      <path d="M10.5 37L28 23l10 6 1.5 12" />
+      <rect x="22" y="14" width="9" height="7" rx="2" />
+      <path d="M26.5 21v1.5" />
+    </g>
+  ),
+  "part:Core": (
+    <g {...S}>
+      <path d="M14 7c3-1 17-1 20 0l-1 32c-3 3.5-15 3.5-18 0z" />
+      <path d="M24 9v30M14.6 16h18.8M14.8 24h18.4M15 32h18" />
+    </g>
+  ),
+  "part:Full body": (
+    <g {...S}>
+      <circle cx="24" cy="8" r="3.8" />
+      <path d="M24 13v14M24 16.5L12 8M24 16.5L36 8M24 27l-9 14M24 27l9 14" />
     </g>
   ),
 };

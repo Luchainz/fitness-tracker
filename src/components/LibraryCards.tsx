@@ -36,6 +36,7 @@ export function PartCard({ p, fit, hero = false, female = false }: { p: PartInfo
   const ex = exerciseCount(p.part);
   const inner = (
     <>
+      <span className="cat-emblem"><CategoryIcon k={`part:${p.part}`} size={hero ? 96 : 84} /></span>
       <span className="txt">
         <span className="name">{p.part}</span>
         <span className="sub">{p.line}</span>

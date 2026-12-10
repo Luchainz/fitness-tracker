@@ -9,6 +9,7 @@ import { useState } from "react";
 import { allExercises } from "@/lib/workouts";
 import { exerciseCount, partInfo, workoutsFor, type PartInfo } from "@/lib/parts";
 import { ExerciseMenu } from "./RowMenus";
+import { CategoryIcon } from "./CategoryIcons";
 import { balanceHint, equipmentIn, inQueue, keywordMatch, lastLifted, planText, queuedExercises, toggleQueue } from "@/lib/queue";
 import type { Fit } from "@/lib/library";
 import type { Data, Exercise } from "@/lib/types";
@@ -24,6 +25,7 @@ export function PartShelf({ d, p, fit, open, onToggle }: { d: Data; p: PartInfo;
   return (
     <div className={`part-shelf ${open ? "open" : ""}`} id={`part-${p.part.replace(/\s/g, "-")}`} style={{ "--c": p.color } as CSSProperties}>
       <button className="cat-card part" style={{ ...style, width: "100%", border: 0, textAlign: "left" }} onClick={onToggle} aria-expanded={open} aria-label={`${p.part}: ${n} workouts, ${ex} exercises. ${open ? "Hide" : "Show"} exercises`}>
+        <span className="cat-emblem"><CategoryIcon k={`part:${p.part}`} size={84} /></span>
         <span className="txt">
           <span className="name">{p.part}</span>
           <span className="sub">{p.line}</span>
