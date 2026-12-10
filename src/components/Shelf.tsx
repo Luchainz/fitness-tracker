@@ -43,7 +43,7 @@ export { weekNumber } from "@/lib/shelves";
 /** Categories (owner, Dec 10, instead of "New this week"): one square per category, its name big, how many workouts. */
 export function CategoryShelf() {
   return (
-    <Shelf title="Categories" href="/workout?by=cat">
+    <Shelf title="Categories" href="/workout/browse">
       {CATEGORIES.map((c) => (
         <Link key={c.key} href={`/workout/browse?c=${c.key}`} className="shelf-card">
           <span className="shelf-art" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>

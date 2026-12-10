@@ -57,7 +57,7 @@ function Body({ d }: { d: Data }) {
         <section className="card">
           <span className="card-title">Nothing to chart yet</span>
           <span className="muted small">Finish a workout with weights or reps checked off. Your charts, sets per muscle and records fill in from there.</span>
-          <Link className="btn primary" href="/coach">Build a workout</Link>
+          <Link className="btn primary" href="/workout/new">Build a workout</Link>
         </section>
       </>
     );

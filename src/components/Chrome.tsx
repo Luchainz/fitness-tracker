@@ -40,8 +40,9 @@ function trainTarget(d: Data): { href: string; live: boolean; label: string; w?:
   const live = ws.find((w) => w.status === "in_progress" || w.status === "paused");
   if (live) return { href: `/workout/${live.id}`, live: true, label: "Live", w: live };
   const today = todayKey();
-  const planned = ws.some((w) => w.date === today && w.status === "planned");
-  return { href: "/train", live: false, label: planned ? "Today" : "Train" };
+  // A workout planned today: the middle button opens it (owner, Dec 10), so Train itself is just build or follow a program.
+  const planned = ws.find((w) => w.date === today && w.status === "planned");
+  return { href: planned ? `/workout/${planned.id}` : "/train", live: false, label: planned ? "Today" : "Train" };
 }
 
 export function TabBar({ d }: { d: Data }) {

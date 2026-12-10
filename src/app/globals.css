@@ -831,3 +831,13 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .cat-card .txt { right: 150px; }
 .cat-card.part .txt { right: 130px; }
 .cat-hero .cat-emblem { top: auto; bottom: 22px; transform: none; }
+
+/* One builder (owner, Dec 10): three ways to fill it */
+.queue-go { display: inline-flex; align-items: center; }
+.fill-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.fill-card { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; padding: 16px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.fill-card b { font-size: 17px; }
+.fill-card .small { grid-column: 2; line-height: 1.35; }
+.fill-ic { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: 20px; font-weight: 800; }
+.fill-card.hot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fill-card.hot .fill-ic { background: rgba(0,0,0,.14); }

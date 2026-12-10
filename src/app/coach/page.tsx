@@ -69,10 +69,19 @@ function Body({ d }: { d: Data }) {
     setPlan((ps) => ps.map((p, i) => { const items = pickItems(p.parts, p.items.length || count, a, s + i, seen); seen.push(...items.map((x) => x.exId)); return { ...p, items }; }));
   };
 
-  const startNow = () => {
-    const w = toWorkoutFromPlan(plan[0], a, "in_progress");
-    update((dd) => { dd.workouts[w.id] = w; });
-    router.push(`/workout/${w.id}`);
+  // One builder (owner, Dec 10): the picked moves go into the workout you're building, where you tweak and Start.
+  const useMoves = () => {
+    const w = toWorkoutFromPlan(plan[0], a, "planned");
+    update((dd) => {
+      const dr = dd.draft ?? { name: "", kind: "", date: day, blocks: [], extras: [] };
+      dr.blocks = [...dr.blocks, ...w.blocks];
+      dr.extras = [...dr.extras, ...w.extras];
+      if (!dr.name.trim()) dr.name = w.name;
+      if (!dr.kind) dr.kind = w.kind;
+      dr.date = day;
+      dd.draft = dr;
+    });
+    router.replace("/workout/new");
   };
   const putOnCalendar = () => {
     const ws = plan.filter((p) => p.items.length).map((p) => toWorkoutFromPlan(p, a, "planned"));
@@ -93,9 +102,8 @@ function Body({ d }: { d: Data }) {
       <div className="head">
         <BackButton />
         <div className="grow">
-          <h1 className="title">Build a workout</h1>
-          <span className="small muted">Tell me what you want to work on. I&apos;ll pick the moves; you can change anything.</span>
-          <Link className="link small" style={{ display: "block", marginTop: 4 }} href="/workout/new">Rather pick every exercise yourself? ›</Link>
+          <h1 className="title">Pick for me</h1>
+          <span className="small muted">Tell me what you want to work on. I&apos;ll pick balanced moves and put them in your workout, where you can change anything.</span>
         </div>
       </div>
 
@@ -199,16 +207,7 @@ function Body({ d }: { d: Data }) {
           {plan.map((p, i) => <DayCard key={p.date + i} p={p} a={a} week={a.span === "week"} onChange={(fn) => editDay(i, fn)} />)}
 
           {a.span === "day" ? (
-            <div className="row" style={{ gap: 10 }}>
-              {day === realToday ? (
-                <>
-                  <button className="btn grow" onClick={putOnCalendar} disabled={!plan[0]?.items.length}>Save for later</button>
-                  <button className="btn primary grow big" onClick={startNow} disabled={!plan[0]?.items.length}>Start now</button>
-                </>
-              ) : (
-                <button className="btn primary grow big" onClick={putOnCalendar} disabled={!plan[0]?.items.length}>Plan for {shortDate(day)}</button>
-              )}
-            </div>
+            <button className="btn primary block big" onClick={useMoves} disabled={!plan[0]?.items.length}>Use these moves →</button>
           ) : (
             <>
               <button className="btn primary block" onClick={putOnCalendar} disabled={!!saved}>{saved ?? "Put my week on the calendar"}</button>

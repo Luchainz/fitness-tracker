@@ -95,6 +95,8 @@ export type Workout = {
   note: string;
 };
 
+export type Draft = { name: string; kind: string; date: string; blocks: Block[]; extras: Extra[] };
+
 export type Profile = {
   firstName: string;
   lastName: string;
@@ -198,7 +200,9 @@ export type Data = {
   customExercises: Exercise[];
   favourites: string[];
   picks: string[]; // exercises picked in the library, waiting for the builder (the workout queue, lib/queue.ts)
-  queueRounds?: Record<string, number>; // queue: sets for every move of a body part ("⟳ 3x" on its card); unset = 3
+  queueRounds?: Record<string, number>;
+  /** The one workout being built (owner, Dec 10: one builder). Kept between visits, so + anywhere adds to it. */
+  draft?: Draft; // queue: sets for every move of a body part ("⟳ 3x" on its card); unset = 3
   mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
   routines: Record<string, Routine>;
   schedules: Schedule[];

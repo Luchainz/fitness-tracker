@@ -8,19 +8,28 @@ import { BODY_PARTS, type Block, type BodyPart, type Data, type Exercise, type W
 import { copyBlocks, estimateSeconds, findExercise, newWorkoutExercise, weightText } from "./workouts";
 import { FOCUSES, focusOf } from "./coach";
 
+const inDraft = (d: Data, id: string) => !!d.draft?.blocks.some((b) => b.exercises.some((e) => e.exerciseId === id));
+
 export function inQueue(d: Data, id: string) {
-  return d.picks.includes(id);
+  return d.picks.includes(id) || inDraft(d, id);
 }
 
-/** Tap + / ✓: in or out of the queue. */
+/** Tap + / ✓: in or out of the workout being built (the draft, plus picks not merged into it yet). */
 export function toggleQueue(id: string) {
-  update((d) => { d.picks = d.picks.includes(id) ? d.picks.filter((x) => x !== id) : [...d.picks, id]; });
+  update((d) => {
+    if (d.picks.includes(id)) { d.picks = d.picks.filter((x) => x !== id); return; }
+    if (d.draft && inDraft(d, id)) {
+      d.draft.blocks = d.draft.blocks.map((b) => ({ ...b, exercises: b.exercises.filter((e) => e.exerciseId !== id) })).filter((b) => b.exercises.length);
+      return;
+    }
+    d.picks = [...d.picks, id];
+  });
 }
 export function removeFromQueue(id: string) {
   update((d) => { d.picks = d.picks.filter((x) => x !== id); });
 }
 export function clearQueue() {
-  update((d) => { d.picks = []; delete d.queueRounds; });
+  update((d) => { d.picks = []; delete d.queueRounds; delete d.draft; });
 }
 
 /** Put a saved routine's exercises in the queue (Reusable routines chips), after what's there. */
@@ -71,14 +80,17 @@ export function balanceText(exs: Exercise[]): string {
 }
 
 export type QueueSummary = { n: number; minutes: number; balance: string; parts: BodyPart[] };
+/** The tray: the draft plus picks waiting to go into it. */
 export function queueSummary(d: Data): QueueSummary {
-  const exs = queuedExercises(d);
-  const blocks = queueBlocks(d);
+  const draftBlocks = d.draft?.blocks ?? [];
+  const picked = queueBlocks(d);
+  const all = [...draftBlocks, ...picked];
+  const exs = all.flatMap((b) => b.exercises.map((e) => findExercise(d, e.exerciseId) ?? ({ id: e.exerciseId, name: e.name, body_part: (b.part === "HIIT" ? "Full body" : b.part) as BodyPart, equipment: "Other" } as Exercise)));
   return {
     n: exs.length,
-    minutes: Math.max(exs.length ? 5 : 0, Math.round(estimateSeconds(blocks) / 60)),
+    minutes: Math.max(exs.length ? 5 : 0, Math.round(estimateSeconds(all, d.draft?.extras ?? []) / 60)),
     balance: balanceText(exs),
-    parts: blocks.map((b) => b.part as BodyPart),
+    parts: [...new Set(all.map((b) => b.part as BodyPart))],
   };
 }
 

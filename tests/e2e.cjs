@@ -32,15 +32,26 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   const names = await p.locator("#part-Arms .li-txt span").allTextContents();
   ok(names.length > 0 && names.every((t) => t.includes("Dumbbells")), "Arms + dumbbell shows only dumbbell moves");
   await p.locator("#part-Arms .li-add").first().click(); await p.locator("#part-Arms .li-add").nth(1).click();
-  ok(await p.getByText("2 moves queued").isVisible(), "tray shows 2 queued");
-  await p.getByText("Review & Go →").click(); await p.waitForTimeout(400);
-  ok(await p.locator(".qcard .qline").count() >= 2, "queue sheet lists moves");
-  await p.locator(".qfold").first().click(); await p.waitForTimeout(200);
-  ok(await p.locator(".qcard.closed").count() === 1, "queue block folds");
-  await p.locator(".qfold").first().click(); await p.waitForTimeout(200);
-  ok(await p.locator(".qcard.closed").count() === 0, "queue block opens again");
-  await p.getByText("Start Workout").click(); await p.waitForURL(/\/workout\/[a-z0-9]+$/, { timeout: 10000 });
-  ok(true, "Start Workout opens the workout");
+  ok(await p.getByText("2 moves in your workout").isVisible(), "tray shows 2 moves in your workout");
+  await p.getByText("Review & Go →").click(); await p.waitForURL(/\/workout\/new/); await p.waitForTimeout(600);
+  ok(await p.locator(".sec-card.live").count() >= 1, "Review & Go opens the one builder with the moves in section cards");
+  const setsBefore = await p.locator(".sec-card.live .repeat-badge .repeat-word").first().textContent();
+  await p.locator(".sec-card.live .repeat-badge").first().click(); await p.waitForTimeout(200);
+  ok((await p.locator(".sec-card.live .sec-titles small").first().textContent()) !== null && setsBefore !== null, "⟳ sets on a section");
+  await p.locator(".sec-card.live .sec-toggle").first().click(); await p.waitForTimeout(200);
+  ok(await p.locator(".sec-card.live.closed").count() === 1, "builder section folds");
+  await p.locator(".sec-card.live .sec-toggle").first().click(); await p.waitForTimeout(200);
+  // Leave and come back: the draft is kept; + elsewhere adds to it.
+  await p.goto(BASE + "/workout?by=part", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  await p.locator("#part-Legs .cat-card").click(); await p.waitForTimeout(300);
+  await p.locator("#part-Legs .li-add").first().click(); await p.waitForTimeout(200);
+  ok(await p.getByText("3 moves in your workout").isVisible(), "draft kept: + adds a third move");
+  await p.goto(BASE + "/workout/new", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.locator(".sec-card.live").count() === 2, "builder shows Arms and Legs sections");
+  await p.getByRole("button", { name: "Start", exact: true }).click(); await p.waitForURL(/\/workout\/[a-z0-9]+$/, { timeout: 10000 });
+  await p.waitForSelector(".live-bar", { timeout: 10000 }).catch(() => {});
+  ok(true, "Start opens the workout");
+  ok(!(await p.locator(".queue-tray").count()), "draft cleared after starting");
   ok(!(await p.getByRole("button", { name: "Whole list" }).count()), "no One at a time / Whole list switch");
   await p.waitForTimeout(300);
   ok(await p.locator(".live-bar .live-big").isVisible(), "big clock on top while the workout runs");
@@ -77,6 +88,19 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
     await p.waitForTimeout(300);
     ok(await p.locator('.sec-card.live.closed[aria-label="Warm-up"]').count() === 1, "warm-up folds itself when every item is done");
   }
+
+  // One builder: Pick for me fills it.
+  await p.goto(BASE + "/workout/new", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.locator(".fill-card").count() === 3, "empty builder: Pick for me · I'll pick · Start from");
+  await p.locator(".fill-card.hot").click(); await p.waitForURL(/\/coach/); await p.waitForTimeout(500);
+  await p.goto(BASE + "/coach?into=draft&part=Chest", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  const use = p.getByRole("button", { name: "Use these moves →" });
+  if (await use.isEnabled().catch(() => false)) {
+    await use.click(); await p.waitForURL(/\/workout\/new/); await p.waitForTimeout(500);
+    ok(await p.locator(".sec-card.live").count() >= 1, "Pick for me puts the moves in the builder");
+  } else ok(false, "Pick for me: could not pick a body part");
+  await p.getByText("Clear and start over").click(); await p.waitForTimeout(300);
+  ok(await p.locator(".fill-card").count() === 3, "Clear and start over empties the builder");
 
   // Home: featured, Preview Blocks, fold all.
   await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);

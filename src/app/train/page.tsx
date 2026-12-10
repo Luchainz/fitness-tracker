@@ -6,7 +6,6 @@
 import Link from "next/link";
 import { Screen } from "@/components/Chrome";
 import { ChevronRight } from "@/components/Icons";
-import { TodayCard } from "@/components/TodayCard";
 import { todayKey } from "@/lib/dates";
 import { sortedWorkouts } from "@/lib/workouts";
 import type { Data } from "@/lib/types";
@@ -24,13 +23,11 @@ function Body({ d }: { d: Data }) {
     <>
       <div className="stack-sm" style={{ gap: 2 }}>
         <h1 className="title">Train</h1>
-        {!anyToday && <span className="small muted">Nothing planned today. Pick how you want to train.</span>}
+        <span className="small muted">{anyToday ? "Today's workout is on Home. Or build something else:" : "Nothing planned today. Pick how you want to train."}</span>
       </div>
-      <TodayCard d={d} all={all} today={today} />
-      {anyToday && <span className="label" style={{ marginTop: 4 }}>Or something else</span>}
-      <Link href="/coach" className="train-card build">
+      <Link href="/workout/new" className="train-card build">
         <span className="add-big-plus" aria-hidden>+</span>
-        <span className="grow"><b>Build a workout</b><span className="small" style={{ display: "block", opacity: .8 }}>Pick what to work on, today or any day. I&apos;ll pick the moves.</span></span>
+        <span className="grow"><b>Build a workout</b><span className="small" style={{ display: "block", opacity: .8 }}>Let me pick the moves, pick them yourself, or start from a past one.</span></span>
         <ChevronRight />
       </Link>
       <Link href="/programs" className="train-card">
