@@ -291,10 +291,10 @@ export const CATS: LibWorkout[] = [
   },
   {
     key: "cross-kettlebell", cat: "cross", name: "Kettlebell Conditioning", focus: "Power, Posterior Chain, Grip", equipment: "Kettlebell", gear: "home", impact: "low",
-    format: "EMOM", fig: "0549", parts: ["Glutes", "Full body"],
+    format: "Every minute on the minute (EMOM)", fig: "0549", parts: ["Glutes", "Full body"],
     desc: "Every minute on the minute: do the reps, rest whatever's left of the minute. Swings, goblet squats, presses and rows build power without jumping.",
     prep: [["Hip hinge with a broomstick", 10], ["Goblet squat hold", "20s"], ["Halo", 5, "Each way"]],
-    blocks: [{ name: "EMOM", rounds: [3, 4, 5], rest: 0, part: "Full body", items: [
+    blocks: [{ name: "Every minute", rounds: [3, 4, 5], rest: 0, part: "Full body", items: [
       [["Kettlebell deadlift", "Kettlebell swing", "Kettlebell swing"], [10, 15, 20], "Minute 1: snap the hips"],
       ["Kettlebell goblet squat", [8, 10, 12], "Minute 2"],
       ["Kettlebell one arm row", [8, 10, 10], "Minute 3, each side"],
@@ -480,11 +480,11 @@ export const CATS: LibWorkout[] = [
     cool: HIIT_COOL,
   },
   {
-    key: "hiit-emom", cat: "hiit", name: "EMOM 20", focus: "Conditioning, Strength", equipment: "Dumbbells or kettlebell", gear: "home", impact: "low",
+    key: "hiit-emom", cat: "hiit", name: "Every Minute on the Minute", focus: "Conditioning, Strength", equipment: "Dumbbells or kettlebell", gear: "home", impact: "low",
     format: "Every minute on the minute", fig: "0549", parts: ["Full body", "Legs"],
     desc: "Four moves, one per minute: finish the reps, then rest for what is left of the minute. The faster you work, the more you rest. Four times through is 16 minutes.",
     prep: [["Hip hinge with a broomstick", 10], ["Bodyweight squat", 10], ["Arm circles", "30s"]],
-    blocks: [{ name: "EMOM", rounds: 4, rest: 0, part: "HIIT", items: [
+    blocks: [{ name: "Every minute", rounds: 4, rest: 0, part: "HIIT", items: [
       [["Kettlebell deadlift", "Kettlebell swing", "Kettlebell swing"], [10, 15, 20]],
       [["Incline push-up", "Push-up", "Push-up"], [8, 12, 15]],
       [["Dumbbell goblet squat", "Dumbbell goblet squat", "Kettlebell thruster"], [10, 12, 12]],

@@ -5,7 +5,7 @@ import { howtoHref } from "@/lib/moves";
 import { useState } from "react";
 import { clock } from "@/lib/dates";
 import type { WorkoutExercise } from "@/lib/types";
-import { weightText } from "@/lib/workouts";
+import { SIDE_TEXT, sideCue, weightText } from "@/lib/workouts";
 import { ExerciseControls, SetLine, restText, weightRange } from "../ExerciseControls";
 import { ExerciseThumb } from "../ExerciseFigure";
 import { CheckIcon, DotsIcon, PlayIcon } from "../Icons";
@@ -49,6 +49,7 @@ export function ExerciseCard({
   const target = (t: number) => (timed ? clock(t) : `${t} reps`);
   const partner = e.superset ? others.find((o) => o.superset === e.superset) : undefined;
   const isLibrary = !e.exerciseId.startsWith("move:");
+  const side = sideCue(e.name, e.perSide);
 
   const summary = first
     ? `${e.sets.length} × ${timed ? clock(first.target) : `${first.target} reps`} · ${weightRange(e.sets, e.equipment)} · ${done}/${e.sets.length} done`
@@ -76,6 +77,7 @@ export function ExerciseCard({
             {e.superset && <span className="tag pink">Superset {e.superset}{partner ? ` · with ${partner.name}` : ""}</span>}
           </div>
           <span className="small muted">{summary}{e.rest && !hiit ? ` · rest ${clock(e.rest)}` : ""}</span>
+          {side && <span className="side-cue"><b>L</b><b>R</b>{SIDE_TEXT[side]}</span>}
           {lastLine && !suggestion && <span className="small faint">{lastLine}</span>}
         </div>
         {canEdit && (
@@ -172,11 +174,11 @@ export function ExerciseCard({
               ) : canEdit && !s.done && !running ? (
                 <button className="grow set-tap" aria-expanded={editSet === i} aria-label={`Change set ${i + 1}: ${target(s.target)}, ${weightText(s.weight, e.equipment)}`}
                   onClick={() => setEditSet(editSet === i ? null : i)}>
-                  {target(s.target)} · {weightText(s.weight, e.equipment)} <span className="small accent">{editSet === i ? "Close" : "Change"}</span>
+                  {target(s.target)}{side && <span className="side-mini" aria-label={side === "each" ? "each side" : "alternating sides"}><b>L</b><b>R</b></span>} · {weightText(s.weight, e.equipment)} <span className="small accent">{editSet === i ? "Close" : "Change"}</span>
                 </button>
               ) : (
                 <span className={`grow ${s.done ? "strike" : ""}`}>
-                  {running ? <b className="accent">{clock(left)} left</b> : <>{target(s.target)} · {weightText(s.weight, e.equipment)}</>}
+                  {running ? <b className="accent">{clock(left)} left</b> : <>{target(s.target)}{side && <span className="side-mini" aria-label={side === "each" ? "each side" : "alternating sides"}><b>L</b><b>R</b></span>} · {weightText(s.weight, e.equipment)}</>}
                 </span>
               )}
               {canCheck && !s.done && !running && (

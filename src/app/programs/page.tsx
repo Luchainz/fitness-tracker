@@ -45,7 +45,6 @@ function Body({ d }: { d: Data }) {
 
   // Building your own starts at your level (owner, Dec 9), not the preset's.
   const choose = (o: Partial<ProgramChoice>) => { setC((x) => ({ ...x, ...(x.name && o.lv === undefined ? { lv: d.profile?.level ?? x.lv } : {}), name: "", ov: {}, ...o })); setWk(0); setEditDayIdx(-1); setMsg(""); };
-  const chip = (on: boolean) => `chip ${on ? "on" : ""}`;
   const title = c.name || `${K.name} · ${W} weeks`;
   const first = Object.values(programWeek(c, 0))[0]?.items[0]?.slot;
   const ladder: { w: number; lv: number }[] = [];

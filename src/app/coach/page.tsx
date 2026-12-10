@@ -4,7 +4,7 @@
 // change anything, then Start now or put it on the calendar. Logic: src/lib/coach.ts.
 import Link from "next/link";
 import { PickField } from "@/components/FilterSheet";
-import { gearPlace, myGear, placeSummary } from "@/lib/places";
+import { gearPlace, myGear } from "@/lib/places";
 import { GearPicker } from "@/components/GearPicker";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -14,7 +14,7 @@ import {
   toWorkoutFromPlan, weekTips, type CoachAnswers, type DayPlan,
 } from "@/lib/coach";
 import { shortDate, todayKey, addDays } from "@/lib/dates";
-import { LEVEL_NAMES, placesOf } from "@/lib/library";
+import { LEVEL_NAMES } from "@/lib/library";
 import { partColor } from "@/lib/parts";
 import { nextMonday } from "@/lib/programs";
 import { update } from "@/lib/store";
@@ -34,7 +34,6 @@ export default function Coach() {
 function Body({ d }: { d: Data }) {
   const params = useSearchParams();
   const router = useRouter();
-  const places = placesOf(d);
   const realToday = todayKey();
   const pDate = params.get("date");
   const [day, setDay] = useState(pDate && pDate >= realToday ? pDate : realToday);

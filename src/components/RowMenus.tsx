@@ -29,7 +29,7 @@ export function ExerciseMenu({ d, e }: { d: Data; e: Exercise }) {
       ]}
       groups={[
         [
-          { icon: MI.next, label: "Do it next", sub: "First in your queue", onClick: () => update((x) => { x.picks = [e.id, ...x.picks.filter((p) => p !== e.id)]; }) },
+          { icon: MI.next, label: "Do it next", sub: "First in your workout", onClick: () => update((x) => { x.picks = [e.id, ...x.picks.filter((p) => p !== e.id)]; }) },
           { icon: MI.build, label: "Build a workout with this", onClick: () => { if (!inQueue(getData(), e.id)) toggleQueue(e.id); router.push("/workout/new"); } },
         ],
         [
@@ -60,10 +60,10 @@ export function WorkoutMenu({ d, w }: { d: Data; w: LibWorkout }) {
       ]}
       groups={[
         [
-          { icon: MI.queue, label: "Add its moves to my queue", sub: "Mix them with your own", onClick: () => {
+          { icon: MI.queue, label: "Add its moves to my workout", sub: "Mix them with your own", onClick: () => {
             const ids = moveIds();
             update((x) => { x.picks = [...x.picks, ...ids.filter((id) => !x.picks.includes(id))]; });
-            return ids.length ? `${ids.length} move${ids.length === 1 ? "" : "s"} added to your queue ✓` : "No moves to add from this one";
+            return ids.length ? `${ids.length} move${ids.length === 1 ? "" : "s"} added to your workout ✓` : "No moves to add from this one";
           } },
           { icon: MI.calendar, label: "Plan it for a day", href: `/workout/browse/${w.key}?plan=1` },
         ],

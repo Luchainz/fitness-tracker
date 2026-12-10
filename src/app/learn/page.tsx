@@ -37,8 +37,6 @@ function Body({ d }: { d: Data }) {
   const [thanks, setThanks] = useState("");
   const read = new Set(d.learn.read), saved = new Set(d.learn.saved);
 
-  const pathRead = PATH.filter((id) => read.has(id)).length;
-  const nextUp = PATH.find((id) => !read.has(id));
   const text = q.trim().toLowerCase();
   const order = new Map(LESSONS.map((l, i) => [l.id, i]));
   const groups: Group[] = [

@@ -12,7 +12,6 @@ import { nextMonday, programWorkouts } from "@/lib/programs";
 import { readShared, sharedBlocks, type Shared } from "@/lib/share";
 import { uid, update } from "@/lib/store";
 import type { Data, ProgramRun, Workout } from "@/lib/types";
-import { weightText } from "@/lib/workouts";
 
 export default function ImportPage() {
   return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;

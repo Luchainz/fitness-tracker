@@ -3,7 +3,6 @@
 // Ready-made workout pieces (3.4, Dec 9): big category cards, workout rows with a thumbnail, the bookmark.
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { HeroFigure } from "./ExerciseFigure";
 import { AREAS, CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { isSaved, toggleSaved } from "@/lib/routines";
 import type { Data } from "@/lib/types";
@@ -81,10 +80,9 @@ export function levelWord(fit: Fit) {
 }
 
 /** A ready-made workout, music-list style (owner, Dec 10): square picture, name, grey line, ⋯ for Start, Save,
- * Share, Add its moves to my queue, Plan it, See the plan, More like this. */
+ * Share, Add its moves to my workout, Plan it, See the plan, More like this. */
 export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; fit: Fit; showCat?: boolean }) {
   const c = category(w.cat)!;
-  const p = plan(w, fit);
   const gear = w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Full gym" : w.equipment.split(",")[0];
   const saved = isSaved(d, `l:${w.key}`);
   return (
@@ -106,27 +104,5 @@ export function MinArt({ w, fit }: { w: LibWorkout; fit?: Fit }) {
 }
 
 export { CATEGORIES };
-
-/** Target an area (Phase 5): our 3D figure doing a move for that area, the muscle glowing red. */
-export function AreaTile({ a, size = 132, plain = false, count, rest }: { a: (typeof AREAS)[number]; size?: number; plain?: boolean; count?: number; rest?: { days: number | null; fresh: boolean } }) {
-  const art = (
-    <span className="area-art" style={{ width: size, height: size }}>
-      <HeroFigure id={a.fig} size={size + 10} style={{ marginTop: -4 }} />
-    </span>
-  );
-  if (plain) return art;
-  return (
-    <Link href={`/workout/browse?area=${a.key}`} className="area-tile" style={{ width: size }}>
-      {art}
-      <b>{a.name}</b>
-      {rest && (
-        <span className={`small ${rest.fresh ? "accent" : ""}`} style={rest.fresh ? undefined : { color: "var(--warn, #f0a830)" }}>
-          {rest.fresh ? "● Rested" : `● Worked ${rest.days === 0 ? "today" : "yesterday"}`}
-        </span>
-      )}
-      {count !== undefined && <span className="small muted">{count} workout{count === 1 ? "" : "s"}</span>}
-    </Link>
-  );
-}
 
 export { AREAS };

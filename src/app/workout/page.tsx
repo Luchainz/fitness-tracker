@@ -20,7 +20,6 @@ import { LIBRARY, category, defaultFit, libWorkout } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
-import { update } from "@/lib/store";
 import { getPlanFor, setPlanFor } from "@/lib/planFor";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 

@@ -231,6 +231,23 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.goto(BASE + "/programs", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(!(await p.getByText(/Ectomorph|Endomorph|By body type/).count()), "Programs: no body-type plans");
 
+  // Dip bars, L/R cues, About cards (owner, Dec 10).
+  await p.goto(BASE + "/places", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.getByText("Dip bars", { exact: true }).count() >= 1, "Equipment: Dip bars");
+  await p.goto(BASE + "/workout/browse/str-dip-bars", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  ok(await p.getByRole("heading", { name: "Dip Bars + Push-ups" }).count() === 1, "Ready-made: Dip Bars + Push-ups");
+  ok(await p.getByText("Dip bar knee raise").count() >= 1, "Dip bar abs in it");
+  ok(!(await p.locator(".sec-line", { hasText: "Band push-up" }).locator(".side-cue").count()), "Archer-only note doesn't mark band push-ups L/R");
+  await p.goto(BASE + "/workout/browse?c=strength", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.getByText("What is Strength?").count() === 1 && await p.getByText("A session").count() >= 1, "Category opened: what it is, a session, good for");
+  await p.goto(BASE + "/workout/browse?part=Legs", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(await p.getByText("What is Legs?").count() === 1, "Body part opened: what it is");
+  await p.goto(BASE + "/workout/browse/pil-glutes-core", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  ok(await p.locator(".side-cue", { hasText: "Each side" }).count() >= 2, "Each-side moves show L R");
+  await p.getByRole("button", { name: /^Start/ }).click(); await p.waitForURL(/\/workout\/[^/]+$/); await p.waitForTimeout(800);
+  ok(await p.locator(".ex-card .side-cue").count() >= 1, "Live workout: L/R cue on one-sided moves");
+  ok(await p.locator(".set-row .side-mini").count() >= 1, "Live workout: sets show L R");
+
   ok(errs.length === 0, "no page errors: " + errs.slice(0, 3).join(" | "));
   console.log(`${passes} passed, ${fails} failed`);
   await b.close();

@@ -169,7 +169,13 @@ export function swappedCount(p: Plan) {
   return [...p.prep, ...p.cool, ...p.blocks.flatMap((b) => b.lines)].filter((l) => l.was).length;
 }
 
-const sided = (note?: string) => !!note && /each side|each way/i.test(note);
+/** Done on each side? A note can be for one version only: "Each side for split squats", "Archer: each side". */
+export function sided(name: string, note?: string): boolean {
+  if (!note || !/each side|each way/i.test(note)) return false;
+  const m = /each side for ([a-z-]+)|([a-z-]+): each side/i.exec(note);
+  if (!m) return true;
+  return name.toLowerCase().includes((m[1] ?? m[2]).toLowerCase().replace(/s$/, ""));
+}
 
 function buildBlocks(p: Plan): Block[] {
   const letters = "ABCDEFGHIJ";
@@ -185,7 +191,7 @@ function buildBlocks(p: Plan): Block[] {
           sets: b.rounds, reps: l.reps || 10, rest: circuit && !last ? 0 : b.rest || (circuit ? 0 : 60),
           timed: l.secs ?? undefined, hiit: b.part === "HIIT" && l.secs !== null,
         });
-        return { ...e, superset: letter, perSide: sided(l.note) || undefined };
+        return { ...e, superset: letter, perSide: sided(l.name, l.note) || undefined };
       }),
     };
   });
@@ -240,7 +246,6 @@ export function libraryHistory(d: Data, key: string) {
 }
 
 export type Filter = { gear: "any" | "none" | "home" | "gym"; time: "any" | "short" | "mid" | "long"; low: boolean };
-export const NO_FILTER: Filter = { gear: "any", time: "any", low: false };
 export function matches(w: LibWorkout, f: Filter, fit: Fit): boolean {
   if (f.gear === "none" && w.gear !== "none") return false;
   if (f.gear === "home" && w.gear === "gym") return false;
@@ -293,23 +298,6 @@ export function todaysPick(d: Data, today: string): LibWorkout {
   return pool[Math.abs(seed) % pool.length];
 }
 
-/** One line on why today's pick was chosen, like a trainer would say it. */
-export function pickWhy(d: Data, today: string, w: LibWorkout): string {
-  const done = Object.values(d.workouts).filter((x) => x.status === "completed" && x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1));
-  if (w.cat === "mobility" || w.cat === "yoga") {
-    if (done.filter((x) => x.date >= addDaysKey(today, -3)).length >= 3) return "3 days in a row: today is for recovery.";
-  }
-  const fit = defaultFit(d);
-  // Owner, Dec 9: say what you did recently, not "X is rested and ready".
-  const when = (n: number) => (n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`);
-  const areas = freshness(d, today);
-  const recent = areas.filter((a) => a.days !== null && a.days <= 3).sort((a, b) => a.days! - b.days!);
-  if (recent.length && areaScore(w, recent[0].key, fit) < 2) return `You did ${recent[0].name.toLowerCase()} ${when(recent[0].days!)}, so this one gives ${recent.length > 1 || /s$/i.test(recent[0].name) ? "them" : "it"} a rest.`;
-  const mine = areas.filter((a) => a.days !== null && areaScore(w, a.key, fit) >= 2).sort((a, b) => a.days! - b.days!)[0];
-  if (mine) return `You last did ${mine.name.toLowerCase()} ${when(mine.days!)}.`;
-  return done.length ? "Something different from last time." : "A good place to start.";
-}
-
 /** Muscle freshness: days since each area was trained. Fresh = 2+ days of rest (or never trained). */
 export function freshness(d: Data, today: string) {
   const last: Record<string, string> = {};
@@ -325,13 +313,6 @@ export function freshness(d: Data, today: string) {
     const days = last[a.key] ? Math.round((Date.parse(today) - Date.parse(last[a.key])) / 864e5) : null;
     return { ...a, days, fresh: days === null || days >= 2 };
   });
-}
-
-/** Days since the last finished workout (null = none yet). */
-export function daysSinceLast(d: Data, today: string): number | null {
-  const dates = Object.values(d.workouts).filter((w) => w.status === "completed" && w.date <= today).map((w) => w.date).sort();
-  const lastDate = dates[dates.length - 1];
-  return lastDate ? Math.round((Date.parse(today) - Date.parse(lastDate)) / 864e5) : null;
 }
 
 /** Three other workouts to switch to (Phase 6): same category first, then ones like today's pick, never this one. */
@@ -351,12 +332,6 @@ function addDaysKey(day: string, n: number) {
 }
 
 
-// ---------- Places (Phase 2): the equipment where you train ----------
-export const EQUIPMENT_GROUPS: { name: string; items: Equipment[] }[] = [
-  { name: "Free weights", items: ["Dumbbells", "Kettlebell", "Barbell"] },
-  { name: "Machines & cables", items: ["Machine", "Cable"] },
-  { name: "Bands & other", items: ["Bands", "Other"] },
-];
 /** Home, Gym, Outdoors and what each has (lib/places.ts; old Travel becomes Outdoors). */
 export function placesOf(d: Data): Place[] {
   return placesFrom(d);
@@ -406,11 +381,6 @@ export function partScore(w: LibWorkout, part: BodyPart, fit: Fit): number {
   }
   if (part === "Core" && w.cat === "pilates") n += 2;
   return n;
-}
-export function forArea(k: AreaKey, fit: Fit) {
-  // Chest and back usually get one big move per workout; core, legs, glutes and arms show up nearly everywhere.
-  const min = k === "chest" || k === "back" ? 1 : 2;
-  return LIBRARY.map((w) => ({ w, n: areaScore(w, k, fit) })).filter((x) => x.n >= min).sort((a, b) => b.n - a.n).map((x) => x.w);
 }
 
 // ---------- Goals as filters (Phase 5) ----------

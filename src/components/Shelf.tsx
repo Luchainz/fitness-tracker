@@ -89,25 +89,6 @@ export function BrowseRow({ d, fit }: { d: Data; fit: Fit }) {
   );
 }
 
-/** Categories (owner, Dec 10, instead of "New this week"): one square per category, its name big, how many workouts. */
-export function CategoryShelf() {
-  return (
-    <Shelf title="Categories" href="/workout/browse">
-      {CATEGORIES.map((c) => (
-        <Link key={c.key} href={`/workout/browse?c=${c.key}`} className="shelf-card">
-          <span className="shelf-art" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>
-            <span className="shelf-badge num">{inCategory(c.key).length} workouts</span>
-            <span className="shelf-icon"><CategoryIcon k={c.key} size={72} /></span>
-            <span className="shelf-word sm">{c.name}</span>
-          </span>
-          <span className="shelf-name">{c.name}</span>
-          <span className="shelf-sub">{c.line}</span>
-        </Link>
-      ))}
-    </Shelf>
-  );
-}
-
 /** A shelf by its rule (lib/shelves.ts): the first 8, and "›" opens every match. */
 export function ShelfFor({ k, d, fit, sub }: { k: ShelfKey; d: Data; fit: Fit; sub?: string }) {
   const list = shelfList(k, d, fit);

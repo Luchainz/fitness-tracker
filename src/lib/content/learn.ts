@@ -214,38 +214,8 @@ export const TAGS: Record<string, [string[], string[]]> = {
   slow: [['Full body'], ['Fitness', 'Get stronger']], lift: [['Back', 'Legs', 'Core'], ['Get stronger', 'Build muscle']],
   sleep: [['Full body'], ['Recovery']], sore: [['Full body'], ['Recovery']], restday: [['Full body'], ['Recovery']], spot: [['Core'], ['Lose fat', 'Tone up']], bulky: [['Full body'], ['Tone up', 'Build muscle']],
 };
-export const PLANS = [
-  { name: 'Ectomorph week', days: '3 days', how: 'Heavy compound lifts, 6–8 reps, long rests, little cardio, eat a bit more.', week: ['Mon · Push', 'Wed · Pull', 'Fri · Legs'] },
-  { name: 'Mesomorph week', days: '4 days', how: 'Moderate-heavy, 8–12 reps, mix the tempo, 1–2 short cardio sessions.', week: ['Mon · Upper', 'Tue · Lower', 'Thu · Upper', 'Fri · Lower'] },
-  { name: 'Endomorph week', days: '5 days', how: 'Full-body circuits, 10–15 reps, short rests, plus HIIT and daily walks.', week: ['Mon · Full body', 'Tue · HIIT', 'Wed · Full body', 'Fri · Full body', 'Sat · HIIT'] },
-];
 export const PATH = ['slow', 'lift', 'types', 'sets', 'warm', 'form', 'overload', 'often', 'why', 'build'];
 /** Start here (owner, Dec 10): what everyone should know before the first workout. */
 export const STARTERS = ['slow', 'lift', 'form', 'types'];
 
-export type GuideRow = { tag: string; lines?: [string, string][]; bar?: [number, number, number] };
-export const GUIDE: { key: string; name: string; title: string; tip?: string; rows: Record<string, GuideRow> }[] = [
-  { key: 'types', name: 'The 3 types', title: 'The three body types', rows: {
-    Ectomorph: { tag: 'The hardgainer', lines: [['Frame', 'Narrow shoulders, long limbs, light joints'], ['Metabolism', 'Burns calories fast, even at rest'], ['Challenge', 'Building muscle and keeping weight on'], ['Advantage', 'Stays lean easily']] },
-    Mesomorph: { tag: 'The natural athlete', lines: [['Frame', 'Broad shoulders, narrow waist'], ['Metabolism', 'Gains muscle fast, loses fat easily'], ['Watch out', 'Extra calories still add body fat']] },
-    Endomorph: { tag: 'The powerhouse', lines: [['Frame', 'Wider hips, thicker joints, strong lower body'], ['Metabolism', 'Slower, and more sensitive to carbs'], ['Strength', 'Builds muscle and raw power quickly'], ['Goal', 'Steady calorie control and daily movement']] } } },
-  { key: 'build', name: 'Build muscle', title: 'How to build muscle, by body type', tip: 'Everyone: stop each set 1–3 reps before you can\u2019t do another, and add a little weight or a rep each week.', rows: {
-    Ectomorph: { tag: '6–8 reps', lines: [['Lifts', 'Heavy compound lifts: squat, bench, row, deadlift'], ['Reps', '6–8 a set'], ['Rest', 'Long: 2–3 min']] },
-    Mesomorph: { tag: '8–12 reps', lines: [['Lifts', 'Moderate to heavy weights'], ['Reps', '8–12 a set'], ['Tempo', 'Mix it up: slow lowers, pauses']] },
-    Endomorph: { tag: '10–15 reps', lines: [['Lifts', 'Full-body circuits'], ['Reps', '10–15 a set'], ['Rest', 'Short: 30–60 sec']] } } },
-  { key: 'lose', name: 'Lose fat', title: 'How to lose weight, by body type', tip: 'Eat a little less than you burn, keep lifting, and keep protein high so the weight you lose is fat, not muscle.', rows: {
-    Ectomorph: { tag: 'Small deficit', lines: [['Cardio', '1–2 short sessions a week'], ['Eat less by', 'About 250 calories a day'], ['Focus', 'Keep the muscle you worked for']] },
-    Mesomorph: { tag: 'Moderate deficit', lines: [['Cardio', '2–3 mixed sessions a week'], ['Eat less by', 'About 400 calories a day'], ['Focus', 'Steady conditioning plus lifting']] },
-    Endomorph: { tag: 'Structured deficit', lines: [['Cardio', '3–4 HIIT sessions plus walks'], ['Eat less by', 'About 500 calories a day'], ['Focus', 'A high daily step count']] } } },
-  { key: 'macros', name: 'Macros', title: 'Daily fuel: carbs, protein and fats', tip: 'These are starting splits of your daily calories, not rules. Hit your protein first; adjust carbs and fats to how you feel and train.', rows: {
-    Ectomorph: { tag: 'High-carb fuel', bar: [55, 25, 20] },
-    Mesomorph: { tag: 'Balanced split', bar: [40, 30, 30] },
-    Endomorph: { tag: 'More protein and fat', bar: [25, 35, 40] } } },
-  { key: 'eat', name: 'Eating habits', title: 'Smart eating habits for every goal', tip: 'Everyone: about 0.7–1 g of protein per lb of body weight a day (1.6–2.2 g per kg).', rows: {
-    Ectomorph: { tag: 'Eat more often', lines: [['Habit', '5–6 filling meals a day'], ['Carbs', 'Whole grains: oats, rice, whole-wheat bread']] },
-    Mesomorph: { tag: 'Build the plate', lines: [['Habit', 'Start every plate with lean protein'], ['Then', 'Fill the rest with vegetables and fruit']] },
-    Endomorph: { tag: 'Time your carbs', lines: [['Habit', 'Eat most carbs around your workouts'], ['Fibre', 'Vegetables, beans and whole grains keep you full']] } } },
-];
-export const TYPES = ['Ectomorph', 'Mesomorph', 'Endomorph'];
 export const SHORT: Record<string, string> = { Ectomorph: 'Ecto', Mesomorph: 'Meso', Endomorph: 'Endo' };
-export const MACRO_COL = ['#FFD84D', '#FF8A5C', '#5BA8FF'];

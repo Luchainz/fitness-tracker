@@ -7,16 +7,14 @@ import { Logo, Screen } from "@/components/Chrome";
 import { ActivityCard, AlmostThere, ExploreGrid, ForYouToday, FriendsToday, LearnCard, QuickLog } from "@/components/HomeCards";
 import { ChevronRight } from "@/components/Icons";
 import { TodayCard } from "@/components/TodayCard";
-import { RepeatSheet } from "@/components/RepeatSheet";
 import { AccountLink } from "@/components/SentToYou";
 import { WeekStrip, weekDays } from "@/components/MonthGrid";
 import { AddToDay } from "@/components/AddToDay";
 import { DayList } from "@/components/DayList";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
-import { update } from "@/lib/store";
-import type { Data, Workout } from "@/lib/types";
-import { STATUS_TEXT, countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
+import type { Data } from "@/lib/types";
+import { STATUS_TEXT, countExercises, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
 
 // Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
 // day to see it), then the one focal card, "what am I doing today?", then Your workouts as a tile grid. A workout in progress → Continue. One planned

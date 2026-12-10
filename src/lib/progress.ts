@@ -1,5 +1,4 @@
 // Progress (3.7) and records: everything is calculated from saved sets, nothing is typed in twice (section 5).
-import { addDays } from "./dates";
 import type { BodyPart, Data, Workout, WorkoutExercise } from "./types";
 import { allExercises, sortedWorkouts } from "./workouts";
 
@@ -73,19 +72,6 @@ export function setsPerPart(d: Data, month: string): { part: BodyPart; sets: num
   return [...m.entries()].map(([part, sets]) => ({ part, sets })).sort((a, b) => b.sets - a.sets);
 }
 
-export type PartDay = { workout: Workout; exercises: WorkoutExercise[] };
-
-/** Every finished workout with this body part, newest first (3.7 step 3). */
-export function partHistory(d: Data, part: BodyPart, exerciseId?: string): PartDay[] {
-  const out: PartDay[] = [];
-  for (const w of finished(d)) {
-    const ex = w.blocks.flatMap((b) => b.exercises.filter((e) => partOf(d, e, b.part) === part && e.sets.some((s) => s.done)));
-    const pick = exerciseId ? ex.filter((e) => e.exerciseId === exerciseId) : ex;
-    if (pick.length) out.push({ workout: w, exercises: pick });
-  }
-  return out.reverse();
-}
-
 export type Record_ = { date: string; workoutId: string; exerciseId: string; name: string; text: string };
 
 /** Personal records in date order: a heavier weight than ever before, or (bodyweight) more reps than ever before. */
@@ -114,20 +100,4 @@ export function records(d: Data): Record_[] {
     }
   }
   return out;
-}
-
-/** Days in a row with a finished workout, ending today or yesterday. */
-export function currentStreak(d: Data, today: string): number {
-  const days = new Set(finished(d).filter((w) => w.status === "completed").map((w) => w.date));
-  const back = (k: string) => addDays(k, -1);
-  let k = days.has(today) ? today : back(today);
-  let n = 0;
-  while (days.has(k)) { n++; k = back(k); }
-  return n;
-}
-
-/** "Legs" → "leg", "Full body" → "full body" (3.7: plural muscle names lose the s). */
-export function singular(part: string): string {
-  const p = part.toLowerCase();
-  return p.endsWith("s") && p !== "glutes" ? p.slice(0, -1) : p === "glutes" ? "glute" : p;
 }

@@ -52,7 +52,6 @@ function Builder({ d }: { d: Data }) {
   const [name, setName] = useState(src?.name ?? "");
   const [kind, setKind] = useState(src?.kind && KINDS_OF_DAY.includes(src.kind) ? src.kind : src?.kind ? "__custom" : "");
   const [customKind, setCustomKind] = useState(() => (src && src.kind && !KINDS_OF_DAY.includes(src.kind) ? src.kind : ""));
-  const [customOpen, setCustomOpen] = useState(() => !!src && !!src.kind && !KINDS_OF_DAY.includes(src.kind));
   const [extras, setExtras] = useState<Extra[]>(() => (fresh ? [] : saved?.extras ?? []));
   const [fromSheet, setFromSheet] = useState(false);
   const folds = useFolds("builder");
@@ -312,7 +311,7 @@ function Builder({ d }: { d: Data }) {
 
       <PickField label="What kind of day?" placeholder="Optional · Leg day, Push day…" value={finalKind ? [finalKind] : []}
         options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Deload, Sprints, Hike…"
-        onChange={(v) => { const k = v[0] ?? ""; if (!k || KINDS_OF_DAY.includes(k)) { setKind(k); setCustomOpen(false); } else { setKind("__custom"); setCustomKind(k); } }} />
+        onChange={(v) => { const k = v[0] ?? ""; if (!k || KINDS_OF_DAY.includes(k)) { setKind(k); } else { setKind("__custom"); setCustomKind(k); } }} />
       {KIND_TO_CATEGORY[finalKind] && (
         <Link className="link small" style={{ marginTop: -6 }} href={finalKind === "Rehab" ? "/workout/browse?c=mobility#rebuild" : `/workout/browse?c=${KIND_TO_CATEGORY[finalKind]}`}>
           {finalKind === "Rest & recovery" ? "Want it done for you? Easy stretch and recovery sessions ›" : finalKind === "Rehab" ? "Rebuild after an injury: physio-style plans ›" : `Or start from a ready-made ${finalKind.toLowerCase()} workout ›`}

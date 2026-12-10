@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { helperMuscles, mainMuscle } from "@/lib/muscles";
 import { STARTER } from "@/lib/workouts";
 import { getData } from "@/lib/store";
-import { EXERCISE_MOVES } from "@/lib/figure3d";
 import { PauseIcon, PlayIcon } from "./Icons";
 
 type Who = { id: string; equipment?: string; bodyPart?: string };
@@ -17,11 +16,6 @@ const isFemale = () => { try { return getData().mapBody === "female"; } catch { 
 function muscles(id: string) {
   const e = STARTER.find((x) => x.id === id);
   return e ? { main: mainMuscle(e), helpers: helperMuscles(e) } : { main: null, helpers: [] as string[] };
-}
-
-/** True when the exercise has its own move (starter list, HIIT moves); own exercises get a stand-in by body part. */
-export function hasFigure(id: string): boolean {
-  return id in EXERCISE_MOVES || id.startsWith("move:");
 }
 
 // ---------- shared engine, loaded on first use ----------

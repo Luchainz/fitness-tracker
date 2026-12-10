@@ -21,7 +21,7 @@ for (const f of fits) {
 for (const k of Object.keys(SHELVES) as ShelfKey[]) ok(!!SHELVES[k].title, `shelf ${k} has a title`);
 
 // 2. Workouts whose name promises a time take that long or less (at every level, as written).
-const promised: [RegExp, number][] = [[/(\d+)[- ]?min/i, 1], [/^EMOM (\d+)/i, 1], [/^Daily (\d+) /i, 1]];
+const promised: [RegExp, number][] = [[/(\d+)[- ]?min/i, 1], [/^EMOM (\d+)/i, 1], [/^Every Minute (\d+)/i, 1], [/^Daily (\d+) /i, 1]];
 for (const w of LIBRARY) {
   for (const [re] of promised) {
     const m = re.exec(w.name);

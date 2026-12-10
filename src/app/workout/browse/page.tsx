@@ -3,6 +3,7 @@
 // View all / one category / one body part (3.4, Dec 9): every ready-made workout, fitted to your level, with filters
 // (goal, equipment, time, low impact).
 import Link from "next/link";
+import { CATEGORY_ABOUT, PART_ABOUT, type About } from "@/lib/content/about";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -52,11 +53,13 @@ function Body({ d }: { d: Data }) {
         <>
           <PartCard p={pt} fit={fit} hero female={d.mapBody === "female"} />
           <div className="float-top"><BackButton href="/workout" /></div>
+          <AboutCard a={PART_ABOUT[pt.part]} title={pt.part} />
         </>
       ) : cat ? (
         <>
           <CategoryCard c={cat} hero />
           <div className="float-top"><BackButton href="/workout" /></div>
+          <AboutCard a={CATEGORY_ABOUT[cat.key]} title={cat.name} />
         </>
       ) : shelf ? (
         <div className="stack-sm" style={{ gap: 4 }}>
@@ -141,5 +144,25 @@ function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => vo
         })}
       </div>
     </div>
+  );
+}
+
+/** What this category or body part is, what a session looks like, who it's for (owner, Dec 10). */
+function AboutCard({ a, title }: { a?: About; title: string }) {
+  const [open, setOpen] = useState(true);
+  if (!a) return null;
+  return (
+    <section className="card about-card" aria-label={`About ${title}`}>
+      <button className="between about-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <b>What is {title}?</b><span className="link small">{open ? "Hide" : "Show"}</span>
+      </button>
+      <p className="about-what">{a.what}</p>
+      {open && (
+        <dl className="about-dl">
+          <dt>A session</dt><dd>{a.session}</dd>
+          <dt>Good for</dt><dd>{a.good}</dd>
+        </dl>
+      )}
+    </section>
   );
 }

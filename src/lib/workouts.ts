@@ -2,7 +2,7 @@ import starter from "../../docs/starter-exercises.json";
 import { shortDate } from "./dates";
 import { getData, uid } from "./store";
 import { settingsOf } from "./theme";
-import type { Block, BlockPart, Data, Exercise, Extra, Workout, WorkoutExercise } from "./types";
+import type { Block, Data, Exercise, Extra, Workout, WorkoutExercise } from "./types";
 
 export const STARTER: Exercise[] = (starter as Exercise[]).map((e) => ({
   id: e.id,
@@ -61,6 +61,21 @@ export function weightText(weight: string, equipment?: string): string {
   return /^\d+(\.\d+)?$/.test(w) ? `${Math.round(Number(w))} lb` : w;
 }
 
+// Left and right (owner, Dec 10): one-sided moves say so, so people know to switch or alternate.
+const EACH_SIDE = /single[- ]leg|single[- ]arm|one[- ]arm|one[- ]leg|split squat|bulgarian|side plank|archer|pistol|step[- ]up|suitcase|side[- ]lying|clamshell|copenhagen|\b(left|right)\b|each side/i;
+const ALTERNATE = /alternating|lunge|skater|bound|mountain climber|bicycle|high knees|cossack|bird dog|dead bug|toe tap|march/i;
+/** "each": all reps on the left, then the right. "alt": left, right, left… null: both sides at once. */
+export function sideCue(name: string, perSide?: boolean): "each" | "alt" | null {
+  if (perSide) return ALTERNATE.test(name) && !EACH_SIDE.test(name) ? "alt" : "each";
+  if (EACH_SIDE.test(name) && !/split squat jump/i.test(name)) return "each";
+  if (ALTERNATE.test(name)) return "alt";
+  return null;
+}
+export const SIDE_TEXT = { each: "Each side: all reps on your left (L), then your right (R)", alt: "Alternate sides: L, R, L, R…" } as const;
+
+// Holds are timed: + on a plank or an L-sit adds 3 × 30 s, not 3 × 10 reps.
+export const HOLD = /\bhold\b|l-sit|plank(?! jack)|wall sit|dead hang|support hold|hollow body/i;
+
 export function newWorkoutExercise(
   ex: { id: string; name: string; equipment: string },
   opts: { hiit?: boolean } = {},
@@ -72,9 +87,11 @@ export function newWorkoutExercise(
     };
   }
   const weight = startingWeight(ex.equipment);
+  const hold = HOLD.test(ex.name);
   return {
-    uid: uid(), exerciseId: ex.id, name: ex.name, equipment: ex.equipment, kind: "reps", rest: settingsOf(getData()).rest,
-    sets: Array.from({ length: 3 }, () => ({ done: false, target: 10, weight })),
+    uid: uid(), exerciseId: ex.id, name: ex.name, equipment: ex.equipment, kind: hold ? "timed" : "reps", rest: settingsOf(getData()).rest,
+    sets: Array.from({ length: 3 }, () => ({ done: false, target: hold ? 30 : 10, weight })),
+    perSide: sideCue(ex.name) === "each" || undefined,
   };
 }
 
@@ -194,18 +211,6 @@ export function lastTime(d: Data, exerciseId: string, before: Workout): WorkoutE
   return null;
 }
 
-/** Every finished block, newest first, to plug into a new workout. */
-export function pastBlocks(d: Data): { key: string; label: string; workout: Workout; block: Block }[] {
-  return sortedWorkouts(d)
-    .filter((w) => w.status === "completed" || w.status === "incomplete")
-    .reverse()
-    .flatMap((w) =>
-      w.blocks
-        .filter((b) => b.exercises.length)
-        .map((b) => ({ key: `${w.id}:${b.uid}`, label: `${b.part} · ${shortDate(w.date)}`, workout: w, block: b })),
-    );
-}
-
 export const STATUS_TEXT: Record<Workout["status"], string> = {
   planned: "Coming up",
   in_progress: "In progress",
@@ -213,12 +218,6 @@ export const STATUS_TEXT: Record<Workout["status"], string> = {
   completed: "Done",
   incomplete: "Incomplete",
 };
-
-/** Block stripe colours by position (section 2, colour coding). */
-export const BLOCK_COLORS = ["#B7F43C", "#5BA8FF", "#FF9F43", "#F38BD4"];
-export function blockColor(i: number) {
-  return BLOCK_COLORS[i % BLOCK_COLORS.length];
-}
 
 /** Days with a finished workout, for streaks and the calendar. */
 export function trainedDays(d: Data): Set<string> {

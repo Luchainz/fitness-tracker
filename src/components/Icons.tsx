@@ -9,7 +9,6 @@ export const HomeIcon = ({ size }: P) => (<svg {...base(size)}><path d="M3 11l9-
 export const DumbbellIcon = ({ size }: P) => (<svg {...base(size)}><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12" /></svg>);
 export const CalendarIcon = ({ size }: P) => (<svg {...base(size)}><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>);
 export const ChartIcon = ({ size }: P) => (<svg {...base(size)}><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg>);
-export const BookIcon = ({ size }: P) => (<svg {...base(size)}><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4z" /><path d="M5 17a3 3 0 013-3h10" /></svg>);
 export const ChevronLeft = ({ size }: P) => (<svg {...base(size)}><path d="M15 5l-7 7 7 7" /></svg>);
 export const ChevronRight = ({ size }: P) => (<svg {...base(size)}><path d="M9 5l7 7-7 7" /></svg>);
 export const ChevronDown = ({ size }: P) => (<svg {...base(size)}><path d="M5 9l7 7 7-7" /></svg>);

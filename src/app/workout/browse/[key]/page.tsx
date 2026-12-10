@@ -10,11 +10,12 @@ import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { timeOptions, switchOptions, sectionInDraft, toggleSection, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
+import { timeOptions, switchOptions, sided, sectionInDraft, toggleSection, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
 import { getPlanFor, setPlanFor } from "@/lib/planFor";
 import { howtoHref } from "@/lib/moves";
-import type { Data, Equipment } from "@/lib/types";
+import { sideCue } from "@/lib/workouts";
+import type { Data } from "@/lib/types";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { WatchMoves } from "@/components/WatchMoves";
@@ -58,12 +59,6 @@ function Body({ d }: { d: Data }) {
   const setPlace = (id: string | null) => {
     update((x) => { if (id) x.place = id; else delete x.place; });
     setFit({ ...fit, have: id ? places.find((pl) => pl.id === id)?.equipment : undefined });
-  };
-  const toggleGear = (eq: Equipment) => {
-    if (!place) return;
-    const next = place.equipment.includes(eq) ? place.equipment.filter((e) => e !== eq) : [...place.equipment, eq];
-    update((x) => { x.places = placesOf(x).map((pl) => (pl.id === place.id ? { ...pl, equipment: next } : pl)); });
-    setFit({ ...fit, have: next });
   };
   const changed = swappedCount(p);
   const planSecs = [
@@ -271,7 +266,8 @@ function Section({ n, name, rounds, rest, lines, open, onToggle, onSwap, onWatch
         <div key={i} className="sec-line">
           <span className="grow">
             <Link className="mv" href={howtoHref(l.name)} style={{ display: "block", color: "inherit" }}>{l.name} <span className="small faint">ⓘ</span></Link>
-            {(l.extra || l.note || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note].filter(Boolean).join(" · ")}</div>}
+            {(() => { const sc = sideCue(l.name, sided(l.name, l.note)); return sc ? <span className="side-cue"><b>L</b><b>R</b>{sc === "each" ? "Each side" : "Alternate sides"}</span> : null; })()}
+            {(l.extra || (l.note && !/^each side$/i.test(l.note)) || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note && !/^each side$/i.test(l.note) ? l.note : ""].filter(Boolean).join(" · ")}</div>}
           </span>
           <span className="amt-pill">{pill(l)}</span>
           {onSwap && <button className="icon-btn sm plain" style={{ color: "var(--text-muted)" }} aria-label={`Swap ${l.name}`} onClick={() => onSwap(i)}>⇄</button>}

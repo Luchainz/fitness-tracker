@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BackButton, Logo, Screen } from "@/components/Chrome";
 import { CheckIcon } from "@/components/Icons";
 import { update } from "@/lib/store";
-import { applyTheme, GREEN, QUICK_PICKS, themeName, themeVars } from "@/lib/theme";
+import { applyTheme, GREEN, QUICK_PICKS, themeVars } from "@/lib/theme";
 import type { Data, Theme } from "@/lib/types";
 
 // Theme colour (section 2; artboard 19): quick picks, then fine-tune strength and brightness. A live mini Home shows it.
