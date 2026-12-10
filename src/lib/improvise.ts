@@ -1,5 +1,5 @@
 // Changes made mid-workout (3.10 Improvise): swap, do it later, skip it. Used by the list and the focus screen.
-import { convertWeight, swapOptions } from "./swap";
+import { convertWeight } from "./swap";
 import { uid, update } from "./store";
 import type { Data, Exercise, Workout, WorkoutExercise } from "./types";
 
@@ -99,27 +99,6 @@ export function shortenWorkout(wid: string) {
     x.blocks = x.blocks.map((b) => ({ ...b, exercises: b.exercises.filter((e) => e.sets.length) })).filter((b) => b.exercises.length);
     x.extras = x.extras.filter((e) => e.where !== "after" || e.done);
   });
-}
-
-/** Switch → Same muscles, different equipment: every exercise not started yet is swapped (machines and cables avoided). */
-export function swapRemaining(wid: string): number {
-  let n = 0;
-  update((d) => {
-    const x = d.workouts[wid];
-    if (!x) return;
-    const ids = x.blocks.flatMap((b) => b.exercises.map((e) => e.exerciseId));
-    for (const b of x.blocks) {
-      b.exercises = b.exercises.map((e) => {
-        if (e.sets.some((s) => s.done)) return e;
-        const opt = swapOptions(d, e, "busy", ids)[0];
-        if (!opt) return e;
-        n++;
-        ids.push(opt.ex.id);
-        return { ...swapped(e, opt.ex), uid: e.uid };
-      });
-    }
-  });
-  return n;
 }
 
 /** Switch → Something else: keep the sets already done (saved as finished), or drop the workout if nothing was done. */

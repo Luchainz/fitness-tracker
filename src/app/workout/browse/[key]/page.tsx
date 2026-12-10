@@ -167,7 +167,6 @@ function Body({ d }: { d: Data }) {
           options={switchOptions(d, todayKey(), w)} started={false}
           onClose={() => setSheet(null)}
           onShorter={() => { setFit({ ...fit, mins: Math.max(15, Math.round((p.minutes * 0.65) / 5) * 5) }); setSheet(null); }}
-          onOtherGear={() => { setFit({ ...fit, have: ["Bodyweight", "Dumbbells", "Kettlebell", "Barbell", "Bands"] }); setSheet(null); }}
           onPick={(x) => { setSheet(null); router.push(`/workout/browse/${x.key}`); }}
         />
       )}

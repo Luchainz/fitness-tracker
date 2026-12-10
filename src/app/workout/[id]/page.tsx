@@ -20,7 +20,7 @@ import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import { MusicButton } from "@/components/MusicButton";
 import { HeadphonesButton } from "@/components/GetReady";
-import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
+import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { RepeatSheet } from "@/components/RepeatSheet";
 import { RepeatIcon } from "@/components/Icons";
@@ -476,7 +476,6 @@ function WorkoutView({ d }: { d: Data }) {
           started={doneSets > 0}
           onClose={() => setSwitching(false)}
           onShorter={() => { setUndo({ text: "Shorter version: fewer sets left", before: structuredClone(w) }); shortenWorkout(w.id); setSwitching(false); }}
-          onOtherGear={() => { const before = structuredClone(w); const n = swapRemaining(w.id); setUndo({ text: n ? `${n} exercises swapped: no machines or cables` : "Nothing left to swap", before }); setSwitching(false); }}
           onPick={(x) => {
             endForSwitch(w.id);
             const nw = toWorkout(x, defaultFit(d), todayKey(), "in_progress");
