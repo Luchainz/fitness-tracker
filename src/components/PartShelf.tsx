@@ -6,17 +6,15 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useState } from "react";
-import { BodyFigure } from "./BodyFigure";
 import { allExercises } from "@/lib/workouts";
 import { exerciseCount, partInfo, workoutsFor, type PartInfo } from "@/lib/parts";
-import { HeroFigure } from "./ExerciseFigure";
 import { ExerciseMenu } from "./RowMenus";
-import { STARTER } from "@/lib/workouts";
 import { balanceHint, equipmentIn, inQueue, keywordMatch, lastLifted, planText, queuedExercises, toggleQueue } from "@/lib/queue";
 import type { Fit } from "@/lib/library";
 import type { Data, Exercise } from "@/lib/types";
 import { CheckIcon, PlusIcon, SearchIcon, XIcon } from "./Icons";
 
+const EQUIP_TAG: Record<string, string> = { Dumbbells: "DB", Kettlebell: "KB", Barbell: "BB", Bands: "Band", Machine: "Mach", Cable: "Cable", Bodyweight: "BW" };
 const EQUIP_WORD: Record<string, string> = { Dumbbells: "Dumbbell", Kettlebell: "Kettlebell", Barbell: "Barbell", Bands: "Band", Machine: "Machine", Cable: "Cable", Bodyweight: "Bodyweight", Other: "Other" };
 
 export function PartShelf({ d, p, fit, open, onToggle }: { d: Data; p: PartInfo; fit: Fit; open: boolean; onToggle: () => void }) {
@@ -26,7 +24,6 @@ export function PartShelf({ d, p, fit, open, onToggle }: { d: Data; p: PartInfo;
   return (
     <div className={`part-shelf ${open ? "open" : ""}`} id={`part-${p.part.replace(/\s/g, "-")}`} style={{ "--c": p.color } as CSSProperties}>
       <button className="cat-card part" style={{ ...style, width: "100%", border: 0, textAlign: "left" }} onClick={onToggle} aria-expanded={open} aria-label={`${p.part}: ${n} workouts, ${ex} exercises. ${open ? "Hide" : "Show"} exercises`}>
-        <span className="fig body-fig"><BodyFigure part={p.part} female={d.mapBody === "female"} height={148} /></span>
         <span className="txt">
           <span className="name">{p.part}</span>
           <span className="sub">{p.line}</span>
@@ -82,11 +79,10 @@ export function MoveRow({ d, e }: { d: Data; e: Exercise }) {
   const on = inQueue(d, e.id);
   const last = lastLifted(d, e.id, e.equipment);
   const info = partInfo(e.body_part);
-  const known = STARTER.some((x) => x.id === e.id);
   return (
     <div className={`list-item ${on ? "on" : ""}`}>
       <Link href={`/exercises/${e.id}`} className="li-art" style={{ "--from": info?.color ?? "#555", "--to": info?.to ?? "#222" } as CSSProperties} aria-hidden tabIndex={-1}>
-        {known ? <HeroFigure id={e.id} size={78} /> : <span className="li-letter">{e.name[0]}</span>}
+        <span className="li-letter">{EQUIP_TAG[e.equipment] ?? e.name[0]}</span>
       </Link>
       <Link href={`/exercises/${e.id}`} className="li-txt">
         <b>{e.name}</b>

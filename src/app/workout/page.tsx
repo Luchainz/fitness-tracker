@@ -11,12 +11,12 @@ import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/I
 import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow } from "@/components/LibraryCards";
 import { MoveRow, PartShelf } from "@/components/PartShelf";
 import { QueueTray } from "@/components/QueueTray";
-import { Shelf, ShelfCard, weekNumber } from "@/components/Shelf";
+import { ShelfFor } from "@/components/Shelf";
 import { keywordMatch } from "@/lib/queue";
 import { allExercises } from "@/lib/workouts";
 import { PARTS } from "@/lib/parts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
-import { LIBRARY, category, defaultFit, libWorkout, plan } from "@/lib/library";
+import { LIBRARY, category, defaultFit, libWorkout } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
@@ -75,12 +75,6 @@ function Body({ d }: { d: Data }) {
         : sort === "part" ? routineParts(a).localeCompare(routineParts(b))
           : (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "") || b.createdAt - a.createdAt);
 
-  // Shelves (owner, Dec 10): music-app style rows of big square cards.
-  const wk = weekNumber();
-  const fresh = Array.from({ length: 8 }, (_, i) => LIBRARY[(wk * 5 + i * 7) % LIBRARY.length]).filter((w, i, a) => a.indexOf(w) === i);
-  const jumpBack = [...new Set(completed.map((w) => w.libraryId).filter((k): k is string => !!k))].map((k) => libWorkout(k)).filter((w): w is NonNullable<typeof w> => !!w).slice(0, 8);
-  const quick = LIBRARY.filter((w) => plan(w, fit).minutes <= 20 && !fresh.includes(w)).slice(0, 8);
-  const calm = LIBRARY.filter((w) => w.cat === "pilates" || w.cat === "yoga" || w.cat === "mobility").filter((w) => !fresh.includes(w)).slice(0, 8);
   // Search under Browse by: exercises by keyword (with +) and ready-made workouts by name, focus or kit.
   const text = q.trim().toLowerCase();
   const exHits = text ? allExercises(d).filter((e) => keywordMatch(e, text)).slice(0, 12) : [];
@@ -175,17 +169,9 @@ function Body({ d }: { d: Data }) {
 
       {myPlan && <YourPlanCard d={d} />}
 
-      <Shelf title="New this week" href="/workout/browse">
-        {fresh.map((w) => <ShelfCard key={w.key} w={w} fit={fit} />)}
-      </Shelf>
-      {jumpBack.length > 0 && (
-        <Shelf title="Jump back in" href="/workout?tab=completed">
-          {jumpBack.map((w) => <ShelfCard key={w.key} w={w} fit={fit} sub="Done before · go again" />)}
-        </Shelf>
-      )}
-      <Shelf title="Quick hits · 20 min or less" href="/workout/browse">
-        {quick.map((w) => <ShelfCard key={w.key} w={w} fit={fit} />)}
-      </Shelf>
+      <ShelfFor k="new" d={d} fit={fit} />
+      <ShelfFor k="again" d={d} fit={fit} sub="Done before · go again" />
+      <ShelfFor k="quick" d={d} fit={fit} />
 
       <Link href="/workout/browse" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "18px 16px" }}>
         <span className="grow">
@@ -215,11 +201,7 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
-      {calm.length > 0 && (
-        <Shelf title="Pilates, yoga & stretch" href="/workout/browse?c=pilates">
-          {calm.map((w) => <ShelfCard key={w.key} w={w} fit={fit} />)}
-        </Shelf>
-      )}
+      <ShelfFor k="calm" d={d} fit={fit} />
 
       <section className="stack" id="browse-by" style={{ scrollMarginTop: 12 }}>
         <div className="between">

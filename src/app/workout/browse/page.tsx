@@ -17,6 +17,7 @@ import { FilterBar, useSavedPick, type Pick as FPick } from "@/components/Filter
 import { WORKOUT_SORTS, filterWorkouts, workoutGroups } from "@/lib/browse";
 import { REHAB } from "@/lib/content/library-rehab";
 import { FOCUSES } from "@/lib/coach";
+import { SHELVES, shelfFit, shelfList, type ShelfKey } from "@/lib/shelves";
 
 export default function Browse() {
   return (
@@ -31,13 +32,19 @@ function Body({ d }: { d: Data }) {
   const cat = category(params.get("c") ?? "");
   // Browse by body part (owner, Dec 9): same page as a category: big card, ready-made workouts, then its exercises.
   const pt = partInfo(params.get("part") ?? AREA_TO_PART[params.get("area") ?? ""] ?? "");
+  // A shelf's "›" (owner, Dec 10): exactly that shelf's list, its own title, no filters carried over from other visits.
+  const shelfKey = params.get("shelf") as ShelfKey | null;
+  const shelf = shelfKey && SHELVES[shelfKey] ? SHELVES[shelfKey] : null;
+  const [shelfPick, setShelfPick] = useState<FPick>({ sel: {}, sort: WORKOUT_SORTS[0] });
   const picks = d.picks;
-  const fit = defaultFit(d);
-  const base = (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
+  const fit = shelf ? shelfFit(shelf.key, defaultFit(d)) : defaultFit(d);
+  const base = shelf ? shelfList(shelf.key, d, defaultFit(d)) : (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
   const hide = [...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])];
   const groups = workoutGroups(d, hide);
   const goalParam = params.get("goal");
-  const [saved, setSaved] = useSavedPick(d, `workouts:${cat ? `c:${cat.key}` : pt ? `p:${pt.part}` : "all"}`, { sel: {}, sort: WORKOUT_SORTS[0] });
+  const [remembered, setRemembered] = useSavedPick(d, `workouts:${cat ? `c:${cat.key}` : pt ? `p:${pt.part}` : "all"}`, { sel: {}, sort: WORKOUT_SORTS[0] });
+  const saved = shelf ? shelfPick : remembered;
+  const setSaved = shelf ? setShelfPick : setRemembered;
   const pick = goalParam && !saved.sel.goals?.length ? { ...saved, sel: { ...saved.sel, goals: [goalParam] } } : saved;
   const list = filterWorkouts(base, pick, fit, d);
 
@@ -53,6 +60,14 @@ function Body({ d }: { d: Data }) {
           <CategoryCard c={cat} hero />
           <div className="float-top"><BackButton href="/workout" /></div>
         </>
+      ) : shelf ? (
+        <div className="stack-sm" style={{ gap: 4 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <BackButton />
+            <h1 className="title" style={{ fontSize: 24 }}>{shelf.title}</h1>
+          </div>
+          <span className="small muted">{shelf.line}</span>
+        </div>
       ) : (
         <div className="row" style={{ gap: 8 }}>
           <BackButton href="/workout" />
@@ -75,10 +90,10 @@ function Body({ d }: { d: Data }) {
 
       {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
       <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved} />
-      {!cat && !pt && <QuickPick pick={pick} onChange={setSaved} />}
+      {!cat && !pt && !shelf && <QuickPick pick={pick} onChange={setSaved} />}
 
       <p className="small muted" style={{ margin: 0 }}>
-        Fitted to you: <b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
+        {shelf?.beginner ? "Shown at " : "Fitted to you: "}<b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
         changes its moves, sets and reps to your level. <Link className="link" href="/profile">Change level</Link>
       </p>
 

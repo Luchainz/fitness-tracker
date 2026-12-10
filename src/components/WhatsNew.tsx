@@ -7,9 +7,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
-import { HeroFigure } from "./ExerciseFigure";
 import { MusicButton } from "./MusicButton";
-import { Shelf, ShelfCard, weekNumber } from "./Shelf";
+import { ShelfFor, weekNumber } from "./Shelf";
 import { ChevronLeft, RepeatIcon } from "./Icons";
 import { LIBRARY, category, defaultFit, plan, toWorkout, type LibWorkout, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
@@ -42,20 +41,18 @@ export function WhatsNew({ d }: { d: Data }) {
   const p = plan(w, fit);
   const secs = sections(w, d);
   const start = () => { const nw = toWorkout(w, fit, todayKey(), "in_progress"); update((x) => { x.workouts[nw.id] = nw; }); router.push(`/workout/${nw.id}`); };
-  const starters = LIBRARY.filter((x) => x !== w && plan(x, { ...fit, level: 0 }).minutes <= 25).sort((a, b) => (a.impact === "low" ? 0 : 1) - (b.impact === "low" ? 0 : 1)).slice(0, 8);
 
   return (
     <section className="stack" aria-label="What's New">
       <div className="between" style={{ alignItems: "flex-end" }}>
         <div>
           <h2 className="title" style={{ fontSize: 26 }}>What&apos;s New</h2>
-          <span className="small muted">Ready-made by your coach · just press start</span>
+          <span className="small muted">Ready-made · just press start</span>
         </div>
         <Link className="pill-btn" href="/workout/browse">See all</Link>
       </div>
 
       <div className="feature-card" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>
-        <span className="feature-fig" aria-hidden><HeroFigure id={w.fig} size={230} /></span>
         <div className="feature-top">
           <span className="feature-tag">Featured</span>
           <span className="num">{secs.length} Blocks · {p.minutes} min</span>
@@ -83,9 +80,7 @@ export function WhatsNew({ d }: { d: Data }) {
         ))}
       </div>
 
-      <Shelf title="New to training? Start here" href="/workout/browse">
-        {starters.map((x) => <ShelfCard key={x.key} w={x} fit={{ ...fit, level: 0 }} />)}
-      </Shelf>
+      <ShelfFor k="start" d={d} fit={fit} />
 
       {preview && <BlocksSheet d={d} w={w} secs={secs} minutes={p.minutes} onStart={start} onClose={() => setPreview(false)} />}
     </section>

@@ -8,7 +8,6 @@ import { placeSummary } from "@/lib/places";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { HeroFigure } from "@/components/ExerciseFigure";
 import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
@@ -78,7 +77,7 @@ function Body({ d }: { d: Data }) {
   return (
     <>
       <div className="cat-card cat-hero" style={{ "--from": c.from, "--to": c.to, height: 260 } as React.CSSProperties}>
-        <span className="fig" style={{ right: "50%", transform: "translateX(50%)", bottom: -30 }}><HeroFigure id={w.fig} size={290} /></span>
+        <span className="hero-word">{c.name}</span>
       </div>
       <div className="float-top" style={{ right: 14, display: "flex", justifyContent: "space-between" }}>
         <BackButton />

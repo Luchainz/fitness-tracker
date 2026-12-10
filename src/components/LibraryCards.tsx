@@ -4,7 +4,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { HeroFigure } from "./ExerciseFigure";
-import { BodyFigure } from "./BodyFigure";
 import { AREAS, CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { isSaved, toggleSaved } from "@/lib/routines";
 import type { Data } from "@/lib/types";
@@ -18,7 +17,6 @@ export function CategoryCard({ c, hero = false }: { c: Category; hero?: boolean 
   const n = inCategory(c.key).length;
   const inner = (
     <>
-      <span className="fig"><HeroFigure id={c.fig} size={hero ? 230 : 196} /></span>
       <span className="txt">
         <span className="name">{c.name}</span>
         <span className="sub">{c.line}</span>
@@ -36,7 +34,6 @@ export function PartCard({ p, fit, hero = false, female = false }: { p: PartInfo
   const ex = exerciseCount(p.part);
   const inner = (
     <>
-      <span className="fig body-fig"><BodyFigure part={p.part} female={female} height={hero ? 180 : 148} /></span>
       <span className="txt">
         <span className="name">{p.part}</span>
         <span className="sub">{p.line}</span>
@@ -69,8 +66,8 @@ export function SaveButton({ d, k, name, size = 22 }: { d: Data; k: string; name
 export function LibThumb({ w, size = 104 }: { w: LibWorkout; size?: number }) {
   const c = category(w.cat)!;
   return (
-    <span className="lib-thumb" style={{ ...wash(c), width: size, height: size }} aria-hidden>
-      <span className="fig"><HeroFigure id={w.fig} size={size + 16} /></span>
+    <span className="lib-thumb art-text" style={{ ...wash(c), width: size, height: size }} aria-hidden>
+      <MinArt w={w} />
     </span>
   );
 }
@@ -88,14 +85,20 @@ export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; 
   const saved = isSaved(d, `l:${w.key}`);
   return (
     <div className="list-item">
-      <Link href={`/workout/browse/${w.key}`} className="li-art lg" aria-hidden tabIndex={-1} style={wash(c)}><HeroFigure id={w.fig} size={92} /></Link>
+      <Link href={`/workout/browse/${w.key}`} className="li-art lg" aria-hidden tabIndex={-1} style={wash(c)}><MinArt w={w} fit={fit} /></Link>
       <Link href={`/workout/browse/${w.key}`} className="li-txt">
         <b>{w.name}{saved && <span className="li-saved" aria-label="Saved"> <BookmarkIcon on size={13} /></span>}</b>
-        <span className="num">{[showCat ? c.name : null, `${p.minutes} min`, levelWord(fit), gear, w.impact === "low" ? "Low impact" : null].filter(Boolean).join(" · ")}</span>
+        <span className="num">{[showCat ? c.name : null, levelWord(fit), gear, w.impact === "low" ? "Low impact" : null].filter(Boolean).join(" · ")}</span>
       </Link>
       <WorkoutMenu d={d} w={w} />
     </div>
   );
+}
+
+/** Text instead of a figure (owner, Dec 10: "just the text and the nice card backgrounds"): the minutes, big. */
+export function MinArt({ w, fit }: { w: LibWorkout; fit?: Fit }) {
+  const m = fit ? plan(w, fit).minutes : null;
+  return <span className="min-art num">{m !== null ? <><b>{m}</b><small>min</small></> : <b className="cat-word">{category(w.cat)?.name}</b>}</span>;
 }
 
 export { CATEGORIES };
