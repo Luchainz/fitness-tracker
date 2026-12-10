@@ -10,7 +10,7 @@ import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
 import { countSkipped, skippedSummary } from "@/lib/workouts";
 import { RepeatTimes } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
-import { PauseIcon, PlayIcon, TimerIcon } from "@/components/Icons";
+import { DotsIcon, PauseIcon, PlayIcon } from "@/components/Icons";
 import { MicButton } from "@/components/MicButton";
 import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
@@ -285,12 +285,15 @@ function WorkoutView({ d }: { d: Data }) {
 
       {(status === "in_progress" || status === "paused") ? (
         <div className={`live-bar ${status}`} role="status">
-          <div className="grow" style={{ minWidth: 0 }}>
-            <span className="live-big num">{banner.clock}</span>
-            <span className="small muted" style={{ display: "block" }}>{status === "paused" ? "Paused · " : ""}{banner.line}</span>
-          </div>
+          {/* One line (owner, Dec 10): clock · sets and time left · ⋯ · pause, all centered on the same row. */}
+          <span className="live-big num">{banner.clock}</span>
+          <span className="grow live-sub">
+            <b>{status === "paused" ? "Paused · " : ""}{banner.line.split(" · ")[0]}</b>
+            {banner.line.includes(" · ") && <span>{banner.line.split(" · ").slice(1).join(" · ").replace(/^about /, "~")}</span>}
+          </span>
+          {!editing && <button className="live-more" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}><DotsIcon size={20} /></button>}
           <button className="live-pause" onClick={status === "paused" ? resume : pause} aria-label={status === "paused" ? "Resume" : "Pause"}>
-            {status === "paused" ? <PlayIcon size={26} /> : <PauseIcon size={26} />}
+            {status === "paused" ? <PlayIcon size={22} /> : <PauseIcon size={22} />}
           </button>
         </div>
       ) : status === "completed" && !editing ? null : (
@@ -307,19 +310,23 @@ function WorkoutView({ d }: { d: Data }) {
 
       {shared && <span className="small accent" role="status" style={{ wordBreak: "break-all" }}>{shared}</span>}
       {/* Actions row (v5): Pause / Resume, Mark incomplete, Delete… */}
-      {!editing && (
+      {/* Live: one ⋯ in the clock bar opens these as cards; no row of buttons above the workout (owner, Dec 10). */}
+      {!editing && (w.status === "in_progress" || w.status === "paused") && more && (
+        <div className="menu">
+          <button className="btn small" onClick={() => { setMore(false); setSwitching(true); }}>⇄ Switch workout</button>
+          {!timerPanel && <button className="btn small" onClick={() => { setMore(false); setTimerPanel(true); }}>⏱ Stopwatch</button>}
+          <button className="btn small" onClick={() => { setMore(false); setConfirm("incomplete"); }}>Mark incomplete</button>
+          <button className="btn small" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>
+        </div>
+      )}
+      {!editing && !(w.status === "in_progress" || w.status === "paused") && (
         <div className="row wrap" style={{ gap: 8 }}>
-          {(w.status === "in_progress" || w.status === "paused" || w.status === "planned") && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
+          {w.status === "planned" && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
           {w.status === "planned" && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
-          {(w.status === "in_progress" || w.status === "paused") && more && !timerPanel && <button className="btn small" onClick={() => { setMore(false); setTimerPanel(true); }}><TimerIcon size={16} /> Stopwatch</button>}
-          {(w.status === "in_progress" || w.status === "paused") && (
-            <button className="btn small" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>
-          )}
           <span className="grow" />
           <FoldAll folds={folds} keys={[...(w.extras.some((x) => x.where === "warmup") ? ["warmup"] : []), ...w.blocks.map((b) => b.uid), ...(w.extras.some((x) => x.where === "after") ? ["after"] : [])]} />
-          {(w.status === "in_progress" || w.status === "paused") && more && <button className="btn small" onClick={() => { setMore(false); setConfirm("incomplete"); }}>Mark incomplete</button>}
           {w.status === "incomplete" && <button className="btn small primary" onClick={resume}>Pick it back up</button>}
-          {(!(w.status === "in_progress" || w.status === "paused") || more) && <button className="btn small ghost" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>}
+          <button className="btn small ghost" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>
         </div>
       )}
       {confirm === "delete" && (

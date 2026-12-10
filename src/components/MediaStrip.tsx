@@ -77,11 +77,13 @@ export function MediaStrip({ items, before = [], owner, accept = "image/*,video/
   };
   if (tools) {
     // Tool-row mode: Photo is a card next to Swap and Timer; saved photos show as thumbnails underneath.
-    const cards = [...tools, ...(canAdd ? [<button key="photo" className="ex-tool" onClick={() => input.current?.click()} disabled={busy} aria-label="Add a photo of this exercise"><span aria-hidden>📷</span>{busy ? "Saving…" : "Photo"}</button>] : [])];
+    // Photo joins the exercise's ⋯ cards (before Remove) only while that menu is open.
+    const photo = <button key="photo" className="ex-tool" onClick={() => input.current?.click()} disabled={busy} aria-label="Add a photo of this exercise"><span aria-hidden>📷</span>{busy ? "Saving…" : "Photo"}</button>;
+    const cards = tools.length && canAdd ? [...tools.slice(0, -1), photo, ...tools.slice(-1)] : tools;
     if (!cards.length && !items.length && !before.length) return null;
     return (
       <div className="stack-sm" style={{ gap: 8 }}>
-        {cards.length > 0 && <div className="ex-tools">{cards}</div>}
+        {cards.length > 0 && <div className="ex-tools two">{cards}</div>}
         <input ref={input} type="file" accept={accept} multiple hidden onChange={(e) => void pick(e.target.files)} />
         {items.length > 0 && <div className="m-row">{items.map((m) => <Thumb key={m.id} m={m} size={size} onOpen={() => setOpen(m)} />)}</div>}
         {before.length > 0 && (

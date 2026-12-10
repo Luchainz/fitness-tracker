@@ -1243,3 +1243,28 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .sg-short { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .suggest.slim { flex-wrap: wrap; column-gap: 4px; }
 .suggest.slim .sg-short { flex: 1 1 0; }
+
+/* Live bar, compact (owner, Dec 10: less jumbled): smaller clock, ⋯ and pause side by side. */
+.live-bar { gap: 10px; padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 8px; }
+.live-big { font-size: 40px; }
+.live-pause { width: 48px; height: 48px; }
+.live-more { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--surface-3); background: transparent; color: var(--text); display: grid; place-items: center; }
+.live-more[aria-expanded="true"] { background: var(--surface-2); }
+/* Exercise header meta + rest panel (owner, Dec 10). */
+.ex-meta { gap: 6px; align-items: center; }
+.rest-chip { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rest-chip.on { background: var(--accent-soft-bg); border-color: var(--accent-border); color: var(--accent); }
+.rest-presets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.rest-presets button { height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rest-presets button.on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.rest-panel { gap: 10px; }
+.ex-tools.two .ex-tool:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.live-bar { align-items: center; }
+.live-sub { min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; font-size: 14px; }
+.live-sub b { font-weight: 700; color: var(--text); }
+.live-sub span { color: var(--text-muted); }
+.live-more, .live-pause { width: 44px; height: 44px; }
+.live-sub span, .live-sub b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rest-presets { gap: 4px; }
+.rest-presets button { font-size: 13px; padding: 0; }
+.rest-panel .btn.primary { white-space: nowrap; }
