@@ -56,8 +56,8 @@ export function TabBar({ d }: { d: Data }) {
       {tab("/", "Home", HomeIcon, path === "/")}
       {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/exercises"))}
       <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? "live" : ""}`} aria-label={t.live ? "Back to your workout in progress" : t.label === "Today" ? "Train: today's workout" : "Train: build a workout or follow a program"}>
-        <span className="train-ic">{t.live ? <span className="live-dot" aria-hidden /> : null}<PlayIcon size={22} /></span>
-        {t.w ? <LiveClock w={t.w} /> : t.label}
+        <span className="train-ic">{t.w ? <><span className="live-dot" aria-hidden /><LiveClock w={t.w} /></> : <PlayIcon size={22} />}</span>
+        <span className="train-label">{t.w ? (t.w.status === "paused" ? "Paused" : "Live") : t.label}</span>
       </Link>
       {tab("/progress", "Progress", ChartIcon, PROGRESS.some((p) => path.startsWith(p)))}
       {tab("/more", "More", DotsIcon, MORE.some((m) => path.startsWith(m)))}
@@ -71,7 +71,7 @@ function LiveClock({ w }: { w: Workout }) {
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, []);
   const s = Math.floor(elapsedSeconds(w));
   const m = Math.floor(s / 60), h = Math.floor(m / 60);
-  return <span style={{ fontVariantNumeric: "tabular-nums" }}>{w.status === "paused" ? "Paused" : h ? `${h}:${String(m % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${m}:${String(s % 60).padStart(2, "0")}`}</span>;
+  return <span className="live-clock">{h ? `${h}:${String(m % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${m}:${String(s % 60).padStart(2, "0")}`}</span>;
 }
 
 export function BackButton({ href, label = "Back" }: { href?: string; label?: string }) {

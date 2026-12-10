@@ -612,3 +612,8 @@ button.yw-tile { text-align: left; width: 100%; }
 .train-card.build { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .train-card.build .add-big-plus { background: var(--on-accent); color: var(--accent); width: 52px; height: 52px; }
 .train-card-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #17877a; color: #fff; flex: none; }
+/* Live clock inside the middle button (Dec 10), label below with room */
+.tabbar .train-tab { gap: 6px; }
+.tabbar .train-tab .train-label { line-height: 1; }
+.live-clock { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--on-accent); }
+.live-dot { top: 2px; right: 2px; }
