@@ -27,7 +27,7 @@ export function GoalCard({ d, g, compact = false }: { d: Data; g: Goal; compact?
       </div>
       <b>{title}</b>
       <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4 }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: "var(--accent)", borderRadius: 4 }} />
+        <div style={{ width: `${pct}%`, height: "100%", background: "var(--accent-fill)", borderRadius: 4 }} />
       </div>
       <span className="small muted">
         {g.type === "custom"
@@ -43,7 +43,7 @@ export function GoalCard({ d, g, compact = false }: { d: Data; g: Goal; compact?
             const done = g.goal >= g.start ? s.lb <= now : s.lb >= now;
             const current = s === next;
             return (
-              <span key={s.lb} className={done ? "tag green" : "tag"} style={current ? { background: "var(--accent)", color: "var(--on-accent)" } : undefined}>
+              <span key={s.lb} className={done ? "tag green" : "tag"} style={current ? { background: "var(--accent-fill)", color: "var(--on-accent)" } : undefined}>
                 {done ? "✓ " : ""}{s.lb}
               </span>
             );

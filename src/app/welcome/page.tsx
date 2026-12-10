@@ -67,7 +67,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
       </div>
       {step < 4 && (
         <div style={{ height: 4, background: "var(--surface-2)", borderRadius: 4 }}>
-          <div style={{ width: `${(step / 3) * 100}%`, height: "100%", background: "var(--accent)", borderRadius: 4 }} />
+          <div style={{ width: `${(step / 3) * 100}%`, height: "100%", background: "var(--accent-fill)", borderRadius: 4 }} />
         </div>
       )}
 

@@ -13,7 +13,7 @@ import { loggedExercises } from "@/lib/progress";
 
 // My goals (3.12): Set a goal (Strength / Weight / Fitness / Custom), then one card per goal.
 export default function Goals() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 type Kind = "strength" | "weight" | "fitness" | "custom";

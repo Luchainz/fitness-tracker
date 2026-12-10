@@ -11,7 +11,7 @@ export const PERSON = "id, first_name, last_name, color, send_as, streak, last_w
 export const fullName = (p: Pick<Person, "first_name" | "last_name">) => `${p.first_name} ${p.last_name}`.trim() || "Someone";
 
 export type Request = { id: string; from_id: string; to_id: string | null; to_email: string | null; how: string; status: string; created_at: string; from?: Person; to?: Person };
-export type Activity = { id: string; user_id: string; kind: "workout" | "badge" | "program" | "record"; title: string; detail: string; day: string; cheers: string[] };
+export type Activity = { id: string; user_id: string; kind: "workout" | "badge" | "program" | "record" | "plan"; title: string; detail: string; day: string; cheers: string[] };
 export type SentOption = { name: string; kind: string; blocks: Block[] };
 export type Meal = { cat: string; time: string; text: string };
 export type Choice = { name: string; day: string; time: string; from: string };
@@ -91,10 +91,19 @@ export async function loadFeed(friendIds: string[], days = 7): Promise<Activity[
   const { data: ch } = rows.length ? await c.from("cheers").select("activity_id, user_id").in("activity_id", rows.map((r) => r.id)) : { data: [] };
   return rows.map((r) => ({ ...r, cheers: (ch ?? []).filter((x) => x.activity_id === r.id).map((x) => x.user_id as string) }));
 }
-export async function friendActivity(id: string): Promise<Activity[]> {
-  const { data } = await sb()!.from("activity").select("id, user_id, kind, title, detail, day").eq("user_id", id).eq("kind", "workout").order("day", { ascending: false }).limit(8);
-  return ((data ?? []) as Omit<Activity, "cheers">[]).map((r) => ({ ...r, cheers: [] }));
+/** One friend's page (owner, Dec 10): their profile and everything they share from the last 90 days, with cheers. */
+export async function friendPage(id: string): Promise<{ person: Person | null; acts: Activity[] }> {
+  const c = sb()!;
+  const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const [{ data: p }, { data }] = await Promise.all([
+    c.from("profiles").select(PERSON).eq("id", id).maybeSingle(),
+    c.from("activity").select("id, user_id, kind, title, detail, day").eq("user_id", id).gte("day", since).order("day", { ascending: false }).limit(150),
+  ]);
+  const rows = (data ?? []) as Omit<Activity, "cheers">[];
+  const { data: ch } = rows.length ? await c.from("cheers").select("activity_id, user_id").in("activity_id", rows.map((r) => r.id)) : { data: [] };
+  return { person: (p as Person) ?? null, acts: rows.map((r) => ({ ...r, cheers: (ch ?? []).filter((x) => x.activity_id === r.id).map((x) => x.user_id) })) };
 }
+
 export async function cheer(activityId: string, on: boolean, owner?: string) {
   const c = sb()!;
   const id = await me();

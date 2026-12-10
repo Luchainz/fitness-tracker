@@ -2,7 +2,7 @@
 
 // A row of photos, videos and files with an Add button, and a full-screen viewer (owner, Dec 9).
 // Used on an exercise (the machine you used), on a workout (progress pics), in the Journal and on Progress.
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { shortDate } from "@/lib/dates";
 import { addMedia, mediaWhere, removeMedia, sizeText, useBlobUrl, type MediaOwner } from "@/lib/media";
 import type { Data, MediaMeta, Workout } from "@/lib/types";
@@ -54,8 +54,10 @@ export function Viewer({ m, onClose }: { m: MediaMeta; onClose: () => void }) {
  * Thumbnails plus an Add button. `items` are this place's files; `before` are older ones shown for reference
  * (e.g. your photo of the same machine from another workout). `accept` limits the picker.
  */
-export function MediaStrip({ items, before = [], owner, accept = "image/*,video/*", addLabel = "📷 Photo or video", canAdd = true, size = 64, small = false }: {
+export function MediaStrip({ items, before = [], owner, accept = "image/*,video/*", addLabel = "📷 Photo or video", canAdd = true, size = 64, small = false, tools }: {
   items: MediaMeta[]; before?: MediaMeta[]; owner: MediaOwner; accept?: string; addLabel?: string; canAdd?: boolean; size?: number; small?: boolean;
+  /** Cards to sit beside the Photo card in one even row (an exercise's Swap and Timer). */
+  tools?: ReactNode[];
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<MediaMeta | null>(null);
@@ -73,6 +75,28 @@ export function MediaStrip({ items, before = [], owner, accept = "image/*,video/
     setBusy(false);
     if (input.current) input.current.value = "";
   };
+  if (tools) {
+    // Tool-row mode: Photo is a card next to Swap and Timer; saved photos show as thumbnails underneath.
+    // Photo joins the exercise's ⋯ cards (before Remove) only while that menu is open.
+    const photo = <button key="photo" className="ex-tool" onClick={() => input.current?.click()} disabled={busy} aria-label="Add a photo of this exercise"><span aria-hidden>📷</span>{busy ? "Saving…" : "Photo"}</button>;
+    const cards = tools.length && canAdd ? [...tools.slice(0, -1), photo, ...tools.slice(-1)] : tools;
+    if (!cards.length && !items.length && !before.length) return null;
+    return (
+      <div className="stack-sm" style={{ gap: 8 }}>
+        {cards.length > 0 && <div className="ex-tools two">{cards}</div>}
+        <input ref={input} type="file" accept={accept} multiple hidden onChange={(e) => void pick(e.target.files)} />
+        {items.length > 0 && <div className="m-row">{items.map((m) => <Thumb key={m.id} m={m} size={size} onOpen={() => setOpen(m)} />)}</div>}
+        {before.length > 0 && (
+          <div className="stack-sm" style={{ gap: 4 }}>
+            <span className="small muted">Your photos of this from before</span>
+            <div className="m-row">{before.slice(-6).map((m) => <Thumb key={m.id} m={m} size={48} onOpen={() => setOpen(m)} />)}</div>
+          </div>
+        )}
+        {msg && <span className="small" style={{ color: "var(--warn)" }}>{msg}</span>}
+        {open && <Viewer m={open} onClose={() => setOpen(null)} />}
+      </div>
+    );
+  }
   if (!canAdd && !items.length && !before.length) return null;
   return (
     <div className="stack-sm" style={{ gap: 6 }}>
@@ -100,8 +124,8 @@ export function MediaStrip({ items, before = [], owner, accept = "image/*,video/
 }
 
 /** Photos for one exercise in a workout (e.g. the machine you used at a new gym), plus your older photos of it. */
-export function ExerciseMedia({ d, w, name, canAdd = true }: { d: Data; w: Pick<Workout, "id" | "date">; name: string; canAdd?: boolean }) {
+export function ExerciseMedia({ d, w, name, canAdd = true, tools }: { d: Data; w: Pick<Workout, "id" | "date">; name: string; canAdd?: boolean; tools?: ReactNode[] }) {
   const items = mediaWhere(d, (m) => m.where === "exercise" && m.workoutId === w.id && m.exerciseName === name);
   const before = mediaWhere(d, (m) => m.where === "exercise" && m.exerciseName === name && m.workoutId !== w.id);
-  return <MediaStrip items={items} before={before} owner={{ where: "exercise", workoutId: w.id, exerciseName: name, date: w.date }} addLabel="📷 Photo" size={56} canAdd={canAdd} small />;
+  return <MediaStrip items={items} before={before} owner={{ where: "exercise", workoutId: w.id, exerciseName: name, date: w.date }} addLabel="📷 Photo" size={56} canAdd={canAdd} small tools={tools} />;
 }

@@ -1,10 +1,6 @@
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/figtree/wght.css";
 import type { Metadata, Viewport } from "next";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/inter/700.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
 import "./globals.css";
 import { ThemeApplier } from "@/components/ThemeApplier";
 import { THEME_BOOT } from "@/lib/theme";
@@ -13,12 +9,12 @@ export const metadata: Metadata = {
   title: "GIDDIT",
   description: "Build workouts, log every set, and look back on every day you trained.",
   applicationName: "GIDDIT",
-  appleWebApp: { capable: true, title: "GIDDIT", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "GIDDIT", statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A0C0A",
+  themeColor: "#E2E8F0",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

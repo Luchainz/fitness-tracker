@@ -3,7 +3,9 @@
 A workout tracker: build workouts, log every set, follow programs that level up, learn the basics, train with friends.
 
 ## Start here
-1. Read `docs/GYM_APP_HANDOFF.md`, section 0 "Start here". It is the spec: every screen, rule and piece of data.
+1. Read `docs/HANDOFF_FULL.md` first: the app as it is now (frontend done, Dec 10), the design system, every
+   screen, the data model and the backend (what exists, what's still needed). `docs/GYM_APP_HANDOFF.md` is the
+   history and its Change log explains every decision.
 2. `docs/starter-exercises.json`: the 125 starter exercises. Seed the exercise table from it.
 3. `docs/schema.sql`: a first Postgres schema (tested: loads cleanly, 28 tables).
 4. `docs/design/`: the design boards (`.dc.html`), for reference only. Each one's sample data and rules are in the
@@ -102,3 +104,14 @@ Never put the service-role key, the JWT secret or the Postgres URLs in the app; 
    notifications aren't switched on yet.
 4. Admin, invites and Delete my account use `SUPABASE_SERVICE_ROLE_KEY`, which the Supabase integration already added.
 
+
+### Friends see your plans (once)
+Supabase **SQL Editor**: run `supabase/migrations/0003_friend_plans.sql`. Until then friends see finished workouts
+(with the top sets) but not what you plan; nothing else changes.
+
+### Food recognition (once)
+"Count it" and food photos call Claude from the server route `/api/food`. In Vercel → Settings → Environment
+Variables, add `ANTHROPIC_API_KEY` (sensitive; from console.anthropic.com → API keys) for Production and Preview, then
+redeploy. Never put it in the app or in git. Until it's added, typing the numbers yourself and barcode scanning
+(Open Food Facts, no key) still work, and Count it / Photo say recognition isn't switched on yet. Once accounts are
+switched on, only signed-in people can use it. Each photo or description is one Claude request, billed to that key.

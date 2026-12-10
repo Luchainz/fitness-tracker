@@ -6,23 +6,25 @@
 import Link from "next/link";
 import { placeSummary } from "@/lib/places";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { HeroFigure } from "@/components/ExerciseFigure";
 import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
+import { timeOptions, switchOptions, sided, sectionInDraft, toggleSection, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
+import { getPlanFor, setPlanFor } from "@/lib/planFor";
 import { howtoHref } from "@/lib/moves";
-import type { Data, Equipment } from "@/lib/types";
+import { sideCue } from "@/lib/workouts";
+import type { Data } from "@/lib/types";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { WatchMoves } from "@/components/WatchMoves";
 import { MusicButton } from "@/components/MusicButton";
+import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
 import { ChevronDown, PlayIcon, RepeatTimes, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 const ic = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "var(--accent)", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
@@ -39,8 +41,12 @@ function Body({ d }: { d: Data }) {
   const [swapAt, setSwapAt] = useState<[number, number] | null>(null); // block, line
   const [watch, setWatch] = useState<{ title: string; lines: Line[] } | null>(null);
   const [planning, setPlanning] = useState(false);
+  const [planFor, setPf] = useState<string | null>(null);
+  useEffect(() => { const pf = getPlanFor(); if (pf) { setPf(pf); setDay(pf); } }, []);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("plan")) { setPlanning(true); setTimeout(() => document.getElementById("plan-day")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); } }, []);
   const [day, setDay] = useState(addDays(todayKey(), 1));
   const [more, setMore] = useState(false);
+  const folds = useFolds(`lib:${key}`);
 
   if (!w) return <p className="muted">That workout isn't here any more. <Link className="link" href="/workout">Back to Workouts</Link></p>;
   const c = category(w.cat)!;
@@ -54,13 +60,12 @@ function Body({ d }: { d: Data }) {
     update((x) => { if (id) x.place = id; else delete x.place; });
     setFit({ ...fit, have: id ? places.find((pl) => pl.id === id)?.equipment : undefined });
   };
-  const toggleGear = (eq: Equipment) => {
-    if (!place) return;
-    const next = place.equipment.includes(eq) ? place.equipment.filter((e) => e !== eq) : [...place.equipment, eq];
-    update((x) => { x.places = placesOf(x).map((pl) => (pl.id === place.id ? { ...pl, equipment: next } : pl)); });
-    setFit({ ...fit, have: next });
-  };
   const changed = swappedCount(p);
+  const planSecs = [
+    ...(p.prep.length ? [{ name: "Warm-up", rounds: 1, rest: 0, lines: p.prep }] : []),
+    ...p.blocks,
+    ...(p.cool.length ? [{ name: "Cooldown", rounds: 1, rest: 0, lines: p.cool }] : []),
+  ];
   const preview = swapAt ? toWorkout(w, fit, todayKey(), "planned") : null;
 
   const start = () => {
@@ -68,16 +73,23 @@ function Body({ d }: { d: Data }) {
     update((x) => { x.workouts[nw.id] = nw; });
     router.push(`/workout/${nw.id}`);
   };
+  const planItFor = (date: string) => {
+    const nw = toWorkout(w, fit, date, "planned");
+    update((x) => { x.workouts[nw.id] = nw; });
+    setPlanFor(null);
+    router.push("/");
+  };
   const planIt = () => {
     const nw = toWorkout(w, fit, day, "planned");
     update((x) => { x.workouts[nw.id] = nw; });
+    setPlanFor(null);
     router.push("/workout?tab=scheduled");
   };
 
   return (
     <>
       <div className="cat-card cat-hero" style={{ "--from": c.from, "--to": c.to, height: 260 } as React.CSSProperties}>
-        <span className="fig" style={{ right: "50%", transform: "translateX(50%)", bottom: -30 }}><HeroFigure id={w.fig} size={290} /></span>
+        <span className="hero-word">{c.name}</span>
       </div>
       <div className="float-top" style={{ right: 14, display: "flex", justifyContent: "space-between" }}>
         <BackButton />
@@ -85,7 +97,7 @@ function Body({ d }: { d: Data }) {
       </div>
 
       <div className="stack-sm">
-        <span className="cat-tag" style={{ color: c.from }}>{c.name}</span>
+        <span className="cat-tag" style={{ color: `color-mix(in srgb, ${c.from} 65%, var(--text))` }}>{c.name}</span>
         <h1 className="title" style={{ fontSize: 30 }}>{w.name}</h1>
         {hist.times > 0 && <span className="small muted">Done {hist.times}× · last {shortDate(hist.last!)}</span>}
       </div>
@@ -102,7 +114,7 @@ function Body({ d }: { d: Data }) {
         <div className="info-row">{FORMAT}<span>{w.format}{w.impact === "low" ? " · Low impact" : ""}</span></div>
       </div>
 
-      <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{w.desc}</p>
+      <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{w.desc}</p>
 
       {/* Personal trainer: three chips fit the same workout to the person */}
       <div className="fit-chips" role="group" aria-label="Fit this workout">
@@ -117,15 +129,12 @@ function Body({ d }: { d: Data }) {
         </span>
       )}
 
-      <h2 className="title" style={{ fontSize: 22 }}>The plan</h2>
-      {[
-        ...(p.prep.length ? [{ name: "Warm-up", rounds: 1, rest: 0, lines: p.prep }] : []),
-        ...p.blocks,
-        ...(p.cool.length ? [{ name: "Cooldown", rounds: 1, rest: 0, lines: p.cool }] : []),
-      ].map((b, i) => {
+      <div className="between"><h2 className="title" style={{ fontSize: 22 }}>The plan</h2><FoldAll folds={folds} keys={planSecs.map((_, i) => String(i))} /></div>
+      {planSecs.map((b, i) => {
         const bi = i - (p.prep.length ? 1 : 0);
         const swappable = bi >= 0 && bi < p.blocks.length;
-        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })} />;
+        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} open={folds.isOpen(String(i))} onToggle={() => folds.toggle(String(i))} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })}
+          added={swappable ? sectionInDraft(d, w, b.name) : undefined} onAdd={swappable ? () => toggleSection(w, fit, bi) : undefined} />;
       })}
 
       <section className="card" style={{ gap: 8 }}>
@@ -143,7 +152,7 @@ function Body({ d }: { d: Data }) {
       </section>
 
       {planning && (
-        <section className="card">
+        <section className="card" id="plan-day">
           <b>Plan it for a day</b>
           <input className="input" type="date" value={day} min={todayKey()} onChange={(e) => setDay(e.target.value)} />
           <div className="row">
@@ -158,7 +167,6 @@ function Body({ d }: { d: Data }) {
           options={switchOptions(d, todayKey(), w)} started={false}
           onClose={() => setSheet(null)}
           onShorter={() => { setFit({ ...fit, mins: Math.max(15, Math.round((p.minutes * 0.65) / 5) * 5) }); setSheet(null); }}
-          onOtherGear={() => { setFit({ ...fit, have: ["Bodyweight", "Dumbbells", "Kettlebell", "Barbell", "Bands"] }); setSheet(null); }}
           onPick={(x) => { setSheet(null); router.push(`/workout/browse/${x.key}`); }}
         />
       )}
@@ -183,15 +191,15 @@ function Body({ d }: { d: Data }) {
             )}
             {sheet === "time" && (
               <div className="stack-sm">
-                {[null, 20, 30, 45, 60].map((m) => {
-                  const mins = plan(w, { ...fit, mins: m }).minutes;
+                {timeOptions(w, fit).map(({ mins: m, minutes: mins }) => {
                   return (
                     <button key={String(m)} className={`pick-row ${fit.mins === m ? "on" : ""}`} onClick={() => { setFit({ ...fit, mins: m }); setSheet(null); }}>
                       <b>{m ? `About ${m} min` : "As written"}</b><span className="muted">{mins} min</span>
                     </button>
                   );
                 })}
-                <span className="small muted">More or fewer rounds, and a shorter warm-up and cooldown when time is tight.</span>
+                {timeOptions(w, fit).length === 1 && <span className="small muted">This one keeps its time: runs and long holds can&apos;t be squeezed.</span>}
+                <span className="small muted">More or fewer rounds, and a shorter warm-up and cooldown when time is tight. The minutes on the right are what you get.</span>
               </div>
             )}
             {sheet === "place" && (
@@ -231,29 +239,34 @@ function Body({ d }: { d: Data }) {
       {watch && <WatchMoves title={watch.title} lines={watch.lines} onClose={() => setWatch(null)} />}
 
       <div className="sticky-cta">
-        <button className="btn grow" style={{ flex: "0 0 30%" }} onClick={() => setPlanning(true)}>Plan</button>
-        <button className="btn primary grow" onClick={start}>Start · {p.minutes} min</button>
+        {planFor
+          ? <button className="btn primary grow" onClick={() => { setDay(planFor); planItFor(planFor); }}>Plan for {shortDate(planFor).replace(/^\w+, /, "")}</button>
+          : <button className="btn grow" style={{ flex: "0 0 30%" }} onClick={() => setPlanning(true)}>Plan</button>}
+        <button className={`btn grow ${planFor ? "" : "primary"}`} onClick={start}>{planFor ? "Start now" : `Start · ${p.minutes} min`}</button>
         <MusicButton d={d} />
       </div>
     </>
   );
 }
 
-function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; onSwap?: (i: number) => void; onWatch: () => void }) {
+function Section({ n, name, rounds, rest, lines, open, onToggle, onSwap, onWatch, added, onAdd }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; open: boolean; onToggle: () => void; onSwap?: (i: number) => void; onWatch: () => void; added?: boolean; onAdd?: () => void }) {
   return (
-    <section className="sec-card">
+    <section className={`sec-card ${open ? "" : "closed"}`}>
       <div className="sec-head">
-        <span className="row" style={{ gap: 12, alignItems: "center" }}>
+        <button className="row sec-toggle" style={{ gap: 12, alignItems: "center" }} onClick={onToggle} aria-expanded={open}>
           <span className="sec-n">{n}</span>
-          <h3>{name}</h3>
-        </span>
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}><h3>{name}</h3>{!open && <small className="muted">{lines.length} moves · tap to open</small>}</span>
+          <FoldChevron open={open} />
+        </button>
         <span className={`repeat-badge ${rounds > 1 ? "" : "one"}`} role="img" aria-label={rounds > 1 ? `Repeat ${rounds} times` : "Once through"} title={rounds > 1 ? `Repeat ${rounds} times` : "Once through"}><RepeatTimes n={rounds} size={34} /><span className="repeat-word">{rounds > 1 ? "times" : "once"}</span></span>
       </div>
+      {open && <>
       {lines.map((l, i) => (
         <div key={i} className="sec-line">
           <span className="grow">
             <Link className="mv" href={howtoHref(l.name)} style={{ display: "block", color: "inherit" }}>{l.name} <span className="small faint">ⓘ</span></Link>
-            {(l.extra || l.note || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note].filter(Boolean).join(" · ")}</div>}
+            {(() => { const sc = sideCue(l.name, sided(l.name, l.note)); return sc ? <span className="side-cue"><b>L</b><b>R</b>{sc === "each" ? "Each side" : "Alternate sides"}</span> : null; })()}
+            {(l.extra || (l.note && !/^each side$/i.test(l.note)) || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note && !/^each side$/i.test(l.note) ? l.note : ""].filter(Boolean).join(" · ")}</div>}
           </span>
           <span className="amt-pill">{pill(l)}</span>
           {onSwap && <button className="icon-btn sm plain" style={{ color: "var(--text-muted)" }} aria-label={`Swap ${l.name}`} onClick={() => onSwap(i)}>⇄</button>}
@@ -263,6 +276,13 @@ function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number;
         <div className="sec-line rest"><span className="grow">Rest, then go again</span><span className="amt-pill">{clock(rest)}</span></div>
       )}
       <button className="watch-btn" onClick={onWatch}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the moves <span className="muted">· {lines.length}</span></button>
+      {onAdd && (
+        <div className="sec-add-row">
+          <button className={`sec-add ${added ? "on" : ""}`} aria-pressed={!!added} onClick={onAdd}>{added ? "✓ In my workout" : "+ Add just this part to my workout"}</button>
+          {added && <Link className="link small" href="/workout/new">Review ›</Link>}
+        </div>
+      )}
+      </>}
     </section>
   );
 }

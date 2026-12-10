@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DayList } from "@/components/DayList";
 import { ChevronLeft, ChevronRight } from "@/components/Icons";
 import { MonthGrid } from "@/components/MonthGrid";
@@ -29,6 +29,7 @@ function streaks(days: Set<string>, today: string) {
 export function CalendarView({ d, embedded = false }: { d: Data; embedded?: boolean }) {
   const today = todayKey();
   const [view, setView] = useState<"month" | "year">("month");
+  const anchor = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState(() => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() }; });
   const [selected, setSelected] = useState(today);
   const trained = trainedDays(d);
@@ -45,10 +46,12 @@ export function CalendarView({ d, embedded = false }: { d: Data; embedded?: bool
   const year = cursor.y;
   const yearDays = [...trained].filter((k) => k.startsWith(`${year}-`)).length;
   const { best, now } = streaks(trained, today);
+  // Home's calendar button opens Progress at the calendar (/progress#calendar).
+  useEffect(() => { if (embedded && window.location.hash === "#calendar") setTimeout(() => anchor.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); }, [embedded]);
 
   return (
     <>
-      <div className="between">
+      <div className="between" id={embedded ? "calendar" : undefined} ref={anchor} style={{ scrollMarginTop: 12 }}>
         {embedded ? <h2 className="title" style={{ fontSize: 22 }}>Calendar</h2> : <h1 className="title">Calendar</h1>}
         <div className="seg" role="group" aria-label="View">
           <button className={view === "month" ? "on" : ""} aria-pressed={view === "month"} onClick={() => setView("month")}>Month</button>

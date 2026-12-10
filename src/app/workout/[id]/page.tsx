@@ -6,8 +6,11 @@ import { blankEntry } from "@/lib/journal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
+import { countSkipped, skippedSummary } from "@/lib/workouts";
+import { RepeatTimes } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
-import { PauseIcon, PlayIcon, TimerIcon } from "@/components/Icons";
+import { DotsIcon, PauseIcon, PlayIcon } from "@/components/Icons";
 import { MicButton } from "@/components/MicButton";
 import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
@@ -15,10 +18,11 @@ import { SwapSheet } from "@/components/workout/SwapSheet";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
 import { mediaWhere } from "@/lib/media";
-import { Focus } from "@/components/workout/Focus";
 import { MusicButton } from "@/components/MusicButton";
-import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise, swapRemaining } from "@/lib/improvise";
+import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
+import { Celebrate } from "@/components/Celebrate";
+import { streaks } from "@/lib/achievements";
 import { RepeatSheet } from "@/components/RepeatSheet";
 import { RepeatIcon } from "@/components/Icons";
 import { defaultFit, libWorkout, placeOf, switchOptions, toWorkout } from "@/lib/library";
@@ -36,7 +40,7 @@ import {
 
 // Workout in progress, completed, edit, delete (3.10).
 export default function WorkoutPage() {
-  return <Screen tabs={false}>{(d) => <WorkoutView d={d} />}</Screen>;
+  return <Screen>{(d) => <WorkoutView d={d} />}</Screen>;
 }
 
 const FEELINGS = [
@@ -63,12 +67,28 @@ function WorkoutView({ d }: { d: Data }) {
   const [run, setRun] = useState<SetRun | null>(null);
   const [swapFor, setSwapFor] = useState<string | null>(null); // exercise uid with the Swap sheet open
   const [undo, setUndo] = useState<{ text: string; before: Workout } | null>(null);
-  const [view, setView] = useState<"focus" | "list">("focus");
   const [switching, setSwitching] = useState(false);
+  const [justDone, setJustDone] = useState(false); // the celebration plays once, right after Finish
   const [repeating, setRepeating] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false); // block uid with the exercise picker open
-  const [warmOpen, setWarmOpen] = useState(false);
+  // Fold any block (owner, Dec 10): close the warm-up or a section when you're done with it, open it to change it.
+  const folds = useFolds(`w:${id}`);
+  // When a section's last set (or the warm-up's last item) is checked, fold it so the next one moves up (owner, Dec 10).
+  const wasDone = useRef<Record<string, boolean> | null>(null);
+  useEffect(() => {
+    const cur = d.workouts[id];
+    if (!cur) return;
+    const now: Record<string, boolean> = {};
+    const warm = cur.extras.filter((x) => x.where === "warmup");
+    if (warm.length) now.warmup = warm.every((x) => x.done || x.skipped);
+    for (const b of cur.blocks) { const sets = b.exercises.flatMap((e) => e.sets); if (sets.length) now[b.uid] = sets.every((x) => x.done || x.skipped); }
+    const before = wasDone.current;
+    wasDone.current = now;
+    if (!before || (cur.status !== "in_progress" && cur.status !== "paused")) return;
+    const justDone = Object.keys(now).filter((k) => now[k] && before[k] === false);
+    if (justDone.length) folds.setAll(justDone, false);
+  });
   const [more, setMore] = useState(false);
   const deleted = useRef(false);
 
@@ -131,6 +151,8 @@ function WorkoutView({ d }: { d: Data }) {
   const all = w.blocks.flatMap((b) => b.exercises);
   const total = countSets(w);
   const doneSets = countSets(w, true);
+  const skippedSets = countSkipped(w);
+  const skippedLine = skippedSummary(w);
   const est = estimateSeconds(w.blocks, w.extras);
   const elapsed = elapsedSeconds(w, now);
 
@@ -139,10 +161,11 @@ function WorkoutView({ d }: { d: Data }) {
     const list = x.blocks.flatMap((b) => b.exercises);
     const i = list.findIndex((e) => e.uid === euid);
     const e = list[i];
-    const nextSet = e.sets.findIndex((s, k) => k !== idx && !s.done);
-    if (nextSet >= 0) return `then set ${nextSet + 1} of ${e.name}`;
-    const nextEx = list.slice(i + 1).find((o) => o.sets.some((s) => !s.done)) ?? list.slice(0, i).find((o) => o.sets.some((s) => !s.done));
-    return nextEx ? `next: ${nextEx.name}` : null;
+    const nextSet = e.sets.findIndex((s, k) => k !== idx && !s.done && !s.skipped);
+    if (nextSet >= 0) return `Next: set ${nextSet + 1}`;
+    const open = (o: WorkoutExercise) => o.sets.some((s) => !s.done && !s.skipped);
+    const nextEx = list.slice(i + 1).find(open) ?? list.slice(0, i).find(open);
+    return nextEx ? `Next: ${nextEx.name}` : null;
   }
 
   function toggleSet(euid: string, idx: number, forceDone?: boolean) {
@@ -152,6 +175,7 @@ function WorkoutView({ d }: { d: Data }) {
         if (e.uid !== euid || !e.sets[idx]) continue;
         const nowDone = forceDone ?? !e.sets[idx].done;
         e.sets[idx].done = nowDone;
+        if (nowDone) delete e.sets[idx].skipped;
         if (nowDone && x.status === "in_progress") {
           const next = nextAfter(euid, idx, x);
           // Supersets: rest after the last exercise of the pair, not between them.
@@ -224,7 +248,8 @@ function WorkoutView({ d }: { d: Data }) {
       // "How did it go?" is also today's journal mood, so the journal doesn't ask twice (owner, Dec 9).
       if (x.feeling) { const j = (dd.journal[x.date] ??= blankEntry(x.date)); j.mood ??= x.feeling; }
     });
-    setTimer(null); setRun(null); setConfirm(null);
+    setTimer(null); setRun(null); setConfirm(null); setJustDone(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const markIncomplete = () => { mutate((x) => { stopClock(x); x.status = "incomplete"; }); setTimer(null); setRun(null); setConfirm(null); };
   const remove = () => { deleted.current = true; setRun(null); setTimer(null); update((dd) => { delete dd.workouts[id]; }); router.replace("/"); };
@@ -234,9 +259,9 @@ function WorkoutView({ d }: { d: Data }) {
 
   const banner = {
     planned: { title: w.date === todayKey() ? "Planned for today" : `Planned for ${shortDate(w.date)}`, line: `${total} sets · about ${duration(est)} with rests`, clock: "0:00" },
-    in_progress: { title: "In progress", line: doneSets >= total && total > 0 ? `All ${total} sets done · tap Finish workout` : `${doneSets} of ${total} sets · about ${duration(Math.round((est * (total - doneSets)) / Math.max(1, total)))} left`, clock: clock(elapsed) },
+    in_progress: { title: "In progress", line: doneSets + skippedSets >= total && total > 0 ? `All ${total} sets ${skippedSets ? `done or skipped (${skippedSets} skipped)` : "done"} · tap Finish workout` : `${doneSets} of ${total} sets${skippedSets ? ` · ${skippedSets} skipped` : ""} · about ${duration(Math.round((est * (total - doneSets - skippedSets)) / Math.max(1, total)))} left`, clock: clock(elapsed) },
     paused: { title: "Paused", line: "The clock is stopped", clock: clock(elapsed) },
-    completed: { title: "Completed · saved", line: `Took ${duration(elapsed)} · we estimated ${duration(est)}`, clock: clock(elapsed) },
+    completed: { title: "Completed · saved", line: `Took ${duration(elapsed)} · we estimated ${duration(est)}${skippedSets ? ` · ${skippedSets} sets skipped` : ""}`, clock: clock(elapsed) },
     incomplete: { title: "Marked incomplete", line: `${doneSets} of ${total} sets saved`, clock: clock(elapsed) },
     editing: { title: "Editing a completed workout", line: "Changes save when you press Save changes", clock: clock(elapsed) },
   }[status];
@@ -257,6 +282,21 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
       </div>
 
+      {(status === "in_progress" || status === "paused") ? (
+        <div className={`live-bar ${status}`} role="status">
+          {/* One line (owner, Dec 10): clock · sets and time left · ⋯ · pause, all centered on the same row. */}
+          <span className="live-big num">{banner.clock}</span>
+          <span className="grow live-sub">
+            <b>{status === "paused" ? "Paused · " : ""}{banner.line.split(" · ")[0]}</b>
+            {banner.line.includes(" · ") && <span>{banner.line.split(" · ").slice(1).join(" · ").replace(/^about /, "~")}</span>}
+          </span>
+          {!editing && <button className="live-more" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}><DotsIcon size={20} /></button>}
+          <button className="live-pause" onClick={status === "paused" ? resume : pause} aria-label={status === "paused" ? "Resume" : "Pause"}>
+            {status === "paused" ? <PlayIcon size={22} /> : <PauseIcon size={22} />}
+          </button>
+        </div>
+      ) : status === "completed" && !editing ? null : (
+      // Finished: the celebration below says it all, so no status banner (owner, Dec 10: no duplicates).
       <div className={`banner ${status}`} role="status">
         <span className="dot" />
         <div className="grow">
@@ -265,22 +305,27 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
         <span className="clock">{banner.clock}</span>
       </div>
+      )}
 
       {shared && <span className="small accent" role="status" style={{ wordBreak: "break-all" }}>{shared}</span>}
       {/* Actions row (v5): Pause / Resume, Mark incomplete, Delete… */}
-      {!editing && (
+      {/* Live: one ⋯ in the clock bar opens these as cards; no row of buttons above the workout (owner, Dec 10). */}
+      {!editing && (w.status === "in_progress" || w.status === "paused") && more && (
+        <div className="menu">
+          <button className="btn small" onClick={() => { setMore(false); setSwitching(true); }}>⇄ Switch workout</button>
+          {!timerPanel && <button className="btn small" onClick={() => { setMore(false); setTimerPanel(true); }}>⏱ Stopwatch</button>}
+          <button className="btn small" onClick={() => { setMore(false); setConfirm("incomplete"); }}>Mark incomplete</button>
+          <button className="btn small" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>
+        </div>
+      )}
+      {!editing && !(w.status === "in_progress" || w.status === "paused") && (
         <div className="row wrap" style={{ gap: 8 }}>
-          {w.status === "in_progress" && <button className="btn small" onClick={pause}><PauseIcon size={16} /> Pause</button>}
-          {w.status === "paused" && <button className="btn small primary" onClick={resume}><PlayIcon size={14} /> Resume</button>}
-          {(w.status === "in_progress" || w.status === "paused" || w.status === "planned") && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
-          {(w.status === "planned" || w.status === "completed") && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
-          {(w.status === "in_progress" || w.status === "paused") && !timerPanel && <button className="btn small" onClick={() => setTimerPanel(true)}><TimerIcon size={16} /> Timer</button>}
-          {(w.status === "in_progress" || w.status === "paused") && (
-            <button className="btn small" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>
-          )}
-          {(w.status === "in_progress" || w.status === "paused") && more && <button className="btn small" onClick={() => { setMore(false); setConfirm("incomplete"); }}>Mark incomplete</button>}
+          {w.status === "planned" && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
+          {w.status === "planned" && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
+          <span className="grow" />
+          <FoldAll folds={folds} keys={[...(w.extras.some((x) => x.where === "warmup") ? ["warmup"] : []), ...w.blocks.map((b) => b.uid), ...(w.extras.some((x) => x.where === "after") ? ["after"] : [])]} />
           {w.status === "incomplete" && <button className="btn small primary" onClick={resume}>Pick it back up</button>}
-          {(!(w.status === "in_progress" || w.status === "paused") || more) && <button className="btn small ghost" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>}
+          <button className="btn small ghost" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>
         </div>
       )}
       {confirm === "delete" && (
@@ -328,58 +373,48 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
       )}
 
-      {status === "completed" && (
-        <div className="stats">
-          <div className="stat"><span className="label">Duration</span><span className="big-num">{duration(elapsed)}</span></div>
-          <div className="stat"><span className="label">Reps</span><span className="big-num">{countReps(w)}</span></div>
-          <div className="stat"><span className="label">Sets</span><span className="big-num">{doneSets}<small>/ {total}</small></span></div>
-        </div>
+      {(status === "completed" || status === "incomplete") && skippedLine && (
+        <div className="skipped-note small"><b>Skipped</b> · {skippedLine}</div>
       )}
+      {status === "completed" && (() => {
+        const lifts = w.blocks.flatMap((b) => b.exercises.flatMap((e) => e.sets.filter((x) => x.done && Number(x.weight) > 0).map((x) => ({ name: e.name, w: Number(x.weight), r: x.target, perSide: e.perSide }))));
+        const volume = Math.round(lifts.reduce((t, l) => t + l.w * l.r, 0));
+        const best = [...lifts].sort((a, b) => b.w - a.w)[0];
+        return (
+          <Celebrate fresh={justDone} minutes={Math.max(1, Math.round(elapsed / 60))} sets={doneSets} total={total} reps={countReps(w)} volume={volume} exercises={w.blocks.reduce((t, b) => t + b.exercises.length, 0)}
+            top={best ? `${best.name} ${best.w} lb × ${best.r}` : undefined} streak={streaks(d).now}
+            onShare={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))} />
+        );
+      })()}
 
       {(() => {
-        // One at a time: the warm-up folds into one row so the current exercise is near the top of the screen.
+        // One list (owner, Dec 10: no "One at a time / Whole list"): every section is a card you fold when done.
         const warm = w.extras.filter((x) => x.where === "warmup");
-        const folded = (w.status === "in_progress" || w.status === "paused") && view === "focus" && warm.length > 0 && !warmOpen;
-        if (folded) {
-          const n = warm.filter((x) => x.done).length;
-          return (
-            <button className="pick-row" onClick={() => setWarmOpen(true)} aria-expanded={false}>
-              <span><b>Warm-up</b> <span className="small muted">· {n} of {warm.length} done</span></span>
-              <span className="link">{n === warm.length ? "✓ Done" : "Show"}</span>
-            </button>
-          );
-        }
+        const isOpen = warm.length === 0 || folds.isOpen("warmup");
+        const flip = () => folds.toggle("warmup");
         return (
           <>
-            {view === "focus" && warmOpen && (w.status === "in_progress" || w.status === "paused") && (
-              <button className="link" style={{ alignSelf: "flex-end" }} onClick={() => setWarmOpen(false)}>Hide warm-up</button>
-            )}
-            <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); if (x.extras.some((e) => e.where === "warmup")) x.noWarmup = false; })}
+            <ExtrasCard n={1} canSkip={canCheck} open={isOpen} onToggle={flip} where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); if (x.extras.some((e) => e.where === "warmup")) x.noWarmup = false; })}
               skipped={!!w.noWarmup} onSkip={(skip) => mutate((x) => { x.noWarmup = skip; })} />
           </>
         );
       })()}
 
-      {(w.status === "in_progress" || w.status === "paused") && w.blocks.length > 0 && (
-        <div className="seg" role="group" aria-label="How to show the workout" style={{ alignSelf: "center" }}>
-          <button className={view === "focus" ? "on" : ""} aria-pressed={view === "focus"} onClick={() => setView("focus")}>One at a time</button>
-          <button className={view === "list" ? "on" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}>Whole list</button>
-        </div>
-      )}
-      {(w.status === "in_progress" || w.status === "paused") && view === "focus" && w.blocks.length > 0 && (
-        <Focus
-          d={d} w={w} now={now} run={run} resting={!!timer && timer.mode === "down" && !timeUp} canCheck={canCheck}
-          onLog={(euid, i) => toggleSet(euid, i, true)}
-          onRun={(euid, i, secs) => setRun({ euid, idx: i, endsAt: Date.now() + secs * 1000 })}
-          onChange={(euid, fn) => changeEx(euid, fn)}
-          onSwap={(euid) => setSwapFor(euid)}
-        />
-      )}
-      {!((w.status === "in_progress" || w.status === "paused") && view === "focus") && w.blocks.map((b, bi) => (
+      {w.blocks.map((b, bi) => { const bOpen = folds.isOpen(b.uid); const bDone = b.exercises.reduce((t, e) => t + e.sets.filter((x) => x.done).length, 0); const bAll = b.exercises.reduce((t, e) => t + e.sets.length, 0); const bSkip = b.exercises.reduce((t, e) => t + e.sets.filter((x) => x.skipped && !x.done).length, 0); const setSkip = (on: boolean) => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb) for (const e of bb.exercises) for (const st of e.sets) { if (on && !st.done) st.skipped = true; if (!on) delete st.skipped; } }); return (
         <section key={b.uid} className="stack-sm" aria-label={b.part}>
-          <span className="label" style={{ color: blockTint(b) }}>
-            {b.part}{b.from ? ` · ${b.from}` : ""}{b.part === "HIIT" ? " · rounds of work, then rest" : ""}
-          </span>
+          <div className={`sec-card live tinted ${bOpen ? "" : "closed"}`} style={{ "--c": blockTint(b), "--tint": blockTint(b) } as React.CSSProperties}>
+          <div className="sec-head">
+            <button className="row sec-toggle block-fold" style={{ gap: 12, alignItems: "center" }} onClick={() => folds.toggle(b.uid)} aria-expanded={bOpen}>
+              <span className="sec-n" style={{ background: blockTint(b), color: "#0b0b0b" }}>{bi + (w.extras.some((x) => x.where === "warmup") ? 2 : 1)}</span>
+              <span className="sec-titles">
+                <h3>{b.part}{b.from ? ` · ${b.from}` : ""}</h3>
+                <small className="num">{b.exercises.length} exercise{b.exercises.length === 1 ? "" : "s"} · {bAll && bDone === bAll ? "✓ all done" : bSkip && bDone + bSkip === bAll ? (bDone ? `${bDone} done · ${bSkip} skipped` : "Skipped") : `${bDone} of ${bAll} sets${bSkip ? ` · ${bSkip} skipped` : ""}`}{bOpen ? "" : " · tap to open"}{b.part === "HIIT" && bOpen ? " · rounds of work, then rest" : ""}</small>
+              </span>
+              <FoldChevron open={bOpen} />
+            </button>
+            {(() => { const m = Math.max(0, ...b.exercises.map((e) => e.sets.length)); return <span className={`repeat-badge ${m > 1 ? "" : "one"}`}><RepeatTimes n={m} size={34} /><span className="repeat-word">{m === 1 ? "set" : "sets"}</span></span>; })()}
+          </div>
+          {bOpen && <div className="sec-body">
           {(b.partner || canEdit) && (
             <JoinBlock
               partner={b.partner}
@@ -408,8 +443,9 @@ function WorkoutView({ d }: { d: Data }) {
               onAddAfter={(name) => addAfter(e.uid, name)}
               onSuperset={(o) => superset(e.uid, o)}
               onSwap={() => setSwapFor(e.uid)}
+              onTimer={canCheck ? () => setTimer(countDown(e.rest > 0 && b.part !== "HIIT" ? e.rest : 60, `Rest · ${e.name}`)) : undefined}
               suggestion={canCheck || w.status === "planned" ? suggestWeight(d, w, e) : null}
-              media={<ExerciseMedia d={d} w={w} name={e.name} />}
+              media={(tools) => <ExerciseMedia d={d} w={w} name={e.name} tools={tools} />}
             />
             {b.partner && (
               <div style={{ padding: "0 14px 12px" }}>
@@ -423,10 +459,15 @@ function WorkoutView({ d }: { d: Data }) {
             <ExercisePicker d={d} part={b.part} onClose={() => setPickerFor(null)}
               onPick={(p) => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb) bb.exercises.push(newWorkoutExercise(p, { hiit: b.part === "HIIT" })); })} />
           ) : (
-            <button className="btn small ghost" onClick={() => setPickerFor(b.uid)}>+ Add exercise</button>
+            <button className="sec-add" onClick={() => setPickerFor(b.uid)}>+ Add exercise</button>
           ))}
+          {canCheck && bDone < bAll && (bSkip && bDone + bSkip === bAll
+            ? <button className="sec-skip" onClick={() => setSkip(false)}>Skipped · Undo</button>
+            : <button className="sec-skip" onClick={() => setSkip(true)}>Skip the rest of {b.part.toLowerCase()} <span className="muted">· kept in your history</span></button>)}
+          </div>}
+          </div>
         </section>
-      ))}
+      ); })}
       {w.blocks.length === 0 && <div className="dashed-box">No exercises left in this workout.</div>}
 
       {swapFor && (() => {
@@ -449,7 +490,6 @@ function WorkoutView({ d }: { d: Data }) {
           started={doneSets > 0}
           onClose={() => setSwitching(false)}
           onShorter={() => { setUndo({ text: "Shorter version: fewer sets left", before: structuredClone(w) }); shortenWorkout(w.id); setSwitching(false); }}
-          onOtherGear={() => { const before = structuredClone(w); const n = swapRemaining(w.id); setUndo({ text: n ? `${n} exercises swapped: no machines or cables` : "Nothing left to swap", before }); setSwitching(false); }}
           onPick={(x) => {
             endForSwitch(w.id);
             const nw = toWorkout(x, defaultFit(d), todayKey(), "in_progress");
@@ -485,7 +525,7 @@ function WorkoutView({ d }: { d: Data }) {
         </button>
       ) : (
         <>
-        <ExtrasCard where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+        <ExtrasCard canSkip={canCheck} n={w.blocks.length + (w.extras.some((x) => x.where === "warmup") ? 2 : 1)} open={folds.isOpen("after")} onToggle={() => folds.toggle("after")} where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
 
         {(() => {
           // Optional (owner, Dec 9): progress pics or videos, the gym, anything. Folded until you want it.
@@ -534,19 +574,20 @@ function WorkoutView({ d }: { d: Data }) {
       <div className="bottombar">
         {timer && (
           <div className={`timer-strip ${timeUp ? "up" : ""}`} role="timer" aria-live="off">
-            <div className="grow" style={{ minWidth: 0 }}>
-              <div className="label" style={{ color: timeUp ? "var(--on-accent)" : undefined, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {timeUp ? `Time's up${timer.next ? ` · ${timer.next}` : ""}` : timer.label}
-              </div>
-              <div className="t">{clock(Math.ceil(tLeft / 1000))}</div>
-            </div>
+            {/* One row like the clock bar (owner, Dec 10): time (tap to pause) · what it is · −15 +15 Skip. */}
+            {/* Time with what it is underneath, then the controls (owner, Dec 10). Tap the time to pause too. */}
+            <button className="ts-time grow" aria-label={timer.running ? "Pause timer" : "Resume timer"} onClick={() => !timeUp && setTimer(toggleTimer(timer, Date.now()))}>
+              <span className="t">{clock(Math.ceil(tLeft / 1000))}</span>
+              <span className="ts-label">{!timer.running && !timeUp ? "Paused · " : ""}{(timeUp ? `Time's up${timer.next ? ` · ${timer.next}` : ""}` : timer.label.replace(/^Rest · /, ""))}</span>
+            </button>
             {timeUp ? (
               <button className="btn small" style={{ background: "var(--on-accent)", color: "var(--accent)" }} onClick={() => setTimer(null)}>Done</button>
             ) : (
               <>
                 {timer.mode === "down" && <button className="btn tiny" onClick={() => setTimer(nudge(timer, -15, Date.now()))}>−15</button>}
                 {timer.mode === "down" && <button className="btn tiny" onClick={() => setTimer(nudge(timer, 15, Date.now()))}>+15</button>}
-                <button className="icon-btn sm" style={{ background: "var(--surface-2)" }} aria-label={timer.running ? "Pause timer" : "Resume timer"} onClick={() => setTimer(toggleTimer(timer, Date.now()))}>
+                {/* Pause turns into Play to resume (owner, Dec 10). */}
+                <button className="icon-btn sm ts-pp" aria-label={timer.running ? "Pause timer" : "Resume timer"} onClick={() => setTimer(toggleTimer(timer, Date.now()))}>
                   {timer.running ? <PauseIcon size={16} /> : <PlayIcon size={14} />}
                 </button>
                 <button className="btn tiny" onClick={() => setTimer(null)}>{timer.mode === "down" ? "Skip" : "Stop"}</button>

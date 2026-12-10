@@ -5,7 +5,7 @@ import { howtoHref } from "@/lib/moves";
 import { useState } from "react";
 import { clock } from "@/lib/dates";
 import type { WorkoutExercise } from "@/lib/types";
-import { weightText } from "@/lib/workouts";
+import { SIDE_TEXT, sideCue, weightText } from "@/lib/workouts";
 import { ExerciseControls, SetLine, restText, weightRange } from "../ExerciseControls";
 import { ExerciseThumb } from "../ExerciseFigure";
 import { CheckIcon, DotsIcon, PlayIcon } from "../Icons";
@@ -17,11 +17,12 @@ export type SetRun = { euid: string; idx: number; endsAt: number };
 /** One exercise in a workout (3.10): set rows with checks, timed sets, + Add set, and the ⋯ menu. */
 export function ExerciseCard({
   e, hiit, others, last, canCheck, canEdit, run, now, suggestion,
-  onToggleSet, onRunSet, onChange, onDuplicate, onRemove, onAddAfter, onSuperset, onSwap, media,
+  onToggleSet, onRunSet, onChange, onDuplicate, onRemove, onAddAfter, onSuperset, onSwap, onTimer, media,
 }: {
-  media?: React.ReactNode; // optional photos of this exercise (Dec 9)
-  suggestion?: { line: string; weight: string | null } | null;
+  media?: (tools: React.ReactNode[]) => React.ReactNode; // photos of this exercise (Dec 9); gets Swap/Timer so Photo joins their row
+  suggestion?: { line: string; short: string; weight: string | null } | null;
   onSwap?: () => void;
+  onTimer?: () => void; // ⏱ on the card: a rest countdown for this exercise (owner, Dec 10)
   e: WorkoutExercise;
   hiit: boolean;
   others: WorkoutExercise[]; // the rest of the workout, for supersets
@@ -38,9 +39,11 @@ export function ExerciseCard({
   onAddAfter: (name: string) => void;
   onSuperset: (otherUid: string | null) => void;
 }) {
-  const [menu, setMenu] = useState<null | "menu" | "edit" | "after" | "remove">(null);
+  const [menu, setMenu] = useState<null | "menu" | "edit" | "after" | "remove" | "rest">(null);
   const [afterText, setAfterText] = useState("");
   const [editSet, setEditSet] = useState<number | null>(null);
+  const [why, setWhy] = useState(false); // ⓘ on the last-time line shows the full sentence
+  const [justTick, setJustTick] = useState<number | null>(null); // the plate drop plays only on the set you just ticked
   const done = e.sets.filter((s) => s.done).length;
   const allDone = done === e.sets.length && e.sets.length > 0;
   const first = e.sets[0];
@@ -48,6 +51,7 @@ export function ExerciseCard({
   const target = (t: number) => (timed ? clock(t) : `${t} reps`);
   const partner = e.superset ? others.find((o) => o.superset === e.superset) : undefined;
   const isLibrary = !e.exerciseId.startsWith("move:");
+  const side = sideCue(e.name, e.perSide);
 
   const summary = first
     ? `${e.sets.length} × ${timed ? clock(first.target) : `${first.target} reps`} · ${weightRange(e.sets, e.equipment)} · ${done}/${e.sets.length} done`
@@ -61,20 +65,27 @@ export function ExerciseCard({
       <div className="between" style={{ alignItems: "flex-start" }}>
         {isLibrary && (
           <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} aria-label={`How to do ${e.name}`} style={{ flex: "none" }}>
-            <ExerciseThumb id={e.exerciseId} size={64} equipment={e.equipment} />
+            <ExerciseThumb id={e.exerciseId} size={52} equipment={e.equipment} />
           </Link>
         )}
         <div className="grow stack-sm" style={{ gap: 4 }}>
           <div className="row wrap" style={{ gap: 6 }}>
             {isLibrary ? (
-              <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</Link>
+              <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} style={{ fontWeight: 700, fontSize: 16.5 }}>{e.name}</Link>
             ) : (
-              <Link href={howtoHref(e.name, e.exerciseId)} style={{ fontWeight: 700, fontSize: 15 }}>{e.name} <span className="small faint">ⓘ</span></Link>
+              <Link href={howtoHref(e.name, e.exerciseId)} style={{ fontWeight: 700, fontSize: 16.5 }}>{e.name} <span className="small faint">ⓘ</span></Link>
             )}
-            <span className={timed ? "tag blue" : "tag"}>{timed ? "Timed" : "Reps"}</span>
-            {e.superset && <span className="tag pink">Superset {e.superset}{partner ? ` · with ${partner.name}` : ""}</span>}
           </div>
-          <span className="small muted">{summary}{e.rest && !hiit ? ` · rest ${clock(e.rest)}` : ""}</span>
+          {/* One short line under the name (owner, Dec 10): the set rows already show reps and weight. */}
+          <div className="row wrap ex-meta">
+            {onTimer && !hiit ? (
+              <button className={`rest-chip ${menu === "rest" ? "on" : ""}`} aria-expanded={menu === "rest"} aria-label={`Rest ${clock(e.rest > 0 ? e.rest : 60)}: change or start the timer`} onClick={() => setMenu(menu === "rest" ? null : "rest")}>⏱ {clock(e.rest > 0 ? e.rest : 60)}</button>
+            ) : e.rest > 0 && !hiit ? <span className="small muted">Rest {clock(e.rest)}</span> : null}
+            {timed && <span className="tag blue">Timed</span>}
+            {e.superset && <span className="tag pink">Superset {e.superset}{partner ? ` · ${partner.name}` : ""}</span>}
+            {!onTimer && <span className="small muted">{summary}</span>}
+          </div>
+          {side && <span className="side-cue"><b>L</b><b>R</b>{SIDE_TEXT[side]}</span>}
           {lastLine && !suggestion && <span className="small faint">{lastLine}</span>}
         </div>
         {canEdit && (
@@ -83,28 +94,43 @@ export function ExerciseCard({
       </div>
 
       {suggestion && (
-        <div className="suggest">
-          <span className="grow">{suggestion.line}</span>
+        // One slim line (owner, Dec 10): "Last 3 × 12 · 30 lb ✓  ⓘ  [↑ 35 lb]". ⓘ shows the full reason.
+        <div className="suggest slim">
+          <span className="grow sg-short">{suggestion.short}</span>
+          <button className="sg-info" aria-label="Why this weight" aria-expanded={why} onClick={() => setWhy(!why)}>ⓘ</button>
           {canEdit && suggestion.weight && e.sets.some((s) => !s.done && s.weight !== suggestion.weight) && (
-            <button className="btn tiny primary" onClick={() => onChange((x) => ({ ...x, sets: x.sets.map((s) => (s.done ? s : { ...s, weight: suggestion.weight! })) }))}>Use {suggestion.weight} lb</button>
+            <button className="btn tiny primary" aria-label={`Use ${suggestion.weight} lb`} onClick={() => onChange((x) => ({ ...x, sets: x.sets.map((s) => (s.done ? s : { ...s, weight: suggestion.weight! })) }))}>
+              {Number(suggestion.weight) > Math.max(0, ...e.sets.map((s) => Number(s.weight) || 0)) ? "↑ " : ""}{suggestion.weight} lb
+            </button>
           )}
+          {why && <span className="sg-why">{suggestion.line}</span>}
         </div>
       )}
-      {canEdit && onSwap && !allDone && (
-        <div className="row" style={{ gap: 6 }}>
-          <button className="ex-chip" onClick={() => setMenu(menu === "edit" ? null : "edit")} aria-expanded={menu === "edit"} aria-label={`Edit ${e.name}: sets, reps, weight, rest`}>✎ Edit</button>
-          <button className="ex-chip" onClick={onSwap} aria-label={`Swap ${e.name}`}>⇄ Swap</button>
-          {e.rest > 0 && !hiit && <span className="ex-chip" style={{ background: "transparent", border: "1px solid var(--border)" }}>⏱ Rest {clock(e.rest)}</span>}
-        </div>
-      )}
-      {media}
-
-      {menu === "menu" && (
-        <div className="menu">
-          <button className="btn tiny" onClick={() => setMenu("edit")}>Edit</button>
-          <button className="btn tiny" onClick={() => setMenu("after")}>+ Add after</button>
-          <button className="btn tiny" onClick={() => { onDuplicate(); setMenu(null); }}>Duplicate</button>
-          <button className="btn tiny" onClick={() => setMenu("remove")}>Remove…</button>
+      {/* ⋯ menu: every less-used action as even cards. Photo comes from the media strip, so it sits in the grid too. */}
+      {(() => {
+        const items: React.ReactNode[] = menu === "menu" ? [
+          ...(onSwap && !allDone ? [<button key="swap" className="ex-tool" onClick={() => { setMenu(null); onSwap(); }} aria-label={`Swap ${e.name}`}><span aria-hidden>⇄</span>Swap</button>] : []),
+          <button key="edit" className="ex-tool" onClick={() => setMenu("edit")}><span aria-hidden>✎</span>Edit sets</button>,
+          <button key="after" className="ex-tool" onClick={() => setMenu("after")}><span aria-hidden>＋</span>Add after</button>,
+          <button key="dup" className="ex-tool" onClick={() => { onDuplicate(); setMenu(null); }}><span aria-hidden>⧉</span>Duplicate</button>,
+          <button key="remove" className="ex-tool danger" onClick={() => setMenu("remove")}><span aria-hidden>✕</span>Remove</button>,
+        ] : [];
+        return media ? media(items) : items.length ? <div className="ex-tools two">{items}</div> : null;
+      })()}
+      {menu === "rest" && onTimer && (
+        // Tap ⏱ (owner, Dec 10): change the rest, nudge it, and start it, all in one place.
+        <div className="panel rest-panel">
+          <div className="rest-presets" role="group" aria-label="Rest between sets">
+            {[30, 45, 60, 90, 120, 180].map((sec) => (
+              <button key={sec} className={(e.rest > 0 ? e.rest : 60) === sec ? "on" : ""} aria-pressed={(e.rest > 0 ? e.rest : 60) === sec} onClick={() => onChange((x) => ({ ...x, rest: sec }))}>{clock(sec)}</button>
+            ))}
+          </div>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn small" aria-label="15 seconds less rest" onClick={() => onChange((x) => ({ ...x, rest: Math.max(15, (x.rest > 0 ? x.rest : 60) - 15) }))}>−15</button>
+            <button className="btn small" aria-label="15 seconds more rest" onClick={() => onChange((x) => ({ ...x, rest: Math.min(600, (x.rest > 0 ? x.rest : 60) + 15) }))}>+15</button>
+            <button className="btn small primary grow" onClick={() => { onTimer(); setMenu(null); }}>Start {clock(e.rest > 0 ? e.rest : 60)} now</button>
+          </div>
+          <span className="small muted">Starts by itself after each set you check off.</span>
         </div>
       )}
       {menu === "remove" && (
@@ -166,25 +192,30 @@ export function ExerciseCard({
           return (
             <div key={i} className="set-row">
               <span className="small muted" style={{ width: 44 }}>Set {i + 1}</span>
-              {canEdit && !s.done && !running ? (
+              {s.skipped && !s.done ? (
+                <span className="grow muted"><span className="strike">{target(s.target)} · {weightText(s.weight, e.equipment)}</span> · Skipped</span>
+              ) : canEdit && !s.done && !running ? (
                 <button className="grow set-tap" aria-expanded={editSet === i} aria-label={`Change set ${i + 1}: ${target(s.target)}, ${weightText(s.weight, e.equipment)}`}
                   onClick={() => setEditSet(editSet === i ? null : i)}>
-                  {target(s.target)} · {weightText(s.weight, e.equipment)} <span className="small accent">{editSet === i ? "Close" : "Change"}</span>
+                  {target(s.target)}{side && <span className="side-mini" aria-label={side === "each" ? "each side" : "alternating sides"}><b>L</b><b>R</b></span>} · {weightText(s.weight, e.equipment)} <span className="set-pen" aria-hidden>{editSet === i ? "✕" : "✎"}</span>
                 </button>
               ) : (
                 <span className={`grow ${s.done ? "strike" : ""}`}>
-                  {running ? <b className="accent">{clock(left)} left</b> : <>{target(s.target)} · {weightText(s.weight, e.equipment)}</>}
+                  {running ? <b className="accent">{clock(left)} left</b> : <>{target(s.target)}{side && <span className="side-mini" aria-label={side === "each" ? "each side" : "alternating sides"}><b>L</b><b>R</b></span>} · {weightText(s.weight, e.equipment)}</>}
                 </span>
               )}
-              {timed && canCheck && !s.done && !running && (
+              {canCheck && !s.done && !running && (s.skipped || !canEdit) && (
+                <button className="skip-btn" onClick={() => onChange((x) => ({ ...x, sets: x.sets.map((ss, j) => (j === i ? { ...ss, skipped: !ss.skipped } : ss)) }))} aria-label={s.skipped ? `Undo skip set ${i + 1}` : `Skip set ${i + 1}`}>{s.skipped ? "Undo" : "Skip"}</button>
+              )}
+              {timed && canCheck && !s.done && !s.skipped && !running && (
                 <button className="icon-btn sm" aria-label={`Start set ${i + 1} timer`} onClick={() => onRunSet(i)}><PlayIcon size={16} /></button>
               )}
               <button
-                className={`check ${s.done ? "on" : ""}`}
+                className={`check ${s.done ? "on" : ""} ${s.done && justTick === i ? "just" : ""}`}
                 disabled={!canCheck}
                 aria-pressed={s.done}
                 aria-label={`Set ${i + 1} done`}
-                onClick={() => onToggleSet(i)}
+                onClick={() => { setJustTick(s.done ? null : i); onToggleSet(i); }}
               >
                 {s.done && <CheckIcon size={18} />}
               </button>
@@ -194,6 +225,10 @@ export function ExerciseCard({
                   <span className="label">Weight · lb</span>
                   <SetLine bare i={i} s={s} timed={timed} equipment={e.equipment}
                     onChange={(p) => onChange((x) => ({ ...x, sets: x.sets.map((ss, j) => (j === i ? { ...ss, ...p } : ss)) }))} />
+                  <div className="row" style={{ gridColumn: "1 / -1", gap: 16 }}>
+                    {canCheck && <button className="link small skip-set" onClick={() => { setEditSet(null); onChange((x) => ({ ...x, sets: x.sets.map((ss, j) => (j === i ? { ...ss, skipped: true } : ss)) })); }}>Skip set {i + 1}</button>}
+                    {e.sets.length > 1 && <button className="link small" style={{ color: "var(--danger-text)" }} onClick={() => { setEditSet(null); onChange((x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) })); }}>Remove set {i + 1}</button>}
+                  </div>
                 </div>
               )}
             </div>

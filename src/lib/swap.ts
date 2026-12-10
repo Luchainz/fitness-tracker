@@ -69,7 +69,8 @@ export function convertWeight(weight: string, from: string, to: string): string 
   return String(v);
 }
 
-export type Suggestion = { line: string; weight: string | null };
+/** `line` is the full sentence; `short` is the one-line version shown on the card (owner, Dec 10: keep it slim). */
+export type Suggestion = { line: string; short: string; weight: string | null };
 
 /**
  * Suggested weight (Know how much to lift): from last time. Every set done at the target → add 5 lb
@@ -83,9 +84,10 @@ export function suggestWeight(d: Data, w: Workout, e: WorkoutExercise): Suggesti
   const top = Math.max(...done.map((s) => Number(s.weight) || 0));
   const reps = done.map((s) => s.target);
   const text = `Last time ${reps.length} × ${Math.max(...reps)}${top ? ` at ${top} lb` : ""}`;
-  if (!top) return { line: text, weight: null };
+  const short = `Last ${reps.length}×${Math.max(...reps)}${top ? ` · ${top} lb` : ""}`;
+  if (!top) return { line: text, short, weight: null };
   const all = done.length === last.sets.length;
   const legs = /squat|deadlift|leg press|hip thrust/i.test(e.name) && ["Barbell", "Machine"].includes(e.equipment);
   const next = all ? top + (legs ? 10 : 5) : top;
-  return { line: `${text}${all ? `, all sets done. Try ${next} lb` : `. Stay at ${top} lb until every set is done`}`, weight: String(next) };
+  return { line: `${text}${all ? `, all sets done. Try ${next} lb` : `. Stay at ${top} lb until every set is done`}`, short, weight: String(next) };
 }

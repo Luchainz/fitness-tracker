@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseDemo, ExerciseThumb } from "@/components/ExerciseFigure";
-import { StarIcon } from "@/components/Icons";
+import { BookmarkIcon } from "@/components/LibraryCards";
 import { clock, shortDate } from "@/lib/dates";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
@@ -16,7 +16,7 @@ import { videoUrl } from "@/lib/content/howto";
 // Exercise how-to (3.3), stage 1: muscles worked, steps, and your history. The animated demo and the muscle map
 // come later (handoff section 7, items 2 and 7).
 export default function ExercisePage() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 function Body({ d }: { d: Data }) {
@@ -50,12 +50,12 @@ function Body({ d }: { d: Data }) {
         </div>
         <button
           className="icon-btn"
-          style={{ color: fav ? "#ffd84d" : "var(--text-faint)" }}
+          style={{ color: fav ? "var(--accent)" : "var(--text-faint)" }}
           aria-pressed={fav}
-          aria-label="Favourite"
+          aria-label={fav ? "Saved: tap to unsave" : "Save this exercise"}
           onClick={() => update((dd) => { dd.favourites = fav ? dd.favourites.filter((x) => x !== e.id) : [...dd.favourites, e.id]; })}
         >
-          <StarIcon filled={fav} />
+          <BookmarkIcon on={fav} size={20} />
         </button>
       </div>
 
@@ -71,7 +71,7 @@ function Body({ d }: { d: Data }) {
           <span className="card-title">How to do it</span>
           {e.steps.map((s, i) => (
             <div key={i} className="row" style={{ alignItems: "flex-start" }}>
-              <span style={{ flex: "none", width: 24, height: 24, borderRadius: "50%", background: "var(--accent)", color: "var(--on-accent)", fontWeight: 700, fontSize: 12, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
+              <span style={{ flex: "none", width: 24, height: 24, borderRadius: "50%", background: "var(--accent-fill)", color: "var(--on-accent)", fontWeight: 700, fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
               <span style={{ color: "var(--text-2)" }}>{s}</span>
             </div>
           ))}

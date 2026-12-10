@@ -70,3 +70,6 @@ export function duration(totalSeconds: number): string {
 
 /** Weekday letters for the grid header. */
 export const weekdayLetters = (sundayFirst = false) => (sundayFirst ? ["S", "M", "T", "W", "T", "F", "S"] : ["M", "T", "W", "T", "F", "S", "S"]);
+
+/** Now as "HH:MM" (24 h), for logs with a time. */
+export const nowHM = () => { const t = new Date(); return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`; };

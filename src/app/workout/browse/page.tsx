@@ -3,20 +3,22 @@
 // View all / one category / one body part (3.4, Dec 9): every ready-made workout, fitted to your level, with filters
 // (goal, equipment, time, low impact).
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { CATEGORY_ABOUT, PART_ABOUT, type About } from "@/lib/content/about";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { SearchIcon } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
 import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryCards";
-import { ExercisePicker } from "@/components/ExercisePicker";
+import { PartExercises } from "@/components/PartShelf";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
-import { getData, update } from "@/lib/store";
+import { QueueTray } from "@/components/QueueTray";
 import { CATEGORIES, LIBRARY, category, defaultFit } from "@/lib/library";
-import type { BodyPart, Data } from "@/lib/types";
+import type { Data } from "@/lib/types";
 import { FilterBar, useSavedPick, type Pick as FPick } from "@/components/FilterSheet";
 import { WORKOUT_SORTS, filterWorkouts, workoutGroups } from "@/lib/browse";
 import { REHAB } from "@/lib/content/library-rehab";
-import { FOCUSES, focusOf } from "@/lib/coach";
-import { STARTER } from "@/lib/workouts";
+import { FOCUSES } from "@/lib/coach";
+import { SHELVES, shelfFit, shelfList, type ShelfKey } from "@/lib/shelves";
 
 export default function Browse() {
   return (
@@ -28,19 +30,27 @@ export default function Browse() {
 
 function Body({ d }: { d: Data }) {
   const params = useSearchParams();
-  const router = useRouter();
   const cat = category(params.get("c") ?? "");
   // Browse by body part (owner, Dec 9): same page as a category: big card, ready-made workouts, then its exercises.
   const pt = partInfo(params.get("part") ?? AREA_TO_PART[params.get("area") ?? ""] ?? "");
-  const [picks, setPicks] = useState<string[]>([]);
-  const fit = defaultFit(d);
-  const base = (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
+  // A shelf's "›" (owner, Dec 10): exactly that shelf's list, its own title, no filters carried over from other visits.
+  const shelfKey = params.get("shelf") as ShelfKey | null;
+  const shelf = shelfKey && SHELVES[shelfKey] ? SHELVES[shelfKey] : null;
+  const [shelfPick, setShelfPick] = useState<FPick>({ sel: {}, sort: WORKOUT_SORTS[0] });
+  const fit = shelf ? shelfFit(shelf.key, defaultFit(d)) : defaultFit(d);
+  const base = shelf ? shelfList(shelf.key, d, defaultFit(d)) : (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
   const hide = [...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])];
   const groups = workoutGroups(d, hide);
   const goalParam = params.get("goal");
-  const [saved, setSaved] = useSavedPick(d, `workouts:${cat ? `c:${cat.key}` : pt ? `p:${pt.part}` : "all"}`, { sel: {}, sort: WORKOUT_SORTS[0] });
+  const [remembered, setRemembered] = useSavedPick(d, `workouts:${cat ? `c:${cat.key}` : pt ? `p:${pt.part}` : "all"}`, { sel: {}, sort: WORKOUT_SORTS[0] });
+  const saved = shelf ? shelfPick : remembered;
+  const setSaved = shelf ? setShelfPick : setRemembered;
   const pick = goalParam && !saved.sel.goals?.length ? { ...saved, sel: { ...saved.sel, goals: [goalParam] } } : saved;
-  const list = filterWorkouts(base, pick, fit, d);
+  // Search inside this category / body part / shelf (owner, Dec 10: open a category, then type to narrow it).
+  const [q, setQ] = useState("");
+  const qt = q.trim().toLowerCase().replace(/s$/, "");
+  const list = filterWorkouts(base, pick, fit, d).filter((w) => !qt || [w.name, w.focus, w.equipment, w.format, category(w.cat)?.name ?? ""].join(" ").toLowerCase().includes(qt));
+  const where = pt ? `${pt.part.toLowerCase()} workouts` : cat ? `${cat.name.toLowerCase()} workouts` : shelf ? "these workouts" : "all workouts";
 
   return (
     <>
@@ -48,12 +58,22 @@ function Body({ d }: { d: Data }) {
         <>
           <PartCard p={pt} fit={fit} hero female={d.mapBody === "female"} />
           <div className="float-top"><BackButton href="/workout" /></div>
+          <AboutCard a={PART_ABOUT[pt.part]} title={pt.part} />
         </>
       ) : cat ? (
         <>
           <CategoryCard c={cat} hero />
           <div className="float-top"><BackButton href="/workout" /></div>
+          <AboutCard a={CATEGORY_ABOUT[cat.key]} title={cat.name} />
         </>
+      ) : shelf ? (
+        <div className="stack-sm" style={{ gap: 4 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <BackButton />
+            <h1 className="title" style={{ fontSize: 24 }}>{shelf.title}</h1>
+          </div>
+          <span className="small muted">{shelf.line}</span>
+        </div>
       ) : (
         <div className="row" style={{ gap: 8 }}>
           <BackButton href="/workout" />
@@ -74,12 +94,17 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
+      <label className="search-field">
+        <SearchIcon size={18} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${where}`} aria-label={`Search ${where}`} enterKeyHint="search" />
+        {q && <button aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
+      </label>
       {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
       <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved} />
-      {!cat && !pt && <QuickPick pick={pick} onChange={setSaved} />}
+      {!cat && !pt && !shelf && <QuickPick pick={pick} onChange={setSaved} />}
 
       <p className="small muted" style={{ margin: 0 }}>
-        Fitted to you: <b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
+        {shelf?.beginner ? "Shown at " : "Fitted to you: "}<b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
         changes its moves, sets and reps to your level. <Link className="link" href="/profile">Change level</Link>
       </p>
 
@@ -92,32 +117,25 @@ function Body({ d }: { d: Data }) {
       {pt && <h2 className="title" style={{ fontSize: 22, margin: "6px 0 0" }}>Ready-made {pt.part.toLowerCase()} workouts</h2>}
       <section>
         {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
-        {list.length === 0 && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
+        {list.length === 0 && qt && <p className="muted small">No {where} match “{q.trim()}”.</p>}
+        {list.length === 0 && !qt && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
       </section>
 
       {pt && (
-        <section className="stack-sm" style={{ paddingBottom: picks.length ? 90 : 0 }}>
+        <section className="stack-sm" id="part-exercises">
           <h2 className="title" style={{ fontSize: 22, margin: "10px 0 0" }}>{pt.part} exercises</h2>
-          <span className="small muted">Tap + on any to build your own {pt.part.toLowerCase()} workout. Tap again to take it out.</span>
-          <ExercisePicker d={d} part={pt.part} autoFocus={false} doneLabel={null} picked={picks} onClose={() => {}}
-            onPick={(x) => setPicks((cur) => (cur.includes(x.id) ? cur.filter((y) => y !== x.id) : [...cur, x.id]))} />
+          <span className="small muted">Tap + to add it to your workout. Tap again to take it out.</span>
+          <PartExercises d={d} p={pt} workouts={list.length} onPage />
         </section>
       )}
-      {pt && picks.length > 0 && (
-        <div className="bottombar above-tabs">
-          <div className="row">
-            <span className="piece-dot" style={{ background: pt.color }} aria-hidden />
-            <span className="grow small"><b>{picks.length} {pt.part.toLowerCase()} exercise{picks.length === 1 ? "" : "s"}</b><span className="muted"> · {balanceLine(pt.part, picks) ?? "opens in a new workout"}</span></span>
-            <button className="btn primary" onClick={() => { update((dd) => { dd.picks = [...getData().picks.filter((x) => !picks.includes(x)), ...picks]; }); router.push("/workout/new"); }}>Build with these →</button>
-          </div>
-        </div>
-      )}
+      <QueueTray d={d} />
     </>
   );
 }
 
 /** Category or Body part, one tap (owner, Dec 10): the two filters people use most, right under Filter & sort.
- * Same selection as the sheet, so they stay in step; tap a chip again (or All) to clear it. */
+ * Same selection as the sheet, so they stay in step. Tap as many as you like; tap one again to take it off, All clears
+ * (owner, Dec 10: filters work like a sorter, not one-at-a-time). */
 function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => void }) {
   const [by, setBy] = useState<"cats" | "parts">(() => (pick.sel.parts?.length ? "parts" : "cats"));
   const opts: [string, string][] = by === "cats" ? CATEGORIES.map((c) => [c.key, c.name]) : PARTS.map((p) => [p.part, p.part]);
@@ -130,24 +148,32 @@ function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => vo
         <button className={by === "parts" ? "on" : ""} aria-pressed={by === "parts"} onClick={() => setBy("parts")}>Body part</button>
       </div>
       <div className="chips" role="group" aria-label={by === "cats" ? "Categories" : "Body parts"}>
-        <button className={`chip ${!cur.length ? "on" : ""}`} aria-pressed={!cur.length} onClick={() => set([])}>All</button>
+        <button className={`chip sq ${!cur.length ? "on" : ""}`} aria-pressed={!cur.length} onClick={() => set([])}>All</button>
         {opts.map(([k, label]) => {
           const on = cur.includes(k);
-          return <button key={k} className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={() => set(on ? [] : [k])}>{label}</button>;
+          return <button key={k} className={`chip sq ${on ? "on" : ""}`} aria-pressed={on} onClick={() => set(on ? cur.filter((x) => x !== k) : [...cur, k])}>{on && <span aria-hidden>✓</span>}{label}</button>;
         })}
       </div>
     </div>
   );
 }
 
-/** "2 biceps, no triceps yet" while picking from a body part page (owner, Dec 9). */
-function balanceLine(part: BodyPart, picks: string[]): string | null {
-  const exs = picks.map((id) => STARTER.find((e) => e.id === id)).filter((e): e is NonNullable<typeof e> => !!e && e.body_part === part);
-  if (exs.length < 2) return null;
-  const n: Record<string, number> = {};
-  for (const e of exs) n[focusOf(e)] = (n[focusOf(e)] ?? 0) + 1;
-  const missing = FOCUSES[part].filter((f) => !n[f]);
-  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
-  if (!missing.length || top[1] < 2) return null;
-  return top[1] === exs.length ? `all ${top[0].toLowerCase()}` : `${top[1]} ${top[0].toLowerCase()}, no ${missing.map((m) => m.toLowerCase()).join(" or ")} yet`;
+/** What this category or body part is, what a session looks like, who it's for (owner, Dec 10). */
+function AboutCard({ a, title }: { a?: About; title: string }) {
+  const [open, setOpen] = useState(true);
+  if (!a) return null;
+  return (
+    <section className="card about-card" aria-label={`About ${title}`}>
+      <button className="between about-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <b>What is {title}?</b><span className="link small">{open ? "Hide" : "Show"}</span>
+      </button>
+      <p className="about-what">{a.what}</p>
+      {open && (
+        <dl className="about-dl">
+          <dt>A session</dt><dd>{a.session}</dd>
+          <dt>Good for</dt><dd>{a.good}</dd>
+        </dl>
+      )}
+    </section>
+  );
 }

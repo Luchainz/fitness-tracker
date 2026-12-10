@@ -12,9 +12,13 @@ import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet"
 import { applyPlan, repeatDays } from "@/lib/repeat";
 import { defaultFit } from "@/lib/library";
 import { SaveRoutine } from "@/components/SaveRoutine";
-import { duration, shortDate, todayKey } from "@/lib/dates";
+import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
-import { KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type Data, type Workout, type WorkoutExercise } from "@/lib/types";
+import { KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type Data, type Extra, type Workout, type WorkoutExercise } from "@/lib/types";
+import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
+import { RepeatTimes } from "@/components/Icons";
+import { blockTint } from "@/lib/parts";
+import { ExerciseThumb } from "@/components/ExerciseFigure";
 import {
   copyBlocks, countExercises, countSets, estimateSeconds, findExercise, lastTime, newWorkoutExercise,
   plugInLabel, STARTER,
@@ -25,7 +29,7 @@ import {
 export default function NewWorkoutPage() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Builder d={d} />}</Screen>
+      <Screen>{(d) => <Builder d={d} />}</Screen>
     </Suspense>
   );
 }
@@ -40,17 +44,24 @@ function Builder({ d }: { d: Data }) {
   // Train together (from Friends): ?with=<id>&wname=<first name>&wcolor=<hex>. Every block starts with them in it.
   const buddy = params.get("with") ? { id: params.get("with")!, name: params.get("wname") || "Friend", color: params.get("wcolor") || "#5BA8FF" } : undefined;
 
-  const [date, setDate] = useState(params.get("date") || todayKey());
-  const [name, setName] = useState(repeatOf?.name ?? "");
-  const [kind, setKind] = useState(repeatOf?.kind ?? "");
-  const [customKind, setCustomKind] = useState(() => (repeatOf && !KINDS_OF_DAY.includes(repeatOf.kind) ? repeatOf.kind : ""));
-  const [customOpen, setCustomOpen] = useState(() => !!repeatOf && !!repeatOf.kind && !KINDS_OF_DAY.includes(repeatOf.kind));
+  // One builder (owner, Dec 10): the workout being built is kept (d.draft), so + anywhere in the app adds to it and
+  // you can leave and come back. Repeat / Use as base / Train together start a fresh one.
+  const fresh = !!(repeatOf || buddy);
+  const saved = fresh ? undefined : getData().draft;
+  const src = repeatOf ?? saved;
+  const [date, setDate] = useState(params.get("date") || (saved?.date && saved.date >= todayKey() ? saved.date : todayKey()));
+  const [name, setName] = useState(src?.name ?? "");
+  const [kind, setKind] = useState(src?.kind && KINDS_OF_DAY.includes(src.kind) ? src.kind : src?.kind ? "__custom" : "");
+  const [customKind, setCustomKind] = useState(() => (src && src.kind && !KINDS_OF_DAY.includes(src.kind) ? src.kind : ""));
+  const [extras, setExtras] = useState<Extra[]>(() => (fresh ? [] : saved?.extras ?? []));
+  const [fromSheet, setFromSheet] = useState(false);
+  const folds = useFolds("builder");
   const [blocks, setBlocks] = useState<Block[]>(() => {
     if (fromWorkout) return copyBlocks(fromWorkout.blocks, plugInLabel(fromWorkout));
     if (baseRoutine) return copyBlocks(baseRoutine.blocks, baseRoutine.name);
-    // Exercises picked in the library (3.24): one block per body part, in the order picked.
-    const out: Block[] = [];
-    for (const id of getData().picks) {
+    // The saved draft, then exercises added with + since (one section per body part, in the order picked).
+    const out: Block[] = structuredClone(saved?.blocks ?? []);
+    for (const id of fresh ? [] : getData().picks) {
       const ex = findExercise(d, id);
       if (!ex) continue;
       let b = out.find((x) => x.part === ex.body_part);
@@ -60,15 +71,30 @@ function Builder({ d }: { d: Data }) {
     return out;
   });
   const [savingRoutine, setSavingRoutine] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false); // Save… (owner, Dec 10): today, another day, or as a routine
+  const [otherDay, setOtherDay] = useState(addDays(todayKey(), 1));
   const [picking, setPicking] = useState(false);
   const [editEx, setEditEx] = useState<string | null>(null);
 
   useEffect(() => {
-    if (getData().picks.length) update((dd) => { dd.picks = []; });
-  }, []);
+    if (!fresh && getData().picks.length) update((dd) => { dd.picks = []; delete dd.queueRounds; });
+  }, [fresh]);
 
   const today = todayKey();
   const finalKind = kind === "__custom" ? customKind.trim() : kind;
+  // Keep the draft as you build (not for Train together, which belongs to that one session).
+  useEffect(() => {
+    if (buddy) return;
+    const empty = !blocks.some((b) => b.exercises.length) && !name.trim() && !extras.length;
+    update((dd) => { if (empty) delete dd.draft; else dd.draft = { name, kind: finalKind, date, blocks, extras }; });
+  }, [blocks, name, finalKind, date, extras, buddy]);
+  const discard = () => { setBlocks([]); setName(""); setKind(""); setCustomKind(""); setExtras([]); update((dd) => { delete dd.draft; dd.picks = []; }); };
+  // ⟳ on a section: sets for every move in it (3 → 4 → 5 → 1 → 2).
+  const cycleSets = (buid: string) => setBlock(buid, (b) => {
+    const n = Math.max(...b.exercises.map((e) => e.sets.length));
+    const next = n >= 5 ? 1 : n + 1;
+    return { ...b, exercises: b.exercises.map((e) => ({ ...e, sets: Array.from({ length: next }, (_, i) => ({ ...(e.sets[i] ?? e.sets[e.sets.length - 1] ?? { target: 10, weight: "" }), done: false })) })) };
+  });
 
   const setBlock = (buid: string, fn: (b: Block) => Block | null) =>
     setBlocks((bs) => bs.map((b) => (b.uid === buid ? fn(b) : b)).filter((b): b is Block => b !== null));
@@ -93,7 +119,7 @@ function Builder({ d }: { d: Data }) {
     setBlocks((bs) => {
       const out = bs.map((b) => ({ ...b, exercises: [...b.exercises] }));
       for (const c of list) {
-        let b = out.find((x) => x.part === c.part && x.from !== "Run");
+        let b = out.find((x) => x.part === c.part && !x.from);
         if (!b) { b = { uid: uid(), part: c.part, exercises: [] }; out.push(b); }
         b.exercises.push(withLast(newWorkoutExercise(c, { hiit: c.part === "HIIT" })));
       }
@@ -128,19 +154,22 @@ function Builder({ d }: { d: Data }) {
   const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > date)) as DayPlan;
   const nMore = Object.keys(later).length;
 
-  const save = (start: boolean) => {
+  const save = (start: boolean, day = date) => {
     const id = uid();
     update((dd) => {
       dd.workouts[id] = {
-        id, name: name.trim() || (finalKind ? finalKind : "Workout"), kind: finalKind, date, status: start ? "in_progress" : "planned", routineId: baseRoutine?.id,
+        id, name: name.trim() || (finalKind ? finalKind : "Workout"), kind: finalKind, date: day, status: start ? "in_progress" : "planned", routineId: baseRoutine?.id,
         createdAt: Date.now(), elapsedMs: 0, startedAt: start ? Date.now() : undefined, runningSince: start ? Date.now() : undefined,
-        blocks: blocks.filter((b) => b.exercises.length).map((b) => (buddy ? { ...b, partner: newPartner(b, buddy) } : b)), extras: [], note: "",
+        blocks: blocks.filter((b) => b.exercises.length).map((b) => (buddy ? { ...b, partner: newPartner(b, buddy) } : b)), extras, note: "",
         withFriend: buddy,
       };
-      const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > date));
+      const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > day));
       if (Object.keys(later).length) applyPlan(dd, { ...dd.workouts[id], status: "planned" }, later, "same", defaultFit(dd));
+      delete dd.draft;
+      dd.picks = [];
     });
-    router.replace(start ? `/workout/${id}` : "/workout");
+    // Planned for a day: back to Home, where the week shows it (owner, Dec 10: the next screen should make sense).
+    router.replace(start ? `/workout/${id}` : "/");
   };
 
   return (
@@ -148,7 +177,7 @@ function Builder({ d }: { d: Data }) {
       <div className="head">
         <BackButton />
         <div className="grow stack-sm">
-          <span className="label">{fromWorkout ? "REPEAT A DAY" : baseRoutine ? `FROM MY ROUTINE · ${baseRoutine.name.toUpperCase()}` : "NEW WORKOUT · FROM SCRATCH"}</span>
+          <span className="label">{fromWorkout ? "REPEAT A DAY" : baseRoutine ? `FROM MY ROUTINE · ${baseRoutine.name.toUpperCase()}` : "BUILD A WORKOUT"}</span>
           <input className="input" style={{ fontFamily: "var(--font-head)", fontSize: 20, fontWeight: 600, height: 48 }} placeholder="Name this workout" value={name} onChange={(e) => setName(e.target.value)} aria-label="Workout name" />
         </div>
       </div>
@@ -160,37 +189,57 @@ function Builder({ d }: { d: Data }) {
         </div>
       )}
 
-      <label className="field">
-        <span className="label">Day</span>
-        <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-      </label>
-
-      <PickField label="What kind of day?" placeholder="Optional · Leg day, Push day…" value={finalKind ? [finalKind] : []}
-        options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Deload, Sprints, Hike…"
-        onChange={(v) => { const k = v[0] ?? ""; if (!k || KINDS_OF_DAY.includes(k)) { setKind(k); setCustomOpen(false); } else { setKind("__custom"); setCustomKind(k); } }} />
-      {KIND_TO_CATEGORY[finalKind] && (
-        <Link className="link small" style={{ marginTop: -6 }} href={finalKind === "Rehab" ? "/workout/browse?c=mobility#rebuild" : `/workout/browse?c=${KIND_TO_CATEGORY[finalKind]}`}>
-          {finalKind === "Rest & recovery" ? "Want it done for you? Easy stretch and recovery sessions ›" : finalKind === "Rehab" ? "Rebuild after an injury: physio-style plans ›" : `Or start from a ready-made ${finalKind.toLowerCase()} workout ›`}
-        </Link>
+      {/* Three ways to fill it (owner, Dec 10): Pick for me, I'll pick, Start from. */}
+      {nEx === 0 ? (
+        <div className="fill-grid">
+          <Link className="fill-card hot" href={`/coach?into=draft&date=${date}`}>
+            <span className="fill-ic" aria-hidden>✦</span><b>Pick for me</b><span className="small">Tell me the body part and time. I&apos;ll pick balanced moves.</span>
+          </Link>
+          <button className="fill-card" onClick={() => setPicking(true)}>
+            <span className="fill-ic" aria-hidden>+</span><b>I&apos;ll pick</b><span className="small muted">Tick exercises by body part, or tap + on any exercise in Workouts.</span>
+          </button>
+          <button className="fill-card" onClick={() => setFromSheet(true)}>
+            <span className="fill-ic" aria-hidden>↺</span><b>Start from…</b><span className="small muted">A past workout or one of your routines.</span>
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Three tools as tiles (owner, Dec 10: cleaner, a little 3D when pressed). */}
+          <div className="tool-row">
+            <Link className="tool-tile hot" href={`/coach?into=draft&date=${date}`}><span className="tool-ic" aria-hidden>✦</span><b>Pick for me</b></Link>
+            <button className="tool-tile" onClick={() => setPicking(true)}><span className="tool-ic" aria-hidden>+</span><b>Add moves</b></button>
+            <button className="tool-tile" onClick={() => setFromSheet(true)}><span className="tool-ic" aria-hidden>↺</span><b>Start from…</b></button>
+          </div>
+          <div className="row" style={{ justifyContent: "flex-end", marginTop: -6 }}>
+            <FoldAll folds={folds} keys={blocks.filter((b) => b.exercises.length).map((b) => b.uid)} />
+          </div>
+        </>
+      )}
+      {extras.some((x) => x.where === "warmup") && (
+        <div className="panel small" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <span className="grow"><b>Warm-up:</b> {extras.filter((x) => x.where === "warmup").map((x) => x.name).join(" · ")}</span>
+          <button className="link small" onClick={() => setExtras((xs) => xs.filter((x) => x.where !== "warmup"))}>Remove</button>
+        </div>
       )}
 
       <section className="stack-sm">
-        <div className="between">
-          <span className="card-title">Exercises{nEx ? ` · ${nEx}` : ""}</span>
-          {nEx > 0 && <button className="btn small primary" onClick={() => setPicking(true)}>+ Add exercises</button>}
-        </div>
-        {nEx === 0 && (
-          <button className="add-big" onClick={() => setPicking(true)}>
-            <span className="add-big-plus" aria-hidden>+</span>
-            <span><b>Add exercises</b><span className="small muted" style={{ display: "block" }}>Tick them off a list by body part, or copy a past workout</span></span>
-          </button>
-        )}
-        {blocks.map((b) => {
+        {blocks.filter((b) => b.exercises.length).map((b, bi) => {
           const hiit = b.part === "HIIT";
-          const showHead = blocks.filter((x) => x.exercises.length).length > 1 && b.exercises.length > 0;
+          const open = folds.isOpen(b.uid);
+          const sets = Math.max(...b.exercises.map((e) => e.sets.length));
           return (
-            <div key={b.uid} className="stack-sm">
-              {showHead && <span className="label" style={{ marginTop: 6 }}>{b.from === "Run" ? "Run" : b.part}{hiit ? ` · about ${Math.round(estimateSeconds([b]) / 60)} min` : ""}</span>}
+            <div key={b.uid} className={`sec-card live tinted ${open ? "" : "closed"}`} style={{ "--tint": blockTint(b), animationDelay: `${bi * 60}ms` } as React.CSSProperties}>
+              <div className="sec-head">
+                <button className="row sec-toggle" style={{ gap: 12, alignItems: "center" }} onClick={() => folds.toggle(b.uid)} aria-expanded={open}>
+                  <span className="sec-n" style={{ background: blockTint(b), color: "#0b0b0b" }}>{bi + 1}</span>
+                  <span className="sec-titles"><h3>{b.from === "Run" ? "Run" : b.part}</h3><small className="num">{b.from && b.from !== "Run" ? `${b.from} · ` : ""}{b.exercises.length} move{b.exercises.length === 1 ? "" : "s"} · about {Math.max(1, Math.round(estimateSeconds([b]) / 60))} min{open ? "" : " · tap to open"}</small></span>
+                  <FoldChevron open={open} />
+                </button>
+                <button className={`repeat-badge ${sets > 1 ? "" : "one"}`} style={{ background: "none", border: 0 }} onClick={() => cycleSets(b.uid)} aria-label={`${sets} sets each. Tap to change`}>
+                  <span key={sets} className="spin-in"><RepeatTimes n={sets} size={34} /></span><span className="repeat-word">{sets === 1 ? "set" : "sets"}</span>
+                </button>
+              </div>
+              {open && <div className="sec-body">
               {b.exercises.map((e, ei) => {
                 const next = b.exercises[ei + 1];
                 const linked = !!e.superset && next?.superset === e.superset;
@@ -198,9 +247,14 @@ function Builder({ d }: { d: Data }) {
                 const open = editEx === e.uid;
                 return (
                   <div key={e.uid} className="ex-card">
-                    <div className="between" style={{ alignItems: "flex-start" }}>
+                    <div className="ex-head">
+                      {!e.exerciseId.startsWith("move:") && (
+                        <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} aria-label={`How to do ${e.name}`} style={{ flex: "none" }}>
+                          <ExerciseThumb id={e.exerciseId} size={48} equipment={e.equipment} />
+                        </Link>
+                      )}
                       <div className="grow" style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 650, fontSize: 16 }}>{e.name}</div>
+                        <div className="ex-name">{e.name}</div>
                         <div className="small muted">{e.equipment}{inPair ? ` · Superset ${e.superset}` : ""}</div>
                       </div>
                       <button className="icon-btn sm plain" aria-label={`More for ${e.name}`} aria-expanded={open} onClick={() => setEditEx(open ? null : e.uid)}>⋯</button>
@@ -244,11 +298,14 @@ function Builder({ d }: { d: Data }) {
                 );
               })}
               {b.part === "Legs" && b.exercises.length > 0 && <LegDayTip b={b} onAdd={(x) => setBlock(b.uid, (bb) => ({ ...bb, exercises: [...bb.exercises, withLast(newWorkoutExercise(x))] }))} />}
+              <button className="sec-add" onClick={() => setPicking(true)}>+ Add exercises</button>
+              </div>}
             </div>
           );
         })}
-        {nEx > 0 && <button className="btn block ghost" onClick={() => setPicking(true)}>+ Add more exercises</button>}
+        {nEx > 0 && !buddy && <button className="link small" style={{ alignSelf: "flex-end", color: "var(--text-muted)" }} onClick={discard}>Clear and start over</button>}
       </section>
+      {fromSheet && <StartFrom d={d} onClose={() => setFromSheet(false)} onPick={(bs, nm, ex) => { setBlocks((cur) => [...cur, ...bs]); if (!name.trim() && nm) setName(nm); if (ex.length) setExtras((cur) => [...cur, ...ex]); setFromSheet(false); }} />}
       {picking && (
         <ExerciseChecklist d={d} have={blocks.flatMap((b) => b.exercises.map((e) => e.exerciseId))}
           onAdd={addChecked} onCopy={(bs) => setBlocks((cur) => [...cur, ...bs])} onClose={() => setPicking(false)} />
@@ -258,6 +315,20 @@ function Builder({ d }: { d: Data }) {
           <span className="grow">{undoBlocks.text}</span>
           <button className="link" onClick={() => { setBlocks(undoBlocks.blocks); setUndoBlocks(null); }}>Undo</button>
         </div>
+      )}
+
+      <label className="field">
+        <span className="label">Day</span>
+        <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+      </label>
+
+      <PickField label="What kind of day?" placeholder="Optional · Leg day, Push day…" value={finalKind ? [finalKind] : []}
+        options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Deload, Sprints, Hike…"
+        onChange={(v) => { const k = v[0] ?? ""; if (!k || KINDS_OF_DAY.includes(k)) { setKind(k); } else { setKind("__custom"); setCustomKind(k); } }} />
+      {KIND_TO_CATEGORY[finalKind] && (
+        <Link className="link small" style={{ marginTop: -6 }} href={finalKind === "Rehab" ? "/workout/browse?c=mobility#rebuild" : `/workout/browse?c=${KIND_TO_CATEGORY[finalKind]}`}>
+          {finalKind === "Rest & recovery" ? "Want it done for you? Easy stretch and recovery sessions ›" : finalKind === "Rehab" ? "Rebuild after an injury: physio-style plans ›" : `Or start from a ready-made ${finalKind.toLowerCase()} workout ›`}
+        </Link>
       )}
 
       {nEx > 0 && !buddy && (
@@ -275,11 +346,34 @@ function Builder({ d }: { d: Data }) {
         </section>
       )}
 
+      <div id="save-routine" />
       {nEx > 0 && (savingRoutine ? (
         <SaveRoutine name={name.trim() || finalKind} kind={finalKind} blocks={blocks} onClose={() => setSavingRoutine(false)} />
       ) : (
         <button className="btn block" onClick={() => setSavingRoutine(true)}>Save as routine</button>
       ))}
+
+      {saveOpen && (
+        <div className="sheet-back" onClick={() => setSaveOpen(false)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Save this workout" onClick={(ev) => ev.stopPropagation()}>
+            <div className="between"><h2 className="h2" style={{ margin: 0 }}>Save this workout</h2><button className="icon-btn sm" aria-label="Close" onClick={() => setSaveOpen(false)}>✕</button></div>
+            <button className="add-opt" onClick={() => { setSaveOpen(false); save(false); }}>
+              <span className="add-opt-ic" aria-hidden>📌</span><span className="grow" style={{ textAlign: "left" }}><b>For today</b><span className="small muted" style={{ display: "block" }}>It waits on Home; start it when you&apos;re ready.</span></span>
+            </button>
+            <div className="add-opt" style={{ flexWrap: "wrap" }}>
+              <span className="add-opt-ic" aria-hidden>📅</span>
+              <span className="grow" style={{ textAlign: "left" }}><b>Another day</b><span className="small muted" style={{ display: "block" }}>Put it on your calendar.</span></span>
+              <div className="row" style={{ gap: 8, width: "100%" }}>
+                <input className="input sm grow" type="date" value={otherDay} min={todayKey()} onChange={(ev) => ev.target.value && setOtherDay(ev.target.value)} aria-label="Day" />
+                <button className="btn small primary" onClick={() => { setSaveOpen(false); save(false, otherDay); }}>Plan it</button>
+              </div>
+            </div>
+            <button className="add-opt" onClick={() => { setSaveOpen(false); setSavingRoutine(true); setTimeout(() => document.getElementById("save-routine")?.scrollIntoView({ behavior: "smooth", block: "center" }), 100); }}>
+              <span className="add-opt-ic" aria-hidden>🔁</span><span className="grow" style={{ textAlign: "left" }}><b>As a routine</b><span className="small muted" style={{ display: "block" }}>Reuse it any time, or repeat it every week.</span></span>
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="bottombar">
         <div className="between small">
@@ -289,7 +383,7 @@ function Builder({ d }: { d: Data }) {
         <div className="row">
           {date === today ? (
             <>
-              <button className="btn grow" disabled={!nEx} onClick={() => save(false)}>Save for today</button>
+              <button className="btn grow" disabled={!nEx} onClick={() => setSaveOpen(true)} aria-haspopup="dialog">Save…</button>
               <button className="btn primary grow" disabled={!nEx} onClick={() => save(true)}>Start</button>
             </>
           ) : (
@@ -310,6 +404,34 @@ const LEG_PARTS: { name: string; has: RegExp; add: string; label: string }[] = [
   { name: "Glutes", has: /glute|thrust|bridge|deadlift|lunge|squat|step-up|kickback|swing|split/i, add: "3013", label: "Glute bridge" },
   { name: "Calves", has: /calf/i, add: "0417", label: "Calf raise" },
 ];
+/** ↺ Start from… (owner, Dec 10): recent workouts and your routines, added to what you're building. */
+function StartFrom({ d, onPick, onClose }: { d: Data; onPick: (blocks: Block[], name: string, extras: Extra[]) => void; onClose: () => void }) {
+  const recent = Object.values(d.workouts).filter((w) => w.blocks.some((b) => b.exercises.length)).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt)).slice(0, 8);
+  const routines = Object.values(d.routines).sort((a, b) => (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "") || b.createdAt - a.createdAt);
+  const strip = (es: Extra[]) => es.map((x) => ({ ...x, uid: uid(), done: false, skipped: undefined }));
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Start from" onClick={(e) => e.stopPropagation()}>
+        <div className="between"><h2 className="h2">Start from…</h2><button className="icon-btn sm" aria-label="Close" onClick={onClose}>✕</button></div>
+        {routines.length > 0 && <span className="label">My routines</span>}
+        {routines.map((r) => (
+          <button key={r.id} className="pick-row" onClick={() => onPick(copyBlocks(r.blocks).map((b) => ({ ...b, from: undefined })), r.name, [])}>
+            <b>{r.name}</b><span className="muted small">{r.blocks.reduce((t, b) => t + b.exercises.length, 0)} moves</span>
+          </button>
+        ))}
+        {recent.length > 0 && <span className="label">Recent workouts</span>}
+        {recent.map((w) => (
+          <button key={w.id} className="pick-row" onClick={() => onPick(copyBlocks(w.blocks, plugInLabel(w)), w.name, strip(w.extras))}>
+            <b>{w.name || "Workout"}</b><span className="muted small">{shortDate(w.date)} · {countExercises(w)} moves</span>
+          </button>
+        ))}
+        {!routines.length && !recent.length && <span className="small muted">Nothing yet. Finish a workout or save a routine and it shows up here.</span>}
+        <Link className="link small" href="/workout/browse">Or a ready-made workout: ⋯ → Add its moves ›</Link>
+      </div>
+    </div>
+  );
+}
+
 function LegDayTip({ b, onAdd }: { b: Block; onAdd: (x: { id: string; name: string; equipment: string }) => void }) {
   const missing = LEG_PARTS.filter((p) => !b.exercises.some((e) => p.has.test(e.name)));
   if (!missing.length) return null;

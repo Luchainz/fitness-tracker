@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { BackButton, Logo, Screen } from "@/components/Chrome";
 import { CheckIcon } from "@/components/Icons";
 import { update } from "@/lib/store";
-import { applyTheme, GREEN, QUICK_PICKS, themeName, themeVars } from "@/lib/theme";
+import { applyTheme, GREEN, QUICK_PICKS, themeVars } from "@/lib/theme";
 import type { Data, Theme } from "@/lib/types";
 
 // Theme colour (section 2; artboard 19): quick picks, then fine-tune strength and brightness. A live mini Home shows it.
 export default function ThemePage() {
-  return <Screen tabs={false}>{(d) => <ThemeBody d={d} />}</Screen>;
+  return <Screen>{(d) => <ThemeBody d={d} />}</Screen>;
 }
 
 const same = (a: Theme, b: Theme) => a.h === b.h && a.s === b.s && a.l === b.l;
@@ -44,15 +44,26 @@ function ThemeBody({ d }: { d: Data }) {
         <div className="grow"><h1 className="title">Theme colour</h1><span className="small muted">Buttons, done days, checkmarks and the active tab follow it.</span></div>
       </div>
 
+      {/* Appearance (owner, Dec 10): light by default */}
+      <section className="card" style={{ gap: 10 }}>
+        <span className="card-title">Appearance</span>
+        <div className="seg full" role="radiogroup" aria-label="Appearance" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          {(["light", "dark"] as const).map((m) => (
+            <button key={m} role="radio" aria-checked={(d.mode ?? "light") === m} className={(d.mode ?? "light") === m ? "on" : ""}
+              onClick={() => update((x) => { if (m === "light") delete x.mode; else x.mode = m; })}>{m === "light" ? "☀️ Light" : "🌙 Dark"}</button>
+          ))}
+        </div>
+      </section>
+
       {/* Live mini Home */}
       <div className="card" aria-label="Preview" style={{ gap: 12, border: "1px solid var(--border)" }}>
         <div className="between">
           <span style={{ transform: "scale(0.8)", transformOrigin: "left center" }}><Logo /></span>
-          <span className="avatar" style={{ width: 32, height: 32, fontSize: 14 }}>{(d.profile?.firstName[0] ?? "G").toUpperCase()}</span>
+          <span className="avatar" style={{ width: 32, height: 32, fontSize: 15.5 }}>{(d.profile?.firstName[0] ?? "G").toUpperCase()}</span>
         </div>
         <div className="month" aria-hidden style={{ gap: 5 }}>
           {Array.from({ length: 14 }, (_, i) => (
-            <span key={i} className={`day ${[0, 2, 3, 5, 8, 9].includes(i) ? "done" : i === 11 ? "coming" : ""}`} style={{ maxHeight: 30, fontSize: 11 }}>{i + 1}</span>
+            <span key={i} className={`day ${[0, 2, 3, 5, 8, 9].includes(i) ? "done" : i === 11 ? "coming" : ""}`} style={{ maxHeight: 30, fontSize: 12 }}>{i + 1}</span>
           ))}
         </div>
         <div className="row" style={{ gap: 8 }}>
@@ -60,7 +71,7 @@ function ThemeBody({ d }: { d: Data }) {
           <span className="small grow">Dumbbell bench press · 3 × 10</span>
           <span className="tag green">Push day</span>
         </div>
-        <div style={{ height: 6, borderRadius: 3, background: "var(--surface-3)" }}><div style={{ width: "62%", height: "100%", borderRadius: 3, background: "var(--accent)" }} /></div>
+        <div style={{ height: 6, borderRadius: 3, background: "var(--surface-3)" }}><div style={{ width: "62%", height: "100%", borderRadius: 3, background: "var(--accent-fill)" }} /></div>
         <span className="btn primary small" aria-hidden>Start workout</span>
       </div>
 

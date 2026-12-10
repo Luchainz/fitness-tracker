@@ -13,7 +13,7 @@ import type { Data } from "@/lib/types";
 export default function Report() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }
@@ -91,8 +91,8 @@ function Body({ d }: { d: Data }) {
         <div className="weekdays" aria-hidden>{weekdayLetters(r.sun).map((l, k) => <span key={k}>{l}</span>)}</div>
         <div className="month">
           {r.cells.map((k, n) => !k ? <span key={n} /> : (
-            <span key={k} style={{ height: 30, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700,
-              ...(r.trained.has(k) ? { background: "var(--accent)", color: "var(--on-accent)" } : { background: "var(--tabbar)", color: "var(--text-faint)" }) }}>{fromKey(k).getDate()}</span>
+            <span key={k} style={{ height: 30, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700,
+              ...(r.trained.has(k) ? { background: "var(--accent-fill)", color: "var(--on-accent)" } : { background: "var(--tabbar)", color: "var(--text-faint)" }) }}>{fromKey(k).getDate()}</span>
           ))}
         </div>
         {r.busiest && <span className="small muted">Busiest day: {r.busiest}</span>}
@@ -135,12 +135,12 @@ function Body({ d }: { d: Data }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         <Link href="/goals/weight" className="stat">
           <span className="label">Body weight</span>
-          {r.weight ? <><span className="big-num" style={{ fontSize: 18 }}>{r.weight.start} → {r.weight.end}<small>lb</small></span>
+          {r.weight ? <><span className="big-num" style={{ fontSize: 19 }}>{r.weight.start} → {r.weight.end}<small>lb</small></span>
             <span className="small muted">{r.weight.end - r.weight.start > 0 ? "+" : ""}{Math.round((r.weight.end - r.weight.start) * 10) / 10} lb this month</span></> : <span className="small muted">No weigh-ins</span>}
         </Link>
         <div className="stat">
           <span className="label">Sleep + mood</span>
-          {r.sleep ? <span className="big-num" style={{ fontSize: 18 }}>{r.sleep.toFixed(1)} h</span> : <span className="small muted">No sleep logged</span>}
+          {r.sleep ? <span className="big-num" style={{ fontSize: 19 }}>{r.sleep.toFixed(1)} h</span> : <span className="small muted">No sleep logged</span>}
           {r.mood && <span className="small muted">Mood {r.mood.toFixed(1)} / 5</span>}
         </div>
       </div>

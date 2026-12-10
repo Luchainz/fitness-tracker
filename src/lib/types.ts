@@ -36,6 +36,7 @@ export type SetEntry = {
   done: boolean;
   target: number; // reps, or seconds for a timed set
   weight: string; // "" = body
+  skipped?: boolean; // passed on today, kept so you can see it later (owner, Dec 10)
 };
 
 export type WorkoutExercise = {
@@ -64,6 +65,7 @@ export type Extra = {
   details: string;
   where: "warmup" | "after";
   done: boolean;
+  skipped?: boolean; // passed on today (owner, Dec 10)
 };
 
 export type WorkoutStatus = "planned" | "in_progress" | "paused" | "completed" | "incomplete";
@@ -92,6 +94,8 @@ export type Workout = {
   together?: { from: string; sharedId: string; ownerId: string; name: string }; // blocks a friend logged with you, put on your calendar
   note: string;
 };
+
+export type Draft = { name: string; kind: string; date: string; blocks: Block[]; extras: Extra[] };
 
 export type Profile = {
   firstName: string;
@@ -125,12 +129,17 @@ export type Schedule = {
 };
 
 export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
-export type Meal = { uid: string; cat: MealCategory; time: string; text: string };
+export type Meal = {
+  uid: string; cat: MealCategory; time: string; text: string; serving?: string; kcal?: number; protein?: number; carbs?: number; fat?: number;
+  counted?: "auto" | "none"; // auto = GIDDIT estimated the numbers from the words; none = it found no food in them
+};
 
 /** Journal entry (3.8): one per day. Body weight here is also the day's weigh-in for the weight goal (3.11). */
 export type JournalEntry = {
   date: string;
   sleepMin?: number;
+  bed?: string; // "HH:MM" went to sleep (owner, Dec 10: ask bedtime and wake-up, work out the hours)
+  woke?: string; // "HH:MM" woke up
   weight?: number; // lb
   wake?: number; // 1–5, Drained → Great
   meals: Meal[];
@@ -139,6 +148,17 @@ export type JournalEntry = {
   feel?: string; // weight goal "How I feel"
   mood?: number; // Quick check-in (Dec 9): 1–5, Rough → Great
   tags?: string[]; // Quick check-in: one-tap "Slept well", "Sore", "Ate well"…
+  water?: number; // cups, from before ounces (read through waterOz())
+  waterOz?: number; // total ounces today (owner, Dec 10: a cup, a 16 oz or 32 oz bottle, or type it)
+  waterLog?: { uid: string; oz: number; time: string }[];
+  steps?: number; // typed in on Home (owner, Dec 10); from Apple Health once there is an iPhone app
+  times?: Partial<Record<"water" | "steps" | "weight" | "mood", string>>; // optional time of the last log, "HH:MM"
+  // Every log with its time (owner, Dec 10: "if I log multiple ones let me see it"). steps / weight / mood / notes
+  // above are kept as the latest (notes: all of them joined) so goals, rings and exports keep working.
+  stepsLog?: { uid: string; time: string; n: number }[];
+  weightLog?: { uid: string; time: string; lb: number }[];
+  moodLog?: { uid: string; time: string; v: number }[];
+  noteLog?: { uid: string; time: string; text: string }[];
   updatedAt: number;
 };
 
@@ -195,7 +215,11 @@ export type Data = {
   workouts: Record<string, Workout>;
   customExercises: Exercise[];
   favourites: string[];
-  picks: string[]; // exercises picked in the library, waiting for the builder
+  picks: string[]; // exercises picked in the library, waiting for the builder (the workout queue, lib/queue.ts)
+  queueRounds?: Record<string, number>;
+  /** The one workout being built (owner, Dec 10: one builder). Kept between visits, so + anywhere adds to it. */
+  foodGoal?: { kcal?: number; protein?: number }; // daily food goal (owner, Dec 10)
+  draft?: Draft; // queue: sets for every move of a body part ("⟳ 3x" on its card); unset = 3
   mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
   routines: Record<string, Routine>;
   schedules: Schedule[];
@@ -207,6 +231,8 @@ export type Data = {
   learn: LearnState;
   ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
   theme?: Theme;
+  mode?: "light" | "dark"; // appearance (owner, Dec 10: light by default)
+  share?: { history?: boolean; badges?: boolean; plans?: boolean }; // what friends see (owner, Dec 10); unset = shared
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
   places?: { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] }[]; // Home / Gym / Outdoors: what each has (lib/places.ts)

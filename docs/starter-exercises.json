@@ -2437,5 +2437,231 @@
    "Open slowly back to a comfortable stretch."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
+ },
+ {
+  "id": "g-chest-dip",
+  "name": "Chest dip (lean forward)",
+  "body_part": "Chest",
+  "equipment": "Bodyweight",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "front delts"
+  ],
+  "steps": [
+   "Grip the dip bars, arms straight, and lift your feet off the floor.",
+   "Lean your chest forward a little and let your elbows flare slightly.",
+   "Lower until your upper arms are about level with the bars (or a little higher if your shoulders complain).",
+   "Press back up to straight arms without locking hard."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-dip-support-hold",
+  "name": "Dip bar support hold",
+  "body_part": "Shoulders",
+  "equipment": "Bodyweight",
+  "target": "delts",
+  "secondary": [
+   "triceps",
+   "core"
+  ],
+  "steps": [
+   "Grip the bars and press up so your arms are straight and your feet are off the floor.",
+   "Push your shoulders down away from your ears and keep your body still.",
+   "Hold for the time, breathing steadily, then step down."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-dip-knee-raise",
+  "name": "Dip bar knee raise",
+  "body_part": "Core",
+  "equipment": "Bodyweight",
+  "target": "abs",
+  "secondary": [
+   "hip flexors",
+   "shoulders"
+  ],
+  "steps": [
+   "Press up on the dip bars, arms straight, shoulders down.",
+   "Pull both knees up toward your chest without swinging.",
+   "Lower your legs slowly until they hang straight again."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-dip-leg-raise",
+  "name": "Dip bar leg raise",
+  "body_part": "Core",
+  "equipment": "Bodyweight",
+  "target": "abs",
+  "secondary": [
+   "hip flexors",
+   "shoulders"
+  ],
+  "steps": [
+   "Press up on the dip bars, arms straight, shoulders down.",
+   "Keep your legs straight and lift them out in front until they are level with your hips.",
+   "Lower them slowly; don't let them swing back."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-dip-l-sit",
+  "name": "Dip bar L-sit hold",
+  "body_part": "Core",
+  "equipment": "Bodyweight",
+  "target": "abs",
+  "secondary": [
+   "hip flexors",
+   "triceps",
+   "shoulders"
+  ],
+  "steps": [
+   "Press up on the dip bars, arms straight, shoulders down.",
+   "Lift your legs out straight in front of you so your body makes an L.",
+   "Hold for the time. Too hard? Bend your knees (tuck) or hold one leg out at a time, then switch (L, then R)."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-dip-inverted-row",
+  "name": "Dip bar inverted row",
+  "body_part": "Back",
+  "equipment": "Bodyweight",
+  "target": "lats",
+  "secondary": [
+   "upper back",
+   "biceps"
+  ],
+  "steps": [
+   "Lie under the dip bars (only if they're sturdy and low enough), one hand on each bar.",
+   "Keep your body straight from heels to head, heels on the floor.",
+   "Pull your chest up toward the bars, squeezing your shoulder blades together.",
+   "Lower slowly until your arms are straight."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-dip-incline-push-up",
+  "name": "Dip bar incline push-up",
+  "body_part": "Chest",
+  "equipment": "Bodyweight",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "front delts"
+  ],
+  "steps": [
+   "Put your hands on the dip bars and walk your feet back into a straight plank.",
+   "Lower your chest between the bars, elbows about 45° from your body.",
+   "Push back up to straight arms. Easier than a floor push-up; deeper too."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-band-dip",
+  "name": "Band-assisted dip",
+  "body_part": "Arms",
+  "equipment": "Bands",
+  "target": "triceps",
+  "secondary": [
+   "chest",
+   "front delts"
+  ],
+  "steps": [
+   "Loop a resistance band across the dip bars and kneel or stand on it.",
+   "Grip the bars with straight arms; the band takes some of your weight.",
+   "Lower until your upper arms are level with the bars, then press back up.",
+   "Use a thinner band as you get stronger."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-band-push-up",
+  "name": "Band push-up",
+  "body_part": "Chest",
+  "equipment": "Bands",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "front delts",
+   "core"
+  ],
+  "steps": [
+   "Hold one end of a band in each hand with the band across your upper back.",
+   "Get into a push-up with your hands on the band ends.",
+   "Lower your chest to the floor, then push up against the band. It gets hardest at the top."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-decline-push-up",
+  "name": "Decline push-up",
+  "body_part": "Chest",
+  "equipment": "Bodyweight",
+  "target": "upper chest",
+  "secondary": [
+   "front delts",
+   "triceps"
+  ],
+  "steps": [
+   "Put your feet up on a step, bench or the base of your dip bars, hands on the floor.",
+   "Keep your body straight from heels to head.",
+   "Lower your chest to the floor, then push back up."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-wide-push-up",
+  "name": "Wide push-up",
+  "body_part": "Chest",
+  "equipment": "Bodyweight",
+  "target": "pectorals",
+  "secondary": [
+   "front delts"
+  ],
+  "steps": [
+   "Set your hands wider than your shoulders.",
+   "Lower your chest toward the floor, elbows out to the sides.",
+   "Push back up without letting your hips sag."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-pike-push-up",
+  "name": "Pike push-up",
+  "body_part": "Shoulders",
+  "equipment": "Bodyweight",
+  "target": "delts",
+  "secondary": [
+   "triceps",
+   "upper chest"
+  ],
+  "steps": [
+   "Start in a push-up, then walk your feet in and lift your hips high so you look like an upside-down V.",
+   "Bend your elbows to lower the top of your head toward the floor between your hands.",
+   "Press back up to straight arms."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-archer-push-up",
+  "name": "Archer push-up",
+  "body_part": "Chest",
+  "equipment": "Bodyweight",
+  "target": "pectorals",
+  "secondary": [
+   "triceps",
+   "front delts"
+  ],
+  "steps": [
+   "Set your hands very wide.",
+   "Lower toward your left hand (L) while your right arm stays nearly straight.",
+   "Push back up, then do the next one toward your right hand (R).",
+   "Alternate sides, or do all reps on one side, then switch."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
  }
 ]

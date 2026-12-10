@@ -18,7 +18,7 @@ function action(w: Workout): { text: string; href: string } {
 }
 
 /** The workouts on one day, under a month grid (Home 3.1, Calendar 3.5). */
-export function DayList({ d, date }: { d: Data; date: string }) {
+export function DayList({ d, date, onAdd }: { d: Data; date: string; onAdd?: (date: string) => void }) {
   const router = useRouter();
   const list = workoutsOn(d, date);
   const routineDays = occurrences(d, date, date);
@@ -33,7 +33,7 @@ export function DayList({ d, date }: { d: Data; date: string }) {
       {total === 0 && (
         <div className="small muted">
           Nothing on this day.{" "}
-          {date >= todayKey() && <Link className="link" href={`/coach?date=${date}`}>Build a workout for this day ›</Link>}
+          {date >= todayKey() && !onAdd && <Link className="link" href={`/coach?date=${date}`}>Build a workout for this day ›</Link>}
         </div>
       )}
       {routineDays.map((o) => (
@@ -65,6 +65,7 @@ export function DayList({ d, date }: { d: Data; date: string }) {
           </div>
         );
       })}
+      {onAdd && date >= todayKey() && <button className="btn small" style={{ alignSelf: "flex-start" }} onClick={() => onAdd(date)}>+ Add a workout on {isToday ? "today" : shortDate(date)}</button>}
     </div>
   );
 }

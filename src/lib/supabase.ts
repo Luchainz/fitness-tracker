@@ -15,5 +15,3 @@ export function sb(): SupabaseClient | null {
   client ??= createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "giddit:auth" } });
   return client;
 }
-
-export const hasBackend = !!(url && key);

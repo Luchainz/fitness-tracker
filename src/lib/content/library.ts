@@ -38,8 +38,8 @@ export type Category = { key: CategoryKey; name: string; line: string; fig: stri
 /** Order on the Workout tab. Colours are a wash from `from` to `to`; the figure is our own 3D drawing. */
 export const CATEGORIES: Category[] = [
   { key: "hiit", name: "HIIT", line: "Short, hard intervals. Big sweat, little time.", fig: "1160", from: "#ff6a3d", to: "#5a1606" },
-  { key: "strength", name: "Strength", line: "Dumbbells, kettlebells, bands or just you.", fig: "1760", from: "#7fae1f", to: "#1b2a05" },
-  { key: "gym", name: "For the Gym", line: "Barbells, racks, cables and machines.", fig: "0043", from: "#8a4fd8", to: "#220b44" },
+  { key: "strength", name: "Strength", line: "Dumbbells, kettlebells, bands, dip bars or just you.", fig: "1760", from: "#7fae1f", to: "#1b2a05" },
+  { key: "gym", name: "Gym", line: "Barbells, racks, cables and machines.", fig: "0043", from: "#8a4fd8", to: "#220b44" },
   { key: "running", name: "Running", line: "First run to faster miles, plus runner's strength.", fig: "0685", from: "#2f8cff", to: "#06204a" },
   { key: "cross", name: "Cross-Training", line: "Boxing, kickboxing, athletic drills and engine work.", fig: "2612", from: "#e8364a", to: "#4a0710" },
   { key: "yoga", name: "Yoga", line: "Flows for strength, balance and calm.", fig: "2368", from: "#18b6a4", to: "#03332e" },
@@ -312,7 +312,7 @@ export const LIBRARY: LibWorkout[] = [
   {
     key: "pil-glutes-core", cat: "pilates", name: "Glutes & Core Pilates", focus: "Glutes, Hips, Core", equipment: "Mat, Mini band (optional)", gear: "none", impact: "low",
     format: "Mat sequence", fig: "3544",
-    desc: "Side-lying series, bridges and planks for strong hips, a firm core and better posture.",
+    desc: "A Pilates mat session for the sides of your hips and your deep core: side-lying leg lifts, clamshells and leg circles (all reps on one side, then the other), then bridges and planks. Slow and precise; you should feel your glutes, not your lower back.",
     prep: [["Pelvic tilts", 10], ["Glute bridge", 10]],
     blocks: [
       { name: "Side-Lying Series", rounds: 2, rest: 20, part: "Glutes", items: [["@p4", [10, 12, 15], "Each side"], ["Clamshell", 15, "Each side"], [["Side-lying leg circles", "Side-lying leg circles", "Side plank leg lift"], 10, "Each side"]] },
@@ -334,9 +334,9 @@ export const LIBRARY: LibWorkout[] = [
 
   // ---------- MOBILITY & RECOVERY ----------
   {
-    key: "mob-daily-10", cat: "mobility", name: "Daily 10 Mobility", focus: "Hips, Spine, Shoulders", equipment: "None", gear: "none", impact: "low",
+    key: "mob-daily-10", cat: "mobility", name: "Daily Mobility", focus: "Hips, Spine, Shoulders", equipment: "None", gear: "none", impact: "low",
     format: "Follow along", fig: "2368",
-    desc: "Ten minutes a day to undo the sitting: tight hip flexors, rounded upper back, stiff shoulders. The easiest habit with the biggest payoff, at any age.",
+    desc: "A short daily flow to undo the sitting: tight hip flexors, rounded upper back, stiff shoulders. The easiest habit with the biggest payoff, at any age.",
     prep: [],
     blocks: [{ name: "Mobility Flow", rounds: [1, 1, 2], rest: 0, part: "Full body", items: [["Cat-cow", "60s"], ["World's greatest stretch", "60s", "Alternate sides"], ["90/90 hip switch", "60s"], ["Thread the needle", "30s", "Each side"], ["Deep squat hold", "45s", "Hold on to something if you need to"], ["Wall angels", 10]] }],
     cool: [BREATHE],

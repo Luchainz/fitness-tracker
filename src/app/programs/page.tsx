@@ -6,7 +6,6 @@ import { shareLink, shareUrl } from "@/lib/share";
 import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { BodyTypePlans } from "@/components/ProgramCards";
 import { BackButton, Screen } from "@/components/Chrome";
 import { BODY, KINDS, L, LV, MUSCLE, MUSCLES, PRESETS } from "@/lib/content/programs";
 import { shortDate, todayKey } from "@/lib/dates";
@@ -19,7 +18,7 @@ import type { Data, ProgramChoice, ProgramRun } from "@/lib/types";
 
 // Programs (3.19): 2–4 week plans that level up; Ready to go presets or set your own; edit any day.
 export default function Programs() {
-  return <Suspense><Screen tabs={false}>{(d) => <Body d={d} />}</Screen></Suspense>;
+  return <Suspense><Screen>{(d) => <Body d={d} />}</Screen></Suspense>;
 }
 
 const preset = (i: number): ProgramChoice => {
@@ -46,7 +45,6 @@ function Body({ d }: { d: Data }) {
 
   // Building your own starts at your level (owner, Dec 9), not the preset's.
   const choose = (o: Partial<ProgramChoice>) => { setC((x) => ({ ...x, ...(x.name && o.lv === undefined ? { lv: d.profile?.level ?? x.lv } : {}), name: "", ov: {}, ...o })); setWk(0); setEditDayIdx(-1); setMsg(""); };
-  const chip = (on: boolean) => `chip ${on ? "on" : ""}`;
   const title = c.name || `${K.name} · ${W} weeks`;
   const first = Object.values(programWeek(c, 0))[0]?.items[0]?.slot;
   const ladder: { w: number; lv: number }[] = [];
@@ -91,15 +89,13 @@ function Body({ d }: { d: Data }) {
                 style={{ position: "relative", height: 82, padding: "10px 12px", borderRadius: 14, textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 2,
                   border: `1px solid ${on ? k.color : "var(--border)"}`, background: `linear-gradient(150deg, ${k.color}33, var(--surface) 70%)` }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={k.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", top: 10, right: 10 }} aria-hidden><path d={k.icon} /></svg>
-                <b style={{ fontSize: 13.5 }}>{name}</b>
-                <span className="small muted" style={{ fontSize: 11.5 }}>{weeks} wks · {days} days · {LV[lv][0]}</span>
+                <b style={{ fontSize: 15 }}>{name}</b>
+                <span className="small muted" style={{ fontSize: 12.5 }}>{weeks} wks · {days} days · {LV[lv][0]}</span>
               </button>
             );
           })}
         </div>
       </section>
-
-      <BodyTypePlans />
 
       <section className="card">
         <span className="card-title">Or set your own</span>
@@ -109,10 +105,9 @@ function Body({ d }: { d: Data }) {
           <PickField label="Days a week" value={[String(c.days)]} options={[3, 5, 7].map((n) => [String(n), `${n} days`])} onChange={(v) => v[0] && choose({ days: Number(v[0]) })} />
           <PickField label="How long" value={[String(c.weeks)]} options={[2, 3, 4].map((n) => [String(n), `${n} weeks`])} onChange={(v) => v[0] && choose({ weeks: Number(v[0]) })} />
           <PickField label="Start at" value={[String(c.lv)]} options={LV.map((l, i) => [String(i), l[0]])} onChange={(v) => v[0] && choose({ lv: Number(v[0]) })} />
-          <PickField label="Made for" value={[c.body]} options={[["any", "Any body"], ["ecto", "Ectomorph"], ["meso", "Mesomorph"], ["endo", "Endomorph"]]} onChange={(v) => v[0] && setC((x) => ({ ...x, body: v[0] }))} />
         </div>
         <span className="small muted">{["Start at Beginner: new, or back after a break. You learn each move first.", "Start at Intermediate: you train 2–4 times a week and know the basics.", "Start at Advanced: you train often. Heavier weights and harder moves from day one."][c.lv]}</span>
-        <span className="small faint">Plans for a body type are for anyone; nothing is saved about you.</span>
+        <span className="small faint">Programs are built around your goal and level, not body type. <Link className="link" href="/learn?open=types">Why? ›</Link></span>
       </section>
 
       <section className="card" style={{ borderTop: `4px solid ${K.color}` }}>
@@ -133,8 +128,8 @@ function Body({ d }: { d: Data }) {
             return (
               <button key={w} aria-pressed={on} onClick={() => { setWk(w); setEditDayIdx(-1); }}
                 style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "8px 4px", borderRadius: 12, border: `1px solid ${on ? col[1] : "var(--border)"}`, background: on ? col[2] : "var(--tabbar)" }}>
-                <b style={{ fontSize: 13 }}>Week {w + 1}</b>
-                <span style={{ fontSize: 10.5, color: col[1], fontWeight: 700, textAlign: "center" }}>{levelName(v)}</span>
+                <b style={{ fontSize: 14.5 }}>Week {w + 1}</b>
+                <span style={{ fontSize: 11.5, color: col[1], fontWeight: 700, textAlign: "center" }}>{levelName(v)}</span>
               </button>
             );
           })}
@@ -164,7 +159,7 @@ function Body({ d }: { d: Data }) {
             <span className="label">How one move levels up</span>
             {ladder.map(({ w, lv }) => (
               <div key={w} className="row">
-                <span style={{ width: 36, height: 36, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: LV[lv][2], color: LV[lv][1] }}>W{w + 1}</span>
+                <span style={{ width: 36, height: 36, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13.5, fontWeight: 800, background: LV[lv][2], color: LV[lv][1] }}>W{w + 1}</span>
                 <span className="grow"><b>{L[first][lv]}</b><span className="small muted" style={{ display: "block" }}>{LV[lv][0]} · week {w + 1}</span></span>
               </div>
             ))}
@@ -221,8 +216,8 @@ function DayCard({ c, setC, day, w, editing, onEdit, onDone, scope, setScope }: 
               <div key={j} className="stack-sm" style={{ gap: 4, borderTop: "1px solid var(--divider)", paddingTop: 8 }}>
                 <div className="row">
                   <span className="grow">
-                    <b style={{ fontSize: 13.5 }}>{moveName(it, lv)}</b>
-                    <span style={{ display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: shown === null ? "#C9B8FF" : LV[shown][1] }}>
+                    <b style={{ fontSize: 15 }}>{moveName(it, lv)}</b>
+                    <span style={{ display: "block", fontSize: 11.5, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: shown === null ? "#C9B8FF" : LV[shown][1] }}>
                       {it.own ? "Your own" : `${MUSCLE[it.slot!]} · ${LV[shown!][0]}${it.lv != null && it.lv !== lv ? " (changed)" : ""}`}
                     </span>
                   </span>
@@ -270,7 +265,7 @@ function Picker({ sug, pick, setPick, own, setOwn, title, onChoose, onOwn }: {
   setPick: (p: { mode: "swap" | "add"; idx: number; muscle: string; lvf: number }) => void; own: string; setOwn: (s: string) => void; title: string;
   onChoose: (slot: string, l: number) => void; onOwn: (name: string) => void;
 }) {
-  const small = (on: boolean) => ({ height: 28, padding: "0 9px", borderRadius: 999, fontSize: 11, fontWeight: 700, border: `1px solid ${on ? "var(--accent)" : "var(--border)"}`, background: on ? "var(--accent)" : "transparent", color: on ? "var(--on-accent)" : "#C9CDD3" });
+  const small = (on: boolean) => ({ height: 28, padding: "0 9px", borderRadius: 999, fontSize: 12, fontWeight: 700, border: `1px solid ${on ? "var(--accent)" : "var(--border)"}`, background: on ? "var(--accent)" : "transparent", color: on ? "var(--on-accent)" : "#C9CDD3" });
   const muscles: [string, string][] = [["same", `${pick.mode === "swap" ? "Same muscles" : "Like this day"} (${sug.home})`], ...MUSCLES.filter((m) => m !== sug.home).map((m) => [m, m] as [string, string]), ["All", "Any muscle"]];
   return (
     <div className="panel">
@@ -280,8 +275,8 @@ function Picker({ sug, pick, setPick, own, setOwn, title, onChoose, onOwn }: {
       {sug.options.length === 0 && <span className="small muted">Nothing matches. Try another muscle or level.</span>}
       {sug.options.slice(0, 8).map((o) => (
         <button key={o.slot + o.l} className="between" style={{ background: "none", border: 0, padding: "6px 0", textAlign: "left" }} onClick={() => onChoose(o.slot, o.l)}>
-          <span><b style={{ fontSize: 13 }}>{L[o.slot][o.l]}</b><span className="small muted" style={{ display: "block" }}>{o.why}</span></span>
-          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: LV[o.l][1] }}>{LV[o.l][0]}</span>
+          <span><b style={{ fontSize: 14.5 }}>{L[o.slot][o.l]}</b><span className="small muted" style={{ display: "block" }}>{o.why}</span></span>
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: LV[o.l][1] }}>{LV[o.l][0]}</span>
         </button>
       ))}
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (own.trim()) onOwn(own.trim()); }}>

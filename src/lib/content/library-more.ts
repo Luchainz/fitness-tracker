@@ -184,6 +184,18 @@ export const MORE: LibWorkout[] = [
 
   // ---------- STRENGTH at home: dumbbells, bands, bodyweight ----------
   {
+    key: "str-dip-bars", cat: "strength", name: "Dip Bars + Push-ups", focus: "Chest, Triceps, Shoulders, Abs", equipment: "Dip bars, Band (optional)", gear: "home", impact: "low",
+    format: "Circuits", fig: "0814", parts: ["Chest", "Arms", "Core"],
+    desc: "A home upper-body and abs session on a pair of dip bars: push-ups (on the bars, on the floor, with a band), dips, rows under the bars, then knee raises and L-sit holds for your abs. Beginners use the bars to make push-ups easier and a band to help on dips.",
+    prep: [["Arm circles", "30s", "Small to big, both ways"], ["Dip bar incline push-up", 8, "Easy pace"], ["Dip bar support hold", "15s", "Shoulders down"]],
+    blocks: [
+      { name: "Push-ups + Dips", rounds: [2, 3, 4], rest: 75, part: "Chest", items: [[["Dip bar incline push-up", "Push-up", "Decline push-up"], [10, 12, 12]], [["Band-assisted dip", "Triceps dip", "Chest dip (lean forward)"], [6, 8, 10], "Stop when your form slips"]] },
+      { name: "Band + Bars", rounds: [2, 3, 3], rest: 60, part: "Chest", items: [[["Push-up", "Band push-up", "Archer push-up"], [8, 10, 6], "Archer: each side, L then R"], [["Dip bar inverted row", "Dip bar inverted row", "Dip bar inverted row"], [8, 10, 12], "Only if your bars are sturdy"], [["Pike push-up", "Pike push-up", "Pike push-up"], [6, 8, 10]]] },
+      { name: "Abs on the Bars", rounds: [2, 3, 3], rest: 45, part: "Core", items: [[["Dip bar knee raise", "Dip bar knee raise", "Dip bar leg raise"], [8, 12, 10]], [["Dip bar support hold", "Dip bar L-sit hold", "Dip bar L-sit hold"], ["20s", "15s", "25s"], "Too hard? Tuck your knees, or one leg out at a time (L, then R)"]] },
+    ],
+    cool: UPPER_COOL,
+  },
+  {
     key: "str-db-arms", cat: "strength", name: "Dumbbell Arms", focus: "Biceps, Triceps, Forearms, Shoulders", equipment: "Dumbbells, Chair or bench", gear: "home", impact: "low",
     format: "Supersets", fig: "0294", parts: ["Arms", "Shoulders"],
     desc: "A full arm day with just dumbbells: biceps and triceps in pairs, forearms, and a shoulder raise to round it off.",

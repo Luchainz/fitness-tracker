@@ -6,14 +6,14 @@ import { BackButton, Screen } from "@/components/Chrome";
 import { LineChart } from "@/components/LineChart";
 import { fromKey, MONTHS, shortDate, todayKey } from "@/lib/dates";
 import { addMonths, weightRows, weightStatus } from "@/lib/goals";
-import { blankEntry } from "@/lib/journal";
+import { blankEntry, setValue } from "@/lib/journal";
 import { update } from "@/lib/store";
 import type { Data, WeightGoal } from "@/lib/types";
 
 // Weight goal (3.11): edit panel, summary with pace, weigh-ins vs plan chart, Days / Weeks / Months table, Today.
 // Weigh-ins are the journal's body weight (3.8), so a weight typed in either place shows in both. Always private.
 export default function WeightGoalPage() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, "");
@@ -30,7 +30,7 @@ function Body({ d }: { d: Data }) {
           <h1 className="title" style={{ fontSize: 24 }}>Weight goal</h1>
           <div className="row">
             <div className="seg" style={{ background: "var(--surface)" }}>
-              <Link href="/progress" style={{ height: 32, padding: "0 14px", display: "inline-flex", alignItems: "center", color: "#C9CDD3", fontWeight: 600, fontSize: 13 }}>Lifts</Link>
+              <Link href="/progress" style={{ height: 32, padding: "0 14px", display: "inline-flex", alignItems: "center", color: "#C9CDD3", fontWeight: 600, fontSize: 14.5 }}>Lifts</Link>
               <button className="on">Weight</button>
             </div>
             {g && <button className={`btn tiny ${editing ? "primary" : "ghost"}`} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit goal"}</button>}
@@ -95,7 +95,7 @@ function Plan({ d, g, today }: { d: Data; g: WeightGoal; today: string }) {
           <div><span className="label">Target · {shortDate(st.endDate).replace(/^\w+, /, "")}</span><div className="big-num">{f1(g.targetLb)}<small>lb</small></div></div>
         </div>
         <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4 }}>
-          <div style={{ width: `${st.pct}%`, height: "100%", background: "var(--accent)", borderRadius: 4 }} />
+          <div style={{ width: `${st.pct}%`, height: "100%", background: "var(--accent-fill)", borderRadius: 4 }} />
         </div>
         <div className="between small">
           <span><b>{st.pct}% there</b> <span className="muted">· {f1(st.toGo)} lb to go · {st.weeksLeft} weeks left</span></span>
@@ -125,7 +125,7 @@ function Plan({ d, g, today }: { d: Data; g: WeightGoal; today: string }) {
             <button key={k} role="tab" aria-selected={by === k} className={by === k ? "on" : ""} onClick={() => setBy(k)}>{k[0].toUpperCase() + k.slice(1)}</button>
           ))}
         </div>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15 }}>
           <thead>
             <tr className="label" style={{ textAlign: "right" }}>
               <th style={{ textAlign: "left", fontWeight: 600, padding: "4px 0" }}>{by === "days" ? "Day" : by === "weeks" ? "Week" : "Month"}</th>
@@ -158,7 +158,7 @@ function Today({ d, today }: { d: Data; today: string }) {
       <span className="card-title">Today</span>
       <div className="row">
         <input className="input" inputMode="decimal" placeholder="Weight (lb)" value={w} onChange={(ev) => { setW(ev.target.value); setSaved(false); }} aria-label="Today's weight in pounds" />
-        <button className="btn primary small" disabled={!(Number(w) > 0)} onClick={() => { set((x) => { x.weight = Number(w); }); setSaved(true); }}>{saved ? "Saved ✓" : "Save"}</button>
+        <button className="btn primary small" disabled={!(Number(w) > 0)} onClick={() => { set((x) => setValue(x, "weight", Number(w))); setSaved(true); }}>{saved ? "Saved ✓" : "Save"}</button>
       </div>
       <label className="field"><span className="label">Diet lately</span>
         <textarea className="textarea" style={{ minHeight: 60 }} value={e.diet ?? ""} onChange={(ev) => set((x) => { x.diet = ev.target.value; })} placeholder="e.g. more protein, fewer late snacks" /></label>

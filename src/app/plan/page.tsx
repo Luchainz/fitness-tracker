@@ -15,7 +15,7 @@ import type { Block, Data, Workout } from "@/lib/types";
 export default function Plan() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }
@@ -94,7 +94,7 @@ function Body({ d }: { d: Data }) {
   const params = useSearchParams();
   const myGoal = d.profile?.goals.find((g) => g in GOAL_SCHEME);
   const [a, setA] = useState<Answers>({
-    kind: params.get("kind") ?? "ppl", days: Number(params.get("days")) || 3, by: params.get("body") ? "body" : "goal", body: params.get("body") ?? "meso",
+    kind: params.get("kind") ?? "ppl", days: Number(params.get("days")) || 3, by: "goal", body: params.get("body") ?? "meso",
     focus: params.get("kind") ? [] : ["Glutes"], goal: myGoal ?? "Build muscle", level: (d.profile?.level ?? 0) as 0 | 1 | 2,
   });
   const [saved, setSaved] = useState<string | null>(null);
@@ -124,7 +124,7 @@ function Body({ d }: { d: Data }) {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {KINDS.map(([k, name, sub]) => (
             <button key={k} style={card(a.kind === k)} aria-pressed={a.kind === k} onClick={() => set({ kind: k })}>
-              <b style={{ fontSize: 13.5 }}>{name}</b><span className="small muted">{sub}</span>
+              <b style={{ fontSize: 15 }}>{name}</b><span className="small muted">{sub}</span>
             </button>
           ))}
         </div>
@@ -135,7 +135,7 @@ function Body({ d }: { d: Data }) {
         <span className="card-title">How many days this week?</span>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6 }}>
           {[2, 3, 4, 5, 6, 7].map((n) => (
-            <button key={n} className={`chip ${a.days === n ? "on" : ""}`} style={{ justifyContent: "center", height: 44, fontSize: 16, padding: 0 }} aria-pressed={a.days === n} onClick={() => set({ days: n })}>{n}</button>
+            <button key={n} className={`chip ${a.days === n ? "on" : ""}`} style={{ justifyContent: "center", height: 44, fontSize: 17, padding: 0 }} aria-pressed={a.days === n} onClick={() => set({ days: n })}>{n}</button>
           ))}
         </div>
         <span className="small muted">
@@ -144,31 +144,15 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <section className="card">
-        <span className="card-title">Build it around…</span>
-        <div className="seg" role="group" aria-label="Build it around" style={{ alignSelf: "flex-start" }}>
-          <button className={a.by === "goal" ? "on" : ""} aria-pressed={a.by === "goal"} onClick={() => set({ by: "goal" })}>My goal</button>
-          <button className={a.by === "body" ? "on" : ""} aria-pressed={a.by === "body"} onClick={() => set({ by: "body" })}>My body type</button>
-        </div>
-        {a.by === "goal" ? (
+        <span className="card-title">Your goal</span>
           <div className="stack-sm">
             {GOALS.map((g) => (
               <button key={g} style={card(a.goal === g)} aria-pressed={a.goal === g} onClick={() => set({ goal: g })}>
-                <b style={{ fontSize: 14.5 }}>{GOAL_LABEL[g] ?? g}</b><span className="small muted">{GOAL_SCHEME[g].text}</span>
+                <b style={{ fontSize: 16 }}>{GOAL_LABEL[g] ?? g}</b><span className="small muted">{GOAL_SCHEME[g].text}</span>
               </button>
             ))}
           </div>
-        ) : (
-          <>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              {BODIES.map(([k, name, sub]) => (
-                <button key={k} style={card(a.body === k)} aria-pressed={a.body === k} onClick={() => set({ body: k })}>
-                  <b style={{ fontSize: 13.5 }}>{name}</b><span className="small muted">{sub}</span>
-                </button>
-              ))}
-            </div>
-            <span className="small muted">Pick the one that sounds closest; nothing is saved about you. Body type is a starting point, not a rule: your goal and progress matter more. <Link className="link" href="/learn?topic=body">What are body types? ›</Link></span>
-          </>
-        )}
+        <span className="small muted">Built around your goal and level, not body type. <Link className="link" href="/learn?open=types">Why? ›</Link></span>
       </section>
 
       <section className="card">
@@ -176,7 +160,7 @@ function Body({ d }: { d: Data }) {
         <div className="stack-sm">
           {LEVELS.map(([name, sub], i) => (
             <button key={name} style={card(a.level === i)} aria-pressed={a.level === i} onClick={() => set({ level: i as 0 | 1 | 2 })}>
-              <b style={{ fontSize: 14.5 }}>{name}</b><span className="small muted">{sub}</span>
+              <b style={{ fontSize: 16 }}>{name}</b><span className="small muted">{sub}</span>
             </button>
           ))}
         </div>
@@ -201,7 +185,7 @@ function Body({ d }: { d: Data }) {
         <span className="small" style={{ color: "var(--text-2)" }}>{a.by === "goal" ? GOAL_LABEL[a.goal] ?? a.goal : BODIES.find((b) => b[0] === a.body)![1]} · {LEVELS[a.level][0]}: {scheme}</span>
         {week.map((w) => (
           <div key={w.weekday} className="card" style={{ borderLeft: `5px solid ${w.color}`, gap: 6 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: w.color }}>{shortDate(w.date)}</span>
+            <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: w.color }}>{shortDate(w.date)}</span>
             <div className="between"><b>{w.name}</b><span className="small muted">{w.ex.length + w.extras.length} parts · ~{w.mins} min</span></div>
             <span className="small" style={{ color: "var(--text-2)" }}>{w.ex.join(" · ")}</span>
             {w.extras.length > 0 && <span className="small accent">+ {w.extras.join(" · ")}</span>}

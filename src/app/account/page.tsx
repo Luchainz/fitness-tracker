@@ -10,7 +10,7 @@ import type { Data } from "@/lib/types";
 // Sign in / Create account (3.15), and once signed in: the account, sync, privacy and sign out.
 export default function AccountPage() {
   return (
-    <Screen tabs={false} needsProfile={false}>
+    <Screen needsProfile={false}>
       {(d) => (
         <Suspense>
           <Account d={d} />

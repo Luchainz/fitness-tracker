@@ -18,6 +18,7 @@ export const GEAR: GearItem[] = [
   { id: "minibands", name: "Mini bands", group: "Bands, ropes & small gear", eq: "Bands", words: ["mini band", "loop band", "booty band"] },
   { id: "jumprope", name: "Jump rope", group: "Bands, ropes & small gear", eq: "Other", words: ["jump rope", "skipping rope"] },
   { id: "battleropes", name: "Battle ropes", group: "Bands, ropes & small gear", eq: "Other", words: ["battle rope", "battling rope", "ropes"] },
+  { id: "dipbars", name: "Dip bars", group: "Bands, ropes & small gear", words: ["dip bar", "dip bars", "dip station", "parallel bars", "parallettes"] },
   { id: "pullupbar", name: "Pull-up bar", group: "Bands, ropes & small gear", words: ["pull-up bar", "pull up bar", "chin-up bar", "doorway bar"] },
   { id: "mat", name: "Mat", group: "Bands, ropes & small gear", words: ["mat", "yoga mat"] },
   { id: "foamroller", name: "Foam roller", group: "Bands, ropes & small gear", words: ["foam roller", "roller"] },
@@ -43,7 +44,6 @@ export const GEAR: GearItem[] = [
   { id: "stairs", name: "Stairs or bleachers", group: "Outdoors", words: ["stairs", "bleachers", "steps"] },
   { id: "hill", name: "A hill", group: "Outdoors", words: ["hill"] },
 ];
-export const GEAR_GROUPS = [...new Set(GEAR.map((g) => g.group))];
 const byId = new Map(GEAR.map((g) => [g.id, g]));
 
 export type Place = { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] };
@@ -77,6 +77,9 @@ export function normalizePlaces(saved: Place[] | undefined): Place[] {
 /** Can this exercise be done at this place, as written? Machines need one that trains that body part. */
 export function placeFits(p: Place, e: Pick<Exercise, "id" | "equipment" | "body_part" | "name">): boolean {
   const items = new Set(p.items ?? []);
+  // Bars (owner, Dec 10: dip bars at home): dips and dip-bar moves need dip bars; pull-ups and hanging moves a bar.
+  const bar = barFor(e.name);
+  if (bar && !items.has(bar)) return false;
   if (e.equipment === "Bodyweight") return true;
   if (e.equipment === "Machine") {
     if (/run|treadmill/i.test(e.name)) return items.has("treadmill") || items.has("path");
@@ -93,13 +96,14 @@ export function placeFits(p: Place, e: Pick<Exercise, "id" | "equipment" | "body
   return p.equipment.includes(e.equipment);
 }
 
-/** What someone typed ("I have a kettlebell") → the item it means, if any. */
-export function matchGear(text: string): GearItem | undefined {
-  const t = text.toLowerCase();
-  return GEAR.find((g) => g.name.toLowerCase() === t)
-    ?? GEAR.filter((g) => (g.words ?? []).some((w) => t.includes(w))).sort((a, b) => maxWord(b, t) - maxWord(a, t))[0];
+/** The bar a move needs, if any: "dipbars" for dips and dip-bar moves, "pullupbar" for pull-ups and hanging moves. */
+export function barFor(name: string): "dipbars" | "pullupbar" | null {
+  const n = name.toLowerCase();
+  if (/bench dip|hip dip|dip on floor/.test(n)) return null;
+  if (/dip bar|\bdips?\b/.test(n)) return "dipbars";
+  if (/pull-up|pull up|chin-up|chin up|hanging|dead hang/.test(n) && !/band|assisted \(machine\)/.test(n)) return "pullupbar";
+  return null;
 }
-const maxWord = (g: GearItem, t: string) => Math.max(0, ...(g.words ?? []).filter((w) => t.includes(w)).map((w) => w.length));
 
 export const placeSummary = (p: Place) => {
   const names = (p.items ?? []).map((id) => byId.get(id)?.name).filter(Boolean) as string[];

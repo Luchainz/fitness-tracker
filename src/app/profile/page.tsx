@@ -17,7 +17,7 @@ import type { Data, Notify, Settings } from "@/lib/types";
 
 // Profile + settings (3.22): the avatar on Home.
 export default function ProfilePage() {
-  return <Screen tabs={false}>{(d) => <Profile d={d} />}</Screen>;
+  return <Screen>{(d) => <Profile d={d} />}</Screen>;
 }
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
@@ -104,7 +104,7 @@ function Profile({ d }: { d: Data }) {
       {/* 1. Who you are */}
       <section className="card" style={{ alignItems: "center", textAlign: "center" }}>
         <span className="avatar" style={{ width: 64, height: 64, fontSize: 26 }}>{(p.firstName[0] ?? "?").toUpperCase()}</span>
-        <span className="row" style={{ gap: 8 }}><b style={{ fontSize: 18 }}>{name}</b>{admin && <span className="tag green">ADMIN</span>}</span>
+        <span className="row" style={{ gap: 8 }}><b style={{ fontSize: 19 }}>{name}</b>{admin && <span className="tag green">ADMIN</span>}</span>
         <span className="small muted">{a.user?.email ?? "On this device only"}{a.user ? ` · ${admin ? "Admin" : "Member"}` : ""}</span>
         <div className="stats" style={{ width: "100%" }}>
           <Link href="/progress" className="stat"><span className="big-num">{done}</span><span className="label">Workouts</span></Link>
@@ -253,6 +253,20 @@ function Profile({ d }: { d: Data }) {
               ))}
             </div>
           </>
+        )}
+        {a.user && (
+          <div className="stack-sm" style={{ gap: 4 }}>
+            <span style={{ fontWeight: 600 }}>What friends can see</span>
+            {([["history", "Past workouts", "The last 90 days with your top lifts. Off: only this week."], ["badges", "Badges", "So you can compare and compete."], ["plans", "Plans", "What you've planned for the week ahead."]] as const).map(([k, t, sub]) => {
+              const on = d.share?.[k] !== false;
+              return (
+                <div key={k} className="switch-row">
+                  <span><b>{t}</b><span className="small muted" style={{ display: "block" }}>{sub}</span></span>
+                  <button role="switch" aria-checked={on} aria-label={`Share ${t.toLowerCase()} with friends`} className={`switch ${on ? "on" : ""}`} onClick={() => update((x) => { x.share = { ...(x.share ?? {}), [k]: !on }; })}><i /></button>
+                </div>
+              );
+            })}
+          </div>
         )}
         <span className="small muted">Your journal and body weight are always only you.</span>
         <div className="row wrap" style={{ gap: 8 }}>

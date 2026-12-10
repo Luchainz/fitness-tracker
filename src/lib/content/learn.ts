@@ -10,6 +10,9 @@ export const TOPICS: Record<string, { name: string; color: string; bg: string }>
   myths: { name: 'Myths', color: '#4FE0C2', bg: '#0F2E28' },
   rehab: { name: 'Injury & rehab', color: '#FF7A7A', bg: '#3A1515' },
 };
+/** Topic colours that read in light and dark mode: a soft tile and a text shade mixed with the page colours. */
+export const topicBg = (t?: { color: string }) => (t ? `color-mix(in srgb, ${t.color} 22%, var(--surface))` : undefined);
+export const topicInk = (t?: { color: string }) => (t ? `color-mix(in srgb, ${t.color} 55%, var(--text))` : undefined);
 export const SRC: Record<string, { site: string; abbr: string; url: string }> = {
   cdc: { site: 'CDC', abbr: 'CDC', url: 'https://www.cdc.gov/physical-activity-basics/' },
   nhsEx: { site: 'NHS', abbr: 'NHS', url: 'https://www.nhs.uk/live-well/exercise/' },
@@ -36,6 +39,17 @@ const L = (k: string, title: string) => ({ ...SRC[k], title });
 
 export type Lesson = { id: string; topic: string; emoji: string; mins: number; title: string; short: string; why: string; dos?: string[]; muscles?: string[]; tryList?: string[]; links?: { site: string; abbr: string; url: string; title: string }[]; note?: string };
 export const LESSONS: Lesson[] = [
+  { id: 'slow', topic: 'basics', emoji: '🐢', mins: 2, title: 'Start slow: your first month', short: 'Do less than you think you can. That is how you keep going.',
+    why: 'Most people who quit or get hurt in the first weeks did too much, too soon. Muscles get stronger quickly, but tendons, joints and habits take longer to catch up. A calm first month builds the base everything else stands on.',
+    dos: ['2–3 workouts a week, with a rest day between.', 'Pick weights you could lift 3–4 more times. Finish each workout feeling you had more in you.', 'Add a little at a time: one rep, one set or a small weight jump, not all three at once.', 'Some soreness for a day or two is normal. Sharp or joint pain is not: stop and rest.'],
+    note: 'If you are new, older, pregnant, or have a health condition, check with a doctor before you start.',
+    links: [L('guide', 'Physical Activity Guidelines for Americans'), L('nhsEx', 'Exercise guidelines for adults')] },
+  { id: 'lift', topic: 'basics', emoji: '🏋️', mins: 3, title: 'How to lift safely', short: 'Brace, keep a long spine, control the weight, breathe.',
+    why: 'Good lifting mechanics put the load on the muscles you are training instead of your lower back, knees and shoulders. The same few rules apply to almost every lift.',
+    dos: ['Brace: take a breath and tighten your stomach like someone is about to poke it, before each rep.', 'Keep your back long and neutral: no rounding or over-arching, chest proud, eyes ahead.', 'Keep the weight close to your body when you pick it up or carry it.', 'Lift with your legs and hips: push the floor away, don\u2019t yank with your back.', 'Control the way down (about 2–3 seconds). Don\u2019t drop or bounce the weight.', 'Breathe out as you push or pull; breathe in on the way back.', 'Knees follow your toes on squats and lunges; don\u2019t let them cave in.'],
+    tryList: ['Goblet squat', 'Romanian deadlift', 'Dumbbell row'],
+    note: 'Not sure about a move? Film one set from the side, or ask a coach to watch. Tap any move in a workout to see its how-to.',
+    links: [L('exrx', 'Exercise technique library'), L('nhsBack', 'Back pain: lifting safely')] },
   { id: 'sets', topic: 'basics', emoji: '🔢', mins: 2, title: 'Sets, reps and rest', short: 'The three words every workout is written in.',
     why: 'A rep is one lift. A set is a group of reps in a row. Rest is the break between sets. Change these three and you change what the workout builds.',
     dos: ['8–12 reps a set is a great place to start.', 'Do 2–4 sets of each exercise.', 'Rest 1–2 min between sets; 2–3 min for heavy lifts.'],
@@ -92,7 +106,7 @@ export const LESSONS: Lesson[] = [
   { id: 'types', topic: 'body', emoji: '🧍', mins: 3, title: 'The three body types', short: 'Ectomorph, mesomorph, endomorph: what they mean.',
     why: 'These are common names for body shapes. Ectomorph: naturally lean and narrow, finds it hard to gain. Mesomorph: naturally muscular, gains fairly easily. Endomorph: wider build, gains muscle and fat more easily.',
     dos: ['Pick the one that sounds most like you, then read its card.', 'Most people are a mix of two.', 'Training and food change your shape over time.'],
-    note: 'Honest note: body types are a handy way to talk about shape, not a science test. Your genes matter, but anyone can build muscle and lose fat with the basics.',
+    note: 'Honest note: body types are a handy way to talk about shape, not a science test, and most people are a mix. That is why GIDDIT doesn\u2019t build programs by body type: train for your goal and your level, and anyone can build muscle and lose fat with the basics.',
     links: [L('ace', 'Body types and training')] },
   { id: 'ecto', topic: 'body', emoji: '🥢', mins: 2, title: 'Naturally lean (ectomorph)', short: 'Hard to gain? Eat more and lift heavy.',
     why: 'If you stay thin whatever you eat, you probably need more food than you think to build muscle.',
@@ -200,38 +214,11 @@ export const TAGS: Record<string, [string[], string[]]> = {
   cal: [['Full body'], ['Lose fat', 'Build muscle']], water: [['Full body'], ['Fitness', 'Recovery']], timing: [['Full body'], ['Build muscle', 'Fitness']], fuelfoods: [['Full body'], ['Fitness']], recoverfoods: [['Full body'], ['Build muscle', 'Recovery']],
   'rehab-phases': [['Full body'], ['Recovery']], 'rehab-pain': [['Full body'], ['Recovery']], 'rehab-old': [['Full body', 'Legs'], ['Recovery']], 'rehab-hamstring': [['Legs'], ['Recovery']],
   'rehab-knee-ankle': [['Legs'], ['Recovery']], 'rehab-back-shoulder': [['Back', 'Shoulders', 'Core'], ['Recovery']], 'rehab-help': [['Full body'], ['Recovery']],
+  slow: [['Full body'], ['Fitness', 'Get stronger']], lift: [['Back', 'Legs', 'Core'], ['Get stronger', 'Build muscle']],
   sleep: [['Full body'], ['Recovery']], sore: [['Full body'], ['Recovery']], restday: [['Full body'], ['Recovery']], spot: [['Core'], ['Lose fat', 'Tone up']], bulky: [['Full body'], ['Tone up', 'Build muscle']],
 };
-export const PLANS = [
-  { name: 'Ectomorph week', days: '3 days', how: 'Heavy compound lifts, 6–8 reps, long rests, little cardio, eat a bit more.', week: ['Mon · Push', 'Wed · Pull', 'Fri · Legs'] },
-  { name: 'Mesomorph week', days: '4 days', how: 'Moderate-heavy, 8–12 reps, mix the tempo, 1–2 short cardio sessions.', week: ['Mon · Upper', 'Tue · Lower', 'Thu · Upper', 'Fri · Lower'] },
-  { name: 'Endomorph week', days: '5 days', how: 'Full-body circuits, 10–15 reps, short rests, plus HIIT and daily walks.', week: ['Mon · Full body', 'Tue · HIIT', 'Wed · Full body', 'Fri · Full body', 'Sat · HIIT'] },
-];
-export const PATH = ['sets', 'warm', 'form', 'overload', 'often', 'why', 'build'];
+export const PATH = ['slow', 'lift', 'types', 'sets', 'warm', 'form', 'overload', 'often', 'why', 'build'];
+/** Start here (owner, Dec 10): what everyone should know before the first workout. */
+export const STARTERS = ['slow', 'lift', 'form', 'types'];
 
-export type GuideRow = { tag: string; lines?: [string, string][]; bar?: [number, number, number] };
-export const GUIDE: { key: string; name: string; title: string; tip?: string; rows: Record<string, GuideRow> }[] = [
-  { key: 'types', name: 'The 3 types', title: 'The three body types', rows: {
-    Ectomorph: { tag: 'The hardgainer', lines: [['Frame', 'Narrow shoulders, long limbs, light joints'], ['Metabolism', 'Burns calories fast, even at rest'], ['Challenge', 'Building muscle and keeping weight on'], ['Advantage', 'Stays lean easily']] },
-    Mesomorph: { tag: 'The natural athlete', lines: [['Frame', 'Broad shoulders, narrow waist'], ['Metabolism', 'Gains muscle fast, loses fat easily'], ['Watch out', 'Extra calories still add body fat']] },
-    Endomorph: { tag: 'The powerhouse', lines: [['Frame', 'Wider hips, thicker joints, strong lower body'], ['Metabolism', 'Slower, and more sensitive to carbs'], ['Strength', 'Builds muscle and raw power quickly'], ['Goal', 'Steady calorie control and daily movement']] } } },
-  { key: 'build', name: 'Build muscle', title: 'How to build muscle, by body type', tip: 'Everyone: stop each set 1–3 reps before you can\u2019t do another, and add a little weight or a rep each week.', rows: {
-    Ectomorph: { tag: '6–8 reps', lines: [['Lifts', 'Heavy compound lifts: squat, bench, row, deadlift'], ['Reps', '6–8 a set'], ['Rest', 'Long: 2–3 min']] },
-    Mesomorph: { tag: '8–12 reps', lines: [['Lifts', 'Moderate to heavy weights'], ['Reps', '8–12 a set'], ['Tempo', 'Mix it up: slow lowers, pauses']] },
-    Endomorph: { tag: '10–15 reps', lines: [['Lifts', 'Full-body circuits'], ['Reps', '10–15 a set'], ['Rest', 'Short: 30–60 sec']] } } },
-  { key: 'lose', name: 'Lose fat', title: 'How to lose weight, by body type', tip: 'Eat a little less than you burn, keep lifting, and keep protein high so the weight you lose is fat, not muscle.', rows: {
-    Ectomorph: { tag: 'Small deficit', lines: [['Cardio', '1–2 short sessions a week'], ['Eat less by', 'About 250 calories a day'], ['Focus', 'Keep the muscle you worked for']] },
-    Mesomorph: { tag: 'Moderate deficit', lines: [['Cardio', '2–3 mixed sessions a week'], ['Eat less by', 'About 400 calories a day'], ['Focus', 'Steady conditioning plus lifting']] },
-    Endomorph: { tag: 'Structured deficit', lines: [['Cardio', '3–4 HIIT sessions plus walks'], ['Eat less by', 'About 500 calories a day'], ['Focus', 'A high daily step count']] } } },
-  { key: 'macros', name: 'Macros', title: 'Daily fuel: carbs, protein and fats', tip: 'These are starting splits of your daily calories, not rules. Hit your protein first; adjust carbs and fats to how you feel and train.', rows: {
-    Ectomorph: { tag: 'High-carb fuel', bar: [55, 25, 20] },
-    Mesomorph: { tag: 'Balanced split', bar: [40, 30, 30] },
-    Endomorph: { tag: 'More protein and fat', bar: [25, 35, 40] } } },
-  { key: 'eat', name: 'Eating habits', title: 'Smart eating habits for every goal', tip: 'Everyone: about 0.7–1 g of protein per lb of body weight a day (1.6–2.2 g per kg).', rows: {
-    Ectomorph: { tag: 'Eat more often', lines: [['Habit', '5–6 filling meals a day'], ['Carbs', 'Whole grains: oats, rice, whole-wheat bread']] },
-    Mesomorph: { tag: 'Build the plate', lines: [['Habit', 'Start every plate with lean protein'], ['Then', 'Fill the rest with vegetables and fruit']] },
-    Endomorph: { tag: 'Time your carbs', lines: [['Habit', 'Eat most carbs around your workouts'], ['Fibre', 'Vegetables, beans and whole grains keep you full']] } } },
-];
-export const TYPES = ['Ectomorph', 'Mesomorph', 'Endomorph'];
 export const SHORT: Record<string, string> = { Ectomorph: 'Ecto', Mesomorph: 'Meso', Endomorph: 'Endo' };
-export const MACRO_COL = ['#FFD84D', '#FF8A5C', '#5BA8FF'];

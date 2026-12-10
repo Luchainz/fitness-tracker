@@ -37,18 +37,40 @@ function luminance(h: number, s: number, l: number) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** The four accent tokens (plus hover and border) for a theme, as CSS custom properties. */
-export function themeVars(t: Theme): Record<string, string> {
+export type Mode = "light" | "dark";
+
+/** The accent tokens for a theme, as CSS custom properties. In light mode `--accent` is the deeper shade for text and
+ * lines on white, and `--accent-fill` the bright one buttons are filled with; in dark mode they're the same. */
+export function themeVars(t: Theme, mode: Mode = "light"): Record<string, string> {
   const h = clamp(t.h, 0, 360), s = clamp(t.s, 0, 100), l = clamp(t.l, 45, 75);
-  // The brand green keeps its exact hexes.
-  if (h === GREEN.h && s === GREEN.s && l === GREEN.l) {
+  const brand = h === GREEN.h && s === GREEN.s && l === GREEN.l;
+  if (mode === "light") {
+    if (brand) {
+      return {
+        "--accent": "#4d7c0f", "--accent-fill": "#b7f43c", "--accent-hover": "#a3e635", "--on-accent": "#0c1400",
+        "--accent-soft-bg": "#ecfccb", "--accent-border": "#bef264", "--accent-done-bg": "#f7fee7",
+      };
+    }
     return {
-      "--accent": "#b7f43c", "--accent-hover": "#c9ff66", "--on-accent": "#0c1400",
+      "--accent": hex(h, Math.min(s, 85), s < 10 ? 32 : 34),
+      "--accent-fill": hex(h, s, l),
+      "--accent-hover": hex(h, s, Math.max(40, l - 6)),
+      "--on-accent": luminance(h, s, l) > 0.18 ? hex(h, s, 5) : "#ffffff",
+      "--accent-soft-bg": hex(h, Math.min(100, s), 94),
+      "--accent-border": hex(h, 0.8 * s, 78),
+      "--accent-done-bg": hex(h, 0.6 * s, 97),
+    };
+  }
+  // The brand green keeps its exact hexes.
+  if (brand) {
+    return {
+      "--accent": "#b7f43c", "--accent-fill": "#b7f43c", "--accent-hover": "#c9ff66", "--on-accent": "#0c1400",
       "--accent-soft-bg": "#26330f", "--accent-border": "#3a4a1c", "--accent-done-bg": "#141c10",
     };
   }
   return {
     "--accent": hex(h, s, l),
+    "--accent-fill": hex(h, s, l),
     "--accent-hover": hex(h, Math.min(100, s + 5), Math.min(82, l + 10)),
     "--on-accent": luminance(h, s, l) > 0.18 ? hex(h, s, 5) : "#ffffff",
     "--accent-soft-bg": hex(h, 0.45 * s, 13),
@@ -63,14 +85,15 @@ export function themeName(t: Theme): string {
 }
 
 /** Put a theme on the page (the whole app, or one element for a preview). */
-export function applyTheme(t: Theme | undefined, el: HTMLElement = document.documentElement) {
-  const vars = themeVars(t ?? GREEN);
+export function applyTheme(t: Theme | undefined, el: HTMLElement = document.documentElement, mode?: Mode) {
+  const root = el === document.documentElement;
+  const m: Mode = mode ?? (document.documentElement.dataset.mode === "dark" ? "dark" : "light");
+  if (root) document.documentElement.dataset.mode = m;
+  const vars = themeVars(t ?? GREEN, m);
   for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v);
-  if (el === document.documentElement) {
-    try {
-      if (t) localStorage.setItem(THEME_CACHE, JSON.stringify(vars));
-      else localStorage.removeItem(THEME_CACHE);
-    } catch {}
+  if (root) {
+    try { localStorage.setItem(THEME_CACHE, JSON.stringify({ mode: m, vars })); } catch {}
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m === "dark" ? "#0A0C0A" : "#E2E8F0");
   }
 }
 
@@ -83,4 +106,4 @@ export const settingsOf = (d: Data | null): Settings => ({ ...DEFAULT_SETTINGS, 
 export const THEME_CACHE = "giddit:theme";
 
 /** Run before the page paints, so a saved theme shows without a flash of green. */
-export const THEME_BOOT = `try{var v=JSON.parse(localStorage.getItem("${THEME_CACHE}")||"null");if(v)for(var k in v)document.documentElement.style.setProperty(k,v[k])}catch(e){}`;
+export const THEME_BOOT = `try{var c=JSON.parse(localStorage.getItem("${THEME_CACHE}")||"null"),r=document.documentElement;if(c&&c.vars){r.dataset.mode=c.mode==="dark"?"dark":"light";for(var k in c.vars)r.style.setProperty(k,c.vars[k])}}catch(e){}`;

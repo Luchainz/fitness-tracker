@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { LESSONS, PATH, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
+import { LESSONS, PATH, STARTERS, TAGS, TOPICS, topicBg, topicInk, type Lesson } from "@/lib/content/learn";
 import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
 import { todayKey } from "@/lib/dates";
 import { update } from "@/lib/store";
@@ -16,7 +16,7 @@ import { STARTER } from "@/lib/workouts";
 export default function Learn() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }
@@ -30,13 +30,13 @@ function Body({ d }: { d: Data }) {
   const [saved0, setPick] = useSavedPick(d, "learn", { sel: {}, sort: SORTS[0] });
   const topicParam = params.get("topic");
   const pick: Pick = topicParam && !saved0.sel.topic?.length ? { ...saved0, sel: { ...saved0.sel, topic: [topicParam] } } : saved0;
-  const [open, setOpen] = useState<string | null>(null);
+  // From Home's Learn something card (owner, Dec 10): /learn?open=<lesson id> opens that lesson.
+  const [open, setOpen] = useState<string | null>(() => params.get("open"));
+  useEffect(() => { const o = params.get("open"); if (o) setTimeout(() => document.getElementById(`lesson-${o}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 250); }, [params]);
   const [ask, setAsk] = useState("");
   const [thanks, setThanks] = useState("");
   const read = new Set(d.learn.read), saved = new Set(d.learn.saved);
 
-  const pathRead = PATH.filter((id) => read.has(id)).length;
-  const nextUp = PATH.find((id) => !read.has(id));
   const text = q.trim().toLowerCase();
   const order = new Map(LESSONS.map((l, i) => [l.id, i]));
   const groups: Group[] = [
@@ -77,6 +77,18 @@ function Body({ d }: { d: Data }) {
       </div>
 
 
+      {/* Start here (owner, Dec 10): start slow, lift safely, form, and what body types are (and aren't). */}
+      <section className="card start-here" aria-label="Start here">
+        <div className="between"><span className="card-title">Start here</span><span className="small muted">{STARTERS.filter((id) => read.has(id)).length} of {STARTERS.length} read</span></div>
+        {STARTERS.map((id) => LESSONS.find((l) => l.id === id)).filter((l): l is Lesson => !!l).map((l) => (
+          <button key={l.id} className="start-row" onClick={() => { setQ(""); setPick({ sel: {}, sort: SORTS[0] }); setOpen(l.id); setTimeout(() => document.getElementById(`lesson-${l.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}>
+            <span className="start-emoji" aria-hidden>{l.emoji}</span>
+            <span className="grow" style={{ minWidth: 0, textAlign: "left" }}><b style={{ display: "block" }}>{l.title}</b><span className="small muted">{l.short}</span></span>
+            <span className={read.has(l.id) ? "accent" : "faint"} aria-label={read.has(l.id) ? "Read" : "Not read yet"}>{read.has(l.id) ? "✓" : `${l.mins} min`}</span>
+          </button>
+        ))}
+      </section>
+
       <input className="input" type="search" placeholder="Search: protein, warm-up, chest…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search lessons" />
       <FilterBar pick={pick} groups={groups} sorts={SORTS} noun={["lesson", "lessons"]} count={(p) => filter(p).length} onChange={setPick} />
 
@@ -116,15 +128,15 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
     <article id={`lesson-${l.id}`} className="card" style={{ position: "relative", paddingLeft: 20, scrollMarginTop: 12 }}>
       <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, background: t.color, borderRadius: "18px 0 0 18px" }} />
       <button className="row" style={{ background: "none", border: 0, padding: 0, textAlign: "left", alignItems: "flex-start" }} onClick={onToggle} aria-expanded={open}>
-        <span style={{ width: 40, height: 40, flex: "none", borderRadius: 10, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }} aria-hidden>{l.emoji}</span>
+        <span style={{ width: 40, height: 40, flex: "none", borderRadius: 10, background: topicBg(t), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }} aria-hidden>{l.emoji}</span>
         <span className="grow">
-          <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: t.color }}>
+          <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: topicInk(t) }}>
             {t.name} · {l.mins} min read{read ? " · ✓ read" : ""}
           </span>
-          <b style={{ display: "block", fontSize: 15 }}>{l.title}</b>
+          <b style={{ display: "block", fontSize: 16.5 }}>{l.title}</b>
           <span className="small muted">{l.short}</span>
         </span>
-        <span className="small" style={{ color: t.color, fontWeight: 700, whiteSpace: "nowrap" }}>{open ? "Close" : "Explore ›"}</span>
+        <span className="small" style={{ color: topicInk(t), fontWeight: 700, whiteSpace: "nowrap" }}>{open ? "Close" : "Explore ›"}</span>
       </button>
       {open && (
         <div className="stack">
@@ -135,20 +147,20 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
           )}
           {l.muscles && (
             <div className="stack-sm"><span className="label">Works these muscles</span>
-              <div className="chips" style={{ gap: 6 }}>{l.muscles.map((m) => <Link key={m} href={`/exercises?q=${encodeURIComponent(m)}`} className="tag red" style={{ fontSize: 12, padding: "5px 9px" }}>● {m}</Link>)}</div></div>
+              <div className="chips" style={{ gap: 6 }}>{l.muscles.map((m) => <Link key={m} href={`/exercises?q=${encodeURIComponent(m)}`} className="tag red" style={{ fontSize: 13.5, padding: "5px 9px" }}>● {m}</Link>)}</div></div>
           )}
           {l.tryList && (
             <div className="stack-sm"><span className="label">Try these exercises</span>
               <div className="chips" style={{ gap: 6 }}>{l.tryList.map((n) => {
                 const id = exId(n);
-                return id ? <Link key={n} href={`/exercises/${id}`} className="tag green" style={{ fontSize: 12, padding: "5px 9px" }}>{n} ›</Link> : <span key={n} className="tag">{n}</span>;
+                return id ? <Link key={n} href={`/exercises/${id}`} className="tag green" style={{ fontSize: 13.5, padding: "5px 9px" }}>{n} ›</Link> : <span key={n} className="tag">{n}</span>;
               })}</div></div>
           )}
           {l.links && l.links.length > 0 && (
             <div className="stack-sm"><span className="label">Free reading</span>
               {l.links.map((x) => (
                 <a key={x.url + x.title} href={x.url} target="_blank" rel="noopener noreferrer" className="row" style={{ padding: "4px 0" }}>
-                  <span style={{ width: 38, height: 30, flex: "none", borderRadius: 8, background: "var(--surface-2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 800 }}>{x.abbr}</span>
+                  <span style={{ width: 38, height: 30, flex: "none", borderRadius: 8, background: "var(--surface-2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800 }}>{x.abbr}</span>
                   <span className="grow"><span style={{ fontWeight: 600 }}>{x.title}</span><span className="small muted" style={{ display: "block" }}>{x.site} · free</span></span>
                   <span className="muted" aria-hidden>↗</span>
                   <span className="sr-only">(opens outside the app)</span>

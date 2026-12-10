@@ -5,7 +5,7 @@ import { ALL_GYM, GEAR } from "@/lib/places";
 
 // Equipment (owner, Dec 10): two choices. Full gym starts with everything ticked; untick what isn't there.
 // Bodyweight only shows the few small things you might still have (bands, a mat…), or nothing at all.
-export const BODYWEIGHT_EXTRAS = ["bands", "minibands", "mat", "jumprope", "pullupbar", "path"];
+export const BODYWEIGHT_EXTRAS = ["bands", "minibands", "mat", "jumprope", "pullupbar", "dipbars", "path"];
 
 export function GearPicker({ items, onChange }: { items: string[]; onChange: (items: string[]) => void }) {
   const [mode, setMode] = useState<"gym" | "bw">(() => (items.every((x) => BODYWEIGHT_EXTRAS.includes(x)) ? "bw" : "gym"));
