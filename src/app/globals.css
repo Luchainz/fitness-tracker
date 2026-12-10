@@ -154,10 +154,14 @@ button:disabled { cursor: default; opacity: 0.45; }
 .head .grow { padding-top: 2px; }
 
 /* Block = puzzle piece (3.9) */
-.piece { position: relative; margin-top: 14px; background: var(--surface); border-radius: 0 18px 18px 18px; padding: 14px 14px 14px 20px; display: flex; flex-direction: column; gap: 10px; }
-.piece::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); border-radius: 0 0 0 18px; }
-.piece::after { content: ""; position: absolute; left: 0; top: -14px; width: 34px; height: 18px; background: var(--surface); border-top: 3px solid var(--c); border-radius: 9px 9px 0 0; }
-.piece-top { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--c); border-radius: 0 18px 0 0; }
+/* A section (owner, Dec 10): a plain card with its body part's colour down the left edge (no puzzle tabs). */
+.piece { position: relative; margin-top: 4px; background: var(--surface); border-radius: 18px; padding: 14px 14px 14px 20px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.piece::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+.piece-top { display: none; }
+.part-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.part-tile { min-height: 56px; padding: 0 14px 0 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--tabbar); color: var(--text); font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; text-align: left; box-shadow: inset 6px 0 0 var(--c); }
+.part-tile:active { transform: scale(.97); }
+.part-plus { color: var(--c); font-size: 22px; font-weight: 600; }
 .ex-row { border-top: 1px solid var(--divider); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 
 /* Tab bar */
