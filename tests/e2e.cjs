@@ -48,6 +48,19 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   ok(await p.getByText("3 moves in your workout").isVisible(), "draft kept: + adds a third move");
   await p.goto(BASE + "/workout/new", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(await p.locator(".sec-card.live").count() === 2, "builder shows Arms and Legs sections");
+  // × on a set, with Undo; Save… offers today, another day, or a routine (owner, Dec 10).
+  if (await p.getByRole("button", { name: /Expand all/ }).count()) { await p.getByRole("button", { name: /Expand all/ }).first().click(); await p.waitForTimeout(200); }
+  const grid = p.locator(".set-grid.del").first();
+  const sets0 = await grid.locator(".set-x").count();
+  await p.getByRole("button", { name: "More sets" }).first().click(); await p.waitForTimeout(150);
+  ok(await grid.locator(".set-x").count() === sets0 + 1, "builder: + adds a set");
+  await grid.getByRole("button", { name: `Remove set ${sets0 + 1}` }).click(); await p.waitForTimeout(150);
+  ok(await grid.locator(".set-x").count() === sets0, "builder: × removes that set");
+  await grid.getByRole("button", { name: "Remove set 1" }).click(); await p.getByRole("button", { name: "Undo" }).first().click(); await p.waitForTimeout(150);
+  ok(await grid.locator(".set-x").count() === sets0, "builder: Undo brings the set back");
+  await p.getByRole("button", { name: "Save…" }).click(); await p.waitForTimeout(200);
+  ok(await p.getByRole("dialog", { name: "Save this workout" }).locator(".add-opt").count() === 3, "Save…: today, another day, as a routine");
+  await p.getByRole("button", { name: "Close" }).click(); await p.waitForTimeout(150);
   await p.getByRole("button", { name: "Start", exact: true }).click(); await p.waitForURL(/\/workout\/[a-z0-9]+$/, { timeout: 10000 });
   await p.waitForSelector(".live-bar", { timeout: 10000 }).catch(() => {});
   ok(true, "Start opens the workout");

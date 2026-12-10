@@ -12,7 +12,7 @@ import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet"
 import { applyPlan, repeatDays } from "@/lib/repeat";
 import { defaultFit } from "@/lib/library";
 import { SaveRoutine } from "@/components/SaveRoutine";
-import { duration, shortDate, todayKey } from "@/lib/dates";
+import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
 import { KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type Data, type Extra, type Workout, type WorkoutExercise } from "@/lib/types";
 import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
@@ -70,6 +70,8 @@ function Builder({ d }: { d: Data }) {
     return out;
   });
   const [savingRoutine, setSavingRoutine] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false); // Save… (owner, Dec 10): today, another day, or as a routine
+  const [otherDay, setOtherDay] = useState(addDays(todayKey(), 1));
   const [picking, setPicking] = useState(false);
   const [editEx, setEditEx] = useState<string | null>(null);
 
@@ -151,16 +153,16 @@ function Builder({ d }: { d: Data }) {
   const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > date)) as DayPlan;
   const nMore = Object.keys(later).length;
 
-  const save = (start: boolean) => {
+  const save = (start: boolean, day = date) => {
     const id = uid();
     update((dd) => {
       dd.workouts[id] = {
-        id, name: name.trim() || (finalKind ? finalKind : "Workout"), kind: finalKind, date, status: start ? "in_progress" : "planned", routineId: baseRoutine?.id,
+        id, name: name.trim() || (finalKind ? finalKind : "Workout"), kind: finalKind, date: day, status: start ? "in_progress" : "planned", routineId: baseRoutine?.id,
         createdAt: Date.now(), elapsedMs: 0, startedAt: start ? Date.now() : undefined, runningSince: start ? Date.now() : undefined,
         blocks: blocks.filter((b) => b.exercises.length).map((b) => (buddy ? { ...b, partner: newPartner(b, buddy) } : b)), extras, note: "",
         withFriend: buddy,
       };
-      const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > date));
+      const later = Object.fromEntries(Object.entries(dayPlan).filter(([k]) => k > day));
       if (Object.keys(later).length) applyPlan(dd, { ...dd.workouts[id], status: "planned" }, later, "same", defaultFit(dd));
       delete dd.draft;
       dd.picks = [];
@@ -333,11 +335,34 @@ function Builder({ d }: { d: Data }) {
         </section>
       )}
 
+      <div id="save-routine" />
       {nEx > 0 && (savingRoutine ? (
         <SaveRoutine name={name.trim() || finalKind} kind={finalKind} blocks={blocks} onClose={() => setSavingRoutine(false)} />
       ) : (
         <button className="btn block" onClick={() => setSavingRoutine(true)}>Save as routine</button>
       ))}
+
+      {saveOpen && (
+        <div className="sheet-back" onClick={() => setSaveOpen(false)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Save this workout" onClick={(ev) => ev.stopPropagation()}>
+            <div className="between"><h2 className="h2" style={{ margin: 0 }}>Save this workout</h2><button className="icon-btn sm" aria-label="Close" onClick={() => setSaveOpen(false)}>✕</button></div>
+            <button className="add-opt" onClick={() => { setSaveOpen(false); save(false); }}>
+              <span className="add-opt-ic" aria-hidden>📌</span><span className="grow" style={{ textAlign: "left" }}><b>For today</b><span className="small muted" style={{ display: "block" }}>It waits on Home; start it when you&apos;re ready.</span></span>
+            </button>
+            <div className="add-opt" style={{ flexWrap: "wrap" }}>
+              <span className="add-opt-ic" aria-hidden>📅</span>
+              <span className="grow" style={{ textAlign: "left" }}><b>Another day</b><span className="small muted" style={{ display: "block" }}>Put it on your calendar.</span></span>
+              <div className="row" style={{ gap: 8, width: "100%" }}>
+                <input className="input sm grow" type="date" value={otherDay} min={todayKey()} onChange={(ev) => ev.target.value && setOtherDay(ev.target.value)} aria-label="Day" />
+                <button className="btn small primary" onClick={() => { setSaveOpen(false); save(false, otherDay); }}>Plan it</button>
+              </div>
+            </div>
+            <button className="add-opt" onClick={() => { setSaveOpen(false); setSavingRoutine(true); setTimeout(() => document.getElementById("save-routine")?.scrollIntoView({ behavior: "smooth", block: "center" }), 100); }}>
+              <span className="add-opt-ic" aria-hidden>🔁</span><span className="grow" style={{ textAlign: "left" }}><b>As a routine</b><span className="small muted" style={{ display: "block" }}>Reuse it any time, or repeat it every week.</span></span>
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="bottombar">
         <div className="between small">
@@ -347,7 +372,7 @@ function Builder({ d }: { d: Data }) {
         <div className="row">
           {date === today ? (
             <>
-              <button className="btn grow" disabled={!nEx} onClick={() => save(false)}>Save for today</button>
+              <button className="btn grow" disabled={!nEx} onClick={() => setSaveOpen(true)} aria-haspopup="dialog">Save…</button>
               <button className="btn primary grow" disabled={!nEx} onClick={() => save(true)}>Start</button>
             </>
           ) : (

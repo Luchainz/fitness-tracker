@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { WorkoutExercise, SetEntry } from "@/lib/types";
 
 export const REST_OPTIONS = [0, 30, 45, 60, 90, 120, 180, 300];
@@ -42,6 +42,13 @@ export function ExerciseControls({ e, hiit, onChange }: {
       const tmpl = x.sets[x.sets.length - 1] ?? first;
       return { ...x, sets: c <= x.sets.length ? x.sets.slice(0, c) : [...x.sets, ...Array.from({ length: c - x.sets.length }, () => ({ ...tmpl, done: false }))] };
     });
+  // × on a set (owner, Dec 10): take that one set out (not a finished one, and never the last), with Undo.
+  const [removed, setRemoved] = useState<{ i: number; s: SetEntry } | null>(null);
+  const removeSet = (i: number) => {
+    const s = e.sets[i];
+    onChange((x) => ({ ...x, sets: x.sets.filter((_, j) => j !== i) }));
+    setRemoved({ i, s });
+  };
   const setOne = (i: number, patch: Partial<SetEntry>) => onChange((x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const setAll = (patch: Partial<SetEntry>) => onChange((x) => ({ ...x, sets: x.sets.map((s) => (s.done ? s : { ...s, ...patch })) }));
   const ramp = (by: number) => onChange((x) => {
@@ -75,14 +82,24 @@ export function ExerciseControls({ e, hiit, onChange }: {
           <button className="chip sm" onClick={() => ramp(10)}>Go up 10 lb a set</button>
         </div>
       )}
-      <div className="set-grid" role="group" aria-label="Each set">
+      <div className="set-grid del" role="group" aria-label="Each set">
         <span />
         <span className="label">{timed ? "Seconds" : "Reps"}</span>
         <span className="label">Weight · lb</span>
+        <span />
         {e.sets.map((s, i) => (
-          <SetLine key={i} i={i} s={s} timed={timed} step={step} equipment={e.equipment} onChange={(p) => setOne(i, p)} />
+          <Fragment key={i}>
+            <SetLine i={i} s={s} timed={timed} step={step} equipment={e.equipment} onChange={(p) => setOne(i, p)} />
+            <button className="set-x" aria-label={`Remove set ${i + 1}`} disabled={s.done || n === 1} onClick={() => removeSet(i)}>×</button>
+          </Fragment>
         ))}
       </div>
+      {removed && (
+        <div className="row small" role="status">
+          <span className="grow muted">Set removed</span>
+          <button className="link" onClick={() => { const r = removed; onChange((x) => ({ ...x, sets: [...x.sets.slice(0, r.i), r.s, ...x.sets.slice(r.i)] })); setRemoved(null); }}>Undo</button>
+        </div>
+      )}
     </div>
   );
 }
