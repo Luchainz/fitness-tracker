@@ -10,9 +10,9 @@ import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryC
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
 import { getData, update } from "@/lib/store";
-import { LIBRARY, category, defaultFit } from "@/lib/library";
+import { CATEGORIES, LIBRARY, category, defaultFit } from "@/lib/library";
 import type { BodyPart, Data } from "@/lib/types";
-import { FilterBar, useSavedPick } from "@/components/FilterSheet";
+import { FilterBar, useSavedPick, type Pick as FPick } from "@/components/FilterSheet";
 import { WORKOUT_SORTS, filterWorkouts, workoutGroups } from "@/lib/browse";
 import { REHAB } from "@/lib/content/library-rehab";
 import { FOCUSES, focusOf } from "@/lib/coach";
@@ -76,6 +76,7 @@ function Body({ d }: { d: Data }) {
 
       {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
       <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved} />
+      {!cat && !pt && <QuickPick pick={pick} onChange={setSaved} />}
 
       <p className="small muted" style={{ margin: 0 }}>
         Fitted to you: <b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
@@ -112,6 +113,30 @@ function Body({ d }: { d: Data }) {
         </div>
       )}
     </>
+  );
+}
+
+/** Category or Body part, one tap (owner, Dec 10): the two filters people use most, right under Filter & sort.
+ * Same selection as the sheet, so they stay in step; tap a chip again (or All) to clear it. */
+function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => void }) {
+  const [by, setBy] = useState<"cats" | "parts">(() => (pick.sel.parts?.length ? "parts" : "cats"));
+  const opts: [string, string][] = by === "cats" ? CATEGORIES.map((c) => [c.key, c.name]) : PARTS.map((p) => [p.part, p.part]);
+  const cur = pick.sel[by] ?? [];
+  const set = (v: string[]) => onChange({ ...pick, sel: { ...pick.sel, cats: by === "cats" ? v : [], parts: by === "parts" ? v : [] } });
+  return (
+    <div className="stack-sm" style={{ gap: 10 }}>
+      <div className="seg browse-seg" role="group" aria-label="Browse by">
+        <button className={by === "cats" ? "on" : ""} aria-pressed={by === "cats"} onClick={() => setBy("cats")}>Category</button>
+        <button className={by === "parts" ? "on" : ""} aria-pressed={by === "parts"} onClick={() => setBy("parts")}>Body part</button>
+      </div>
+      <div className="chips" role="group" aria-label={by === "cats" ? "Categories" : "Body parts"}>
+        <button className={`chip ${!cur.length ? "on" : ""}`} aria-pressed={!cur.length} onClick={() => set([])}>All</button>
+        {opts.map(([k, label]) => {
+          const on = cur.includes(k);
+          return <button key={k} className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={() => set(on ? [] : [k])}>{label}</button>;
+        })}
+      </div>
+    </div>
   );
 }
 
