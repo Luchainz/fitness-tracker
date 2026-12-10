@@ -19,7 +19,6 @@ import { ExercisePicker } from "@/components/ExercisePicker";
 import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import { MusicButton } from "@/components/MusicButton";
-import { HeadphonesButton } from "@/components/GetReady";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { Celebrate } from "@/components/Celebrate";
@@ -41,7 +40,7 @@ import {
 
 // Workout in progress, completed, edit, delete (3.10).
 export default function WorkoutPage() {
-  return <Screen tabs={false}>{(d) => <WorkoutView d={d} />}</Screen>;
+  return <Screen>{(d) => <WorkoutView d={d} />}</Screen>;
 }
 
 const FEELINGS = [
@@ -163,10 +162,10 @@ function WorkoutView({ d }: { d: Data }) {
     const i = list.findIndex((e) => e.uid === euid);
     const e = list[i];
     const nextSet = e.sets.findIndex((s, k) => k !== idx && !s.done && !s.skipped);
-    if (nextSet >= 0) return `then set ${nextSet + 1} of ${e.name}`;
+    if (nextSet >= 0) return `Next: set ${nextSet + 1}`;
     const open = (o: WorkoutExercise) => o.sets.some((s) => !s.done && !s.skipped);
     const nextEx = list.slice(i + 1).find(open) ?? list.slice(0, i).find(open);
-    return nextEx ? `next: ${nextEx.name}` : null;
+    return nextEx ? `Next: ${nextEx.name}` : null;
   }
 
   function toggleSet(euid: string, idx: number, forceDone?: boolean) {
@@ -575,18 +574,20 @@ function WorkoutView({ d }: { d: Data }) {
       <div className="bottombar">
         {timer && (
           <div className={`timer-strip ${timeUp ? "up" : ""}`} role="timer" aria-live="off">
-            {/* The label gets its own full line so it never cuts off to "REST…" (owner, Dec 10). */}
-            <div className="label ts-label" style={{ color: timeUp ? "var(--on-accent)" : undefined }}>
-              {timeUp ? `Time's up${timer.next ? ` · ${timer.next}` : ""}` : timer.label}
-            </div>
-            <div className="t grow">{clock(Math.ceil(tLeft / 1000))}</div>
+            {/* One row like the clock bar (owner, Dec 10): time (tap to pause) · what it is · −15 +15 Skip. */}
+            {/* Time with what it is underneath, then the controls (owner, Dec 10). Tap the time to pause too. */}
+            <button className="ts-time grow" aria-label={timer.running ? "Pause timer" : "Resume timer"} onClick={() => !timeUp && setTimer(toggleTimer(timer, Date.now()))}>
+              <span className="t">{clock(Math.ceil(tLeft / 1000))}</span>
+              <span className="ts-label">{!timer.running && !timeUp ? "Paused · " : ""}{(timeUp ? `Time's up${timer.next ? ` · ${timer.next}` : ""}` : timer.label.replace(/^Rest · /, ""))}</span>
+            </button>
             {timeUp ? (
               <button className="btn small" style={{ background: "var(--on-accent)", color: "var(--accent)" }} onClick={() => setTimer(null)}>Done</button>
             ) : (
               <>
                 {timer.mode === "down" && <button className="btn tiny" onClick={() => setTimer(nudge(timer, -15, Date.now()))}>−15</button>}
                 {timer.mode === "down" && <button className="btn tiny" onClick={() => setTimer(nudge(timer, 15, Date.now()))}>+15</button>}
-                <button className="icon-btn sm" style={{ background: "var(--surface-2)" }} aria-label={timer.running ? "Pause timer" : "Resume timer"} onClick={() => setTimer(toggleTimer(timer, Date.now()))}>
+                {/* Pause turns into Play to resume (owner, Dec 10). */}
+                <button className="icon-btn sm ts-pp" aria-label={timer.running ? "Pause timer" : "Resume timer"} onClick={() => setTimer(toggleTimer(timer, Date.now()))}>
                   {timer.running ? <PauseIcon size={16} /> : <PlayIcon size={14} />}
                 </button>
                 <button className="btn tiny" onClick={() => setTimer(null)}>{timer.mode === "down" ? "Skip" : "Stop"}</button>
@@ -613,7 +614,6 @@ function WorkoutView({ d }: { d: Data }) {
         ) : w.status === "in_progress" || w.status === "paused" ? (
           <div className="row" style={{ gap: 10 }}>
             <button className="btn primary block grow" onClick={() => (doneSets >= total ? finish() : setConfirm("finish"))}>Finish workout</button>
-            <HeadphonesButton />
             <MusicButton d={d} />
           </div>
         ) : w.status === "completed" ? (

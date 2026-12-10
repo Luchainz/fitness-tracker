@@ -1229,8 +1229,12 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .wk-choices { gap: 10px; }
 .wk-choice { border-radius: 16px; background: var(--surface); }
 .card .wk-choice, .wk-list .wk-choice { background: var(--surface-2); }
-.timer-strip { flex-wrap: wrap; row-gap: 2px; }
-.timer-strip .ts-label { flex: 0 0 100%; overflow-wrap: anywhere; }
+.timer-strip { flex-wrap: nowrap; gap: 8px; padding: 6px 8px 6px 12px; }
+.timer-strip .ts-time { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: inherit; padding: 0; }
+.timer-strip .ts-label { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; font-size: 13px; }
+.timer-strip .ts-label b, .timer-strip .ts-label span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timer-strip .ts-label span { color: var(--text-muted); }
+.timer-strip.up .ts-label span { color: inherit; opacity: .8; }
 
 /* Slim last-time line (owner, Dec 10): one row, wraps the full reason underneath only when ⓘ is tapped. */
 .suggest.slim { flex-wrap: wrap; gap: 8px; padding: 4px 4px 4px 12px; min-height: 40px; border-radius: 12px; font-size: 14.5px; }
@@ -1268,3 +1272,34 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .rest-presets { gap: 4px; }
 .rest-presets button { font-size: 13px; padding: 0; }
 .rest-panel .btn.primary { white-space: nowrap; }
+
+/* The tab bar stays on every screen (owner, Dec 10: "should stay on the page at all times").
+   A page's own action bar (workout Finish/rest timer, builder Start, Places) sits right on top of it. */
+.screen:not(.no-tabs) .bottombar { bottom: 84px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.screen:not(.no-tabs):has(.bottombar) { padding-bottom: 300px; }
+.screen:not(.no-tabs) .sticky-cta { bottom: 84px; padding-bottom: 12px; }
+.screen:not(.no-tabs):has(.bottombar) .undo-bar { bottom: calc(260px + env(safe-area-inset-bottom)); }
+/* Workout bottom bar, slimmer now that the tab bar sits under it (owner, Dec 10). */
+.screen:not(.no-tabs) .bottombar { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+.screen:not(.no-tabs) .bottombar .btn:not(.tiny):not(.small) { height: 48px; }
+.screen:not(.no-tabs) .bottombar .round-btn, .screen:not(.no-tabs) .bottombar .icon-btn { width: 48px; height: 48px; }
+.screen:not(.no-tabs) .bottombar .music-btn { width: 48px; height: 48px; flex: none; }
+
+/* Shorter tab bar, tucked to the bottom (owner, Dec 10: "not taking up a lot of space"). */
+:root { --tabs-h: calc(58px + env(safe-area-inset-bottom)); }
+.tabbar { height: var(--tabs-h); box-sizing: border-box; }
+.tabbar a { padding-top: 7px; gap: 2px; font-size: 11.5px; }
+.tabbar .train-tab .train-ic { width: 48px; height: 48px; margin-top: -16px; }
+.screen:not(.no-tabs) .bottombar, .bottombar.above-tabs, .screen:not(.no-tabs) .sticky-cta { bottom: var(--tabs-h); }
+.queue-tray.above-tabs { bottom: calc(var(--tabs-h) + 8px); }
+.screen { padding-bottom: 96px; }
+.timer-strip .ts-time { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; text-align: left; }
+.timer-strip .ts-time .t { line-height: 1.05; }
+.timer-strip .ts-label { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+.timer-strip.up .ts-label { color: inherit; }
+.timer-strip .btn.tiny { padding: 0 9px; }
+.screen:not(.no-tabs) .bottombar { padding-bottom: 20px; }
+.tabbar .train-tab .train-ic { margin-top: -12px; }
+.timer-strip { gap: 6px; } .timer-strip .ts-pp { width: 34px; height: 34px; }
+.search-scope { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; } .search-scope .num { opacity: .65; margin-left: 4px; }
+.search-scope button:not(.on) { color: var(--text-2); }

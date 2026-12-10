@@ -18,7 +18,7 @@ import type { Data, ProgramChoice, ProgramRun } from "@/lib/types";
 
 // Programs (3.19): 2–4 week plans that level up; Ready to go presets or set your own; edit any day.
 export default function Programs() {
-  return <Suspense><Screen tabs={false}>{(d) => <Body d={d} />}</Screen></Suspense>;
+  return <Suspense><Screen>{(d) => <Body d={d} />}</Screen></Suspense>;
 }
 
 const preset = (i: number): ProgramChoice => {

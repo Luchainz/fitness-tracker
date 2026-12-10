@@ -53,12 +53,3 @@ export function GetReady({ d, start }: { d: Data; start?: "watch" | "audio" | nu
 }
 
 /** 🎧 next to 🎵 in a workout's bottom bar, for when headphones drop mid-workout. */
-export function HeadphonesButton() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button className="music-btn" aria-label="Connect headphones or a speaker" onClick={() => setOpen(true)}><span aria-hidden style={{ fontSize: 22 }}>🎧</span></button>
-      {open && <AudioSheet onClose={() => setOpen(false)} />}
-    </>
-  );
-}

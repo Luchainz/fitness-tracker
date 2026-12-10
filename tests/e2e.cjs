@@ -27,7 +27,6 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
 
   // Browse → Body part → Arms page → keyword → + → tray → builder → Start.
   await p.goto(BASE + "/workout", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
-  await p.getByRole("button", { name: "Body part", exact: true }).click(); await p.waitForTimeout(300);
   await p.locator("#browse a", { hasText: "Arms" }).first().click(); await p.waitForURL(/part=Arms/); await p.waitForTimeout(600);
   await p.locator("#part-exercises input").fill("dumbbell"); await p.waitForTimeout(300);
   const names = await p.locator("#part-exercises .li-txt span").allTextContents();
@@ -186,10 +185,22 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await tb("Any time").click(); await p.waitForTimeout(200);
   ok(await p.locator(".explore-tile").count() === 6, "Home: Explore tiles");
   ok(!(await p.getByText("Train with friends").count()), "Home: no Train with friends card (Friends is in Explore)");
-  ok(!(await p.getByText("Ready-made · just press start").count()), "What's New moved off Home");
+  ok(await p.getByText("Ready-made · just press start").count() === 1, "What's New is on Home (owner, Dec 10)");
 
-  // Workouts: What's New with Preview Blocks.
+  // Workouts: categories and body parts both show; no What's New; search has Exercises / Workouts tabs.
   await p.goto(BASE + "/workout", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  ok(!(await p.getByText("Ready-made · just press start").count()), "What's New is not on Workouts");
+  ok(await p.getByText("Browse by category").isVisible() && await p.getByRole("heading", { name: "Body part" }).isVisible(), "Workouts: category row, then body part row");
+  await p.locator("#browse-search").fill("hamstring"); await p.waitForTimeout(300);
+  ok(await p.getByRole("tab", { name: /Exercises/ }).getAttribute("aria-selected") === "true", "search starts on Exercises");
+  const exN = await p.locator(".li-add").count();
+  await p.getByRole("tab", { name: /Workouts/ }).click(); await p.waitForTimeout(200);
+  ok(exN > 0 && await p.locator(".li-add").count() === 0, "Workouts tab shows workouts only");
+  await p.goto(BASE + "/workout/browse?c=strength", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  const allN = await p.locator("section .li-art, section a.li").count();
+  await p.getByRole("textbox", { name: /Search strength workouts/ }).fill("zzzz"); await p.waitForTimeout(200);
+  ok(await p.getByText(/No strength workouts match/).isVisible(), "search inside a category");
+  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(await p.getByText("Ready-made · just press start").isVisible(), "What's New wording");
   ok(!(await p.getByText(/by your coach/i).count()), "no coach wording");
   await p.getByText("Preview Blocks").click(); await p.waitForTimeout(400);

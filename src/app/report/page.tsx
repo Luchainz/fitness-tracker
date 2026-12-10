@@ -13,7 +13,7 @@ import type { Data } from "@/lib/types";
 export default function Report() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }

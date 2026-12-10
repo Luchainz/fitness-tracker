@@ -29,7 +29,7 @@ import {
 export default function NewWorkoutPage() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Builder d={d} />}</Screen>
+      <Screen>{(d) => <Builder d={d} />}</Screen>
     </Suspense>
   );
 }

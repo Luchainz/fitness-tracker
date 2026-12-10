@@ -12,7 +12,6 @@ import { MoveRow } from "@/components/PartShelf";
 import { QueueTray } from "@/components/QueueTray";
 import { BrowseRow, ShelfFor } from "@/components/Shelf";
 import { SentToYou } from "@/components/SentToYou";
-import { WhatsNew } from "@/components/WhatsNew";
 import { keywordMatch } from "@/lib/queue";
 import { allExercises } from "@/lib/workouts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
@@ -57,6 +56,7 @@ function Body({ d }: { d: Data }) {
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<Sort>("recent");
   const [q, setQ] = useState("");
+  const [scope, setScope] = useState<"ex" | "w">("ex");
   useEffect(() => { if (params.get("by")) setTimeout(() => document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }, [params]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
@@ -138,11 +138,18 @@ function Body({ d }: { d: Data }) {
       </label>
       {text && (
         <div className="stack-sm">
-          {wHits.length > 0 && <span className="label">Workouts</span>}
-          {wHits.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} />)}
-          {exHits.length > 0 && <span className="label" style={{ marginTop: 6 }}>Exercises · tap + to add to your workout</span>}
-          {exHits.map((e) => <MoveRow key={e.id} d={d} e={e} />)}
-          {!wHits.length && !exHits.length && <span className="small muted">Nothing for “{q}”. Try a body part, a move, or equipment like dumbbell or kettlebell.</span>}
+          {/* Pick what you're searching for (owner, Dec 10): exercises (tap + to add) or ready-made workouts. */}
+          <div className="seg search-scope" role="tablist" aria-label="Search in">
+            <button role="tab" className={scope === "ex" ? "on" : ""} aria-selected={scope === "ex"} onClick={() => setScope("ex")}>Exercises <span className="num">{exHits.length}</span></button>
+            <button role="tab" className={scope === "w" ? "on" : ""} aria-selected={scope === "w"} onClick={() => setScope("w")}>Workouts <span className="num">{wHits.length}</span></button>
+          </div>
+          {scope === "ex" && exHits.length > 0 && <span className="small muted">“{q.trim()}” in exercises · tap + to add to your workout</span>}
+          {scope === "w" && wHits.length > 0 && <span className="small muted">“{q.trim()}” in ready-made workouts</span>}
+          {scope === "w" && wHits.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} />)}
+          {scope === "ex" && exHits.map((e) => <MoveRow key={e.id} d={d} e={e} />)}
+          {(scope === "ex" ? !exHits.length : !wHits.length) && (
+            <span className="small muted">No {scope === "ex" ? "exercises" : "workouts"} for “{q.trim()}”.{(scope === "ex" ? wHits.length : exHits.length) ? ` See ${scope === "ex" ? "Workouts" : "Exercises"} above.` : " Try a body part, a move, or equipment like dumbbell."}</span>
+          )}
         </div>
       )}
 
@@ -157,13 +164,14 @@ function Body({ d }: { d: Data }) {
 
       <SentToYou />
 
+      {!text && <>
       <BrowseRow d={d} fit={fit} />
-
-      <WhatsNew d={d} />
+      <ShelfFor k="start" d={d} fit={fit} />
       <ShelfFor k="again" d={d} fit={fit} sub="Done before · go again" />
       <ShelfFor k="quick" d={d} fit={fit} />
 
       <YourWorkoutsGrid d={d} onPick={pick1} open={tile} />
+      </>}
 
       {tile && (
         <section id="your-list" className="card" style={{ gap: 0, scrollMarginBottom: 100 }}>

@@ -14,7 +14,7 @@ import { matchExercise } from "@/lib/moves";
 export default function MovePage() {
   return (
     <Suspense>
-      <Screen tabs={false}>{() => <Body />}</Screen>
+      <Screen>{() => <Body />}</Screen>
     </Suspense>
   );
 }

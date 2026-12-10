@@ -26,7 +26,7 @@ const lower = (x: string) => x.toLowerCase();
 export default function Coach() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }

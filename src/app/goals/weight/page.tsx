@@ -13,7 +13,7 @@ import type { Data, WeightGoal } from "@/lib/types";
 // Weight goal (3.11): edit panel, summary with pace, weigh-ins vs plan chart, Days / Weeks / Months table, Today.
 // Weigh-ins are the journal's body weight (3.8), so a weight typed in either place shows in both. Always private.
 export default function WeightGoalPage() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, "");

@@ -24,7 +24,7 @@ import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
 import { ChevronDown, PlayIcon, RepeatTimes, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 const ic = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "var(--accent)", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };

@@ -15,7 +15,7 @@ import type { Block, Data, Workout } from "@/lib/types";
 export default function Plan() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }

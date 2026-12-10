@@ -16,7 +16,7 @@ import { STARTER } from "@/lib/workouts";
 export default function Learn() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }

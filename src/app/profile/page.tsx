@@ -17,7 +17,7 @@ import type { Data, Notify, Settings } from "@/lib/types";
 
 // Profile + settings (3.22): the avatar on Home.
 export default function ProfilePage() {
-  return <Screen tabs={false}>{(d) => <Profile d={d} />}</Screen>;
+  return <Screen>{(d) => <Profile d={d} />}</Screen>;
 }
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
+import { WhatsNew } from "@/components/WhatsNew";
 import { ActivityCard, AlmostThere, ExploreGrid, ForYouToday, FriendsToday, LearnCard } from "@/components/HomeCards";
 import { CalendarIcon, ChevronRight } from "@/components/Icons";
 import { TodayCard } from "@/components/TodayCard";
@@ -146,6 +147,9 @@ function HomeBody({ d }: { d: Data }) {
       <ActivityCard d={d} />
 
       <ForYouToday d={d} />
+
+      {/* Featured ready-made workout lives on Home now; Workouts is just for finding workouts (owner, Dec 10). */}
+      <WhatsNew d={d} />
 
       <FriendsToday />
 

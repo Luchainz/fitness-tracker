@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 import { MusicButton } from "./MusicButton";
-import { ShelfFor, weekNumber } from "./Shelf";
+import { weekNumber } from "./Shelf";
 import { FoldAll, FoldChevron, useFolds } from "./Fold";
 import { ChevronLeft, RepeatIcon } from "./Icons";
 import { LIBRARY, category, defaultFit, plan, toWorkout, type LibWorkout, type Line } from "@/lib/library";
@@ -80,8 +80,6 @@ export function WhatsNew({ d }: { d: Data }) {
           </button>
         ))}
       </div>
-
-      <ShelfFor k="start" d={d} fit={fit} />
 
       {preview && <BlocksSheet d={d} w={w} secs={secs} minutes={p.minutes} onStart={start} onClose={() => setPreview(false)} />}
     </section>

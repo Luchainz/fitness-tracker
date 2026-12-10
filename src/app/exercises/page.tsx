@@ -21,7 +21,7 @@ const SORTS = ["By body part", "A to Z", "Most used by me"];
 export default function Library() {
   return (
     <Suspense>
-      <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>
+      <Screen>{(d) => <Body d={d} />}</Screen>
     </Suspense>
   );
 }
@@ -142,7 +142,7 @@ function Body({ d }: { d: Data }) {
         </button>
       )}
 
-      <QueueTray d={d} aboveTabs={false} />
+      <QueueTray d={d} />
     </>
   );
 }

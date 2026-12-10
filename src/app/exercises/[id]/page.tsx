@@ -16,7 +16,7 @@ import { videoUrl } from "@/lib/content/howto";
 // Exercise how-to (3.3), stage 1: muscles worked, steps, and your history. The animated demo and the muscle map
 // come later (handoff section 7, items 2 and 7).
 export default function ExercisePage() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 function Body({ d }: { d: Data }) {

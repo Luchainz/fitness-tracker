@@ -17,7 +17,7 @@ import { blockTint } from "@/lib/parts";
 
 // Past day (3.6): exactly what was done, with Repeat.
 export default function PastDay() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 const FEELING = ["", "Rough", "Meh", "Okay", "Strong", "On fire"];

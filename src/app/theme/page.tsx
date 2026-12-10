@@ -9,7 +9,7 @@ import type { Data, Theme } from "@/lib/types";
 
 // Theme colour (section 2; artboard 19): quick picks, then fine-tune strength and brightness. A live mini Home shows it.
 export default function ThemePage() {
-  return <Screen tabs={false}>{(d) => <ThemeBody d={d} />}</Screen>;
+  return <Screen>{(d) => <ThemeBody d={d} />}</Screen>;
 }
 
 const same = (a: Theme, b: Theme) => a.h === b.h && a.s === b.s && a.l === b.l;

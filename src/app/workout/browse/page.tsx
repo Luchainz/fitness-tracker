@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CATEGORY_ABOUT, PART_ABOUT, type About } from "@/lib/content/about";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { SearchIcon } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
 import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryCards";
 import { PartExercises } from "@/components/PartShelf";
@@ -45,7 +46,11 @@ function Body({ d }: { d: Data }) {
   const saved = shelf ? shelfPick : remembered;
   const setSaved = shelf ? setShelfPick : setRemembered;
   const pick = goalParam && !saved.sel.goals?.length ? { ...saved, sel: { ...saved.sel, goals: [goalParam] } } : saved;
-  const list = filterWorkouts(base, pick, fit, d);
+  // Search inside this category / body part / shelf (owner, Dec 10: open a category, then type to narrow it).
+  const [q, setQ] = useState("");
+  const qt = q.trim().toLowerCase().replace(/s$/, "");
+  const list = filterWorkouts(base, pick, fit, d).filter((w) => !qt || [w.name, w.focus, w.equipment, w.format, category(w.cat)?.name ?? ""].join(" ").toLowerCase().includes(qt));
+  const where = pt ? `${pt.part.toLowerCase()} workouts` : cat ? `${cat.name.toLowerCase()} workouts` : shelf ? "these workouts" : "all workouts";
 
   return (
     <>
@@ -89,6 +94,11 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
+      <label className="search-field">
+        <SearchIcon size={18} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${where}`} aria-label={`Search ${where}`} enterKeyHint="search" />
+        {q && <button aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
+      </label>
       {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
       <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved} />
       {!cat && !pt && !shelf && <QuickPick pick={pick} onChange={setSaved} />}
@@ -107,7 +117,8 @@ function Body({ d }: { d: Data }) {
       {pt && <h2 className="title" style={{ fontSize: 22, margin: "6px 0 0" }}>Ready-made {pt.part.toLowerCase()} workouts</h2>}
       <section>
         {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
-        {list.length === 0 && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
+        {list.length === 0 && qt && <p className="muted small">No {where} match “{q.trim()}”.</p>}
+        {list.length === 0 && !qt && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
       </section>
 
       {pt && (

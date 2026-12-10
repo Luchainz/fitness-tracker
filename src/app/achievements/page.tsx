@@ -10,7 +10,7 @@ import type { Data } from "@/lib/types";
 
 // Achievements (3.20): streak, badges (our own shapes and colours), milestones, my own goals.
 export default function Achievements() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 const dateShort = (k?: string) => (k ? shortDate(k).replace(/^\w+, /, "") : "");

@@ -10,7 +10,7 @@ import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
 
 export default function PlacesPage() {
-  return <Screen tabs={false}>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
 function Body({ d }: { d: Data }) {
