@@ -24,7 +24,7 @@ export function ExerciseMenu({ d, e }: { d: Data; e: Exercise }) {
       label={e.name}
       top={[
         { icon: queued ? MI.added : MI.add, label: queued ? "Queued" : "Add", on: queued, onClick: () => toggleQueue(e.id) },
-        { icon: MI.star(fav), label: "Favorite", on: fav, onClick: () => update((x) => { x.favourites = x.favourites.includes(e.id) ? x.favourites.filter((f) => f !== e.id) : [...x.favourites, e.id]; }) },
+        { icon: MI.bookmark(fav), label: fav ? "Saved" : "Save", on: fav, onClick: () => update((x) => { x.favourites = x.favourites.includes(e.id) ? x.favourites.filter((f) => f !== e.id) : [...x.favourites, e.id]; }) },
         { icon: MI.share, label: "Share", onClick: () => shareLink(e.name, `${window.location.origin}/exercises/${e.id}`) },
       ]}
       groups={[

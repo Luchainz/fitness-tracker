@@ -369,6 +369,24 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   const fin = p.getByRole("button", { name: /^Finish/ }).last(); if (await fin.isVisible().catch(() => false)) { await fin.click(); await p.waitForTimeout(300); }
   ok(await p.locator(".celebrate").count() === 1, "Finished: the celebration shows (ring, numbers, Back to Home)");
 
+  // Saved (owner, Dec 10): bookmark an exercise and a workout; both show under More › Saved and stay after use.
+  await p.goto(BASE + "/more", { waitUntil: "networkidle" }); await p.waitForTimeout(400);
+  await p.locator(".more-tile", { hasText: "Saved" }).click(); await p.waitForURL(/\/saved/); await p.waitForTimeout(400);
+  const savedW = await p.locator('[role="tab"]', { hasText: "Workouts" }).textContent();
+  await p.goto(BASE + "/exercises/0043", { waitUntil: "networkidle" }); await p.waitForTimeout(400);
+  const bm = p.getByRole("button", { name: /Save this exercise|Saved: tap to unsave/ });
+  if ((await bm.getAttribute("aria-pressed")) === "true") { await bm.click(); await p.waitForTimeout(150); }
+  await p.getByRole("button", { name: "Save this exercise" }).click(); await p.waitForTimeout(200);
+  await p.goto(BASE + "/saved", { waitUntil: "networkidle" }); await p.waitForTimeout(400);
+  await p.locator('[role="tab"]', { hasText: "Exercises" }).click(); await p.waitForTimeout(200);
+  const exRows = await p.locator(".list-item").count();
+  ok(exRows >= 1, `Saved › Exercises lists saved exercises (${exRows})`);
+  const addAll = p.getByRole("button", { name: /to my workout/ });
+  if (await addAll.count()) { await addAll.click(); await p.waitForTimeout(300); }
+  ok(await p.locator(".queue-tray").count() === 1, "Add all puts them in the workout being built");
+  ok(await p.locator(".list-item").count() === exRows, "saved exercises stay saved after adding");
+  ok(/\d/.test(savedW || ""), "Saved › Workouts shows a count");
+
   ok(errs.length === 0, "no page errors: " + errs.slice(0, 3).join(" | "));
   console.log(`${passes} passed, ${fails} failed`);
   await b.close();

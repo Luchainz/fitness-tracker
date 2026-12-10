@@ -32,7 +32,7 @@ export function Logo() {
 // Tabs (owner, Dec 10): Home · Workouts · Train · Progress · More. Train in the middle always goes to the workout
 // that matters right now: the one running, else today's planned one, else Train (Build a workout or Programs). Calendar lives inside
 // Progress. More holds Journal, Friends, Educate, Equipment and Settings.
-const MORE = ["/more", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send", "/places"];
+const MORE = ["/more", "/saved", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send", "/places"];
 const PROGRESS = ["/progress", "/goals", "/achievements", "/report", "/calendar"];
 
 function trainTarget(d: Data): { href: string; live: boolean; label: string; w?: Workout } {

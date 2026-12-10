@@ -6,7 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseThumb } from "@/components/ExerciseFigure";
-import { CheckIcon, PlusIcon, StarIcon } from "@/components/Icons";
+import { CheckIcon, PlusIcon } from "@/components/Icons";
+import { BookmarkIcon } from "@/components/LibraryCards";
 import { uid, update } from "@/lib/store";
 import { BODY_PARTS, EQUIPMENT, type BodyPart, type Data, type Equipment } from "@/lib/types";
 import { allExercises } from "@/lib/workouts";
@@ -38,7 +39,7 @@ function Body({ d }: { d: Data }) {
     { key: "parts", title: "Body part", options: BODY_PARTS.map((p) => [p, p]) },
     { key: "eq", title: "Equipment", options: EQUIPMENT.map((x) => [x, x]) },
     { key: "place", title: "Equipment", note: "Only moves you can do with what you have.", options: placesOf(d).map((p) => [p.id, "Only what I have"]) },
-    { key: "more", title: "More", options: [["favs", "★ Favourites"], ["mine", "Made by me"]] },
+    { key: "more", title: "More", options: [["favs", "Saved"], ["mine", "Made by me"]] },
   ];
   const filter = (pk: Pick) => {
     const sl = pk.sel, places = placesOf(d).filter((pl) => (sl.place ?? []).includes(pl.id));
@@ -103,8 +104,8 @@ function Body({ d }: { d: Data }) {
                 </div>
                 <div className="small muted">{[e.body_part, e.equipment, e.target].filter(Boolean).join(" · ")}</div>
               </Link>
-              <button className="icon-btn sm plain" style={{ color: fav ? "#ffd84d" : "var(--text-faint)" }} aria-pressed={fav} aria-label={`Favourite ${e.name}`} onClick={() => toggleFav(e.id)}>
-                <StarIcon size={20} filled={fav} />
+              <button className="icon-btn sm plain" style={{ color: fav ? "var(--accent)" : "var(--text-faint)" }} aria-pressed={fav} aria-label={`${fav ? "Unsave" : "Save"} ${e.name}`} onClick={() => toggleFav(e.id)}>
+                <BookmarkIcon size={20} on={fav} />
               </button>
               <button className="icon-btn sm" style={picked ? { background: "var(--accent-fill)", color: "var(--on-accent)" } : { color: "var(--accent)" }} aria-pressed={picked} aria-label={`Add ${e.name} to my workout`} onClick={() => togglePick(e.id)}>
                 {picked ? <CheckIcon size={16} /> : <PlusIcon size={18} />}

@@ -9,6 +9,7 @@ import { YourWorkoutsGrid } from "@/components/YourWorkouts";
 import { CalendarIcon, SearchIcon } from "@/components/Icons";
 import { BookmarkIcon, LibRow } from "@/components/LibraryCards";
 import { MoveRow } from "@/components/PartShelf";
+import { RoutineRow, WorkoutRow, savedWorkoutRows } from "@/components/SavedRows";
 import { QueueTray } from "@/components/QueueTray";
 import { BrowseRow, ShelfFor } from "@/components/Shelf";
 import { SentToYou } from "@/components/SentToYou";
@@ -17,10 +18,10 @@ import { allExercises } from "@/lib/workouts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
 import { LIBRARY, category, defaultFit, libWorkout } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
-import type { Data, Routine, Workout } from "@/lib/types";
+import { materialize, occurrences, routineParts, startRoutine } from "@/lib/routines";
+import type { Data } from "@/lib/types";
 import { getPlanFor, setPlanFor } from "@/lib/planFor";
-import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
+import { STATUS_TEXT, sortedWorkouts } from "@/lib/workouts";
 
 // Workout tab (3.4, changed Dec 10): browsing. Your plan if you have one, the shelves (Categories first), Your workouts, then
 // Browse by Body part / Programs with one search. Building happens in one place (/workout/new); + here adds to it. Earlier:
@@ -73,13 +74,7 @@ function Body({ d }: { d: Data }) {
 
   const rows: React.ReactNode[] =
     tile === "saved"
-      ? saved.map((k) => (k.startsWith("l:")
-        ? <LibRow key={k} d={d} w={libWorkout(k.slice(2))!} fit={fit} />
-        : k.startsWith("w:")
-        ? <WorkoutRow key={k} d={d} w={d.workouts[k.slice(2)]} today={today} />
-        : k.startsWith("p:")
-          ? <ProgramRow key={k} name={d.programs.find((p) => p.id === k.slice(2))!.name} onRemove={() => toggleSaved(k)} />
-        : <RoutineRow key={k} d={d} r={d.routines[k.slice(2)]} onStart={(id) => router.push(`/workout/${startRoutine(id)}`)} />))
+      ? savedWorkoutRows(d, saved, fit, today, (id) => router.push(`/workout/${startRoutine(id)}`))
       : tile === "scheduled"
         ? [
           ...planned.map((w) => ({ date: w.date, node: <WorkoutRow key={w.id} d={d} w={w} today={today} /> })),
@@ -125,7 +120,7 @@ function Body({ d }: { d: Data }) {
         <h1 className="title">Workouts</h1>
         <div className="row" style={{ gap: 6 }}>
           <Link className="icon-btn" href="/places" aria-label="My equipment">🎒</Link>
-          <button className="icon-btn" aria-label="Saved workouts" onClick={() => pick1("saved")}><BookmarkIcon on={tile === "saved"} size={20} /></button>
+          <Link className="icon-btn" aria-label="Saved workouts and exercises" href="/saved"><BookmarkIcon on={false} size={20} /></Link>
         </div>
       </div>
 
@@ -193,61 +188,6 @@ function Body({ d }: { d: Data }) {
 
       <QueueTray d={d} />
     </>
-  );
-}
-
-function Bookmark({ d, k, name }: { d: Data; k: string; name: string }) {
-  const on = isSaved(d, k);
-  return (
-    <button className="icon-btn sm plain" style={{ color: on ? "var(--accent)" : "var(--text-faint)" }} aria-pressed={on} aria-label={`${on ? "Unsave" : "Save"} ${name}`} onClick={() => toggleSaved(k)}>
-      <BookmarkIcon on={on} />
-    </button>
-  );
-}
-
-function WorkoutRow({ d, w, today }: { d: Data; w: Workout; today: string }) {
-  const sub = `${shortDate(w.date)}${w.date === today ? " · Today" : ""} · ${countExercises(w)} ex · ${countSets(w)} sets`;
-  const done = w.status === "completed" || w.status === "incomplete";
-  return (
-    <div className="list-row">
-      <div className="grow">
-        <Link href={done ? `/day/${w.id}` : `/workout/${w.id}`} style={{ fontWeight: 600 }}>{w.name}</Link>
-        <div className="small muted">{sub}{w.status === "incomplete" ? " · Incomplete" : ""}{w.routineId && d.routines[w.routineId] ? " · My routine" : ""}</div>
-      </div>
-      <Bookmark d={d} k={`w:${w.id}`} name={w.name} />
-      {done ? (
-        <Link className="btn tiny" href={`/workout/new?from=${w.id}`}>Do again</Link>
-      ) : (
-        <Link className="btn tiny primary" href={`/workout/${w.id}`}>{w.status === "planned" ? (w.date === today ? "Start" : "Open") : "Resume"}</Link>
-      )}
-    </div>
-  );
-}
-
-function RoutineRow({ d, r, onStart }: { d: Data; r: Routine; onStart: (id: string) => void }) {
-  const n = r.blocks.reduce((t, b) => t + b.exercises.length, 0);
-  return (
-    <div className="list-row" style={{ flexWrap: "wrap" }}>
-      <div className="grow">
-        <b>{r.name}</b>
-        <div className="small muted">
-          {routineParts(r)} · {n} ex · {r.timesUsed ? `used ${r.timesUsed}×${r.lastUsed ? `, last ${shortDate(r.lastUsed)}` : ""}` : "not used yet"}
-        </div>
-      </div>
-      <Bookmark d={d} k={`r:${r.id}`} name={r.name} />
-      <Link className="btn tiny" href={`/workout/new?routine=${r.id}`}>Use as base</Link>
-      <button className="btn tiny primary" onClick={() => onStart(r.id)}>Start</button>
-    </div>
-  );
-}
-
-function ProgramRow({ name, onRemove }: { name: string; onRemove: () => void }) {
-  return (
-    <div className="list-row">
-      <div className="grow"><b>{name}</b><div className="small muted">Program · saved for later</div></div>
-      <button className="icon-btn sm plain" style={{ color: "var(--accent)" }} aria-label={`Unsave ${name}`} onClick={onRemove}><BookmarkIcon on /></button>
-      <Link className="btn tiny primary" href="/programs">Open</Link>
-    </div>
   );
 }
 

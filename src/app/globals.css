@@ -1303,3 +1303,10 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .timer-strip { gap: 6px; } .timer-strip .ts-pp { width: 34px; height: 34px; }
 .search-scope { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; } .search-scope .num { opacity: .65; margin-left: 4px; }
 .search-scope button:not(.on) { color: var(--text-2); }
+
+/* Tab bar: icons and labels centred, only a sliver of the iPhone home-bar zone underneath (owner, Dec 10: "way too much space"). */
+:root { --tabs-safe: max(calc(env(safe-area-inset-bottom) - 22px), 4px); --tabs-h: calc(54px + var(--tabs-safe)); }
+.tabbar { height: var(--tabs-h); padding-bottom: var(--tabs-safe); align-items: stretch; }
+.tabbar a { justify-content: center; padding-top: 0; gap: 3px; }
+.tabbar .train-tab { justify-content: flex-end; padding-bottom: 5px; }
+.tabbar .train-tab .train-ic { margin-top: -18px; }

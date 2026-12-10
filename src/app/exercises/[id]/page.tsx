@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseDemo, ExerciseThumb } from "@/components/ExerciseFigure";
-import { StarIcon } from "@/components/Icons";
+import { BookmarkIcon } from "@/components/LibraryCards";
 import { clock, shortDate } from "@/lib/dates";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
@@ -50,12 +50,12 @@ function Body({ d }: { d: Data }) {
         </div>
         <button
           className="icon-btn"
-          style={{ color: fav ? "#ffd84d" : "var(--text-faint)" }}
+          style={{ color: fav ? "var(--accent)" : "var(--text-faint)" }}
           aria-pressed={fav}
-          aria-label="Favourite"
+          aria-label={fav ? "Saved: tap to unsave" : "Save this exercise"}
           onClick={() => update((dd) => { dd.favourites = fav ? dd.favourites.filter((x) => x !== e.id) : [...dd.favourites, e.id]; })}
         >
-          <StarIcon filled={fav} />
+          <BookmarkIcon on={fav} size={20} />
         </button>
       </div>
 

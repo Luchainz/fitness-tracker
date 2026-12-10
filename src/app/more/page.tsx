@@ -23,7 +23,9 @@ function Body({ d }: { d: Data }) {
   const name = `${d.profile?.firstName ?? ""} ${d.profile?.lastName ?? ""}`.trim() || "You";
   const today = todayKey();
   const wrote = !!d.journal[today];
+  const savedN = d.saved.length, exN = d.favourites.length;
   const tiles = [
+    { href: "/saved", name: "Saved", sub: savedN + exN ? `${savedN} workout${savedN === 1 ? "" : "s"} · ${exN} exercise${exN === 1 ? "" : "s"}` : "Bookmark workouts and exercises", bg: "linear-gradient(140deg,#7cc22e,#1f8a5b)", d: "M6 3.5h12v17l-6-4.2-6 4.2z" },
     { href: "/journal", name: "Journal", sub: wrote ? "Today's entry started" : "How did today go?", bg: "linear-gradient(140deg,#f0a830,#e8364a)", d: "M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h10" },
     { href: "/friends", name: "Friends", sub: a.user ? "Train together, send workouts" : "Sign in to add friends", bg: "linear-gradient(140deg,#2f8cff,#18b6a4)", d: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 3.5a4 4 0 010 7.5M22 21v-1a6 6 0 00-4-5.6" },
     { href: "/learn", name: "Educate", sub: `${d.learn.read.length} of ${LESSONS.length} lessons read`, bg: "linear-gradient(140deg,#8a4fd8,#2f8cff)", d: "M2 7l10-4 10 4-10 4zM6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9" },
