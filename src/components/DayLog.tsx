@@ -10,7 +10,7 @@ import { MediaStrip } from "./MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import { autoCount, macroLine, totals } from "@/lib/food";
 import { AddFood, FoodTotals } from "./FoodLog";
-import { DAY_TAGS, MOODS, blankEntry, logValue, logsOf, parseClock, removeLog, sleepBetween } from "@/lib/journal";
+import { DAY_TAGS, MOODS, blankEntry, logValue, logsOf, parseClock, removeLog, setValue, sleepBetween } from "@/lib/journal";
 import { uid, update } from "@/lib/store";
 import { nowHM, todayKey } from "@/lib/dates";
 import type { Data, JournalEntry, Meal, MealCategory } from "@/lib/types";
@@ -323,34 +323,29 @@ function LogSheet({ k, d, date, e, set, close }: { k: LogKind; d: Data; date: st
     );
   }
   if (k === "steps" || k === "weight") {
-    const fmt = (v: number | string) => (k === "steps" ? `${Number(v).toLocaleString()} steps` : `${v} lb`);
+    // One number for the day, changed when you want; no time (owner, Dec 10).
+    const cur = k === "steps" ? e?.steps : e?.weight;
     return (
-      <div className="stack-sm">
-        <form className="stack-sm" onSubmit={(ev) => { ev.preventDefault(); const n = Number(num); if (!n) return; set((j) => logValue(j, k, n, time || nowHM()), k === "steps" ? "Steps saved ✓" : "Weight saved ✓"); setNum(""); setTime(""); }}>
-          <input className="input" inputMode={k === "steps" ? "numeric" : "decimal"} placeholder={k === "steps" ? "e.g. 6400" : "lb"} value={num} onChange={(ev) => setNum(ev.target.value.replace(k === "steps" ? /[^\d]/g : /[^\d.]/g, ""))} aria-label={k === "steps" ? "Steps today" : "Body weight in pounds"} autoFocus />
-          {k === "steps" && <span className="small muted">Your watch or phone&apos;s total so far. Log it again later and the latest counts. Automatic once there&apos;s a GIDDIT iPhone app.</span>}
-          {k === "weight" && <span className="small muted">Only you see this. Same time each day (say, after waking) gives the truest trend; the latest counts for the day.</span>}
-          <TimeField value={time} onChange={setTime} label="Time (optional, else now)" />
-          <button className="btn primary block" type="submit" disabled={!Number(num)}>Save</button>
-        </form>
-        <LogList e={e} kind={k} set={set} fmt={fmt} />
-        <button className="btn block" onClick={close}>Done</button>
-      </div>
+      <form className="stack-sm" onSubmit={(ev) => { ev.preventDefault(); const n = Number(num); if (!n) return; set((j) => setValue(j, k, n), k === "steps" ? "Steps saved ✓" : "Weight saved ✓"); close(); }}>
+        <input className="input" inputMode={k === "steps" ? "numeric" : "decimal"} placeholder={k === "steps" ? "e.g. 6400" : "lb"} value={num} onChange={(ev) => setNum(ev.target.value.replace(k === "steps" ? /[^\d]/g : /[^\d.]/g, ""))} aria-label={k === "steps" ? "Steps today" : "Body weight in pounds"} autoFocus />
+        <span className="small muted">{k === "steps" ? "Today's total from your watch or phone. Automatic once there's a GIDDIT iPhone app." : "Only you see this."}</span>
+        <button className="btn primary block" type="submit" disabled={!Number(num) || Number(num) === cur}>{cur ? "Update" : "Save"}</button>
+        {!!cur && <button type="button" className="link small" style={{ alignSelf: "center", color: "var(--danger-text)" }} onClick={() => { set((j) => setValue(j, k, 0)); close(); }}>Clear today&apos;s {k}</button>}
+      </form>
     );
   }
   if (k === "mood") {
     const latest = logsOf(e, "mood").at(-1);
     return (
       <div className="stack-sm" style={{ gap: 12 }}>
-        <span className="small muted">Tap how you feel right now. Log it again later and you&apos;ll see each one with its time.</span>
+        <span className="small muted">Tap how you feel. Tap again later and you&apos;ll see each one with when you logged it.</span>
         <div className="mood-row" role="group" aria-label="How do you feel">
           {MOODS.map((m) => (
-            <button key={m.v} className={latest?.value === m.v ? "on" : ""} aria-pressed={latest?.value === m.v} onClick={() => { set((x) => logValue(x, "mood", m.v, time || nowHM()), `${m.t} saved ✓`); setTime(""); }}>
+            <button key={m.v} className={latest?.value === m.v ? "on" : ""} aria-pressed={latest?.value === m.v} onClick={() => set((x) => logValue(x, "mood", m.v, nowHM()), `${m.t} saved ✓`)}>
               <span aria-hidden>{m.e}</span>{m.t}
             </button>
           ))}
         </div>
-        <TimeField value={time} onChange={setTime} label="Time (optional, else now)" />
         <LogList e={e} kind="mood" set={set} fmt={(v) => { const m = MOODS.find((x) => x.v === v); return m ? `${m.e} ${m.t}` : String(v); }} />
         <span className="small muted">Tap any that fit today</span>
         <div className="chips" style={{ gap: 6 }}>
@@ -372,8 +367,7 @@ function LogSheet({ k, d, date, e, set, close }: { k: LogKind; d: Data; date: st
           <MicButton label="Speak a note" onText={(t) => setText((x) => (x ? `${x.trimEnd()} ${t}` : t))} />
           <span className="grow" />
         </div>
-        <TimeField value={time} onChange={setTime} label="Time (optional, else now)" />
-        <button className="btn primary block" disabled={!text.trim()} onClick={() => { set((x) => logValue(x, "notes", text, time || nowHM()), "Note saved ✓"); setText(""); setTime(""); }}>Save note</button>
+        <button className="btn primary block" disabled={!text.trim()} onClick={() => { set((x) => logValue(x, "notes", text, nowHM()), "Note saved ✓"); setText(""); }}>Save note</button>
         <LogList e={e} kind="notes" set={set} fmt={(v) => String(v)} />
         <button className="btn block" onClick={close}>Done</button>
       </div>

@@ -4,7 +4,7 @@ import { SHELVES, shelfList, type ShelfKey } from "../src/lib/shelves";
 import { filterWorkouts } from "../src/lib/browse";
 import { estimateSeconds, STARTER } from "../src/lib/workouts";
 import { keywordMatch, balanceText } from "../src/lib/queue";
-import { blankEntry, logValue, logsOf, parseClock, removeLog, sleepBetween } from "../src/lib/journal";
+import { blankEntry, logValue, logsOf, parseClock, removeLog, setValue, sleepBetween } from "../src/lib/journal";
 import type { Data } from "../src/lib/types";
 
 let fails = 0, passes = 0;
@@ -95,8 +95,10 @@ ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).sli
   ok(e.steps === 3000, "removing the latest steps falls back to the one before");
   logValue(e, "notes", "Felt strong", "07:00");
   ok(logsOf(e, "notes").length === 2 && e.notes.includes("Old note") && e.notes.includes("Felt strong"), "notes: the old note is kept and the new one added");
-  logValue(e, "weight", 185.64, "06:30");
-  ok(e.weight === 185.6 && e.times?.weight === "06:30", "weight rounds to 0.1 lb with its time");
+  setValue(e, "weight", 185.64); setValue(e, "weight", 184.2);
+  ok(e.weight === 184.2 && logsOf(e, "weight").length === 1, "weight: one number for the day, replaced when changed");
+  setValue(e, "steps", 0);
+  ok(e.steps === undefined, "steps: clearing removes today's number");
 }
 
 console.log(`${passes} passed, ${fails} failed`);

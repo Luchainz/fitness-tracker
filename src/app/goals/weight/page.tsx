@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { LineChart } from "@/components/LineChart";
-import { fromKey, MONTHS, nowHM, shortDate, todayKey } from "@/lib/dates";
+import { fromKey, MONTHS, shortDate, todayKey } from "@/lib/dates";
 import { addMonths, weightRows, weightStatus } from "@/lib/goals";
-import { blankEntry, logValue } from "@/lib/journal";
+import { blankEntry, setValue } from "@/lib/journal";
 import { update } from "@/lib/store";
 import type { Data, WeightGoal } from "@/lib/types";
 
@@ -158,7 +158,7 @@ function Today({ d, today }: { d: Data; today: string }) {
       <span className="card-title">Today</span>
       <div className="row">
         <input className="input" inputMode="decimal" placeholder="Weight (lb)" value={w} onChange={(ev) => { setW(ev.target.value); setSaved(false); }} aria-label="Today's weight in pounds" />
-        <button className="btn primary small" disabled={!(Number(w) > 0)} onClick={() => { set((x) => logValue(x, "weight", Number(w), nowHM())); setSaved(true); }}>{saved ? "Saved ✓" : "Save"}</button>
+        <button className="btn primary small" disabled={!(Number(w) > 0)} onClick={() => { set((x) => setValue(x, "weight", Number(w))); setSaved(true); }}>{saved ? "Saved ✓" : "Save"}</button>
       </div>
       <label className="field"><span className="label">Diet lately</span>
         <textarea className="textarea" style={{ minHeight: 60 }} value={e.diet ?? ""} onChange={(ev) => set((x) => { x.diet = ev.target.value; })} placeholder="e.g. more protein, fewer late snacks" /></label>

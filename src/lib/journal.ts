@@ -86,6 +86,12 @@ export function logValue(e: JournalEntry, kind: LogKind, value: number | string,
   if (kind === "notes") e.noteLog = [...(e.noteLog ?? []), { uid, time, text: String(value).trim() }];
   sync(e);
 }
+/** Weight and steps (owner, Dec 10: "only input when we want to change it, time doesn't matter"): one value a day. */
+export function setValue(e: JournalEntry, kind: "steps" | "weight", value: number) {
+  if (kind === "steps") e.stepsLog = value > 0 ? [{ uid: newId(), time: "", n: Math.round(value) }] : [];
+  else e.weightLog = value > 0 ? [{ uid: newId(), time: "", lb: Math.round(value * 10) / 10 }] : [];
+  sync(e);
+}
 export function removeLog(e: JournalEntry, kind: LogKind, uid: string) {
   migrate(e);
   if (kind === "steps") e.stepsLog = e.stepsLog?.filter((x) => x.uid !== uid);
