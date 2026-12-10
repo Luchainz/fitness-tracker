@@ -3,20 +3,20 @@
 // View all / one category / one body part (3.4, Dec 9): every ready-made workout, fitted to your level, with filters
 // (goal, equipment, time, low impact).
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryCards";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
-import { getData, update } from "@/lib/store";
+import { toggleQueue } from "@/lib/queue";
+import { QueueTray } from "@/components/QueueTray";
 import { CATEGORIES, LIBRARY, category, defaultFit } from "@/lib/library";
-import type { BodyPart, Data } from "@/lib/types";
+import type { Data } from "@/lib/types";
 import { FilterBar, useSavedPick, type Pick as FPick } from "@/components/FilterSheet";
 import { WORKOUT_SORTS, filterWorkouts, workoutGroups } from "@/lib/browse";
 import { REHAB } from "@/lib/content/library-rehab";
-import { FOCUSES, focusOf } from "@/lib/coach";
-import { STARTER } from "@/lib/workouts";
+import { FOCUSES } from "@/lib/coach";
 
 export default function Browse() {
   return (
@@ -28,11 +28,10 @@ export default function Browse() {
 
 function Body({ d }: { d: Data }) {
   const params = useSearchParams();
-  const router = useRouter();
   const cat = category(params.get("c") ?? "");
   // Browse by body part (owner, Dec 9): same page as a category: big card, ready-made workouts, then its exercises.
   const pt = partInfo(params.get("part") ?? AREA_TO_PART[params.get("area") ?? ""] ?? "");
-  const [picks, setPicks] = useState<string[]>([]);
+  const picks = d.picks;
   const fit = defaultFit(d);
   const base = (pt ? workoutsFor(pt.part, fit) : LIBRARY).filter((w) => !cat || w.cat === cat.key);
   const hide = [...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])];
@@ -98,20 +97,12 @@ function Body({ d }: { d: Data }) {
       {pt && (
         <section className="stack-sm" style={{ paddingBottom: picks.length ? 90 : 0 }}>
           <h2 className="title" style={{ fontSize: 22, margin: "10px 0 0" }}>{pt.part} exercises</h2>
-          <span className="small muted">Tap + on any to build your own {pt.part.toLowerCase()} workout. Tap again to take it out.</span>
+          <span className="small muted">Tap + to put it in your workout queue. Tap again to take it out.</span>
           <ExercisePicker d={d} part={pt.part} autoFocus={false} doneLabel={null} picked={picks} onClose={() => {}}
-            onPick={(x) => setPicks((cur) => (cur.includes(x.id) ? cur.filter((y) => y !== x.id) : [...cur, x.id]))} />
+            onPick={(x) => toggleQueue(x.id)} />
         </section>
       )}
-      {pt && picks.length > 0 && (
-        <div className="bottombar above-tabs">
-          <div className="row">
-            <span className="piece-dot" style={{ background: pt.color }} aria-hidden />
-            <span className="grow small"><b>{picks.length} {pt.part.toLowerCase()} exercise{picks.length === 1 ? "" : "s"}</b><span className="muted"> · {balanceLine(pt.part, picks) ?? "opens in a new workout"}</span></span>
-            <button className="btn primary" onClick={() => { update((dd) => { dd.picks = [...getData().picks.filter((x) => !picks.includes(x)), ...picks]; }); router.push("/workout/new"); }}>Build with these →</button>
-          </div>
-        </div>
-      )}
+      <QueueTray d={d} />
     </>
   );
 }
@@ -138,16 +129,4 @@ function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => vo
       </div>
     </div>
   );
-}
-
-/** "2 biceps, no triceps yet" while picking from a body part page (owner, Dec 9). */
-function balanceLine(part: BodyPart, picks: string[]): string | null {
-  const exs = picks.map((id) => STARTER.find((e) => e.id === id)).filter((e): e is NonNullable<typeof e> => !!e && e.body_part === part);
-  if (exs.length < 2) return null;
-  const n: Record<string, number> = {};
-  for (const e of exs) n[focusOf(e)] = (n[focusOf(e)] ?? 0) + 1;
-  const missing = FOCUSES[part].filter((f) => !n[f]);
-  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
-  if (!missing.length || top[1] < 2) return null;
-  return top[1] === exs.length ? `all ${top[0].toLowerCase()}` : `${top[1]} ${top[0].toLowerCase()}, no ${missing.map((m) => m.toLowerCase()).join(" or ")} yet`;
 }

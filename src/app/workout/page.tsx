@@ -8,10 +8,15 @@ import { Screen } from "@/components/Chrome";
 import { YourWorkoutsGrid } from "@/components/YourWorkouts";
 import { BodyTypePlans, ProgramTiles } from "@/components/ProgramCards";
 import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
-import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
+import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow } from "@/components/LibraryCards";
+import { MoveRow, PartShelf } from "@/components/PartShelf";
+import { QueueTray } from "@/components/QueueTray";
+import { Shelf, ShelfCard, weekNumber } from "@/components/Shelf";
+import { keywordMatch } from "@/lib/queue";
+import { allExercises } from "@/lib/workouts";
 import { PARTS } from "@/lib/parts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
-import { LIBRARY, defaultFit, libWorkout } from "@/lib/library";
+import { LIBRARY, category, defaultFit, libWorkout, plan } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
@@ -58,7 +63,10 @@ function Body({ d }: { d: Data }) {
   const [tile, setTile] = useState<Tile | null>(params.get("tab") ? first : null);
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<Sort>("recent");
-  const [by, setBy] = useState<"cat" | "part" | "prog">(() => { try { return (localStorage.getItem("giddit:browseBy") as "cat" | "part" | "prog") || "cat"; } catch { return "cat"; } });
+  const [by, setBy] = useState<"cat" | "part" | "prog">(() => { const q = params.get("by"); if (q === "part" || q === "cat" || q === "prog") return q; try { return (localStorage.getItem("giddit:browseBy") as "cat" | "part" | "prog") || "cat"; } catch { return "cat"; } });
+  const [openPart, setOpenPart] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  useEffect(() => { if (params.get("by") === "part") setTimeout(() => document.getElementById("browse-by")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }, [params]);
   useEffect(() => { try { localStorage.setItem("giddit:browseBy", by); } catch {} }, [by]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
@@ -66,6 +74,17 @@ function Body({ d }: { d: Data }) {
       : sort === "used" ? b.timesUsed - a.timesUsed
         : sort === "part" ? routineParts(a).localeCompare(routineParts(b))
           : (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "") || b.createdAt - a.createdAt);
+
+  // Shelves (owner, Dec 10): music-app style rows of big square cards.
+  const wk = weekNumber();
+  const fresh = Array.from({ length: 8 }, (_, i) => LIBRARY[(wk * 5 + i * 7) % LIBRARY.length]).filter((w, i, a) => a.indexOf(w) === i);
+  const jumpBack = [...new Set(completed.map((w) => w.libraryId).filter((k): k is string => !!k))].map((k) => libWorkout(k)).filter((w): w is NonNullable<typeof w> => !!w).slice(0, 8);
+  const quick = LIBRARY.filter((w) => plan(w, fit).minutes <= 20 && !fresh.includes(w)).slice(0, 8);
+  const calm = LIBRARY.filter((w) => w.cat === "pilates" || w.cat === "yoga" || w.cat === "mobility").filter((w) => !fresh.includes(w)).slice(0, 8);
+  // Search under Browse by: exercises by keyword (with +) and ready-made workouts by name, focus or kit.
+  const text = q.trim().toLowerCase();
+  const exHits = text ? allExercises(d).filter((e) => keywordMatch(e, text)).slice(0, 12) : [];
+  const wHits = text ? LIBRARY.filter((w) => [w.name, w.focus, w.equipment, w.format, category(w.cat)?.name ?? ""].join(" ").toLowerCase().includes(text.replace(/s$/, ""))).slice(0, 6) : [];
 
   const scheduledCount = planned.length + upcoming.length;
   const plural = (n: number) => `${n} workout${n === 1 ? "" : "s"}`;
@@ -156,6 +175,18 @@ function Body({ d }: { d: Data }) {
 
       {myPlan && <YourPlanCard d={d} />}
 
+      <Shelf title="New this week" href="/workout/browse">
+        {fresh.map((w) => <ShelfCard key={w.key} w={w} fit={fit} />)}
+      </Shelf>
+      {jumpBack.length > 0 && (
+        <Shelf title="Jump back in" href="/workout?tab=completed">
+          {jumpBack.map((w) => <ShelfCard key={w.key} w={w} fit={fit} sub="Done before · go again" />)}
+        </Shelf>
+      )}
+      <Shelf title="Quick hits · 20 min or less" href="/workout/browse">
+        {quick.map((w) => <ShelfCard key={w.key} w={w} fit={fit} />)}
+      </Shelf>
+
       <Link href="/workout/browse" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "18px 16px" }}>
         <span className="grow">
           <span style={{ display: "block", fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 20 }}>View all</span>
@@ -184,15 +215,44 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
-      <section className="stack">
-        <h2 className="title" style={{ fontSize: 22 }}>Browse by</h2>
+      {calm.length > 0 && (
+        <Shelf title="Pilates, yoga & stretch" href="/workout/browse?c=pilates">
+          {calm.map((w) => <ShelfCard key={w.key} w={w} fit={fit} />)}
+        </Shelf>
+      )}
+
+      <section className="stack" id="browse-by" style={{ scrollMarginTop: 12 }}>
+        <div className="between">
+          <h2 className="title" style={{ fontSize: 26 }}>Browse by</h2>
+          <Link className="pill-btn" href="/places">🎒 My equipment</Link>
+        </div>
         <div className="seg browse-seg" role="group" aria-label="Browse by">
           <button className={by === "cat" ? "on" : ""} aria-pressed={by === "cat"} onClick={() => setBy("cat")}>Category</button>
           <button className={by === "part" ? "on" : ""} aria-pressed={by === "part"} onClick={() => setBy("part")}>Body part</button>
           <button className={by === "prog" ? "on" : ""} aria-pressed={by === "prog"} onClick={() => setBy("prog")}>Programs</button>
         </div>
-        {by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)
-          : by === "part" ? PARTS.map((p) => <PartCard key={p.part} p={p} fit={fit} female={d.mapBody === "female"} />)
+        <label className="search-field">
+          <SearchIcon size={18} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises, Pilates, dumbbells…" aria-label="Search exercises and workouts" enterKeyHint="search" />
+          {q && <button aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
+        </label>
+        {text ? (
+          <div className="stack-sm">
+            {wHits.length > 0 && <span className="label">Workouts</span>}
+            {wHits.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} />)}
+            {exHits.length > 0 && <span className="label" style={{ marginTop: 6 }}>Exercises · tap + to queue</span>}
+            {exHits.map((e) => <MoveRow key={e.id} d={d} e={e} />)}
+            {!wHits.length && !exHits.length && <span className="small muted">Nothing for “{q}”. Try a body part, a move, or equipment like dumbbell or kettlebell.</span>}
+          </div>
+        ) : by === "cat" ? CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)
+          : by === "part" ? PARTS.map((p) => (
+            <PartShelf key={p.part} d={d} p={p} fit={fit} open={openPart === p.part}
+              onToggle={() => {
+                const next = openPart === p.part ? null : p.part;
+                setOpenPart(next);
+                if (next) setTimeout(() => document.getElementById(`part-${p.part.replace(/\s/g, "-")}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+              }} />
+          ))
           : (
             <>
               <span className="label">Ready to go</span>
@@ -203,6 +263,7 @@ function Body({ d }: { d: Data }) {
           )}
       </section>
 
+      <QueueTray d={d} />
     </>
   );
 }

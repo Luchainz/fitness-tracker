@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { placeFits } from "@/lib/places";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseThumb } from "@/components/ExerciseFigure";
@@ -12,6 +12,8 @@ import { BODY_PARTS, EQUIPMENT, type BodyPart, type Data, type Equipment } from 
 import { allExercises } from "@/lib/workouts";
 import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
 import { placesOf } from "@/lib/library";
+import { keywordMatch } from "@/lib/queue";
+import { QueueTray } from "@/components/QueueTray";
 
 const SORTS = ["By body part", "A to Z", "Most used by me"];
 
@@ -25,7 +27,6 @@ export default function Library() {
 }
 
 function Body({ d }: { d: Data }) {
-  const router = useRouter();
   const [q, setQ] = useState(useSearchParams().get("q") ?? "");
   const [pick, setPick] = useSavedPick(d, "exercises", { sel: {}, sort: SORTS[0] });
   const [limit, setLimit] = useState(10);
@@ -48,7 +49,7 @@ function Body({ d }: { d: Data }) {
       (!places.length || places.some((pl) => placeFits(pl, e))) &&
       (!sl.more?.includes("favs") || d.favourites.includes(e.id)) &&
       (!sl.more?.includes("mine") || !!e.mine) &&
-      (!text || [e.name, e.body_part, e.equipment, e.target].some((f) => f.toLowerCase().includes(text))),
+      (!text || keywordMatch(e, text) || [e.name, e.body_part, e.equipment, e.target].some((f) => f.toLowerCase().includes(text))),
     );
     if (pk.sort === "A to Z") out.sort((a, b) => a.name.localeCompare(b.name));
     if (pk.sort === "Most used by me") out.sort((a, b) => used(b.id) - used(a.id));
@@ -141,13 +142,7 @@ function Body({ d }: { d: Data }) {
         </button>
       )}
 
-      {picks.length > 0 && (
-        <div className="bottombar">
-          <button className="btn primary block" onClick={() => router.push("/workout/new")}>
-            Add {picks.length} to my workout ›
-          </button>
-        </div>
-      )}
+      <QueueTray d={d} aboveTabs={false} />
     </>
   );
 }

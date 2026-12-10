@@ -1,0 +1,93 @@
+"use client";
+
+// Browse by → Body part, opened in place (owner, Dec 10): tap a part's card and its exercises drop down under it.
+// Search inside the part with keywords ("dumbbell", "kb curl", "cable") or tap an equipment chip; every row has
+// a big + that puts it in the workout queue (✓ when it's in; tap again to take it out).
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { useState } from "react";
+import { BodyFigure } from "./BodyFigure";
+import { allExercises } from "@/lib/workouts";
+import { exerciseCount, workoutsFor, type PartInfo } from "@/lib/parts";
+import { balanceHint, equipmentIn, inQueue, keywordMatch, lastLifted, planText, queuedExercises, toggleQueue } from "@/lib/queue";
+import type { Fit } from "@/lib/library";
+import type { Data, Exercise } from "@/lib/types";
+import { CheckIcon, PlusIcon, SearchIcon, XIcon } from "./Icons";
+
+const EQUIP_WORD: Record<string, string> = { Dumbbells: "Dumbbell", Kettlebell: "Kettlebell", Barbell: "Barbell", Bands: "Band", Machine: "Machine", Cable: "Cable", Bodyweight: "Bodyweight", Other: "Other" };
+
+export function PartShelf({ d, p, fit, open, onToggle }: { d: Data; p: PartInfo; fit: Fit; open: boolean; onToggle: () => void }) {
+  const n = workoutsFor(p.part, fit).length;
+  const ex = exerciseCount(p.part);
+  const style = { "--from": p.color, "--to": p.to } as CSSProperties;
+  return (
+    <div className={`part-shelf ${open ? "open" : ""}`} id={`part-${p.part.replace(/\s/g, "-")}`} style={{ "--c": p.color } as CSSProperties}>
+      <button className="cat-card part" style={{ ...style, width: "100%", border: 0, textAlign: "left" }} onClick={onToggle} aria-expanded={open} aria-label={`${p.part}: ${n} workouts, ${ex} exercises. ${open ? "Hide" : "Show"} exercises`}>
+        <span className="fig body-fig"><BodyFigure part={p.part} female={d.mapBody === "female"} height={148} /></span>
+        <span className="txt">
+          <span className="name">{p.part}</span>
+          <span className="sub">{p.line}</span>
+        </span>
+        <span className="count num">{n} workouts · {ex} exercises {open ? "↓" : "→"}</span>
+      </button>
+      {open && <PartExercises d={d} p={p} workouts={n} />}
+    </div>
+  );
+}
+
+function PartExercises({ d, p, workouts }: { d: Data; p: PartInfo; workouts: number }) {
+  const [q, setQ] = useState("");
+  const [all, setAll] = useState(false);
+  const pool = allExercises(d).filter((e) => p.part === "Full body" || e.body_part === p.part);
+  const list = pool.filter((e) => keywordMatch(e, q));
+  const shown = all || q ? list : list.slice(0, 6);
+  const gear = equipmentIn(pool);
+  const hint = balanceHint(p.part, queuedExercises(d));
+  const word = (g: string) => EQUIP_WORD[g] ?? g;
+  const qWords = q.toLowerCase().split(/\s+/);
+
+  return (
+    <div className="part-drop">
+      <label className="search-field">
+        <SearchIcon size={18} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${p.part.toLowerCase()}: dumbbell, kettlebell, curl…`} aria-label={`Search ${p.part} exercises`} enterKeyHint="search" />
+        {q && <button aria-label="Clear search" onClick={() => setQ("")}><XIcon size={16} /></button>}
+      </label>
+      <div className="chips nowrap" role="group" aria-label="Equipment keywords">
+        {gear.map((g) => {
+          const on = qWords.includes(word(g).toLowerCase());
+          return (
+            <button key={g} className={`chip ${on ? "on" : ""}`} style={{ height: 32 }} aria-pressed={on}
+              onClick={() => setQ(on ? q.split(/\s+/).filter((w) => w.toLowerCase() !== word(g).toLowerCase()).join(" ") : word(g))}>
+              {word(g)}
+            </button>
+          );
+        })}
+      </div>
+      {hint && <span className="small" style={{ color: "var(--warn, #f0a830)" }}>Queue so far: {hint}.</span>}
+
+      {shown.map((e) => <MoveRow key={e.id} d={d} e={e} />)}
+      {list.length === 0 && <span className="small muted">Nothing for “{q}” in {p.part.toLowerCase()}. Try another word, or <button className="link" onClick={() => setQ("")}>clear</button>.</span>}
+      {!q && !all && list.length > 6 && <button className="btn small" onClick={() => setAll(true)}>Show all {list.length} {p.part.toLowerCase()} exercises</button>}
+      <Link className="link small" style={{ padding: "4px 2px" }} href={`/workout/browse?part=${encodeURIComponent(p.part)}`}>See {workouts} ready-made {p.part.toLowerCase()} workouts ›</Link>
+    </div>
+  );
+}
+
+/** One exercise with its big + (screenshot style): part tag, equipment, name, "3 × 10 · Last: 50 lb × 12". */
+export function MoveRow({ d, e }: { d: Data; e: Exercise }) {
+  const on = inQueue(d, e.id);
+  const last = lastLifted(d, e.id, e.equipment);
+  return (
+    <div className={`move-row ${on ? "on" : ""}`}>
+      <Link href={`/exercises/${e.id}`} className="grow" style={{ minWidth: 0, color: "inherit" }}>
+        <span className="row" style={{ gap: 8 }}><span className="part-tag">{e.body_part}</span><span className="small muted">{e.equipment === "Bodyweight" ? "No equipment" : e.equipment}</span></span>
+        <b className="move-name">{e.name}</b>
+        <span className="small muted num">{planText(e)}{last ? ` · Last: ${last}` : ""}</span>
+      </Link>
+      <button className={`move-add ${on ? "on" : ""}`} onClick={() => toggleQueue(e.id)} aria-pressed={on} aria-label={on ? `Take ${e.name} out of the queue` : `Add ${e.name} to the queue`}>
+        {on ? <CheckIcon size={20} /> : <PlusIcon size={22} />}
+      </button>
+    </div>
+  );
+}
