@@ -927,12 +927,6 @@ button.week-add { border: 0; border-radius: 12px; height: 40px; }
 
 /* Journal: what's logged, under the tiles */
 .day-secs { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.day-sec { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; }
-.day-sec.empty { background: transparent; }
-.day-sec b { display: block; font-size: 16.5px; margin-bottom: 2px; }
-.day-sec-ic { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); font-size: 19px; }
-.day-sec-line { display: block; font-size: 15px; color: var(--text-2); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.day-sec .link { align-self: center; flex: none; }
 
 /* Food: totals, add by typing / photo / barcode (owner, Dec 10) */
 .food-totals { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
@@ -1086,3 +1080,33 @@ button.week-add { border: 0; border-radius: 12px; height: 40px; }
 .badge-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; }
 .friend-link { flex-direction: row !important; align-items: center; gap: 12px; color: inherit; }
 .log-time { min-width: 52px; color: var(--text-muted); font-weight: 600; font-size: 14px; }
+
+/* Journal cards, all one shape (owner, Dec 10): icon + title + summary, a round +, then time | entry rows */
+.day-sec { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 14px 14px 12px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; }
+.day-sec.empty { background: color-mix(in srgb, var(--surface) 55%, transparent); box-shadow: none; }
+.ds-head { display: flex; align-items: center; gap: 12px; width: 100%; }
+.day-sec-ic { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); font-size: 20px; }
+.ds-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ds-titles b { font-family: var(--font-head); font-size: 18px; line-height: 1.2; }
+.ds-titles small { font-size: 14px; color: var(--text-muted); line-height: 1.35; }
+.ds-plus { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); font-size: 22px; font-weight: 600; line-height: 1; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.day-sec.empty .ds-plus { background: var(--surface-2); color: var(--accent); }
+.day-sec:active .ds-plus { transform: rotate(90deg) scale(.92); }
+.ds-rows { display: flex; flex-direction: column; width: 100%; border-top: 1px solid var(--divider); }
+.ds-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+.ds-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.ds-time { font-size: 13.5px; font-weight: 700; color: var(--text-muted); }
+.ds-text { font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.ds-text small { display: block; font-size: 13.5px; color: var(--text-muted); }
+.ds-more { padding-top: 6px; font-size: 13.5px; color: var(--accent); font-weight: 600; }
+.ds-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ds-chips span { padding: 4px 10px; border-radius: 8px; background: var(--surface-2); font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+.day-sec.empty .day-sec-ic { background: var(--surface); }
+/* "Logged today" in every sheet: the same time | entry | × rows as the Journal cards */
+.log-item { display: grid !important; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--divider); }
+.log-item:last-child { border-bottom: 0; }
+.log-text { min-width: 0; font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; white-space: normal !important; overflow: visible !important; }
+.log-text small { display: block; font-size: 13.5px; color: var(--text-muted); }
+.log-time, .log-time-input { font-size: 13.5px; font-weight: 700; color: var(--text-muted); }
+.log-time-input { width: 58px; padding: 0; border: 0; background: none; font-family: inherit; }
+.log-time-input::-webkit-calendar-picker-indicator { display: none; }

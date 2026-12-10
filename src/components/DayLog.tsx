@@ -85,16 +85,31 @@ export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data;
         // Under the tiles (owner, Dec 10): everything logged today, one card each, tap to keep going on it.
         <div className="day-secs">
           {([...QUICK, ...MORE] as LogKind[]).map((k) => {
-            const all = detail(k, e, files);
-            const lines = all.length > 6 ? [...all.slice(0, 5), `+${all.length - 5} more · tap to see all`] : all;
+            const sec = detail(k, e, files);
+            // One older entry with no time just repeats the summary, so it isn't listed again.
+            const list = sec.rows.length === 1 && !sec.rows[0].time ? [] : sec.rows;
+            const extra = list.length - 5;
+            const rows = extra > 1 ? list.slice(0, 5) : list;
+            const has = !!sec.summary || list.length > 0 || !!sec.chips?.length;
             return (
-              <button key={k} className={`day-sec ${lines.length ? "" : "empty"}`} onClick={() => setOpen(k)} aria-label={`${tile[k].name}: ${lines.length ? "add or change" : "log it"}`}>
-                <span className="day-sec-ic" aria-hidden>{tile[k].ic}</span>
-                <span className="grow" style={{ minWidth: 0 }}>
-                  <b>{SEC_NAMES[k]}</b>
-                  {lines.length ? lines.map((l, i) => <span key={i} className="day-sec-line">{l}</span>) : <span className="day-sec-line muted">Nothing yet</span>}
+              <button key={k} className={`day-sec ${has ? "" : "empty"}`} onClick={() => setOpen(k)} aria-label={`${SEC_NAMES[k]}: ${has ? "add more" : "log it"}`}>
+                <span className="ds-head">
+                  <span className="day-sec-ic" aria-hidden>{tile[k].ic}</span>
+                  <span className="ds-titles"><b>{SEC_NAMES[k]}</b><small>{sec.summary || "Nothing yet"}</small></span>
+                  <span className="ds-plus" aria-hidden>+</span>
                 </span>
-                <span className="link small">{lines.length ? (k === "sleep" ? "Edit" : "+ Add") : "+ Log"}</span>
+                {rows.length > 0 && (
+                  <span className="ds-rows">
+                    {rows.map((r, i) => (
+                      <span key={i} className="ds-row">
+                        <span className="ds-time num">{r.time ? hm(r.time) : "—"}</span>
+                        <span className="ds-text">{r.text}{r.sub && <small>{r.sub}</small>}</span>
+                      </span>
+                    ))}
+                    {extra > 1 && <span className="ds-more">+{extra} more · tap to see all</span>}
+                  </span>
+                )}
+                {!!sec.chips?.length && <span className="ds-chips">{sec.chips.map((c) => <span key={c}>{c}</span>)}</span>}
               </button>
             );
           })}
@@ -126,7 +141,7 @@ function LogList({ e, kind, set, fmt }: { e?: JournalEntry; kind: "steps" | "wei
       {rows.map((r) => (
         <div key={r.uid} className="log-item">
           <span className="log-time num">{r.time ? hm(r.time) : "—"}</span>
-          <span className="grow" style={{ minWidth: 0, whiteSpace: kind === "notes" ? "pre-wrap" : undefined }}>{fmt(r.value)}</span>
+          <span className="grow log-text" style={{ whiteSpace: kind === "notes" ? "pre-wrap" : undefined }}>{fmt(r.value)}</span>
           <button className="icon-btn sm plain" aria-label={`Remove ${fmt(r.value)}`} onClick={() => set((x) => removeLog(x, kind, r.uid))}>×</button>
         </div>
       ))}
@@ -177,33 +192,40 @@ const fullTime = (t: string) => { const [h, m] = t.split(":").map(Number); retur
 const SEC_NAMES: Record<LogKind, string> = { meal: "Meals", water: "Water", steps: "Steps", weight: "Weight", mood: "Mood", sleep: "Sleep", notes: "Notes", files: "Photos & files" };
 
 /** What's logged for one item, a line each (Journal's cards under the tiles). */
-/** What's logged for one item, one line per entry, "time · what" and earliest first (owner, Dec 10). */
-function detail(k: LogKind, e: JournalEntry | undefined, files: { createdAt: number; name?: string; kind?: string }[]): string[] {
-  const at = (t?: string) => (t ? `${hm(t)} · ` : "");
-  if (k === "files") return files.map((f) => { const d = new Date(f.createdAt); return `${hm(`${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`)} · ${f.kind === "video" ? "Video" : f.kind === "image" ? "Photo" : "File"}${f.name ? ` · ${f.name}` : ""}`; });
-  if (!e) return [];
+/** What's logged for one item (owner, Dec 10: every card the same shape): a one-line summary, then a row per entry
+ * with its time in a fixed column so wrapped text lines up, earliest first. */
+type Sec = { summary: string; rows: { time: string; text: string; sub?: string }[]; chips?: string[] };
+function detail(k: LogKind, e: JournalEntry | undefined, files: { createdAt: number; name?: string; kind?: string }[]): Sec {
+  const clock = (ms: number) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const byTime = <T extends { time: string }>(xs: T[]) => [...xs].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  if (k === "files") return { summary: files.length ? `${files.length} added` : "", rows: files.map((f) => ({ time: clock(f.createdAt), text: f.kind === "video" ? "Video" : f.kind === "image" ? "Photo" : "File", sub: f.name })) };
+  if (!e) return { summary: "", rows: [] };
   switch (k) {
     case "meal": {
-      const ms = [...e.meals.filter((m) => m.text.trim())].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      const ms = byTime(e.meals.filter((m) => m.text.trim()));
       const t = totals(ms);
-      return [...(t.kcal ? [macroLine(t)] : []), ...ms.map((m) => `${MEAL_CATS.find((c) => c.k === m.cat)?.emoji ?? ""} ${at(m.time)}${m.text}${m.kcal ? ` · ${m.kcal} cal` : ""}`)];
+      return { summary: ms.length ? (t.kcal ? macroLine(t) : `${ms.length} logged`) : "", rows: ms.map((m) => ({ time: m.time, text: m.text, sub: [MEAL_CATS.find((c) => c.k === m.cat)?.label, m.kcal ? `${m.kcal} cal` : ""].filter(Boolean).join(" · ") })) };
     }
     case "water": {
       const oz = waterOz(e);
-      if (!oz) return [];
-      const log = [...(e.waterLog ?? [])].sort((a, b) => a.time.localeCompare(b.time));
-      return [`${oz} oz today`, ...log.map((w) => `💧 ${at(w.time)}${w.oz} oz`)];
+      return { summary: oz ? `${oz} oz · ${Math.round((oz / 8) * 10) / 10} cups` : "", rows: byTime(e.waterLog ?? []).map((w) => ({ time: w.time, text: `${w.oz} oz` })) };
     }
-    case "steps": return logsOf(e, "steps").map((r) => `${at(r.time)}${Number(r.value).toLocaleString()} steps`);
-    case "weight": return logsOf(e, "weight").map((r) => `${at(r.time)}${r.value} lb`);
+    case "steps": return { summary: e.steps ? `${e.steps.toLocaleString()} steps` : "", rows: logsOf(e, "steps").map((r) => ({ time: r.time, text: `${Number(r.value).toLocaleString()} steps` })) };
+    case "weight": return { summary: e.weight ? `${e.weight} lb` : "", rows: logsOf(e, "weight").map((r) => ({ time: r.time, text: `${r.value} lb` })) };
     case "mood": {
-      const rows = logsOf(e, "mood").map((r) => { const m = MOODS.find((x) => x.v === r.value); return `${m?.e ?? ""} ${at(r.time)}${m?.t ?? ""}`; });
-      return [...rows, ...(e.tags?.length ? [e.tags.join(" · ")] : [])];
+      const name = (v: number | string) => { const m = MOODS.find((x) => x.v === v); return m ? `${m.e} ${m.t}` : ""; };
+      return { summary: e.mood ? name(e.mood) : e.tags?.length ? `${e.tags.length} tag${e.tags.length === 1 ? "" : "s"}` : "", rows: logsOf(e, "mood").map((r) => ({ time: r.time, text: name(r.value) })), chips: e.tags };
     }
-    case "sleep": return e.sleepMin ? [`${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m${e.bed && e.woke ? ` · ${hm(e.bed)} to ${hm(e.woke)}` : ""}${e.wake ? ` · woke up feeling ${WAKE[e.wake - 1].toLowerCase()}` : ""}`] : [];
-    case "notes": return logsOf(e, "notes").map((r) => `${at(r.time)}${r.value}`);
+    case "sleep": return {
+      summary: e.sleepMin ? `${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m${e.wake ? ` · woke up feeling ${WAKE[e.wake - 1].toLowerCase()}` : ""}` : "",
+      rows: e.bed && e.woke ? [{ time: e.bed, text: "Went to sleep" }, { time: e.woke, text: "Woke up" }] : [],
+    };
+    case "notes": {
+      const ns = logsOf(e, "notes");
+      return { summary: ns.length ? `${ns.length} note${ns.length === 1 ? "" : "s"}` : "", rows: ns.map((r) => ({ time: r.time, text: String(r.value) })) };
+    }
   }
-  return [];
+  return { summary: "", rows: [] };
 }
 
 type SetFn = (fn: (x: JournalEntry) => void, msg?: string) => void;
@@ -238,14 +260,13 @@ function LogSheet({ k, d, date, e, set, close }: { k: LogKind; d: Data; date: st
         <TimeField value={time} onChange={setTime} label="Time (optional, else now)" />
         {list.length > 0 && (
           <div className="stack-sm log-list" aria-label="Logged">
-            <span className="label">Logged</span>
+            <span className="label">Logged today</span>
             {list.map((m, i) => {
               const c = MEAL_CATS.find((x) => x.k === m.cat)!;
               return (
                 <div key={m.uid} className="log-item">
-                  <span aria-hidden>{c.emoji}</span>
-                  <span className="grow" style={{ minWidth: 0 }}><b>{c.label}</b> <span className="muted">{m.text || "—"}</span>{m.kcal ? <span className="small muted" style={{ display: "block" }}>{[m.serving, macroLine(m)].filter(Boolean).join(" · ")}</span> : null}</span>
-                  <input className="input sm" type="time" value={m.time} aria-label={`${c.label} time`} onChange={(ev) => set((x) => { x.meals[i].time = ev.target.value; })} style={{ width: 104 }} />
+                  <input className="log-time-input num" type="time" value={m.time} aria-label={`${c.label} time`} onChange={(ev) => set((x) => { x.meals[i].time = ev.target.value; })} />
+                  <span className="grow log-text">{m.text || "—"}<small>{[c.label, m.serving, m.kcal ? macroLine(m) : ""].filter(Boolean).join(" · ")}</small></span>
                   <button className="icon-btn sm plain" aria-label={`Remove ${c.label}`} onClick={() => { set((x) => { x.meals.splice(i, 1); }); setUndo({ meal: m, index: i }); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setUndo(null), 6000); }}>×</button>
                 </div>
               );
@@ -284,10 +305,10 @@ function LogSheet({ k, d, date, e, set, close }: { k: LogKind; d: Data; date: st
         <TimeField value={time} onChange={setTime} label="Time (optional, else now)" />
         {!!e?.waterLog?.length && (
           <div className="stack-sm log-list" aria-label="Logged">
-            <span className="label">Logged</span>
+            <span className="label">Logged today</span>
             {e.waterLog.map((w) => (
               <div key={w.uid} className="log-item">
-                <span aria-hidden>💧</span><span className="grow"><b>{w.oz} oz</b> <span className="muted">{hm(w.time)}</span></span>
+                <span className="log-time num">{hm(w.time)}</span><span className="grow log-text">{w.oz} oz</span>
                 <button className="icon-btn sm plain" aria-label={`Remove ${w.oz} oz`} onClick={() => set((x) => { x.waterLog = (x.waterLog ?? []).filter((y) => y.uid !== w.uid); x.waterOz = Math.max(0, waterOz(x) - w.oz); })}>×</button>
               </div>
             ))}

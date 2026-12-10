@@ -289,11 +289,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.locator(".sheet").getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(300);
   ok((await p.locator(".ql-btn", { hasText: "Mood" }).textContent()).includes("Good"), "Journal: the latest mood shows on the tile");
   const moodCard = await p.locator(".day-sec", { hasText: "Mood" }).textContent();
-  ok(moodCard.includes("8:15a · Okay") && moodCard.includes("1:40p · Good"), "Journal: mood card lists each mood with its time (" + moodCard + ")");
+  ok(/8:15a.*Okay.*1:40p.*Good/.test(moodCard), "Journal: mood card lists each mood with its time (" + moodCard + ")");
   await p.locator(".ql-btn", { hasText: "Notes" }).click(); await p.waitForTimeout(200);
   await p.locator('textarea[aria-label="New note"]').fill("Legs felt heavy"); await p.locator('.sheet input[type="time"]').fill("19:05");
   await p.getByRole("button", { name: "Save note" }).click(); await p.locator(".sheet").getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(300);
-  ok((await p.locator(".day-sec", { hasText: "Notes" }).textContent()).includes("7:05p · Legs felt heavy"), "Journal: notes card shows each note with its time");
+  ok(/7:05p\s*Legs felt heavy/.test(await p.locator(".day-sec", { hasText: "Notes" }).textContent()), "Journal: notes card shows each note with its time");
   await p.goto(BASE + "/journal?open=water", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(await p.getByRole("dialog", { name: "Water" }).count() === 1, "Open in Journal opens that sheet");
 
@@ -322,7 +322,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.locator('input[aria-label="Went to sleep"]').fill("1030"); await p.locator('input[aria-label="Woke up"]').fill("510"); await p.waitForTimeout(100);
   ok((await p.locator(".sleep-total").textContent()).includes("6h 40m"), "Sleep: 1030 to 510 = 6h 40m");
   await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(300);
-  ok((await p.locator(".day-sec", { hasText: "Sleep" }).textContent()).includes("10:30p to 5:10a"), "Journal: sleep card shows bedtime to wake-up");
+  ok(/10:30p\s*Went to sleep\s*5:10a\s*Woke up/.test(await p.locator(".day-sec", { hasText: "Sleep" }).textContent()), "Journal: sleep card shows bedtime to wake-up");
 
   ok(errs.length === 0, "no page errors: " + errs.slice(0, 3).join(" | "));
   console.log(`${passes} passed, ${fails} failed`);
