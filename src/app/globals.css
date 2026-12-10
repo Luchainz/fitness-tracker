@@ -577,3 +577,9 @@ button.step-val { text-decoration: underline dotted var(--text-faint); text-unde
 .set-tap { background: none; border: 0; padding: 8px 0; color: var(--text); text-align: left; font-size: inherit; display: flex; gap: 8px; align-items: baseline; }
 .set-grid.bare { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
 .panel .step-row { background: var(--surface); }
+.quick-ways { margin-top: 0; }
+.quick-ways a { background: var(--surface); border: 1px solid var(--border); min-height: 84px; }
+.quick-ways a:first-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.quick-ways a:first-child svg { color: var(--on-accent); }
+.yw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.yw-tile { min-width: 0; }

@@ -6,14 +6,12 @@ import { useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
 import { GoalCard } from "@/components/GoalCard";
 import { ChevronRight, PlusIcon, RepeatIcon } from "@/components/Icons";
-import { LibThumb } from "@/components/LibraryCards";
 import { RepeatSheet } from "@/components/RepeatSheet";
 import { AccountLink, SentToYou } from "@/components/SentToYou";
 import { WeekStrip } from "@/components/MonthGrid";
 import { DayList } from "@/components/DayList";
 import { YourWorkoutsGrid } from "@/components/YourWorkouts";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
-import { category, defaultFit, pickWhy, plan, todaysPick, toWorkout } from "@/lib/library";
 import { materialize, occurrences } from "@/lib/routines";
 import { update } from "@/lib/store";
 import type { Data, Workout } from "@/lib/types";
@@ -22,8 +20,8 @@ import { countExercises, countSets, elapsedSeconds, estimateSeconds, sortedWorko
 
 // Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
 // day to see it), then the one focal card, "what am I doing today?", then Your workouts as a tile grid. A workout in progress → Continue. One planned
-// today → Start. Done today → Done ✓ and Do this again. Nothing yet → Today's pick with Start, plus Build your own,
-// Repeat your last workout and Plan another day.
+// today → Start. Done today → Done ✓ and Do this again. Nothing on today → no card (Today's pick removed Dec 10).
+// Under it, always: Build workout · Repeat · All workouts · Plan a day.
 export default function Home() {
   return <Screen>{(d) => <HomeBody d={d} />}</Screen>;
 }
@@ -78,6 +76,8 @@ function HomeBody({ d }: { d: Data }) {
       </section>
 
       <TodayCard d={d} all={all} today={today} />
+
+      <QuickActions last={[...all].reverse().find((w) => w.status === "completed")} />
 
       <YourWorkoutsGrid d={d} />
 
@@ -141,7 +141,6 @@ function TodayCard({ d, all, today }: { d: Data; all: Workout[]; today: string }
   const plannedToday = all.filter((w) => w.date === today && w.status === "planned");
   const routinesToday = occurrences(d, today, today);
   const doneToday = all.filter((w) => w.date === today && (w.status === "completed" || w.status === "incomplete"));
-  const last = [...all].reverse().find((w) => w.status === "completed");
 
   const startPlanned = (w: Workout) => {
     update((dd) => {
@@ -213,38 +212,20 @@ function TodayCard({ d, all, today }: { d: Data; all: Workout[]; today: string }
     );
   }
 
-  // 4. Nothing yet: Today's pick, plus the other ways in.
-  const fit = defaultFit(d);
-  const pick = todaysPick(d, today);
-  const mins = plan(pick, fit).minutes;
-  const startPick = () => {
-    const nw = toWorkout(pick, fit, today, "in_progress");
-    update((dd) => { dd.workouts[nw.id] = nw; });
-    router.push(`/workout/${nw.id}`);
-  };
+  // 4. Nothing on today: no card (owner, Dec 10). The quick buttons under it are the ways in.
+  return null;
+}
+
+/** The four ways in (owner, Dec 10): Build workout first (the app picks the moves with you, like a trainer), Repeat
+ * your last one, All workouts, Plan a day. */
+function QuickActions({ last }: { last?: Workout }) {
+  const icon = (d: string) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
   return (
-    <section className="today-card">
-      <span className="label">Nothing planned today</span>
-      <Link href={`/workout/browse/${pick.key}`} className="row" style={{ gap: 14, alignItems: "center", color: "inherit" }}>
-        <LibThumb w={pick} size={84} />
-        <span className="grow" style={{ minWidth: 0 }}>
-          <span className="label accent">Today&apos;s pick</span>
-          <span className="today-name" style={{ display: "block", fontSize: 22 }}>{pick.name}</span>
-          <span className="small muted">{mins} min · {category(pick.cat)!.name}</span>
-          <span className="small" style={{ display: "block", color: "var(--accent)" }}>{pickWhy(d, today, pick)}</span>
-        </span>
-      </Link>
-      <div className="row" style={{ gap: 10 }}>
-        <Link href={`/workout/browse/${pick.key}`} className="btn grow">See it</Link>
-        <button className="btn primary grow big" onClick={startPick}>Start · {mins} min</button>
-      </div>
-      <div className="today-ways">
-        <Link href="/coach"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" /></svg><span>Help me pick</span></Link>
-        <Link href="/workout/new"><PlusIcon size={20} /><span>Build your own</span></Link>
-        {last && <Link href={`/workout/new?from=${last.id}`}><RepeatIcon size={20} /><span>Repeat {last.name.length > 14 ? "last workout" : last.name}</span></Link>}
-        <Link href="/workout/browse"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" /></svg><span>All workouts</span></Link>
-      </div>
-      <Link className="link small" href="/calendar" style={{ alignSelf: "center" }}>Plan another day ›</Link>
-    </section>
+    <nav className="today-ways quick-ways" aria-label="Start something">
+      <Link href="/coach"><PlusIcon size={22} /><span>Build workout</span></Link>
+      {last && <Link href={`/workout/new?from=${last.id}`}><RepeatIcon size={22} /><span>Repeat {last.name.length > 14 ? "last workout" : last.name}</span></Link>}
+      <Link href="/workout/browse">{icon("M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z")}<span>All workouts</span></Link>
+      <Link href="/calendar">{icon("M3.5 5h17v15h-17zM3.5 10h17M8 3v4M16 3v4")}<span>Plan a day</span></Link>
+    </nav>
   );
 }

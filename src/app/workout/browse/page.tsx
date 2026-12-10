@@ -106,7 +106,7 @@ function Body({ d }: { d: Data }) {
         <div className="bottombar above-tabs">
           <div className="row">
             <span className="piece-dot" style={{ background: pt.color }} aria-hidden />
-            <span className="grow small"><b>{picks.length} {pt.part.toLowerCase()} exercise{picks.length === 1 ? "" : "s"}</b><span className="muted"> · {balanceLine(pt.part, picks) ?? "opens in Build your own"}</span></span>
+            <span className="grow small"><b>{picks.length} {pt.part.toLowerCase()} exercise{picks.length === 1 ? "" : "s"}</b><span className="muted"> · {balanceLine(pt.part, picks) ?? "opens in a new workout"}</span></span>
             <button className="btn primary" onClick={() => { update((dd) => { dd.picks = [...getData().picks.filter((x) => !picks.includes(x)), ...picks]; }); router.push("/workout/new"); }}>Build with these →</button>
           </div>
         </div>

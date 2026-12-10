@@ -88,8 +88,9 @@ function Body({ d }: { d: Data }) {
       <div className="head">
         <BackButton />
         <div className="grow">
-          <h1 className="title">Help me build it</h1>
+          <h1 className="title">Build a workout</h1>
           <span className="small muted">Tell me what you want to work on. I&apos;ll pick the moves; you can change anything.</span>
+          <Link className="link small" style={{ display: "block", marginTop: 4 }} href="/workout/new">Rather pick every exercise yourself? ›</Link>
         </div>
       </div>
 

@@ -6,17 +6,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/Icons";
-import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, LibThumb, PartCard } from "@/components/LibraryCards";
+import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
 import { PARTS } from "@/lib/parts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
-import { LIBRARY, category, defaultFit, libWorkout, pickWhy, plan, todaysPick } from "@/lib/library";
+import { LIBRARY, defaultFit, libWorkout } from "@/lib/library";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { isSaved, materialize, occurrences, routineParts, startRoutine, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
 import { update } from "@/lib/store";
 import { STATUS_TEXT, countExercises, countSets, sortedWorkouts } from "@/lib/workouts";
 
-// Workout tab (3.4, changed Dec 10): workouts first. Today's pick, View all, Browse by category (big cards), then
+// Workout tab (3.4, changed Dec 10): workouts first. Your plan if you have one (no Today's pick), View all, Browse by category (big cards), then
 // Your workouts as chips (Saved / Scheduled / Completed / Made by me). The big tiles moved to Home.
 export default function WorkoutTab() {
   return (
@@ -50,9 +50,7 @@ function Body({ d }: { d: Data }) {
   const routines = Object.values(d.routines);
   const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : k.startsWith("l:") ? libWorkout(k.slice(2)) : d.routines[k.slice(2)]));
   const fit = defaultFit(d);
-  const pick = todaysPick(d, today);
   const myPlan = planState(d);
-  const pickCat = category(pick.cat)!;
 
   const first = (params.get("tab") as Tile | null) ?? (planned.length || upcoming.length ? "scheduled" : completed.length ? "completed" : "scheduled");
   const [tile, setTile] = useState<Tile | null>(params.get("tab") ? first : null);
@@ -76,7 +74,7 @@ function Body({ d }: { d: Data }) {
     { k: "completed", name: "Completed", sub: plural(completed.length), bg: "linear-gradient(140deg,#f0a830,#e8364a)", art: <Art d="M5 12.5l4.5 4.5L19 7.5" /> },
     { k: "mine", name: "Made by me", sub: plural(routines.length), bg: "linear-gradient(140deg,#e267b8,#8a4fd8)", art: <Art d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /> },
     { href: "/programs", name: "Programs", sub: "2–4 week plans", bg: "linear-gradient(140deg,#18b6a4,#7fae1f)", art: <Art d="M4 19h16M5 15l4-5 4 3 6-7" /> },
-    { href: "/coach", name: "Help me build it", sub: "Pick a body part, I do the rest", bg: "linear-gradient(140deg,#ff6a3d,#e267b8)", art: <Art d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill /> },
+    { href: "/coach", name: "Build workout", sub: "Pick a body part, I do the rest", bg: "linear-gradient(140deg,#ff6a3d,#e267b8)", art: <Art d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill /> },
     { href: "/workout/new", name: "Build your own", sub: "From scratch", bg: "linear-gradient(140deg,#5a6360,#242a26)", art: <Art d="M12 5v14M5 12h14" /> },
   ];
 
@@ -120,7 +118,6 @@ function Body({ d }: { d: Data }) {
     mine: "No routines yet. Build a workout and press Save as routine.",
   };
 
-  const pickPlan = plan(pick, fit);
   const pick1 = (t: Tile) => {
     const opening = tile !== t;
     setTile(opening ? t : null);
@@ -136,7 +133,7 @@ function Body({ d }: { d: Data }) {
         <div className="row" style={{ gap: 6 }}>
           <Link className="icon-btn" href="/exercises" aria-label="Search exercises"><SearchIcon /></Link>
           <button className="icon-btn" aria-label="Saved workouts" onClick={() => pick1("saved")}><BookmarkIcon on={tile === "saved"} size={20} /></button>
-          <Link className="icon-btn" href="/workout/new" aria-label="Build your own workout"><PlusIcon /></Link>
+          <Link className="icon-btn" href="/coach" aria-label="Build a workout"><PlusIcon /></Link>
         </div>
       </div>
 
@@ -147,18 +144,7 @@ function Body({ d }: { d: Data }) {
         </Link>
       ))}
 
-      {myPlan ? <YourPlanCard d={d} /> : (
-      <Link href={`/workout/browse/${pick.key}`} className="card" style={{ flexDirection: "row", gap: 14, alignItems: "center", border: "1px solid var(--accent-border)" }}>
-        <LibThumb w={pick} size={88} />
-        <span className="grow">
-          <span className="label accent">Today&apos;s pick for you</span>
-          <span style={{ display: "block", fontWeight: 700, fontSize: 17, margin: "3px 0" }}>{pick.name}</span>
-          <span className="small muted">{pickPlan.minutes} min · {pickCat.name} · {["Beginner", "Intermediate", "Advanced"][fit.level]}</span>
-          <span className="small" style={{ display: "block", marginTop: 4, color: "var(--accent)" }}>{pickWhy(d, today, pick)}</span>
-        </span>
-        <ChevronRight />
-      </Link>
-      )}
+      {myPlan && <YourPlanCard d={d} />}
 
       <Link href="/workout/browse" className="card" style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "18px 16px" }}>
         <span className="grow">
