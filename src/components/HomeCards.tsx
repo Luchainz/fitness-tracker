@@ -9,13 +9,12 @@ import { LESSONS, PATH, TOPICS, topicBg, topicInk } from "@/lib/content/learn";
 import { LIBRARY, defaultFit, plan, type LibWorkout } from "@/lib/library";
 import { workoutsFor } from "@/lib/parts";
 import { update } from "@/lib/store";
-import { blankEntry } from "@/lib/journal";
-import { shortDate } from "@/lib/dates";
+import { blankEntry, logValue } from "@/lib/journal";
 import { useAccount } from "@/lib/account";
 import { cheer, loadFeed, loadFriends, type Activity, type Person } from "@/lib/social";
 import { ShelfCard } from "./Shelf";
 import { goalNow, goalPct, weightStatus } from "@/lib/goals";
-import { todayKey } from "@/lib/dates";
+import { nowHM, shortDate, todayKey } from "@/lib/dates";
 import type { BodyPart, Data } from "@/lib/types";
 
 /** Learn something (owner, Dec 10): three lessons to swipe through. First the next one on the beginner path, then
@@ -120,7 +119,7 @@ export function ActivityCard({ d }: { d: Data }) {
   const [val, setVal] = useState(steps ? String(steps) : "");
   const save = () => {
     const n = Math.max(0, Math.min(100000, Math.round(Number(val) || 0)));
-    update((x) => { const e = (x.journal[today] ??= blankEntry(today)); e.steps = n; e.updatedAt = Date.now(); });
+    update((x) => { const e = (x.journal[today] ??= blankEntry(today)); logValue(e, "steps", n, nowHM()); e.updatedAt = Date.now(); });
     setEditing(false);
   };
   // Only once there's something to show (owner, Dec 10): steps logged, minutes trained today, or a workout this week.

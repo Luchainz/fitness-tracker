@@ -55,3 +55,54 @@ export function sleepBetween(bed: string, woke: string): number {
   const d = (toMin(woke) - toMin(bed) + 1440) % 1440;
   return d === 0 ? 1440 : d;
 }
+
+// ---------- Day logs (owner, Dec 10): every item keeps each entry with its time ----------
+export type LogKind = "steps" | "weight" | "mood" | "notes";
+type Row = { uid: string; time: string };
+const newId = () => Math.random().toString(36).slice(2, 10);
+const byTime = <T extends Row>(xs: T[]) => [...xs].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+/** Older entries (one value, no log) become a one-entry log, so nothing logged before is lost. */
+function migrate(e: JournalEntry) {
+  if (!e.stepsLog && e.steps) e.stepsLog = [{ uid: newId(), time: e.times?.steps ?? "", n: e.steps }];
+  if (!e.weightLog && e.weight) e.weightLog = [{ uid: newId(), time: e.times?.weight ?? "", lb: e.weight }];
+  if (!e.moodLog && e.mood) e.moodLog = [{ uid: newId(), time: e.times?.mood ?? "", v: e.mood }];
+  if (!e.noteLog && e.notes?.trim()) e.noteLog = [{ uid: newId(), time: "", text: e.notes.trim() }];
+}
+/** The day's summary values follow the logs: the latest steps, weight and mood; all notes joined. */
+function sync(e: JournalEntry) {
+  const last = <T extends Row>(xs?: T[]) => (xs?.length ? byTime(xs)[xs.length - 1] : undefined);
+  const s = last(e.stepsLog), w = last(e.weightLog), m = last(e.moodLog);
+  e.steps = s?.n; e.weight = w?.lb; e.mood = m?.v;
+  e.times = { ...(e.times ?? {}), steps: s?.time || undefined, weight: w?.time || undefined, mood: m?.time || undefined };
+  e.notes = byTime(e.noteLog ?? []).map((x) => x.text).join("\n\n");
+}
+export function logValue(e: JournalEntry, kind: LogKind, value: number | string, time: string) {
+  migrate(e);
+  const uid = newId();
+  if (kind === "steps") e.stepsLog = [...(e.stepsLog ?? []), { uid, time, n: Math.round(Number(value)) }];
+  if (kind === "weight") e.weightLog = [...(e.weightLog ?? []), { uid, time, lb: Math.round(Number(value) * 10) / 10 }];
+  if (kind === "mood") e.moodLog = [...(e.moodLog ?? []), { uid, time, v: Number(value) }];
+  if (kind === "notes") e.noteLog = [...(e.noteLog ?? []), { uid, time, text: String(value).trim() }];
+  sync(e);
+}
+export function removeLog(e: JournalEntry, kind: LogKind, uid: string) {
+  migrate(e);
+  if (kind === "steps") e.stepsLog = e.stepsLog?.filter((x) => x.uid !== uid);
+  if (kind === "weight") e.weightLog = e.weightLog?.filter((x) => x.uid !== uid);
+  if (kind === "mood") e.moodLog = e.moodLog?.filter((x) => x.uid !== uid);
+  if (kind === "notes") e.noteLog = e.noteLog?.filter((x) => x.uid !== uid);
+  sync(e);
+}
+/** What was logged, earliest first, for the Journal cards and the sheets (reads older entries too). */
+export function logsOf(e: JournalEntry | undefined, kind: LogKind): { uid: string; time: string; value: number | string }[] {
+  if (!e) return [];
+  const c = structuredClone(e);
+  migrate(c);
+  type R = { uid: string; time: string; value: number | string };
+  const rows: R[] | undefined = kind === "steps" ? c.stepsLog?.map((x) => ({ uid: x.uid, time: x.time, value: x.n }))
+    : kind === "weight" ? c.weightLog?.map((x) => ({ uid: x.uid, time: x.time, value: x.lb }))
+    : kind === "mood" ? c.moodLog?.map((x) => ({ uid: x.uid, time: x.time, value: x.v }))
+    : c.noteLog?.map((x) => ({ uid: x.uid, time: x.time, value: x.text }));
+  return byTime<R>(rows ?? []);
+}

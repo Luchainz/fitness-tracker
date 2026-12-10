@@ -1085,3 +1085,4 @@ button.week-add { border: 0; border-radius: 12px; height: 40px; }
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .badge-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; }
 .friend-link { flex-direction: row !important; align-items: center; gap: 12px; color: inherit; }
+.log-time { min-width: 52px; color: var(--text-muted); font-weight: 600; font-size: 14px; }

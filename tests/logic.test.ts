@@ -4,7 +4,7 @@ import { SHELVES, shelfList, type ShelfKey } from "../src/lib/shelves";
 import { filterWorkouts } from "../src/lib/browse";
 import { estimateSeconds, STARTER } from "../src/lib/workouts";
 import { keywordMatch, balanceText } from "../src/lib/queue";
-import { parseClock, sleepBetween } from "../src/lib/journal";
+import { blankEntry, logValue, logsOf, parseClock, removeLog, sleepBetween } from "../src/lib/journal";
 import type { Data } from "../src/lib/types";
 
 let fails = 0, passes = 0;
@@ -79,6 +79,24 @@ ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).sli
   for (const [t, k, want] of cases) ok(parseClock(t, k) === want, `parseClock("${t}", ${k}) = ${parseClock(t, k)}, want ${want}`);
   ok(sleepBetween("22:30", "05:10") === 400, "10:30pm to 5:10am is 6h 40m");
   ok(sleepBetween("01:00", "08:00") === 420, "1am to 8am is 7h");
+}
+
+// Day logs: each entry with its time; the day's value is the latest (owner, Dec 10).
+{
+  const e = blankEntry("2026-12-10");
+  e.mood = 3; e.times = { mood: "08:00" }; e.notes = "Old note";
+  logValue(e, "mood", 5, "12:30"); logValue(e, "mood", 2, "10:15");
+  ok(logsOf(e, "mood").map((r) => r.time).join(",") === "08:00,10:15,12:30", "mood log keeps the older entry and sorts by time");
+  ok(e.mood === 5, "the day's mood is the latest by time");
+  logValue(e, "steps", 3000, "12:00"); logValue(e, "steps", 6400, "18:00");
+  ok(e.steps === 6400 && logsOf(e, "steps").length === 2, "steps: latest counts, both shown");
+  const late = logsOf(e, "steps").find((r) => r.value === 6400)!.uid;
+  removeLog(e, "steps", late);
+  ok(e.steps === 3000, "removing the latest steps falls back to the one before");
+  logValue(e, "notes", "Felt strong", "07:00");
+  ok(logsOf(e, "notes").length === 2 && e.notes.includes("Old note") && e.notes.includes("Felt strong"), "notes: the old note is kept and the new one added");
+  logValue(e, "weight", 185.64, "06:30");
+  ok(e.weight === 185.6 && e.times?.weight === "06:30", "weight rounds to 0.1 lb with its time");
 }
 
 console.log(`${passes} passed, ${fails} failed`);

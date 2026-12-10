@@ -150,6 +150,12 @@ export type JournalEntry = {
   waterLog?: { uid: string; oz: number; time: string }[];
   steps?: number; // typed in on Home (owner, Dec 10); from Apple Health once there is an iPhone app
   times?: Partial<Record<"water" | "steps" | "weight" | "mood", string>>; // optional time of the last log, "HH:MM"
+  // Every log with its time (owner, Dec 10: "if I log multiple ones let me see it"). steps / weight / mood / notes
+  // above are kept as the latest (notes: all of them joined) so goals, rings and exports keep working.
+  stepsLog?: { uid: string; time: string; n: number }[];
+  weightLog?: { uid: string; time: string; lb: number }[];
+  moodLog?: { uid: string; time: string; v: number }[];
+  noteLog?: { uid: string; time: string; text: string }[];
   updatedAt: number;
 };
 
