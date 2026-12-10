@@ -32,16 +32,25 @@ export function ShelfCard({ w, fit, sub }: { w: LibWorkout; fit: Fit; sub?: stri
   return (
     <Link href={`/workout/browse/${w.key}`} className="shelf-card">
       <span className="shelf-art" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>
-        <span className="shelf-word">{c.name}</span>
+        <span className="shelf-word">{SHORT[w.cat] ?? c.name}</span>
         <span className="shelf-badge num">{mins} min</span>
       </span>
       <span className="shelf-name">{w.name}</span>
-      <span className="shelf-sub">{sub ?? `${c.name} · ${w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Full gym" : "Home kit"}`}</span>
+      <span className="shelf-sub">{sub ?? [SHORT[w.cat] ?? c.name, ...cardTags(w)].join(" · ")}</span>
     </Link>
   );
 }
 
 export { weekNumber } from "@/lib/shelves";
+
+const SHORT: Record<string, string> = { mobility: "Mobility", cross: "Cross", running: "Running" };
+
+/** What's in it, for the line under a card (owner, Dec 10): "Gym · Legs · Core", "Yoga · Hips · Spine". */
+export function cardTags(w: LibWorkout): string[] {
+  const parts = (w.parts ?? []).filter((p) => p !== "Full body");
+  const list = parts.length ? parts : w.parts?.includes("Full body") ? ["Full body"] : w.focus.split(/,\s*/).map((x) => x.trim());
+  return [...new Set(list)].filter((x) => x && x.toLowerCase() !== category(w.cat)?.name.toLowerCase()).slice(0, 3);
+}
 
 /** Browse (owner, Dec 10): one row at the top of Workouts, Category or Body part, small square cards. Categories
  * open their list; body parts open their page (ready-made workouts, then every exercise with + and search). */

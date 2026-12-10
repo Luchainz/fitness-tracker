@@ -1,5 +1,5 @@
 // Category emblems (owner, Dec 10): one simple line drawing in the middle of each category square, no figures.
-// HIIT a stopwatch with a lightning bolt, Strength a kettlebell, For the Gym a loaded barbell, Running a shoe with
+// HIIT a stopwatch with a lightning bolt, Strength a kettlebell, Gym a loaded barbell, Running a shoe with
 // speed lines, Cross-Training a boxing glove, Yoga a figure sitting cross-legged, Pilates a Pilates ring, Mobility & Recovery a foam roller.
 import type { ReactNode } from "react";
 

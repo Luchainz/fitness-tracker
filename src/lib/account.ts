@@ -216,7 +216,13 @@ async function publish(d: Data) {
   for (const w of Object.values(d.workouts)) {
     if (w.status !== "completed" || w.date < since) continue;
     const n = w.blocks.reduce((t, b) => t + b.exercises.length, 0);
-    rows.push({ user_id: me, kind: "workout", title: w.name, detail: `${n} exercise${n === 1 ? "" : "s"}${w.elapsedMs ? ` · ${Math.round(w.elapsedMs / 60000)} min` : ""}`, day: w.date, ref: `w:${w.id}` });
+    // Friends see the numbers (owner, Dec 10): the top set of up to 3 lifts, heaviest first.
+    const tops = w.blocks.flatMap((b) => b.exercises).map((e) => {
+      const best = e.sets.filter((x) => x.done && Number(x.weight) > 0).sort((x, y) => Number(y.weight) - Number(x.weight))[0];
+      return best ? { name: e.name.replace(/^(Barbell|Dumbbell|Kettlebell|Cable|Machine) /i, ""), w: Number(best.weight), r: best.target } : null;
+    }).filter((x): x is { name: string; w: number; r: number } => !!x).sort((x, y) => y.w - x.w).slice(0, 3);
+    const nums = tops.map((t) => `${t.name} ${Math.round(t.w)}×${t.r}`).join(" · ");
+    rows.push({ user_id: me, kind: "workout", title: w.name, detail: `${n} exercise${n === 1 ? "" : "s"}${w.elapsedMs ? ` · ${Math.round(w.elapsedMs / 60000)} min` : ""}${nums ? ` · ${nums}` : ""}`, day: w.date, ref: `w:${w.id}` });
   }
   for (const b of badges(d)) {
     if (b.earned && b.earned >= since) rows.push({ user_id: me, kind: "badge", title: b.name, detail: b.how, day: b.earned, ref: `b:${b.name}` });
@@ -225,6 +231,12 @@ async function publish(d: Data) {
     if (p.startDate && p.startDate >= since && p.status !== "saved") rows.push({ user_id: me, kind: "program", title: p.name, detail: `${p.weeks} weeks · ${p.days} days a week`, day: p.startDate, ref: `p:${p.id}` });
   }
   if (rows.length) await c.from("activity").upsert(rows, { onConflict: "user_id,kind,ref", ignoreDuplicates: true });
+  // What I plan this week, so friends see "Plans today" (needs migration 0003; skipped quietly until it's run).
+  const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const plans = Object.values(d.workouts).filter((w) => w.status === "planned" && w.date >= today && w.date <= week)
+    .map((w) => ({ user_id: me, kind: "plan", title: w.name || w.kind || "Workout", detail: `${w.blocks.reduce((t, b) => t + b.exercises.length, 0)} exercises`, day: w.date, ref: `plan:${w.id}` }));
+  if (plans.length) { try { await c.from("activity").upsert(plans, { onConflict: "user_id,kind,ref" }); } catch { /* migration 0003 not run yet */ } }
   const last = Object.values(d.workouts).filter((w) => w.status === "completed").sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   await c.from("profiles").update({
     first_name: d.profile?.firstName ?? "", last_name: d.profile?.lastName ?? "",

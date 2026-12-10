@@ -11,7 +11,7 @@ export const PERSON = "id, first_name, last_name, color, send_as, streak, last_w
 export const fullName = (p: Pick<Person, "first_name" | "last_name">) => `${p.first_name} ${p.last_name}`.trim() || "Someone";
 
 export type Request = { id: string; from_id: string; to_id: string | null; to_email: string | null; how: string; status: string; created_at: string; from?: Person; to?: Person };
-export type Activity = { id: string; user_id: string; kind: "workout" | "badge" | "program" | "record"; title: string; detail: string; day: string; cheers: string[] };
+export type Activity = { id: string; user_id: string; kind: "workout" | "badge" | "program" | "record" | "plan"; title: string; detail: string; day: string; cheers: string[] };
 export type SentOption = { name: string; kind: string; blocks: Block[] };
 export type Meal = { cat: string; time: string; text: string };
 export type Choice = { name: string; day: string; time: string; from: string };

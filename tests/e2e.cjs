@@ -113,12 +113,27 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
   ok(await p.locator(".learn-card").count() === 1, "Home: Learn something card");
   ok(!(await p.getByText("My goals").count()), "Home: no plain goals list");
-  const lessonHref = await p.locator(".learn-card a.btn").getAttribute("href");
+  const lessonHref = await p.locator("a.learn-card").getAttribute("href");
   await p.goto(BASE + lessonHref, { waitUntil: "networkidle" }); await p.waitForTimeout(600);
   ok(await p.locator(`#lesson-${lessonHref.split("=")[1]} button, #lesson-${lessonHref.split("=")[1]}`).count() > 0, "Read it opens that lesson on Educate");
 
-  // Home: featured, Preview Blocks, fold all.
-  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  // Home: week first, + Add, activity rings, For you today, Explore.
+  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  ok(await p.locator(".week-card").count() === 1 && await p.locator(".week-add").count() === 1, "Home: week card with + Add");
+  ok(await p.locator(".activity-card").count() === 1, "Home: activity rings");
+  await p.locator(".activity-card .act-btn", { hasText: "Add steps" }).click(); await p.waitForTimeout(200);
+  await p.locator('.activity-card input[aria-label="Steps today"]').fill("6400"); await p.getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
+  ok(await p.locator(".activity-card").getByText("6,400").count() === 1, "Home: type today's steps");
+  ok(await p.getByText("For you today").count() === 1, "Home: For you today");
+  ok(await p.locator(".idea").count() >= 4, "For you today: several suggestion cards, each with a reason");
+  await p.getByRole("button", { name: "20 min", exact: true }).click(); await p.waitForTimeout(300);
+  const fy = (await p.locator('section[aria-label="For you today"] .shelf-badge').allTextContents()).map((t) => parseInt(t));
+  ok(fy.every((m) => m <= 20), `For you · 20 min: all 20 min or less (${fy.join(",")})`);
+  ok(await p.locator(".explore-tile").count() === 6, "Home: Explore tiles");
+  ok(!(await p.getByText("Ready-made · just press start").count()), "What's New moved off Home");
+
+  // Workouts: What's New with Preview Blocks.
+  await p.goto(BASE + "/workout", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(await p.getByText("Ready-made · just press start").isVisible(), "What's New wording");
   ok(!(await p.getByText(/by your coach/i).count()), "no coach wording");
   await p.getByText("Preview Blocks").click(); await p.waitForTimeout(400);

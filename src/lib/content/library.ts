@@ -39,7 +39,7 @@ export type Category = { key: CategoryKey; name: string; line: string; fig: stri
 export const CATEGORIES: Category[] = [
   { key: "hiit", name: "HIIT", line: "Short, hard intervals. Big sweat, little time.", fig: "1160", from: "#ff6a3d", to: "#5a1606" },
   { key: "strength", name: "Strength", line: "Dumbbells, kettlebells, bands or just you.", fig: "1760", from: "#7fae1f", to: "#1b2a05" },
-  { key: "gym", name: "For the Gym", line: "Barbells, racks, cables and machines.", fig: "0043", from: "#8a4fd8", to: "#220b44" },
+  { key: "gym", name: "Gym", line: "Barbells, racks, cables and machines.", fig: "0043", from: "#8a4fd8", to: "#220b44" },
   { key: "running", name: "Running", line: "First run to faster miles, plus runner's strength.", fig: "0685", from: "#2f8cff", to: "#06204a" },
   { key: "cross", name: "Cross-Training", line: "Boxing, kickboxing, athletic drills and engine work.", fig: "2612", from: "#e8364a", to: "#4a0710" },
   { key: "yoga", name: "Yoga", line: "Flows for strength, balance and calm.", fig: "2368", from: "#18b6a4", to: "#03332e" },

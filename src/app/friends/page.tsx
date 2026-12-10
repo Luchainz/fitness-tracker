@@ -21,7 +21,7 @@ export default function FriendsPage() {
 }
 
 type State = { friends: Person[]; incoming: Request[]; outgoing: Request[]; feed: Activity[]; coaches: Set<string> };
-const ICON: Record<Activity["kind"], string> = { workout: "💪", badge: "🏅", program: "🗓", record: "🏆" };
+const ICON: Record<Activity["kind"], string> = { workout: "💪", badge: "🏅", program: "🗓", record: "🏆", plan: "📅" };
 
 function Friends({ me }: { me: string }) {
   const [s, setS] = useState<State | null>(null);

@@ -11,6 +11,8 @@ import { BookmarkIcon, LibRow } from "@/components/LibraryCards";
 import { MoveRow } from "@/components/PartShelf";
 import { QueueTray } from "@/components/QueueTray";
 import { BrowseRow, ShelfFor } from "@/components/Shelf";
+import { SentToYou } from "@/components/SentToYou";
+import { WhatsNew } from "@/components/WhatsNew";
 import { keywordMatch } from "@/lib/queue";
 import { allExercises } from "@/lib/workouts";
 import { YourPlanCard, planState } from "@/components/PlanWeeks";
@@ -151,7 +153,11 @@ function Body({ d }: { d: Data }) {
 
       {myPlan && <YourPlanCard d={d} />}
 
+      <SentToYou />
+
       <BrowseRow d={d} fit={fit} />
+
+      <WhatsNew d={d} />
       <ShelfFor k="again" d={d} fit={fit} sub="Done before · go again" />
       <ShelfFor k="quick" d={d} fit={fit} />
 

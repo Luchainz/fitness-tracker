@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, Screen } from "@/components/Chrome";
-import { AlmostThere, LearnCard } from "@/components/HomeCards";
+import { ActivityCard, AlmostThere, ExploreGrid, ForYouToday, FriendsToday, LearnCard } from "@/components/HomeCards";
 import { ChevronRight } from "@/components/Icons";
 import { TodayCard } from "@/components/TodayCard";
 import { RepeatSheet } from "@/components/RepeatSheet";
-import { AccountLink, SentToYou } from "@/components/SentToYou";
+import { AccountLink } from "@/components/SentToYou";
 import { WeekStrip } from "@/components/MonthGrid";
 import { DayList } from "@/components/DayList";
-import { WhatsNew } from "@/components/WhatsNew";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
 import { update } from "@/lib/store";
@@ -38,7 +37,7 @@ function HomeBody({ d }: { d: Data }) {
   const first = d.profile?.firstName?.trim();
   const all = sortedWorkouts(d);
 
-  const [weekOpen, setWeekOpen] = useState(false);
+  const [weekOpen, setWeekOpen] = useState<boolean | null>(null);
   const [day, setDay] = useState<string | null>(null);
   // Coming up: planned workouts and scheduled routines in the next 7 days.
   const coming = [
@@ -46,6 +45,8 @@ function HomeBody({ d }: { d: Data }) {
     ...occurrences(d, addDays(today, 1), addDays(today, 7)).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, sub: "My routine", href: null, occ: o })),
   ].filter((c) => c.date <= addDays(today, 7)).sort((a, b) => a.date.localeCompare(b.date));
 
+  // What's coming up shows by default when there is something (owner, Dec 10: the week first).
+  const weekShown = weekOpen ?? coming.length > 0;
   return (
     <>
       <div className="between">
@@ -60,15 +61,18 @@ function HomeBody({ d }: { d: Data }) {
 
       <section className="card week-card" aria-label="This week">
         <WeekStrip d={d} selected={day} onSelect={(k) => { setDay(day === k ? null : k); setWeekOpen(true); }} />
-        <button className="week-toggle" onClick={() => { setWeekOpen(!weekOpen); setDay(null); }} aria-expanded={weekOpen}>
-          <span>{coming.length ? <><b>{coming.length} coming up</b> in the next 7 days</> : "Nothing planned in the next 7 days"}</span>
-          <span aria-hidden style={{ transform: weekOpen ? "rotate(180deg)" : undefined, transition: "transform .15s" }}>▾</span>
-        </button>
-        {weekOpen && (day ? <DayList d={d} date={day} /> : (
+        <div className="row" style={{ gap: 8 }}>
+          <button className="week-toggle grow" onClick={() => { setWeekOpen(!weekShown); setDay(null); }} aria-expanded={weekShown}>
+            <span>{coming.length ? <><b>{coming.length} coming up</b> in the next 7 days</> : "Nothing planned in the next 7 days"}</span>
+            <span aria-hidden style={{ transform: weekShown ? "rotate(180deg)" : undefined, transition: "transform .15s" }}>▾</span>
+          </button>
+          <Link className="week-add" href={day && day >= today ? `/workout/new?date=${day}` : "/workout/new"} aria-label="Add a workout to your week">+ Add</Link>
+        </div>
+        {weekShown && (day ? <DayList d={d} date={day} /> : (
           <div style={{ display: "flex", flexDirection: "column" }}>
             {coming.map((c) => <ComingRow key={c.key} c={c} />)}
             <div className="between" style={{ paddingTop: 10 }}>
-              <Link className="link small" href="/workout/new">+ Build workout</Link>
+              <span />
               <Link className="link small" href="/progress">Full calendar ›</Link>
             </div>
           </div>
@@ -77,15 +81,17 @@ function HomeBody({ d }: { d: Data }) {
 
       <TodayCard d={d} all={all} today={today} />
 
-      <QuickActions />
-
-      <SentToYou />
-
       <AlmostThere d={d} />
 
-      <WhatsNew d={d} />
+      <ActivityCard d={d} />
+
+      <ForYouToday d={d} />
+
+      <FriendsToday />
 
       <LearnCard d={d} />
+
+      <ExploreGrid d={d} />
 
 
     </>
@@ -111,15 +117,3 @@ function ComingRow({ c }: { c: Coming }) {
     : <button className="coming-row" onClick={() => router.push(`/workout/${materialize(c.occ!)}`)}>{inner}</button>;
 }
 
-/** One way to build (owner, Dec 10): Build workout (it asks which day), and Repeat your last one. Lists live on the
- * Workouts tab, history on Progress, so Home doesn't repeat them. */
-function QuickActions() {
-  return (
-    <div className="home-actions">
-      <Link href="/workout/new" className="build-cta">
-        <span className="add-big-plus" aria-hidden>+</span>
-        <span className="grow"><b>Build workout</b><span className="small" style={{ display: "block", opacity: .8 }}>Let me pick the moves, or pick them yourself.</span></span>
-      </Link>
-    </div>
-  );
-}

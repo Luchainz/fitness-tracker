@@ -102,3 +102,7 @@ Never put the service-role key, the JWT secret or the Postgres URLs in the app; 
    notifications aren't switched on yet.
 4. Admin, invites and Delete my account use `SUPABASE_SERVICE_ROLE_KEY`, which the Supabase integration already added.
 
+
+### Friends see your plans (once)
+Supabase **SQL Editor**: run `supabase/migrations/0003_friend_plans.sql`. Until then friends see finished workouts
+(with the top sets) but not what you plan; nothing else changes.
