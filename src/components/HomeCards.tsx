@@ -13,6 +13,7 @@ import { blankEntry, setValue } from "@/lib/journal";
 import { useAccount } from "@/lib/account";
 import { cheer, loadFeed, loadFriends, type Activity, type Person } from "@/lib/social";
 import { ShelfCard } from "./Shelf";
+import { IconTile, type GymIcon } from "./GymIcons";
 import { goalNow, goalPct, weightStatus } from "@/lib/goals";
 import { shortDate, todayKey } from "@/lib/dates";
 import type { BodyPart, Data } from "@/lib/types";
@@ -289,12 +290,12 @@ export function ExploreGrid({ d }: { d: Data }) {
   const goals = d.goals.length + (d.weightGoal ? 1 : 0);
   const done = Object.values(d.workouts).filter((w) => w.status === "completed").length;
   const tiles = [
-    { href: "/workout", ic: "🏋️", name: "Workouts", sub: `${LIBRARY.length} ready-made` },
-    { href: "/learn", ic: "📚", name: "Educate", sub: `${read} of ${LESSONS.length} read` },
-    { href: "/journal", ic: "📝", name: "Journal", sub: j && (j.notes || j.meals.length || j.mood) ? "Logged today ✓" : "How did today go?" },
-    { href: "/goals", ic: "🎯", name: "Goals", sub: goals ? `${goals} set` : "Set one" },
-    { href: "/progress", ic: "📈", name: "Progress", sub: `${done} workouts` },
-    { href: "/friends", ic: "👥", name: "Friends", sub: "Cheer & share" },
+    { href: "/workout", ic: "dumbbell" as GymIcon, name: "Workouts", sub: `${LIBRARY.length} ready-made` },
+    { href: "/learn", ic: "book" as GymIcon, name: "Educate", sub: `${read} of ${LESSONS.length} read` },
+    { href: "/journal", ic: "journal" as GymIcon, name: "Journal", sub: j && (j.notes || j.meals.length || j.mood) ? "Logged today ✓" : "How did today go?" },
+    { href: "/goals", ic: "target" as GymIcon, name: "Goals", sub: goals ? `${goals} set` : "Set one" },
+    { href: "/progress", ic: "chart" as GymIcon, name: "Progress", sub: `${done} workouts` },
+    { href: "/friends", ic: "people" as GymIcon, name: "Friends", sub: "Cheer & share" },
   ];
   return (
     <section className="stack-sm" aria-label="Explore">
@@ -302,7 +303,7 @@ export function ExploreGrid({ d }: { d: Data }) {
       <div className="explore-grid">
         {tiles.map((t) => (
           <Link key={t.href} href={t.href} className="explore-tile">
-            <span className="explore-ic" aria-hidden>{t.ic}</span>
+            <IconTile name={t.ic} size={22} box={42} />
             <b>{t.name}</b>
             <span className="small muted">{t.sub}</span>
           </Link>

@@ -22,6 +22,8 @@ import { MusicButton } from "@/components/MusicButton";
 import { HeadphonesButton } from "@/components/GetReady";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
+import { Celebrate } from "@/components/Celebrate";
+import { streaks } from "@/lib/achievements";
 import { RepeatSheet } from "@/components/RepeatSheet";
 import { RepeatIcon } from "@/components/Icons";
 import { defaultFit, libWorkout, placeOf, switchOptions, toWorkout } from "@/lib/library";
@@ -67,6 +69,7 @@ function WorkoutView({ d }: { d: Data }) {
   const [swapFor, setSwapFor] = useState<string | null>(null); // exercise uid with the Swap sheet open
   const [undo, setUndo] = useState<{ text: string; before: Workout } | null>(null);
   const [switching, setSwitching] = useState(false);
+  const [justDone, setJustDone] = useState(false); // the celebration plays once, right after Finish
   const [repeating, setRepeating] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false); // block uid with the exercise picker open
@@ -246,7 +249,8 @@ function WorkoutView({ d }: { d: Data }) {
       // "How did it go?" is also today's journal mood, so the journal doesn't ask twice (owner, Dec 9).
       if (x.feeling) { const j = (dd.journal[x.date] ??= blankEntry(x.date)); j.mood ??= x.feeling; }
     });
-    setTimer(null); setRun(null); setConfirm(null);
+    setTimer(null); setRun(null); setConfirm(null); setJustDone(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const markIncomplete = () => { mutate((x) => { stopClock(x); x.status = "incomplete"; }); setTimer(null); setRun(null); setConfirm(null); };
   const remove = () => { deleted.current = true; setRun(null); setTimer(null); update((dd) => { delete dd.workouts[id]; }); router.replace("/"); };
@@ -365,13 +369,16 @@ function WorkoutView({ d }: { d: Data }) {
       {(status === "completed" || status === "incomplete") && skippedLine && (
         <div className="skipped-note small"><b>Skipped</b> · {skippedLine}</div>
       )}
-      {status === "completed" && (
-        <div className="stats">
-          <div className="stat"><span className="label">Duration</span><span className="big-num">{duration(elapsed)}</span></div>
-          <div className="stat"><span className="label">Reps</span><span className="big-num">{countReps(w)}</span></div>
-          <div className="stat"><span className="label">Sets</span><span className="big-num">{doneSets}<small>/ {total}</small></span></div>
-        </div>
-      )}
+      {status === "completed" && (() => {
+        const lifts = w.blocks.flatMap((b) => b.exercises.flatMap((e) => e.sets.filter((x) => x.done && Number(x.weight) > 0).map((x) => ({ name: e.name, w: Number(x.weight), r: x.target, perSide: e.perSide }))));
+        const volume = Math.round(lifts.reduce((t, l) => t + l.w * l.r, 0));
+        const best = [...lifts].sort((a, b) => b.w - a.w)[0];
+        return (
+          <Celebrate fresh={justDone} minutes={Math.max(1, Math.round(elapsed / 60))} sets={doneSets} total={total} reps={countReps(w)} volume={volume} exercises={w.blocks.reduce((t, b) => t + b.exercises.length, 0)}
+            top={best ? `${best.name} ${best.w} lb × ${best.r}` : undefined} streak={streaks(d).now}
+            onShare={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))} />
+        );
+      })()}
 
       {(() => {
         // One list (owner, Dec 10: no "One at a time / Whole list"): every section is a card you fold when done.

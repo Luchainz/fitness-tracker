@@ -4,6 +4,7 @@
 // Done ✓), then the two ways in: build a workout, or follow a program. Once a workout starts, the middle button is
 // all about it (with its timer) until you finish it; then it comes back here.
 import Link from "next/link";
+import { Gym } from "@/components/GymIcons";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { GetReady } from "@/components/GetReady";
@@ -31,7 +32,7 @@ function Body({ d }: { d: Data }) {
       </div>
       <GetReady d={d} start={ready} />
       <Link href="/workout/new" className="train-card build">
-        <span className="add-big-plus" aria-hidden>+</span>
+        <span className="add-big-plus lift" aria-hidden><Gym name="dumbbell" size={28} /></span>
         <span className="grow"><b>Build a workout</b><span className="small" style={{ display: "block", opacity: .8 }}>Let me pick the moves, pick them yourself, or start from a past one.</span></span>
         <ChevronRight />
       </Link>

@@ -168,7 +168,8 @@ function Builder({ d }: { d: Data }) {
       delete dd.draft;
       dd.picks = [];
     });
-    router.replace(start ? `/workout/${id}` : "/workout");
+    // Planned for a day: back to Home, where the week shows it (owner, Dec 10: the next screen should make sense).
+    router.replace(start ? `/workout/${id}` : "/");
   };
 
   return (

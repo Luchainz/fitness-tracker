@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { lookupBarcode, macroLine, photoToBase64, recognize, sumFoods, totals, type Food } from "@/lib/food";
 import { uid, update } from "@/lib/store";
+import { Tick } from "./Tick";
 import type { Data, JournalEntry, MealCategory } from "@/lib/types";
 
 type SetFn = (fn: (x: JournalEntry) => void, msg?: string) => void;
@@ -22,11 +23,11 @@ export function FoodTotals({ d, e }: { d: Data; e?: JournalEntry }) {
       {goal ? (
         <div className="food-eq" aria-label={`${goal} goal minus ${t.kcal} food equals ${goal - t.kcal} left`}>
           <span><b className="num">{goal.toLocaleString()}</b><small>Goal</small></span><i>−</i>
-          <span><b className="num">{t.kcal.toLocaleString()}</b><small>Food</small></span><i>=</i>
-          <span className={goal - t.kcal < 0 ? "over" : "left"}><b className="num">{(goal - t.kcal).toLocaleString()}</b><small>{goal - t.kcal < 0 ? "Over" : "Left"}</small></span>
+          <span><b><Tick value={t.kcal} /></b><small>Food</small></span><i>=</i>
+          <span className={goal - t.kcal < 0 ? "over" : "left"}><b><Tick value={goal - t.kcal} /></b><small>{goal - t.kcal < 0 ? "Over" : "Left"}</small></span>
         </div>
       ) : (
-        <div className="small"><b className="num">{t.kcal.toLocaleString()} cal</b> <span className="muted">today</span></div>
+        <div className="small"><b><Tick value={t.kcal} /> cal</b> <span className="muted">today</span></div>
       )}
       <div className="food-macros small muted">
         <span><b>{t.protein}g</b> protein{d.foodGoal?.protein ? ` / ${d.foodGoal.protein}g` : ""}</span><span><b>{t.carbs}g</b> carbs</span><span><b>{t.fat}g</b> fat</span>

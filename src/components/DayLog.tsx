@@ -10,6 +10,8 @@ import { MediaStrip } from "./MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import { autoCount, macroLine, totals } from "@/lib/food";
 import { AddFood, FoodTotals } from "./FoodLog";
+import { IconTile, type GymIcon } from "./GymIcons";
+import { Tick } from "./Tick";
 import { DAY_TAGS, MOODS, blankEntry, logValue, logsOf, parseClock, removeLog, setValue, sleepBetween } from "@/lib/journal";
 import { uid, update } from "@/lib/store";
 import { nowHM, todayKey } from "@/lib/dates";
@@ -58,21 +60,21 @@ export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data;
   const meals = e?.meals.filter((m) => m.text.trim()) ?? [];
   const mood = MOODS.find((m) => m.v === e?.mood);
   const files = full ? mediaWhere(d, (m) => m.where === "journal" && m.date === date) : [];
-  const tile: Record<LogKind, { ic: string; name: string; sub: string }> = {
-    meal: { ic: "🍽", name: "Meal", sub: totals(meals).kcal ? `${totals(meals).kcal.toLocaleString()} cal` : meals.length ? `${meals.length} logged` : "" },
-    water: { ic: "💧", name: "Water", sub: waterOz(e) ? `${waterOz(e)} oz` : "" },
-    steps: { ic: "👣", name: "Steps", sub: e?.steps ? e.steps.toLocaleString() : "" },
-    weight: { ic: "⚖️", name: "Weight", sub: e?.weight ? `${e.weight} lb` : "" },
-    mood: { ic: mood?.e ?? "😊", name: "Mood", sub: mood ? mood.t : e?.tags?.length ? `${e.tags.length} tags` : "" },
-    sleep: { ic: "😴", name: "Sleep", sub: e?.sleepMin ? `${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m` : "" },
-    notes: { ic: "📝", name: "Notes", sub: e?.notes.trim() ? "Written" : "" },
-    files: { ic: "📎", name: "Photos", sub: files.length ? `${files.length} added` : "" },
+  const tile: Record<LogKind, { ic: GymIcon; name: string; sub: string }> = {
+    meal: { ic: "meal", name: "Meal", sub: totals(meals).kcal ? `${totals(meals).kcal.toLocaleString()} cal` : meals.length ? `${meals.length} logged` : "" },
+    water: { ic: "drop", name: "Water", sub: waterOz(e) ? `${waterOz(e)} oz` : "" },
+    steps: { ic: "steps", name: "Steps", sub: e?.steps ? e.steps.toLocaleString() : "" },
+    weight: { ic: "scale", name: "Weight", sub: e?.weight ? `${e.weight} lb` : "" },
+    mood: { ic: "smile", name: "Mood", sub: mood ? mood.t : e?.tags?.length ? `${e.tags.length} tags` : "" },
+    sleep: { ic: "moon", name: "Sleep", sub: e?.sleepMin ? `${Math.floor(e.sleepMin / 60)}h ${e.sleepMin % 60}m` : "" },
+    notes: { ic: "note", name: "Notes", sub: e?.notes.trim() ? "Written" : "" },
+    files: { ic: "clip", name: "Photos", sub: files.length ? `${files.length} added` : "" },
   };
   const btn = (k: LogKind) => {
     const t = tile[k];
     return (
       <button key={k} className={`ql-btn ${t.sub ? "on" : ""}`} onClick={() => setOpen(k)} aria-label={`${t.name}: ${t.sub || "log it"}`}>
-        <span className="ql-ic" aria-hidden>{t.ic}</span><b>{t.name}</b><span className="ql-sub num">{t.sub || "Log"}</span>
+        <IconTile name={t.ic} size={21} box={38} /><b>{t.name}</b><span className="ql-sub num">{t.sub || "Log"}</span>
       </button>
     );
   };
@@ -97,7 +99,7 @@ export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data;
             return (
               <button key={k} className={`day-sec ${has ? "" : "empty"}`} onClick={() => setOpen(k)} aria-label={`${SEC_NAMES[k]}: ${has ? "add more" : "log it"}`}>
                 <span className="ds-head">
-                  <span className="day-sec-ic" aria-hidden>{tile[k].ic}</span>
+                  <IconTile name={tile[k].ic} size={22} box={42} />
                   <span className="ds-titles"><b>{SEC_NAMES[k]}</b><small>{sec.summary || "Nothing yet"}</small></span>
                   <span className="ds-plus" aria-hidden>+</span>
                 </span>
@@ -122,7 +124,7 @@ export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data;
         <div className="sheet-back" onClick={() => setOpen(null)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-label={TITLES[open]} onClick={(ev) => ev.stopPropagation()}>
             <div className="between">
-              <h2 className="h2" style={{ margin: 0 }}>{tile[open].ic} {TITLES[open]}</h2>
+              <h2 className="h2 row" style={{ margin: 0, gap: 10 }}><IconTile name={tile[open].ic} size={20} box={36} />{TITLES[open]}</h2>
               <button className="icon-btn sm" aria-label="Close" onClick={() => setOpen(null)}>✕</button>
             </div>
             <LogSheet k={open} d={d} date={date} e={e} set={set} close={() => setOpen(null)} />
@@ -295,7 +297,7 @@ function LogSheet({ k, d, date, e, set, close }: { k: LogKind; d: Data; date: st
     };
     return (
       <div className="stack-sm" style={{ gap: 12 }}>
-        <div className="water-total"><span className="num">{oz}</span> oz<span className="small muted"> · {Math.round((oz / 8) * 10) / 10} cups · about 64 oz a day is a good aim</span></div>
+        <div className="water-total"><span className="wt-n"><Tick value={oz} /></span> oz<span className="small muted"> · {Math.round((oz / 8) * 10) / 10} cups · about 64 oz a day is a good aim</span></div>
         <div className="water-adds">
           {WATER_ADDS.map(([n, label]) => (
             <button key={n} className="water-add" onClick={() => add(n)} aria-label={`Add ${label.toLowerCase()}, ${n} ounces`}><b>+ {label}</b><span className="small muted">{n} oz</span></button>

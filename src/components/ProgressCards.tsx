@@ -5,6 +5,7 @@
 // line, change this month, PR badge); tap one and its full chart opens. Muscles: front and back figures glowing by
 // how much each muscle was trained this week or month; tap a muscle for its sets and workouts.
 import Link from "next/link";
+import { Tick } from "./Tick";
 import { useId, useState } from "react";
 import { BACK, BODY, FRONT, NAMES, warp } from "@/lib/bodymap";
 import { addDays, fromKey, MONTHS, shortDate, todayKey, weekdayLetters } from "@/lib/dates";
@@ -35,7 +36,7 @@ export function WeekCard({ d }: { d: Data }) {
             <circle cx="42" cy="42" r={r} fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round"
               strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 42 42)" />
           </svg>
-          <span className="ring-num num"><b>{s.thisWeek}</b><small>of {goal}</small></span>
+          <span className="ring-num num"><b><Tick value={s.thisWeek} from={0} /></b><small>of {goal}</small></span>
         </div>
         <div className="grow" style={{ minWidth: 0 }}>
           <span className="label">This week</span>

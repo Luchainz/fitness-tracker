@@ -120,7 +120,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   ok(await p.locator(".ready-item").count() === 3, "Train: Get ready row");
   await p.locator(".ready-item", { hasText: "Headphones" }).click(); await p.waitForTimeout(200);
   ok(await p.getByText("Swipe down from the top-right corner").count() === 1, "Headphones: two-step guide");
-  await p.getByRole("button", { name: "Done" }).click();
+  await p.locator(".sheet").getByRole("button", { name: "Done" }).click();
   await p.goto(BASE + "/train?ready=watch", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
   ok(await p.getByText("Apple Watch & Apple Health").count() === 1, "Settings → Watch & Health opens the watch sheet");
 
@@ -156,9 +156,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   ok(await p.locator(".ql-btn", { hasText: `${meals0 + 1} logged` }).count() === 1, "Quick log: a meal");
   await p.locator(".ql-btn", { hasText: "Water" }).click(); await p.waitForTimeout(200);
   await p.getByRole("button", { name: "Add cup, 8 ounces" }).click(); await p.getByRole("button", { name: "Add bottle, 16 ounces" }).click();
-  await p.locator('input[aria-label="Other amount in ounces"]').fill("12"); await p.getByRole("button", { name: "Add", exact: true }).click(); await p.waitForTimeout(200);
-  ok(await p.locator(".water-total .num").textContent() === "36" && await p.locator(".sheet .log-item").count() === 3, "Water: cup + 16 oz bottle + 12 oz typed = 36 oz, 3 logged");
-  await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(200);
+  await p.locator('input[aria-label="Other amount in ounces"]').fill("12"); await p.getByRole("button", { name: "Add", exact: true }).click(); await p.waitForTimeout(900);
+  ok(await p.locator(".water-total .wt-n").textContent() === "36" && await p.locator(".sheet .log-item").count() === 3, "Water: cup + 16 oz bottle + 12 oz typed = 36 oz, 3 logged");
+  await p.locator(".sheet").getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(200);
   ok(await p.locator(".ql-btn", { hasText: "36 oz" }).count() === 1, "Quick log: water");
   await p.locator(".ql-btn", { hasText: "Steps" }).click(); await p.waitForTimeout(200);
   await p.locator('input[aria-label="Steps today"]').fill("6400"); await p.locator(".sheet").getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(400);
@@ -235,7 +235,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await planBtn.click(); await p.waitForURL(BASE + "/"); await p.waitForTimeout(600);
   ok(await p.locator(".wk-row").count() >= 1, "Planned: shows in coming up on Home");
   // Tap an empty future day → + Add a workout on it.
-  const days = p.locator(".week-swipe .day");
+  const days = p.locator(".week-swipe .wtile");
   await days.nth(6).click(); await p.waitForTimeout(200);
   ok(await p.getByRole("button", { name: /^Add a workout on / }).count() === 1, "Tap a day: + adds a workout on it");
 
@@ -325,8 +325,32 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.locator(".ql-btn", { hasText: "Sleep" }).click(); await p.waitForTimeout(200);
   await p.locator('input[aria-label="Went to sleep"]').fill("1030"); await p.locator('input[aria-label="Woke up"]').fill("510"); await p.waitForTimeout(100);
   ok((await p.locator(".sleep-total").textContent()).includes("6h 40m"), "Sleep: 1030 to 510 = 6h 40m");
-  await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(300);
+  await p.locator(".sheet").getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(300);
   ok(/10:30p\s*Went to sleep\s*5:10a\s*Woke up/.test(await p.locator(".day-sec", { hasText: "Sleep" }).textContent()), "Journal: sleep card shows bedtime to wake-up");
+
+  // Muscle colour tiles, empty days that help, and each choice leading somewhere that makes sense (owner, Dec 10).
+  await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+  ok(await p.locator(".wtile.done, .wtile.plan, .wtile.part").count() >= 1 && await p.locator(".wlegend span").count() >= 1, "Week: coloured tiles with a colour key");
+  ok(await p.locator(".wk-row .wk-badge").count() >= 1, "Coming up rows carry the workout's colour and icon");
+  ok(await p.locator(".explore-tile .icon-tile").count() === 6 && await p.locator(".ql-btn .icon-tile").count() === 5, "Gym icons in Quick log and Explore (no emoji)");
+  await p.getByRole("button", { name: "Next week" }).click(); await p.waitForTimeout(300);
+  const free = p.locator(".wtile.free").first();
+  if (await free.count()) {
+    await free.click(); await p.waitForTimeout(250);
+    ok(await p.locator(".wk-choice").count() === 3, "Empty future day: Pick for me, Ready-made, Build my own");
+    const pickHref = await p.locator(".wk-choice", { hasText: "Pick for me" }).getAttribute("href");
+    ok(/\/coach\?into=draft&date=\d{4}-\d{2}-\d{2}/.test(pickHref), "Pick for me opens the picker for that day");
+    await p.locator(".wk-choice", { hasText: "Ready-made" }).click(); await p.waitForURL(/\/workout$/); await p.waitForTimeout(500);
+    ok(await p.locator(".planfor-banner").count() === 1, "Ready-made: Workouts says which day you're picking for");
+  } else ok(true, "no free day next week");
+  // Finish: the celebration.
+  await p.goto(BASE + "/workout/browse/pil-glutes-core", { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  await p.getByRole("button", { name: /^Start/ }).click(); await p.waitForURL(/\/workout\/[^/]+$/); await p.waitForTimeout(800);
+  await p.locator(".ex-card .check").first().click(); await p.waitForTimeout(150);
+  ok(await p.locator(".check.on.just").count() === 1, "Tick a set: the plate drop plays on that one");
+  await p.getByRole("button", { name: "Finish workout" }).click(); await p.waitForTimeout(300);
+  const fin = p.getByRole("button", { name: /^Finish/ }).last(); if (await fin.isVisible().catch(() => false)) { await fin.click(); await p.waitForTimeout(300); }
+  ok(await p.locator(".celebrate").count() === 1, "Finished: the celebration shows (ring, numbers, Back to Home)");
 
   ok(errs.length === 0, "no page errors: " + errs.slice(0, 3).join(" | "));
   console.log(`${passes} passed, ${fails} failed`);

@@ -42,6 +42,7 @@ export function ExerciseCard({
   const [menu, setMenu] = useState<null | "menu" | "edit" | "after" | "remove">(null);
   const [afterText, setAfterText] = useState("");
   const [editSet, setEditSet] = useState<number | null>(null);
+  const [justTick, setJustTick] = useState<number | null>(null); // the plate drop plays only on the set you just ticked
   const done = e.sets.filter((s) => s.done).length;
   const allDone = done === e.sets.length && e.sets.length > 0;
   const first = e.sets[0];
@@ -191,11 +192,11 @@ export function ExerciseCard({
                 <button className="icon-btn sm" aria-label={`Start set ${i + 1} timer`} onClick={() => onRunSet(i)}><PlayIcon size={16} /></button>
               )}
               <button
-                className={`check ${s.done ? "on" : ""}`}
+                className={`check ${s.done ? "on" : ""} ${s.done && justTick === i ? "just" : ""}`}
                 disabled={!canCheck}
                 aria-pressed={s.done}
                 aria-label={`Set ${i + 1} done`}
-                onClick={() => onToggleSet(i)}
+                onClick={() => { setJustTick(s.done ? null : i); onToggleSet(i); }}
               >
                 {s.done && <CheckIcon size={18} />}
               </button>
