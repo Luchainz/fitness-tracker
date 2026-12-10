@@ -6,6 +6,7 @@ import { shareLink, shareUrl } from "@/lib/share";
 import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ChevronRight } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
 import { BODY, KINDS, L, LV, MUSCLE, MUSCLES, PRESETS } from "@/lib/content/programs";
 import { shortDate, todayKey } from "@/lib/dates";
@@ -95,6 +96,20 @@ function Body({ d }: { d: Data }) {
             );
           })}
         </div>
+      </section>
+
+      {/* Plans by body type (owner, Dec 10): their own small section here, for people looking for it, not on Educate. */}
+      <section className="stack-sm" aria-label="Plans by body type">
+        <span className="label">By body type</span>
+        <div className="stack-sm" style={{ gap: 8 }}>
+          {([["ecto", "Naturally lean", "Ectomorph · 3 days · heavy, 6–8 reps", "ppl", 3], ["meso", "Naturally muscular", "Mesomorph · 4 days · 8–12 reps", "ul", 4], ["endo", "Gains easily", "Endomorph · 5 days · circuits and HIIT", "full", 5]] as const).map(([k, name, sub, kind, days]) => (
+            <Link key={k} href={`/plan?kind=${kind}&days=${days}&body=${k}`} className="repeat-cta">
+              <span className="grow"><b>{name}</b><span className="small muted" style={{ display: "block" }}>{sub}</span></span>
+              <ChevronRight />
+            </Link>
+          ))}
+        </div>
+        <Link className="link small" href="/learn?topic=body">What are body types? ›</Link>
       </section>
 
       <section className="card">

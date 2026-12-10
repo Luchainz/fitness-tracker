@@ -11,7 +11,8 @@ import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
 import { STARTER } from "@/lib/workouts";
 
-// Learn (3.17): gym basics in plain words, all free. Lesson text and links come from Learn.dc.html.
+// Learn (3.17): gym basics in plain words, all free. Articles only (owner, Dec 10): basics first, no guides or plans
+// on this page (body-type plans live on Programs). Lesson text and links come from Learn.dc.html.
 export default function Learn() {
   return (
     <Suspense>
@@ -75,19 +76,8 @@ function Body({ d }: { d: Data }) {
         </div>
       </div>
 
-      <section className="card" style={{ background: "linear-gradient(150deg, var(--accent-soft-bg), var(--surface) 75%)", border: "1px solid var(--accent-border)" }}>
-        <span className="label accent">New to the gym? Start here</span>
-        <b>7 short lessons, in order</b>
-        <div className="row" style={{ gap: 4 }}>
-          {PATH.map((id) => <span key={id} title={LESSONS.find((l) => l.id === id)?.title} style={{ flex: 1, height: 6, borderRadius: 3, background: read.has(id) ? "var(--accent)" : "var(--surface-3)" }} />)}
-        </div>
-        <span className="small muted">{pathRead} of {PATH.length} read · about {PATH.reduce((n, id) => n + (LESSONS.find((l) => l.id === id)?.mins ?? 0), 0)} minutes in all</span>
-        <button className="btn primary" onClick={() => { const id = nextUp ?? PATH[0]; setPick({ sel: {}, sort: pick.sort }); setQ(""); setOpen(id); setTimeout(() => document.getElementById(`lesson-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}>
-          {pathRead === 0 ? "Start" : nextUp ? "Keep going" : "Read them again"}
-        </button>
-      </section>
 
-      <input className="input" type="search" placeholder="protein, body types, chest…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search lessons" />
+      <input className="input" type="search" placeholder="Search: protein, warm-up, chest…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search lessons" />
       <FilterBar pick={pick} groups={groups} sorts={SORTS} noun={["lesson", "lessons"]} count={(p) => filter(p).length} onChange={setPick} />
 
       {list.length === 0 && <span className="small muted">No lessons match. Try another word or topic.</span>}
