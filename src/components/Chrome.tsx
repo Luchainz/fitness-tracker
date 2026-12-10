@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useData } from "@/lib/store";
-import type { Data } from "@/lib/types";
+import type { Data, Workout } from "@/lib/types";
+import { elapsedSeconds } from "@/lib/workouts";
 import { ChartIcon, ChevronLeft, DotsIcon, DumbbellIcon, HomeIcon, PlayIcon } from "./Icons";
 import { todayKey } from "@/lib/dates";
 
@@ -34,14 +35,13 @@ export function Logo() {
 const MORE = ["/more", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send", "/places"];
 const PROGRESS = ["/progress", "/goals", "/achievements", "/report", "/calendar"];
 
-function trainTarget(d: Data): { href: string; live: boolean; label: string } {
+function trainTarget(d: Data): { href: string; live: boolean; label: string; w?: Workout } {
   const ws = Object.values(d.workouts);
   const live = ws.find((w) => w.status === "in_progress" || w.status === "paused");
-  if (live) return { href: `/workout/${live.id}`, live: true, label: "Live" };
+  if (live) return { href: `/workout/${live.id}`, live: true, label: "Live", w: live };
   const today = todayKey();
-  const planned = ws.filter((w) => w.date === today && w.status === "planned").sort((a, b) => a.createdAt - b.createdAt)[0];
-  if (planned) return { href: `/workout/${planned.id}`, live: false, label: "Today" };
-  return { href: "/train", live: false, label: "Train" };
+  const planned = ws.some((w) => w.date === today && w.status === "planned");
+  return { href: "/train", live: false, label: planned ? "Today" : "Train" };
 }
 
 export function TabBar({ d }: { d: Data }) {
@@ -55,14 +55,23 @@ export function TabBar({ d }: { d: Data }) {
     <nav className="tabbar" aria-label="Main">
       {tab("/", "Home", HomeIcon, path === "/")}
       {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/exercises"))}
-      <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? "live" : ""}`} aria-label={t.live ? "Back to your workout in progress" : t.label === "Today" ? "Today's workout" : "Train: build a workout or follow a program"}>
+      <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? "live" : ""}`} aria-label={t.live ? "Back to your workout in progress" : t.label === "Today" ? "Train: today's workout" : "Train: build a workout or follow a program"}>
         <span className="train-ic">{t.live ? <span className="live-dot" aria-hidden /> : null}<PlayIcon size={22} /></span>
-        {t.label}
+        {t.w ? <LiveClock w={t.w} /> : t.label}
       </Link>
       {tab("/progress", "Progress", ChartIcon, PROGRESS.some((p) => path.startsWith(p)))}
       {tab("/more", "More", DotsIcon, MORE.some((m) => path.startsWith(m)))}
     </nav>
   );
+}
+
+/** The live workout's clock on the middle button: keeps counting wherever you are, until you finish. */
+function LiveClock({ w }: { w: Workout }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, []);
+  const s = Math.floor(elapsedSeconds(w));
+  const m = Math.floor(s / 60), h = Math.floor(m / 60);
+  return <span style={{ fontVariantNumeric: "tabular-nums" }}>{w.status === "paused" ? "Paused" : h ? `${h}:${String(m % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${m}:${String(s % 60).padStart(2, "0")}`}</span>;
 }
 
 export function BackButton({ href, label = "Back" }: { href?: string; label?: string }) {
