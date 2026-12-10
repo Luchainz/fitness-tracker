@@ -106,7 +106,7 @@ function Body({ d }: { d: Data }) {
               <button className="icon-btn sm plain" style={{ color: fav ? "#ffd84d" : "var(--text-faint)" }} aria-pressed={fav} aria-label={`Favourite ${e.name}`} onClick={() => toggleFav(e.id)}>
                 <StarIcon size={20} filled={fav} />
               </button>
-              <button className="icon-btn sm" style={picked ? { background: "var(--accent)", color: "var(--on-accent)" } : { color: "var(--accent)" }} aria-pressed={picked} aria-label={`Add ${e.name} to my workout`} onClick={() => togglePick(e.id)}>
+              <button className="icon-btn sm" style={picked ? { background: "var(--accent-fill)", color: "var(--on-accent)" } : { color: "var(--accent)" }} aria-pressed={picked} aria-label={`Add ${e.name} to my workout`} onClick={() => togglePick(e.id)}>
                 {picked ? <CheckIcon size={16} /> : <PlusIcon size={18} />}
               </button>
             </div>

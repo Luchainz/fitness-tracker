@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Build workouts, log every set, and look back on every day you trained.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0A0C0A",
-    theme_color: "#0A0C0A",
+    background_color: "#E2E8F0",
+    theme_color: "#E2E8F0",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

@@ -95,7 +95,7 @@ function Plan({ d, g, today }: { d: Data; g: WeightGoal; today: string }) {
           <div><span className="label">Target · {shortDate(st.endDate).replace(/^\w+, /, "")}</span><div className="big-num">{f1(g.targetLb)}<small>lb</small></div></div>
         </div>
         <div style={{ height: 8, background: "var(--surface-3)", borderRadius: 4 }}>
-          <div style={{ width: `${st.pct}%`, height: "100%", background: "var(--accent)", borderRadius: 4 }} />
+          <div style={{ width: `${st.pct}%`, height: "100%", background: "var(--accent-fill)", borderRadius: 4 }} />
         </div>
         <div className="between small">
           <span><b>{st.pct}% there</b> <span className="muted">· {f1(st.toGo)} lb to go · {st.weeksLeft} weeks left</span></span>

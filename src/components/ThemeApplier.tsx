@@ -8,9 +8,10 @@ import { applyTheme } from "@/lib/theme";
 export function ThemeApplier() {
   const d = useData();
   const t = d?.theme;
-  const key = t ? `${t.h}/${t.s}/${t.l}` : "";
+  const mode = d?.mode ?? "light";
+  const key = `${t ? `${t.h}/${t.s}/${t.l}` : ""}/${mode}`;
   useEffect(() => {
-    if (d) applyTheme(t);
+    if (d) applyTheme(t, document.documentElement, mode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, !!d]);
   return null;

@@ -388,7 +388,7 @@ function WorkoutView({ d }: { d: Data }) {
 
       {w.blocks.map((b, bi) => { const bOpen = folds.isOpen(b.uid); const bDone = b.exercises.reduce((t, e) => t + e.sets.filter((x) => x.done).length, 0); const bAll = b.exercises.reduce((t, e) => t + e.sets.length, 0); const bSkip = b.exercises.reduce((t, e) => t + e.sets.filter((x) => x.skipped && !x.done).length, 0); const setSkip = (on: boolean) => mutate((x) => { const bb = x.blocks.find((y) => y.uid === b.uid); if (bb) for (const e of bb.exercises) for (const st of e.sets) { if (on && !st.done) st.skipped = true; if (!on) delete st.skipped; } }); return (
         <section key={b.uid} className="stack-sm" aria-label={b.part}>
-          <div className={`sec-card live ${bOpen ? "" : "closed"}`} style={{ "--c": blockTint(b) } as React.CSSProperties}>
+          <div className={`sec-card live tinted ${bOpen ? "" : "closed"}`} style={{ "--c": blockTint(b), "--tint": blockTint(b) } as React.CSSProperties}>
           <div className="sec-head">
             <button className="row sec-toggle block-fold" style={{ gap: 12, alignItems: "center" }} onClick={() => folds.toggle(b.uid)} aria-expanded={bOpen}>
               <span className="sec-n" style={{ background: blockTint(b), color: "#0b0b0b" }}>{bi + (w.extras.some((x) => x.where === "warmup") ? 2 : 1)}</span>

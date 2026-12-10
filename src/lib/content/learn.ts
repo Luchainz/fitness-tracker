@@ -10,6 +10,9 @@ export const TOPICS: Record<string, { name: string; color: string; bg: string }>
   myths: { name: 'Myths', color: '#4FE0C2', bg: '#0F2E28' },
   rehab: { name: 'Injury & rehab', color: '#FF7A7A', bg: '#3A1515' },
 };
+/** Topic colours that read in light and dark mode: a soft tile and a text shade mixed with the page colours. */
+export const topicBg = (t?: { color: string }) => (t ? `color-mix(in srgb, ${t.color} 22%, var(--surface))` : undefined);
+export const topicInk = (t?: { color: string }) => (t ? `color-mix(in srgb, ${t.color} 55%, var(--text))` : undefined);
 export const SRC: Record<string, { site: string; abbr: string; url: string }> = {
   cdc: { site: 'CDC', abbr: 'CDC', url: 'https://www.cdc.gov/physical-activity-basics/' },
   nhsEx: { site: 'NHS', abbr: 'NHS', url: 'https://www.nhs.uk/live-well/exercise/' },

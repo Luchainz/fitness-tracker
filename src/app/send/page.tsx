@@ -210,7 +210,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <section className="card">
       <div className="row" style={{ gap: 10 }}>
-        <span aria-hidden style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--accent)", color: "var(--on-accent)", fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{n}</span>
+        <span aria-hidden style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--accent-fill)", color: "var(--on-accent)", fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{n}</span>
         <h2 className="h2">{title}</h2>
       </div>
       {children}

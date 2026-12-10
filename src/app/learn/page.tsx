@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { LESSONS, PATH, STARTERS, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
+import { LESSONS, PATH, STARTERS, TAGS, TOPICS, topicBg, topicInk, type Lesson } from "@/lib/content/learn";
 import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
 import { todayKey } from "@/lib/dates";
 import { update } from "@/lib/store";
@@ -128,15 +128,15 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
     <article id={`lesson-${l.id}`} className="card" style={{ position: "relative", paddingLeft: 20, scrollMarginTop: 12 }}>
       <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, background: t.color, borderRadius: "18px 0 0 18px" }} />
       <button className="row" style={{ background: "none", border: 0, padding: 0, textAlign: "left", alignItems: "flex-start" }} onClick={onToggle} aria-expanded={open}>
-        <span style={{ width: 40, height: 40, flex: "none", borderRadius: 10, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }} aria-hidden>{l.emoji}</span>
+        <span style={{ width: 40, height: 40, flex: "none", borderRadius: 10, background: topicBg(t), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }} aria-hidden>{l.emoji}</span>
         <span className="grow">
-          <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: t.color }}>
+          <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: topicInk(t) }}>
             {t.name} · {l.mins} min read{read ? " · ✓ read" : ""}
           </span>
           <b style={{ display: "block", fontSize: 15 }}>{l.title}</b>
           <span className="small muted">{l.short}</span>
         </span>
-        <span className="small" style={{ color: t.color, fontWeight: 700, whiteSpace: "nowrap" }}>{open ? "Close" : "Explore ›"}</span>
+        <span className="small" style={{ color: topicInk(t), fontWeight: 700, whiteSpace: "nowrap" }}>{open ? "Close" : "Explore ›"}</span>
       </button>
       {open && (
         <div className="stack">

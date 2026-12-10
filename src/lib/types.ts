@@ -222,6 +222,7 @@ export type Data = {
   learn: LearnState;
   ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
   theme?: Theme;
+  mode?: "light" | "dark"; // appearance (owner, Dec 10: light by default)
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
   places?: { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] }[]; // Home / Gym / Outdoors: what each has (lib/places.ts)

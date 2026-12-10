@@ -44,6 +44,17 @@ function ThemeBody({ d }: { d: Data }) {
         <div className="grow"><h1 className="title">Theme colour</h1><span className="small muted">Buttons, done days, checkmarks and the active tab follow it.</span></div>
       </div>
 
+      {/* Appearance (owner, Dec 10): light by default */}
+      <section className="card" style={{ gap: 10 }}>
+        <span className="card-title">Appearance</span>
+        <div className="seg full" role="radiogroup" aria-label="Appearance" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          {(["light", "dark"] as const).map((m) => (
+            <button key={m} role="radio" aria-checked={(d.mode ?? "light") === m} className={(d.mode ?? "light") === m ? "on" : ""}
+              onClick={() => update((x) => { if (m === "light") delete x.mode; else x.mode = m; })}>{m === "light" ? "☀️ Light" : "🌙 Dark"}</button>
+          ))}
+        </div>
+      </section>
+
       {/* Live mini Home */}
       <div className="card" aria-label="Preview" style={{ gap: 12, border: "1px solid var(--border)" }}>
         <div className="between">
@@ -60,7 +71,7 @@ function ThemeBody({ d }: { d: Data }) {
           <span className="small grow">Dumbbell bench press · 3 × 10</span>
           <span className="tag green">Push day</span>
         </div>
-        <div style={{ height: 6, borderRadius: 3, background: "var(--surface-3)" }}><div style={{ width: "62%", height: "100%", borderRadius: 3, background: "var(--accent)" }} /></div>
+        <div style={{ height: 6, borderRadius: 3, background: "var(--surface-3)" }}><div style={{ width: "62%", height: "100%", borderRadius: 3, background: "var(--accent-fill)" }} /></div>
         <span className="btn primary small" aria-hidden>Start workout</span>
       </div>
 

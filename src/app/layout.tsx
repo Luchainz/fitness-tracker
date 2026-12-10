@@ -13,12 +13,12 @@ export const metadata: Metadata = {
   title: "GIDDIT",
   description: "Build workouts, log every set, and look back on every day you trained.",
   applicationName: "GIDDIT",
-  appleWebApp: { capable: true, title: "GIDDIT", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "GIDDIT", statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A0C0A",
+  themeColor: "#E2E8F0",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

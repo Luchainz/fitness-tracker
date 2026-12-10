@@ -97,7 +97,7 @@ function Body({ d }: { d: Data }) {
       </div>
 
       <div className="stack-sm">
-        <span className="cat-tag" style={{ color: c.from }}>{c.name}</span>
+        <span className="cat-tag" style={{ color: `color-mix(in srgb, ${c.from} 65%, var(--text))` }}>{c.name}</span>
         <h1 className="title" style={{ fontSize: 30 }}>{w.name}</h1>
         {hist.times > 0 && <span className="small muted">Done {hist.times}× · last {shortDate(hist.last!)}</span>}
       </div>

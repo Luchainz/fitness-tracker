@@ -92,7 +92,7 @@ function Body({ d }: { d: Data }) {
         <div className="month">
           {r.cells.map((k, n) => !k ? <span key={n} /> : (
             <span key={k} style={{ height: 30, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700,
-              ...(r.trained.has(k) ? { background: "var(--accent)", color: "var(--on-accent)" } : { background: "var(--tabbar)", color: "var(--text-faint)" }) }}>{fromKey(k).getDate()}</span>
+              ...(r.trained.has(k) ? { background: "var(--accent-fill)", color: "var(--on-accent)" } : { background: "var(--tabbar)", color: "var(--text-faint)" }) }}>{fromKey(k).getDate()}</span>
           ))}
         </div>
         {r.busiest && <span className="small muted">Busiest day: {r.busiest}</span>}

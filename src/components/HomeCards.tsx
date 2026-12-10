@@ -5,7 +5,7 @@
 // themselves live on Progress.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LESSONS, PATH, TOPICS } from "@/lib/content/learn";
+import { LESSONS, PATH, TOPICS, topicBg, topicInk } from "@/lib/content/learn";
 import { LIBRARY, defaultFit, plan, type LibWorkout } from "@/lib/library";
 import { workoutsFor } from "@/lib/parts";
 import { update } from "@/lib/store";
@@ -43,9 +43,9 @@ export function LearnCard({ d }: { d: Data }) {
           const t = TOPICS[l.topic];
           return (
             <Link key={l.id} href={`/learn?open=${l.id}`} className="learn-card" aria-label={`${l.title}, ${l.mins} minute read`}>
-              <span className="learn-emoji" style={{ background: t?.bg }} aria-hidden>{l.emoji}</span>
+              <span className="learn-emoji" style={{ background: topicBg(t) }} aria-hidden>{l.emoji}</span>
               <span className="grow" style={{ minWidth: 0 }}>
-                <span className="learn-topic" style={{ color: t?.color }}>{t?.name ?? "Lesson"} · {l.mins} min</span>
+                <span className="learn-topic" style={{ color: topicInk(t) }}>{t?.name ?? "Lesson"} · {l.mins} min</span>
                 <b className="learn-title">{l.title}</b>
                 <span className="small muted learn-short">{l.short}</span>
               </span>

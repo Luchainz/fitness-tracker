@@ -202,13 +202,17 @@ function Builder({ d }: { d: Data }) {
           </button>
         </div>
       ) : (
-        <div className="row wrap" style={{ gap: 8 }}>
-          <Link className="ex-chip" href={`/coach?into=draft&date=${date}`}>✦ Pick for me</Link>
-          <button className="ex-chip" onClick={() => setPicking(true)}>+ Add exercises</button>
-          <button className="ex-chip" onClick={() => setFromSheet(true)}>↺ Start from…</button>
-          <span className="grow" />
-          <FoldAll folds={folds} keys={blocks.filter((b) => b.exercises.length).map((b) => b.uid)} />
-        </div>
+        <>
+          {/* Three tools as tiles (owner, Dec 10: cleaner, a little 3D when pressed). */}
+          <div className="tool-row">
+            <Link className="tool-tile hot" href={`/coach?into=draft&date=${date}`}><span className="tool-ic" aria-hidden>✦</span><b>Pick for me</b></Link>
+            <button className="tool-tile" onClick={() => setPicking(true)}><span className="tool-ic" aria-hidden>+</span><b>Add moves</b></button>
+            <button className="tool-tile" onClick={() => setFromSheet(true)}><span className="tool-ic" aria-hidden>↺</span><b>Start from…</b></button>
+          </div>
+          <div className="row" style={{ justifyContent: "flex-end", marginTop: -6 }}>
+            <FoldAll folds={folds} keys={blocks.filter((b) => b.exercises.length).map((b) => b.uid)} />
+          </div>
+        </>
       )}
       {extras.some((x) => x.where === "warmup") && (
         <div className="panel small" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -223,7 +227,7 @@ function Builder({ d }: { d: Data }) {
           const open = folds.isOpen(b.uid);
           const sets = Math.max(...b.exercises.map((e) => e.sets.length));
           return (
-            <div key={b.uid} className={`sec-card live ${open ? "" : "closed"}`}>
+            <div key={b.uid} className={`sec-card live tinted ${open ? "" : "closed"}`} style={{ "--tint": blockTint(b), animationDelay: `${bi * 60}ms` } as React.CSSProperties}>
               <div className="sec-head">
                 <button className="row sec-toggle" style={{ gap: 12, alignItems: "center" }} onClick={() => folds.toggle(b.uid)} aria-expanded={open}>
                   <span className="sec-n" style={{ background: blockTint(b), color: "#0b0b0b" }}>{bi + 1}</span>
@@ -231,7 +235,7 @@ function Builder({ d }: { d: Data }) {
                   <FoldChevron open={open} />
                 </button>
                 <button className={`repeat-badge ${sets > 1 ? "" : "one"}`} style={{ background: "none", border: 0 }} onClick={() => cycleSets(b.uid)} aria-label={`${sets} sets each. Tap to change`}>
-                  <RepeatTimes n={sets} size={34} /><span className="repeat-word">{sets === 1 ? "set" : "sets"}</span>
+                  <span key={sets} className="spin-in"><RepeatTimes n={sets} size={34} /></span><span className="repeat-word">{sets === 1 ? "set" : "sets"}</span>
                 </button>
               </div>
               {open && <div className="sec-body">
