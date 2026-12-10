@@ -10,6 +10,7 @@ import { addDays, shortDate, todayKey } from "@/lib/dates";
 import { clearQueue, cycleRounds, lastLifted, planQueue, queueBlocks, queueName, queueRoutine, queueSummary, removeFromQueue, roundsFor, saveQueueRoutine, startQueue } from "@/lib/queue";
 import { settingsOf } from "@/lib/theme";
 import { MusicButton } from "./MusicButton";
+import { FoldAll, FoldChevron, useFolds } from "./Fold";
 import { BookmarkIcon } from "./LibraryCards";
 import { partColor } from "@/lib/parts";
 import type { Data } from "@/lib/types";
@@ -49,6 +50,8 @@ function QueueSheet({ d, onClose }: { d: Data; onClose: () => void }) {
   const start = () => { const id = startQueue(); onClose(); router.push(`/workout/${id}`); };
   const plan = () => { planQueue(day); setNote(`On your calendar for ${shortDate(day)} ✓`); setMode(null); };
   const save = () => { const n = name.trim() || queueName(s.parts); saveQueueRoutine(n); setNote(`Saved “${n}” to Made by me ✓`); setMode(null); setName(""); };
+  const folds = useFolds("queue");
+  const keys = blocks.map((b) => b.part);
   const restText = restSecs >= 60 && restSecs % 60 === 0 ? `${restSecs / 60} min` : `${restSecs} seconds`;
 
   // Looks like a circuit card on a ready-made workout's page (owner, Dec 10): light sheet, one white card per body
@@ -63,7 +66,7 @@ function QueueSheet({ d, onClose }: { d: Data; onClose: () => void }) {
         </div>
 
         <div className="qbody">
-          <p className="qsum num">{s.n ? `${s.n} move${s.n === 1 ? "" : "s"} · ~${s.minutes} min${s.balance ? ` · ${s.balance}` : ""}` : "Empty. Tap + on any exercise to add it."}</p>
+          <div className="between"><p className="qsum num">{s.n ? `${s.n} move${s.n === 1 ? "" : "s"} · ~${s.minutes} min${s.balance ? ` · ${s.balance}` : ""}` : "Empty. Tap + on any exercise to add it."}</p><FoldAll folds={folds} keys={keys} /></div>
 
           {note && <div className="qnote">{note}{note.startsWith("On your") && <> · <Link href="/workout?tab=scheduled" onClick={onClose}>See Scheduled ›</Link></>}</div>}
 
@@ -82,14 +85,19 @@ function QueueSheet({ d, onClose }: { d: Data; onClose: () => void }) {
 
           {blocks.map((b) => {
             const n = roundsFor(d, b.part);
+            const open = folds.isOpen(b.part);
             return (
-              <section key={b.uid} className="qcard" style={{ "--c": partColor(b.part) } as React.CSSProperties}>
+              <section key={b.uid} className={`qcard ${open ? "" : "closed"}`} style={{ "--c": partColor(b.part) } as React.CSSProperties}>
                 <div className="qcard-head">
-                  <h3>{b.part}</h3>
+                  <button className="qhead-txt qhead-btn" onClick={() => folds.toggle(b.part)} aria-expanded={open}>
+                    <h3>{b.part}</h3>{!open && <small>{b.exercises.length} move{b.exercises.length === 1 ? "" : "s"} · tap to open</small>}
+                  </button>
                   <button className="qrounds num" onClick={() => cycleRounds(b.part)} aria-label={`${n} sets each. Tap to change`}>
                     <RepeatIcon size={26} /> {n}x
                   </button>
+                  <button className="qfold" onClick={() => folds.toggle(b.part)} aria-label={open ? `Close ${b.part}` : `Open ${b.part}`}><FoldChevron open={open} /></button>
                 </div>
+                {open && <>
                 {b.exercises.map((e) => {
                   const last = lastLifted(d, e.exerciseId, e.equipment);
                   const amt = e.kind === "timed" ? `${e.sets[0].target} seconds` : `${e.sets[0].target} reps`;
@@ -111,6 +119,7 @@ function QueueSheet({ d, onClose }: { d: Data; onClose: () => void }) {
                     <span className="qmove"><b>Rest</b><span>between sets</span></span>
                   </div>
                 )}
+                </>}
               </section>
             );
           })}

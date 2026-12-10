@@ -4,11 +4,10 @@
 import { LIBRARY, plan, type Fit, type LibWorkout } from "./library";
 import type { Data } from "./types";
 
-export type ShelfKey = "new" | "quick" | "calm" | "start" | "again";
+export type ShelfKey = "quick" | "calm" | "start" | "again";
 export type ShelfDef = { key: ShelfKey; title: string; line: string; beginner?: boolean };
 
 export const SHELVES: Record<ShelfKey, ShelfDef> = {
-  new: { key: "new", title: "New this week", line: "Fresh picks, new every Monday." },
   quick: { key: "quick", title: "Quick hits · 20 min or less", line: "Every workout here takes 20 minutes or less at your level." },
   calm: { key: "calm", title: "Pilates, yoga & stretch", line: "Pilates, yoga, mobility and recovery." },
   start: { key: "start", title: "New to training? Start here", line: "Beginner versions, 25 minutes or less, easy on joints first.", beginner: true },
@@ -32,10 +31,6 @@ export function shelfList(key: ShelfKey, d: Data, fit: Fit): LibWorkout[] {
   const f = shelfFit(key, fit);
   const mins = (w: LibWorkout) => plan(w, f).minutes;
   switch (key) {
-    case "new": {
-      const wk = weekNumber();
-      return Array.from({ length: 8 }, (_, i) => LIBRARY[(wk * 5 + i * 7) % LIBRARY.length]).filter((w, i, a) => a.indexOf(w) === i);
-    }
     case "quick": return LIBRARY.filter((w) => mins(w) <= 20).sort((a, b) => mins(a) - mins(b));
     case "calm": return LIBRARY.filter((w) => w.cat === "pilates" || w.cat === "yoga" || w.cat === "mobility");
     case "start": return LIBRARY.filter((w) => mins(w) <= 25).sort((a, b) => (a.impact === "low" ? 0 : 1) - (b.impact === "low" ? 0 : 1) || mins(a) - mins(b));

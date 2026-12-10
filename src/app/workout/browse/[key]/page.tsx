@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { SaveButton } from "@/components/LibraryCards";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
+import { timeOptions, switchOptions, EQUIPMENT_GROUPS, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
 import { howtoHref } from "@/lib/moves";
 import type { Data, Equipment } from "@/lib/types";
@@ -18,6 +18,7 @@ import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { WatchMoves } from "@/components/WatchMoves";
 import { MusicButton } from "@/components/MusicButton";
+import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
 import { ChevronDown, PlayIcon, RepeatTimes, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
@@ -41,6 +42,7 @@ function Body({ d }: { d: Data }) {
   useEffect(() => { if (new URLSearchParams(window.location.search).get("plan")) { setPlanning(true); setTimeout(() => document.getElementById("plan-day")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); } }, []);
   const [day, setDay] = useState(addDays(todayKey(), 1));
   const [more, setMore] = useState(false);
+  const folds = useFolds(`lib:${key}`);
 
   if (!w) return <p className="muted">That workout isn't here any more. <Link className="link" href="/workout">Back to Workouts</Link></p>;
   const c = category(w.cat)!;
@@ -61,6 +63,11 @@ function Body({ d }: { d: Data }) {
     setFit({ ...fit, have: next });
   };
   const changed = swappedCount(p);
+  const planSecs = [
+    ...(p.prep.length ? [{ name: "Warm-up", rounds: 1, rest: 0, lines: p.prep }] : []),
+    ...p.blocks,
+    ...(p.cool.length ? [{ name: "Cooldown", rounds: 1, rest: 0, lines: p.cool }] : []),
+  ];
   const preview = swapAt ? toWorkout(w, fit, todayKey(), "planned") : null;
 
   const start = () => {
@@ -117,15 +124,11 @@ function Body({ d }: { d: Data }) {
         </span>
       )}
 
-      <h2 className="title" style={{ fontSize: 22 }}>The plan</h2>
-      {[
-        ...(p.prep.length ? [{ name: "Warm-up", rounds: 1, rest: 0, lines: p.prep }] : []),
-        ...p.blocks,
-        ...(p.cool.length ? [{ name: "Cooldown", rounds: 1, rest: 0, lines: p.cool }] : []),
-      ].map((b, i) => {
+      <div className="between"><h2 className="title" style={{ fontSize: 22 }}>The plan</h2><FoldAll folds={folds} keys={planSecs.map((_, i) => String(i))} /></div>
+      {planSecs.map((b, i) => {
         const bi = i - (p.prep.length ? 1 : 0);
         const swappable = bi >= 0 && bi < p.blocks.length;
-        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })} />;
+        return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} open={folds.isOpen(String(i))} onToggle={() => folds.toggle(String(i))} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })} />;
       })}
 
       <section className="card" style={{ gap: 8 }}>
@@ -183,15 +186,15 @@ function Body({ d }: { d: Data }) {
             )}
             {sheet === "time" && (
               <div className="stack-sm">
-                {[null, 20, 30, 45, 60].map((m) => {
-                  const mins = plan(w, { ...fit, mins: m }).minutes;
+                {timeOptions(w, fit).map(({ mins: m, minutes: mins }) => {
                   return (
                     <button key={String(m)} className={`pick-row ${fit.mins === m ? "on" : ""}`} onClick={() => { setFit({ ...fit, mins: m }); setSheet(null); }}>
                       <b>{m ? `About ${m} min` : "As written"}</b><span className="muted">{mins} min</span>
                     </button>
                   );
                 })}
-                <span className="small muted">More or fewer rounds, and a shorter warm-up and cooldown when time is tight.</span>
+                {timeOptions(w, fit).length === 1 && <span className="small muted">This one keeps its time: runs and long holds can&apos;t be squeezed.</span>}
+                <span className="small muted">More or fewer rounds, and a shorter warm-up and cooldown when time is tight. The minutes on the right are what you get.</span>
               </div>
             )}
             {sheet === "place" && (
@@ -239,16 +242,18 @@ function Body({ d }: { d: Data }) {
   );
 }
 
-function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; onSwap?: (i: number) => void; onWatch: () => void }) {
+function Section({ n, name, rounds, rest, lines, open, onToggle, onSwap, onWatch }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; open: boolean; onToggle: () => void; onSwap?: (i: number) => void; onWatch: () => void }) {
   return (
-    <section className="sec-card">
+    <section className={`sec-card ${open ? "" : "closed"}`}>
       <div className="sec-head">
-        <span className="row" style={{ gap: 12, alignItems: "center" }}>
+        <button className="row sec-toggle" style={{ gap: 12, alignItems: "center" }} onClick={onToggle} aria-expanded={open}>
           <span className="sec-n">{n}</span>
-          <h3>{name}</h3>
-        </span>
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}><h3>{name}</h3>{!open && <small className="muted">{lines.length} moves · tap to open</small>}</span>
+          <FoldChevron open={open} />
+        </button>
         <span className={`repeat-badge ${rounds > 1 ? "" : "one"}`} role="img" aria-label={rounds > 1 ? `Repeat ${rounds} times` : "Once through"} title={rounds > 1 ? `Repeat ${rounds} times` : "Once through"}><RepeatTimes n={rounds} size={34} /><span className="repeat-word">{rounds > 1 ? "times" : "once"}</span></span>
       </div>
+      {open && <>
       {lines.map((l, i) => (
         <div key={i} className="sec-line">
           <span className="grow">
@@ -263,6 +268,7 @@ function Section({ n, name, rounds, rest, lines, onSwap, onWatch }: { n: number;
         <div className="sec-line rest"><span className="grow">Rest, then go again</span><span className="amt-pill">{clock(rest)}</span></div>
       )}
       <button className="watch-btn" onClick={onWatch}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the moves <span className="muted">· {lines.length}</span></button>
+      </>}
     </section>
   );
 }

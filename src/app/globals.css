@@ -777,3 +777,21 @@ button.yw-tile { text-align: left; width: 100%; }
 .min-art .cat-word { font-size: 13px; text-transform: uppercase; text-align: center; padding: 0 4px; }
 .li-letter { font-size: 18px !important; letter-spacing: .02em; }
 .hero-word { position: absolute; left: 20px; bottom: 18px; z-index: 2; font-family: var(--font-head); font-weight: 800; font-size: 44px; line-height: .9; text-transform: uppercase; letter-spacing: -0.02em; color: rgba(255,255,255,.9); }
+
+/* Folding blocks (owner, Dec 10) */
+.fold-chev { display: inline-grid; place-items: center; color: var(--text-muted); transition: transform .15s; }
+@media (prefers-reduced-motion: reduce) { .fold-chev { transition: none; } }
+.fold-all { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px; white-space: nowrap; flex: none; }
+button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); color: inherit; text-align: left; align-items: center; }
+.qcard.closed .qcard-head { border-bottom: 0; padding-bottom: 18px; }
+.qhead-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.qhead-txt small { color: var(--text-muted); font-size: 13.5px; font-weight: 500; }
+.qhead-btn { background: none; border: 0; padding: 0; color: inherit; text-align: left; }
+.qfold { flex: none; background: none; border: 0; width: 40px; height: 44px; display: grid; place-items: center; margin-right: -8px; }
+.qcard-head { align-items: center; }
+.sec-toggle { background: none; border: 0; padding: 0; color: inherit; text-align: left; flex: 1; min-width: 0; }
+.sec-card.closed .sec-head { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.block-fold { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 4px 0 0; background: none; border: 0; color: inherit; text-align: left; }
+.block-fold.closed { padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: inset 4px 0 0 var(--c); }
+.fold-link { display: inline-flex; align-items: center; gap: 4px; }
+.fold-row .fold-chev { transform: none; }

@@ -171,15 +171,24 @@ const EQUIP_WORDS: [RegExp, Exercise["equipment"]][] = [
 ];
 export const KEYWORD_EXAMPLES = ["Dumbbell", "Kettlebell", "Cable", "Bodyweight", "Barbell", "Bands", "Machine"];
 
+const PART_WORDS: [RegExp, BodyPart][] = [
+  [/^arms?$/, "Arms"], [/^legs?$/, "Legs"], [/^chest$/, "Chest"], [/^back$/, "Back"],
+  [/^shoulders?$/, "Shoulders"], [/^glutes?$/, "Glutes"], [/^core$|^abs$/, "Core"],
+];
+
 export function keywordMatch(e: Exercise, query: string): boolean {
-  const words = query.toLowerCase().replace(/no equipment/g, "no-equipment").split(/[\s,]+/).filter(Boolean);
+  const words = query.toLowerCase().replace(/no equipment/g, "no-equipment").replace(/full body/g, "full-body").split(/[\s,]+/).filter(Boolean);
   if (!words.length) return true;
-  const hay = [e.name, e.body_part, e.target, ...(e.secondary ?? []), focusOf(e)].join(" ").toLowerCase();
+  // Whole words only, so "arm" doesn't find "farmer carry".
+  const hay = [e.name, e.target, ...(e.secondary ?? []), focusOf(e), e.equipment].join(" ").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   return words.every((w) => {
     const eq = EQUIP_WORDS.find(([re]) => re.test(w));
     if (eq) return e.equipment === eq[1];
-    const stem = w.replace(/s$/, "");
-    return hay.includes(stem) || e.equipment.toLowerCase().includes(stem);
+    const part = PART_WORDS.find(([re]) => re.test(w));
+    if (part) return e.body_part === part[1];
+    if (w === "full-body") return e.body_part === "Full body";
+    const stem = w.replace(/(es|s)$/, "");
+    return hay.some((h) => h.startsWith(stem) || h.replace(/(es|s)$/, "") === stem);
   });
 }
 

@@ -11,7 +11,7 @@ import { CalendarIcon, ChevronRight, PlusIcon, SearchIcon } from "@/components/I
 import { BookmarkIcon, CATEGORIES, CategoryCard, LibRow } from "@/components/LibraryCards";
 import { MoveRow, PartShelf } from "@/components/PartShelf";
 import { QueueTray } from "@/components/QueueTray";
-import { ShelfFor } from "@/components/Shelf";
+import { CategoryShelf, ShelfFor } from "@/components/Shelf";
 import { keywordMatch } from "@/lib/queue";
 import { allExercises } from "@/lib/workouts";
 import { PARTS } from "@/lib/parts";
@@ -66,7 +66,7 @@ function Body({ d }: { d: Data }) {
   const [by, setBy] = useState<"cat" | "part" | "prog">(() => { const q = params.get("by"); if (q === "part" || q === "cat" || q === "prog") return q; try { return (localStorage.getItem("giddit:browseBy") as "cat" | "part" | "prog") || "cat"; } catch { return "cat"; } });
   const [openPart, setOpenPart] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  useEffect(() => { if (params.get("by") === "part") setTimeout(() => document.getElementById("browse-by")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }, [params]);
+  useEffect(() => { if (params.get("by")) setTimeout(() => document.getElementById("browse-by")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }, [params]);
   useEffect(() => { try { localStorage.setItem("giddit:browseBy", by); } catch {} }, [by]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
@@ -169,7 +169,7 @@ function Body({ d }: { d: Data }) {
 
       {myPlan && <YourPlanCard d={d} />}
 
-      <ShelfFor k="new" d={d} fit={fit} />
+      <CategoryShelf />
       <ShelfFor k="again" d={d} fit={fit} sub="Done before · go again" />
       <ShelfFor k="quick" d={d} fit={fit} />
 

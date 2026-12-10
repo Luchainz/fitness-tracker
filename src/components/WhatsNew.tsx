@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 import { MusicButton } from "./MusicButton";
 import { ShelfFor, weekNumber } from "./Shelf";
+import { FoldAll, FoldChevron, useFolds } from "./Fold";
 import { ChevronLeft, RepeatIcon } from "./Icons";
 import { LIBRARY, category, defaultFit, plan, toWorkout, type LibWorkout, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
@@ -91,6 +92,8 @@ const clock = (s: number) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : `${s} 
 const amount = (l: Line) => (l.secs !== null ? clock(l.secs) : `${l.reps} reps`);
 
 function BlocksSheet({ d, w, secs, minutes, onStart, onClose }: { d: Data; w: LibWorkout; secs: Sec[]; minutes: number; onStart: () => void; onClose: () => void }) {
+  const folds = useFolds(`preview:${w.key}`);
+  const keys = secs.map((_, i) => String(i));
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet qsheet" role="dialog" aria-modal="true" aria-label={`${w.name}: the blocks`} onClick={(e) => e.stopPropagation()}>
@@ -100,13 +103,15 @@ function BlocksSheet({ d, w, secs, minutes, onStart, onClose }: { d: Data; w: Li
           <span style={{ width: 44 }} />
         </div>
         <div className="qbody">
-          <p className="qsum num">{secs.length} blocks · {minutes} min · {w.format}</p>
-          {secs.map((s, i) => (
-            <section key={i} className="qcard" style={{ "--c": category(w.cat)?.from } as CSSProperties}>
-              <div className="qcard-head">
-                <h3 style={{ fontSize: 24 }}>{s.name}</h3>
+          <div className="between"><p className="qsum num">{secs.length} blocks · {minutes} min · {w.format}</p><FoldAll folds={folds} keys={keys} /></div>
+          {secs.map((s, i) => { const open = folds.isOpen(String(i)); return (
+            <section key={i} className={`qcard ${open ? "" : "closed"}`} style={{ "--c": category(w.cat)?.from } as CSSProperties}>
+              <button className="qcard-head" onClick={() => folds.toggle(String(i))} aria-expanded={open}>
+                <span className="qhead-txt"><h3 style={{ fontSize: 24 }}>{s.name}</h3>{!open && <small>{s.lines.length} moves · tap to open</small>}</span>
                 <span className="qrounds num" style={{ fontSize: 22 }}><RepeatIcon size={22} /> {s.rounds}x</span>
-              </div>
+                <FoldChevron open={open} />
+              </button>
+              {open && <>
               {s.lines.map((l, j) => (
                 <div key={j} className="qline">
                   <span className="qamt num">{amount(l)}</span>
@@ -117,8 +122,9 @@ function BlocksSheet({ d, w, secs, minutes, onStart, onClose }: { d: Data; w: Li
                 <div className="qline"><span className="qamt num">{clock(s.rest)}</span><span className="qmove"><b>Rest</b><span>then go again</span></span></div>
               )}
               <Link className="qdrills" href={`/workout/browse/${w.key}`} onClick={onClose}><span className="qplay">▶</span> View drills</Link>
+              </>}
             </section>
-          ))}
+          ); })}
         </div>
         <div className="qcta">
           <button className="qstart" onClick={onStart}>Start Workout</button>

@@ -334,9 +334,9 @@ export const LIBRARY: LibWorkout[] = [
 
   // ---------- MOBILITY & RECOVERY ----------
   {
-    key: "mob-daily-10", cat: "mobility", name: "Daily 10 Mobility", focus: "Hips, Spine, Shoulders", equipment: "None", gear: "none", impact: "low",
+    key: "mob-daily-10", cat: "mobility", name: "Daily Mobility", focus: "Hips, Spine, Shoulders", equipment: "None", gear: "none", impact: "low",
     format: "Follow along", fig: "2368",
-    desc: "Ten minutes a day to undo the sitting: tight hip flexors, rounded upper back, stiff shoulders. The easiest habit with the biggest payoff, at any age.",
+    desc: "A short daily flow to undo the sitting: tight hip flexors, rounded upper back, stiff shoulders. The easiest habit with the biggest payoff, at any age.",
     prep: [],
     blocks: [{ name: "Mobility Flow", rounds: [1, 1, 2], rest: 0, part: "Full body", items: [["Cat-cow", "60s"], ["World's greatest stretch", "60s", "Alternate sides"], ["90/90 hip switch", "60s"], ["Thread the needle", "30s", "Each side"], ["Deep squat hold", "45s", "Hold on to something if you need to"], ["Wall angels", 10]] }],
     cool: [BREATHE],

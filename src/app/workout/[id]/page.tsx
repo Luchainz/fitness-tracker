@@ -6,6 +6,7 @@ import { blankEntry } from "@/lib/journal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
 import { BackButton, Screen } from "@/components/Chrome";
 import { PauseIcon, PlayIcon, TimerIcon } from "@/components/Icons";
 import { MicButton } from "@/components/MicButton";
@@ -69,6 +70,8 @@ function WorkoutView({ d }: { d: Data }) {
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false); // block uid with the exercise picker open
   const [warmOpen, setWarmOpen] = useState(false);
+  // Fold any block (owner, Dec 10): close the warm-up or a section when you're done with it, open it to change it.
+  const folds = useFolds(`w:${id}`);
   const [more, setMore] = useState(false);
   const deleted = useRef(false);
 
@@ -339,20 +342,22 @@ function WorkoutView({ d }: { d: Data }) {
       {(() => {
         // One at a time: the warm-up folds into one row so the current exercise is near the top of the screen.
         const warm = w.extras.filter((x) => x.where === "warmup");
-        const folded = (w.status === "in_progress" || w.status === "paused") && view === "focus" && warm.length > 0 && !warmOpen;
+        const focusMode = (w.status === "in_progress" || w.status === "paused") && view === "focus";
+        const folded = warm.length > 0 && (focusMode ? !warmOpen : !folds.isOpen("warmup"));
+        const flip = () => (focusMode ? setWarmOpen(!warmOpen) : folds.toggle("warmup"));
         if (folded) {
           const n = warm.filter((x) => x.done).length;
           return (
-            <button className="pick-row" onClick={() => setWarmOpen(true)} aria-expanded={false}>
+            <button className="pick-row fold-row" onClick={flip} aria-expanded={false}>
               <span><b>Warm-up</b> <span className="small muted">· {n} of {warm.length} done</span></span>
-              <span className="link">{n === warm.length ? "✓ Done" : "Show"}</span>
+              <span className="row" style={{ gap: 6 }}><span className="link">{n === warm.length ? "✓ Done" : "Open"}</span><FoldChevron open={false} /></span>
             </button>
           );
         }
         return (
           <>
-            {view === "focus" && warmOpen && (w.status === "in_progress" || w.status === "paused") && (
-              <button className="link" style={{ alignSelf: "flex-end" }} onClick={() => setWarmOpen(false)}>Hide warm-up</button>
+            {warm.length > 0 && (
+              <button className="link fold-link" style={{ alignSelf: "flex-end" }} onClick={flip} aria-expanded>Close warm-up <FoldChevron open /></button>
             )}
             <ExtrasCard where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); if (x.extras.some((e) => e.where === "warmup")) x.noWarmup = false; })}
               skipped={!!w.noWarmup} onSkip={(skip) => mutate((x) => { x.noWarmup = skip; })} />
@@ -375,11 +380,21 @@ function WorkoutView({ d }: { d: Data }) {
           onSwap={(euid) => setSwapFor(euid)}
         />
       )}
-      {!((w.status === "in_progress" || w.status === "paused") && view === "focus") && w.blocks.map((b, bi) => (
+      {!((w.status === "in_progress" || w.status === "paused") && view === "focus") && w.blocks.length > 1 && (
+        <div style={{ alignSelf: "flex-end" }}><FoldAll folds={folds} keys={[...(w.extras.some((x) => x.where === "warmup") ? ["warmup"] : []), ...w.blocks.map((b) => b.uid)]} /></div>
+      )}
+      {!((w.status === "in_progress" || w.status === "paused") && view === "focus") && w.blocks.map((b, bi) => { const bOpen = folds.isOpen(b.uid); const bDone = b.exercises.reduce((t, e) => t + e.sets.filter((x) => x.done).length, 0); const bAll = b.exercises.reduce((t, e) => t + e.sets.length, 0); return (
         <section key={b.uid} className="stack-sm" aria-label={b.part}>
-          <span className="label" style={{ color: blockTint(b) }}>
-            {b.part}{b.from ? ` · ${b.from}` : ""}{b.part === "HIIT" ? " · rounds of work, then rest" : ""}
-          </span>
+          <button className={`block-fold ${bOpen ? "" : "closed"}`} style={{ "--c": blockTint(b) } as React.CSSProperties} onClick={() => folds.toggle(b.uid)} aria-expanded={bOpen}>
+            <span className="label" style={{ color: blockTint(b) }}>
+              {b.part}{b.from ? ` · ${b.from}` : ""}{b.part === "HIIT" ? " · rounds of work, then rest" : ""}
+            </span>
+            <span className="row" style={{ gap: 8 }}>
+              {!bOpen && <span className="small muted num">{b.exercises.length} ex · {bAll && bDone === bAll ? "✓ done" : `${bDone}/${bAll} sets`}</span>}
+              <FoldChevron open={bOpen} />
+            </span>
+          </button>
+          {bOpen && <>
           {(b.partner || canEdit) && (
             <JoinBlock
               partner={b.partner}
@@ -425,8 +440,9 @@ function WorkoutView({ d }: { d: Data }) {
           ) : (
             <button className="btn small ghost" onClick={() => setPickerFor(b.uid)}>+ Add exercise</button>
           ))}
+          </>}
         </section>
-      ))}
+      ); })}
       {w.blocks.length === 0 && <div className="dashed-box">No exercises left in this workout.</div>}
 
       {swapFor && (() => {

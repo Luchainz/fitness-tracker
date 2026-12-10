@@ -129,6 +129,15 @@ export function line(it: LibItem, fit: Fit): Line {
 export type PlanBlock = { name: string; rounds: number; rest: number; lines: Line[]; items: LibItem[]; part: Block["part"] };
 export type Plan = { prep: Line[]; blocks: PlanBlock[]; cool: Line[]; minutes: number };
 
+/** "How much time?" choices that the workout can really hit (owner, Dec 10: if it says 20 min, it's 20 min or less).
+ * Runs and long holds can't be squeezed much, so their shorter choices are left out. */
+export function timeOptions(w: LibWorkout, fit: Fit): { mins: number | null; minutes: number }[] {
+  const asWritten = plan(w, { ...fit, mins: null }).minutes;
+  return [null, 20, 30, 45, 60]
+    .map((m) => ({ mins: m, minutes: plan(w, { ...fit, mins: m }).minutes }))
+    .filter((o) => o.mins === null || (o.minutes <= o.mins && o.minutes !== asWritten) || (o.mins >= asWritten && o.minutes <= o.mins + 3 && o.minutes > asWritten));
+}
+
 export function plan(w: LibWorkout, fit: Fit): Plan {
   const make = (f: number): Plan => {
     const trim = f < 0.8;

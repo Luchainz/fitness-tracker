@@ -353,9 +353,9 @@ export const CATS: LibWorkout[] = [
     cool: HIIT_COOL,
   },
   {
-    key: "cross-amrap", cat: "cross", name: "20-Minute AMRAP", focus: "Engine, Total Body", equipment: "Kettlebell or dumbbell, Box or step", gear: "home", impact: "high",
+    key: "cross-amrap", cat: "cross", name: "AMRAP Engine", focus: "Engine, Total Body", equipment: "Kettlebell or dumbbell, Box or step", gear: "home", impact: "high",
     format: "As many rounds as possible", fig: "0550", parts: ["Full body"],
-    desc: "Set a timer, go round and round at a steady pace, and count your rounds. Next time, beat your number. Pace yourself: it's 20 minutes.",
+    desc: "As many rounds as possible: go round and round at a steady pace and count your rounds. Next time, beat your number. Pace yourself; the time on the card includes the warm-up and cooldown.",
     prep: [["Rower, bike or brisk walk", "4min"], ["Bodyweight squat", 10], ["Push-up plus", 5]],
     blocks: [{ name: "AMRAP", rounds: [4, 5, 6], rest: 0, part: "Full body", items: [
       [["Kettlebell deadlift", "Kettlebell swing", "Kettlebell swing"], [10, 12, 15]],
