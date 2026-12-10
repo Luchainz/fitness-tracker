@@ -569,3 +569,11 @@ button.step-val { text-decoration: underline dotted var(--text-faint); text-unde
 .yw-tile b { display: block; font-size: 15px; line-height: 1.2; }
 .yw-tile .small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yw-art { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+/* Each set on its own row (Dec 10): Set n · reps − / + · weight − / + */
+.set-grid { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 8px; align-items: center; }
+.set-grid > .label { padding-left: 4px; }
+.set-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; padding: 4px 0 10px; }
+.set-row { flex-wrap: wrap; }
+.set-tap { background: none; border: 0; padding: 8px 0; color: var(--text); text-align: left; font-size: inherit; display: flex; gap: 8px; align-items: baseline; }
+.set-grid.bare { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.panel .step-row { background: var(--surface); }

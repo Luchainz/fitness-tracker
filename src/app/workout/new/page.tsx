@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { REST_OPTIONS, restText } from "@/components/ExerciseControls";
+import { ExerciseControls, REST_OPTIONS, restText } from "@/components/ExerciseControls";
 import { ExerciseChecklist, type Checked } from "@/components/ExerciseChecklist";
 import { PickField } from "@/components/FilterSheet";
 import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet";
@@ -347,66 +347,22 @@ function pairWithNext(list: WorkoutExercise[], i: number, all: Block[]): Workout
   return out;
 }
 
-/** Sets, reps (or seconds) and weight with + / − buttons only (owner, Dec 10). Weight starts at last time's and moves
- * in 5 lb steps; tap the number to type one. HIIT gets rounds, work and rest the same way. */
+/** Sets, reps and weight with + / − only (owner, Dec 10), each set on its own row so set 1 can be 125 and set 3 175.
+ * "Last time" puts the weight you finished with last time on every set. */
 function BuilderControls({ e, hiit, last, onChange }: {
   e: WorkoutExercise; hiit: boolean; last: string | null;
   onChange: (fn: (e: WorkoutExercise) => WorkoutExercise) => void;
 }) {
-  const n = e.sets.length;
-  const first = e.sets[0] ?? { target: 10, weight: "", done: false };
-  const setCount = (k: number) =>
-    onChange((x) => {
-      const c = Math.max(1, Math.min(10, k));
-      const tmpl = x.sets[x.sets.length - 1] ?? first;
-      return { ...x, sets: c <= x.sets.length ? x.sets.slice(0, c) : [...x.sets, ...Array.from({ length: c - x.sets.length }, () => ({ ...tmpl, done: false }))] };
-    });
-  const setAll = (patch: { target?: number; weight?: string }) => onChange((x) => ({ ...x, sets: x.sets.map((s) => ({ ...s, ...patch })) }));
-  const timed = hiit || e.kind === "timed";
-  const step = timed ? 5 : 1;
-  const w = first.weight.trim();
-  const wNum = /^\d+(\.\d+)?$/.test(w) ? Number(w) : w ? null : 0;
-  const [typing, setTyping] = useState(false);
-  const bumpW = (dir: 1 | -1) => setAll({ weight: String(Math.max(0, (wNum ?? 0) + dir * 5)).replace(/^0$/, "") });
-
+  const same = e.sets.every((s) => s.weight.trim() === last);
   return (
     <div className="stack-sm" style={{ gap: 8 }}>
-      <div className="steppers">
-        <Step label={hiit ? "Rounds" : "Sets"} value={String(n)} onMinus={() => setCount(n - 1)} onPlus={() => setCount(n + 1)} />
-        <Step label={hiit ? "Work" : timed ? "Seconds" : "Reps"} value={timed ? `${first.target}s` : String(first.target)}
-          onMinus={() => setAll({ target: Math.max(step, first.target - step) })} onPlus={() => setAll({ target: Math.min(999, first.target + step) })} />
-        {hiit ? (
-          <Step label="Rest" value={`${e.rest}s`} onMinus={() => onChange((x) => ({ ...x, rest: Math.max(0, x.rest - 5) }))} onPlus={() => onChange((x) => ({ ...x, rest: Math.min(300, x.rest + 5) }))} />
-        ) : (
-          <Step label={wNum === 0 || wNum === null ? "Weight" : "Weight · lb"} value={wNum === 0 ? (e.equipment === "Bands" ? "Band" : "Body") : wNum === null ? w : String(wNum)}
-            onMinus={() => bumpW(-1)} onPlus={() => bumpW(1)} onTap={() => setTyping(true)} />
-        )}
-      </div>
-      {typing && (
-        <div className="row" style={{ gap: 8 }}>
-          <input className="input sm grow" autoFocus inputMode="decimal" placeholder="Weight in lb" defaultValue={w}
-            onKeyDown={(ev) => { if (ev.key === "Enter") (ev.target as HTMLInputElement).blur(); }}
-            onBlur={(ev) => { setAll({ weight: ev.target.value.trim().slice(0, 20) }); setTyping(false); }} aria-label="Weight in pounds" />
-          <button className="btn tiny" onMouseDown={(ev) => ev.preventDefault()} onClick={() => setTyping(false)}>Done</button>
-        </div>
+      <ExerciseControls e={e} hiit={hiit} onChange={onChange} />
+      {!hiit && last && !same && (
+        <button className="chip sm" style={{ alignSelf: "flex-start" }} onClick={() => onChange((x) => ({ ...x, sets: x.sets.map((s) => ({ ...s, weight: last })) }))}>
+          Last time: {/^\d/.test(last) ? `${last} lb` : last} · use it
+        </button>
       )}
-      {!hiit && last && last !== w && (
-        <button className="chip sm" style={{ alignSelf: "flex-start" }} onClick={() => setAll({ weight: last })}>Last time: {/^\d/.test(last) ? `${last} lb` : last} · use it</button>
-      )}
-      {!hiit && last && last === w && <span className="small faint">Same as last time</span>}
-    </div>
-  );
-}
-
-function Step({ label, value, onMinus, onPlus, onTap }: { label: string; value: string; onMinus: () => void; onPlus: () => void; onTap?: () => void }) {
-  return (
-    <div className="step">
-      <span className="label">{label}</span>
-      <div className="step-row">
-        <button aria-label={`Less ${label.toLowerCase()}`} onClick={onMinus}>−</button>
-        {onTap ? <button className="step-val" onClick={onTap} aria-label={`Type ${label.toLowerCase()}`}>{value}</button> : <span className="step-val">{value}</span>}
-        <button aria-label={`More ${label.toLowerCase()}`} onClick={onPlus}>+</button>
-      </div>
+      {!hiit && last && same && <span className="small faint">Same as last time</span>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { weightRange } from "@/components/ExerciseControls";
 import Link from "next/link";
 import { useState } from "react";
 import { Screen } from "@/components/Chrome";
@@ -164,7 +165,7 @@ function PartHistory({ d, part }: { d: Data; part: BodyPart }) {
   const summary = (e: PartDay["exercises"][number]) => {
     const done = e.sets.filter((s) => s.done);
     const t = e.kind === "timed" ? clock(done[0].target) : String(done[0].target);
-    return `${e.name} ${done.length}×${t} · ${weightText(done[0].weight, e.equipment)}`;
+    return `${e.name} ${done.length}×${t} · ${weightRange(done, e.equipment)}`;
   };
 
   return (

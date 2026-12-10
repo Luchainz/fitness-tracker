@@ -2,6 +2,7 @@
 
 // Opening a shared workout or program link (owner, Dec 9). Shows what's in it, then: save the workout to Made by me,
 // start it now, put it on a date, or start the program on your calendar. Nothing is added until you tap.
+import { weightRange } from "@/components/ExerciseControls";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -86,7 +87,7 @@ function Body({ d }: { d: Data }) {
         {blocks.flatMap((b) => b.exercises).map((e) => (
           <div key={e.uid} className="between small">
             <span>{e.name}</span>
-            <span className="muted">{e.sets.length} × {e.kind === "timed" ? `${e.sets[0]?.target ?? 0} s` : e.sets[0]?.target} · {weightText(e.sets[0]?.weight ?? "", e.equipment)}</span>
+            <span className="muted">{e.sets.length} × {e.kind === "timed" ? `${e.sets[0]?.target ?? 0} s` : e.sets[0]?.target} · {weightRange(e.sets, e.equipment)}</span>
           </div>
         ))}
       </section>

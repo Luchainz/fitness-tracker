@@ -6,7 +6,7 @@ import { useState } from "react";
 import { clock } from "@/lib/dates";
 import type { WorkoutExercise } from "@/lib/types";
 import { weightText } from "@/lib/workouts";
-import { ExerciseControls, restText } from "../ExerciseControls";
+import { ExerciseControls, SetLine, restText, weightRange } from "../ExerciseControls";
 import { ExerciseThumb } from "../ExerciseFigure";
 import { CheckIcon, DotsIcon, PlayIcon } from "../Icons";
 
@@ -40,6 +40,7 @@ export function ExerciseCard({
 }) {
   const [menu, setMenu] = useState<null | "menu" | "edit" | "after" | "remove">(null);
   const [afterText, setAfterText] = useState("");
+  const [editSet, setEditSet] = useState<number | null>(null);
   const done = e.sets.filter((s) => s.done).length;
   const allDone = done === e.sets.length && e.sets.length > 0;
   const first = e.sets[0];
@@ -49,7 +50,7 @@ export function ExerciseCard({
   const isLibrary = !e.exerciseId.startsWith("move:");
 
   const summary = first
-    ? `${e.sets.length} × ${timed ? clock(first.target) : `${first.target} reps`} · ${weightText(first.weight, e.equipment)} · ${done}/${e.sets.length} done`
+    ? `${e.sets.length} × ${timed ? clock(first.target) : `${first.target} reps`} · ${weightRange(e.sets, e.equipment)} · ${done}/${e.sets.length} done`
     : "No sets";
   const lastLine = last
     ? `Last time: ${last.sets.filter((s) => s.done).map((s) => `${last.kind === "timed" ? clock(s.target) : s.target}${s.weight ? ` × ${weightText(s.weight, last.equipment)}` : ""}`).join(", ")}`
@@ -165,9 +166,16 @@ export function ExerciseCard({
           return (
             <div key={i} className="set-row">
               <span className="small muted" style={{ width: 44 }}>Set {i + 1}</span>
-              <span className={`grow ${s.done ? "strike" : ""}`}>
-                {running ? <b className="accent">{clock(left)} left</b> : <>{target(s.target)} · {weightText(s.weight, e.equipment)}</>}
-              </span>
+              {canEdit && !s.done && !running ? (
+                <button className="grow set-tap" aria-expanded={editSet === i} aria-label={`Change set ${i + 1}: ${target(s.target)}, ${weightText(s.weight, e.equipment)}`}
+                  onClick={() => setEditSet(editSet === i ? null : i)}>
+                  {target(s.target)} · {weightText(s.weight, e.equipment)} <span className="small accent">{editSet === i ? "Close" : "Change"}</span>
+                </button>
+              ) : (
+                <span className={`grow ${s.done ? "strike" : ""}`}>
+                  {running ? <b className="accent">{clock(left)} left</b> : <>{target(s.target)} · {weightText(s.weight, e.equipment)}</>}
+                </span>
+              )}
               {timed && canCheck && !s.done && !running && (
                 <button className="icon-btn sm" aria-label={`Start set ${i + 1} timer`} onClick={() => onRunSet(i)}><PlayIcon size={16} /></button>
               )}
@@ -180,6 +188,14 @@ export function ExerciseCard({
               >
                 {s.done && <CheckIcon size={18} />}
               </button>
+              {editSet === i && !s.done && (
+                <div className="set-grid bare" style={{ width: "100%", padding: "2px 0 10px" }}>
+                  <span className="label">{timed ? "Seconds" : "Reps"}</span>
+                  <span className="label">Weight · lb</span>
+                  <SetLine bare i={i} s={s} timed={timed} equipment={e.equipment}
+                    onChange={(p) => onChange((x) => ({ ...x, sets: x.sets.map((ss, j) => (j === i ? { ...ss, ...p } : ss)) }))} />
+                </div>
+              )}
             </div>
           );
         })}
