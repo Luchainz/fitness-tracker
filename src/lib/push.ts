@@ -1,6 +1,6 @@
 "use client";
 
-import { sb } from "./supabase";
+import { sb } from "./backend";
 
 // Push notifications on this device (3.22 step 6). Works in Chrome / Edge / Firefox, and on iPhone once GIDDIT
 // is added to the Home Screen (iOS 16.4+).

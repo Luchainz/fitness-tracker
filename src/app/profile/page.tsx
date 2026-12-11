@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { api } from "@/lib/api";
 import { badges, streaks } from "@/lib/achievements";
-import { signOut, useAccount } from "@/lib/account";
+import { removeLogin, signOut, useAccount } from "@/lib/account";
 import { download, journalCsv, workoutsCsv } from "@/lib/export";
 import { disablePush, enablePush, pushState, type PushState } from "@/lib/push";
 import { loadFriends, myProfile, saveProfile, type Me } from "@/lib/social";
@@ -91,6 +91,7 @@ function Profile({ d }: { d: Data }) {
     if (a.user) {
       const r = await api("/api/account/delete", { confirm: "DELETE" });
       if (r.error) return setErr(r.error);
+      await removeLogin().catch(() => {});
       await signOut().catch(() => {});
     }
     resetAll();
@@ -290,7 +291,6 @@ function Profile({ d }: { d: Data }) {
         <div className="confirm">
           <b>{a.user ? "Delete my account?" : "Erase everything on this device?"}</b>
           <span className="small">Goes: your workouts, journal, plans, goals and badges{a.user ? ", on every device" : ""}.{a.user ? " Stays: workouts you sent stay with the people you sent them to." : ""} This can&apos;t be undone.</span>
-          {a.user && <span className="small muted">Deletes everything in GIDDIT. Your login stays because it&apos;s also used by another app.</span>}
           <label className="field"><span className="small">Type DELETE to confirm</span>
             <input className="input sm" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" />
           </label>

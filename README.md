@@ -3,8 +3,8 @@
 A workout tracker: build workouts, log every set, follow programs that level up, learn the basics, train with friends.
 
 ## Start here
-0. **Taking over the project? Read `docs/BACKEND_HANDOFF.md` first.** It covers hosting on your own Vercel and putting
-   the backend in the DJ app's Supabase database (own `giddit` schema), plus the hard rules for sharing it.
+0. **Taking over the project? Read `docs/NEON_SETUP.md` first.** GIDDIT's backend is its own Neon project (Neon
+   Postgres, Neon Auth, Data API): what to click, which variables to add, and the rules.
 1. Read `docs/HANDOFF_FULL.md` next: the app as it is now (frontend done, Dec 10), the design system, every
    screen, the data model and the backend (what exists, what's still needed). `docs/GYM_APP_HANDOFF.md` is the
    history and its Change log explains every decision.
@@ -77,15 +77,11 @@ The exercise list is read straight from `docs/starter-exercises.json`.
   with several options **pick or mix** pieces into their own workout, and you see what they chose.
 
 ### Switching on the backend (once)
-Follow `docs/BACKEND_HANDOFF.md` §2. GIDDIT lives in its own `giddit` schema in a Supabase database it shares with
-another app: run `supabase/giddit/0001_giddit.sql` by hand in the SQL Editor (after a backup), add `giddit` to
-**Project Settings → Data API → Exposed schemas**, and never use `supabase db push/reset` on it. The files in
-`supabase/legacy-public/` are history only; don't run them.
-
-The app reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel adds both when Supabase is
-connected). Without them it runs on the device only, as before. Never put the service-role key, the JWT secret or
-the Postgres URLs in the app; only the two public values above. (The server routes read `SUPABASE_SERVICE_ROLE_KEY`
-on the server only; it never reaches the browser.)
+Follow `docs/NEON_SETUP.md` §2: a new Neon database for GIDDIT (Vercel → Storage → Create → Neon), turn on Neon
+Auth and the Data API, run `db/0001_giddit.sql` in the Neon SQL Editor, and add the variables it lists. Without
+`NEXT_PUBLIC_NEON_DATA_API_URL` the app runs on the device only, as before. `DATABASE_URL` and
+`NEON_AUTH_COOKIE_SECRET` are server-only secrets: never in the app or git. The files in `db/legacy-supabase/` are
+history only.
 
 To test the database file without touching a real database: `createdb giddit_test && tests/db/run.sh postgresql://localhost/giddit_test`.
 
@@ -102,14 +98,14 @@ To test the database file without touching a real database: `createdb giddit_tes
   workouts planned that day.
 
 ### Switching on stage 6 (once)
-1. The admin role, Train together, notifications and friends' plans are all in `supabase/giddit/0001_giddit.sql`.
-2. Make yourself admin (SQL Editor): `update giddit.profiles set role = 'admin' where lower(email) = lower('you@example.com');`
+1. The admin role, Train together, notifications and friends' plans are all in `db/0001_giddit.sql`.
+2. Make yourself admin (Neon SQL Editor): `update public.profiles set role = 'admin' where lower(email) = lower('you@example.com');`
 3. Notifications: run `npx web-push generate-vapid-keys` and add to Vercel (Production + Preview):
    `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public key), `VAPID_PRIVATE_KEY` (private key, sensitive), and
    `VAPID_SUBJECT` = `mailto:` + an address you read. Add `CRON_SECRET` (any long random text) for the morning
    reminder (`vercel.json` runs it at 13:00 UTC). Without these keys everything else still works; Profile says
    notifications aren't switched on yet.
-4. Admin, invites and Delete my account use `SUPABASE_SERVICE_ROLE_KEY`, which the Supabase integration already added.
+4. Admin, notifications and Delete my account use `DATABASE_URL`, which Vercel's Neon integration adds.
 
 ### Food recognition (once)
 "Count it" and food photos call Claude from the server route `/api/food`. In Vercel → Settings → Environment

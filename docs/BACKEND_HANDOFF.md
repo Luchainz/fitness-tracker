@@ -5,12 +5,10 @@ Supabase database as the DJ app**, and building the rest. It's written so you (a
 without going back to Lamar. Product details (screens, design system, data model, tests) are in
 `docs/HANDOFF_FULL.md`. Read that second. Where the two disagree about setup or the backend, **this file wins**.
 
-> **Status (Dec 11, v7.71):** the code side of steps 1, 4 and 5 is done on branch `claude/giddit-schema`:
-> `supabase/giddit/0001_giddit.sql` (tested on a throwaway Postgres with `tests/db/run.sh`, 36 checks, and proof
-> that nothing outside `giddit` changes), old files moved to `supabase/legacy-public/`, both clients on the `giddit`
-> schema, `ensure_profile` before the first sync, and Admin / Delete my account only touching GIDDIT rows. What's
-> left needs the owner's accounts: step 2, step 3 (look + **backup**), step 4.3–4.5 (run the file, expose the
-> schema, check), and steps 6–8.
+> **Superseded for setup and the database (Dec 11, v7.72): GIDDIT now has its own Neon project (Neon Postgres +
+> Neon Auth + Data API), not Supabase and not the DJ app's database. Follow `docs/NEON_SETUP.md`.** The sections
+> below are history, except §5 "Backend still to build" (read `giddit.` as `public.` and "Supabase Storage" as any
+> file store) and §6–7.
 
 > **Agent:** read this whole file, then `docs/HANDOFF_FULL.md`, before you change anything. The rules in §3 are
 > hard rules. A mistake there damages the DJ app, which is live and not part of this repo.

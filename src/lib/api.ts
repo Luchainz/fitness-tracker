@@ -1,6 +1,6 @@
 "use client";
 
-import { sb } from "./supabase";
+import { sb } from "./backend";
 
 /** Call one of the app's server routes as the signed-in person. */
 export async function api<T = Record<string, unknown>>(path: string, body?: unknown): Promise<T & { error?: string }> {

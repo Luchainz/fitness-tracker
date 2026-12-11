@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { adminClient, caller, json } from "@/lib/server";
+import { caller, json, sql } from "@/lib/server";
 
 // Food recognition (owner, Dec 10): a photo of a meal or drink, or a few words ("chicken, rice and broccoli"),
 // → each item with a serving and its calories, protein, carbs and fat. Needs ANTHROPIC_API_KEY on the server
@@ -31,7 +31,7 @@ const MAX_IMAGE = 4_000_000; // base64 characters (~3 MB image)
 
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: "setup", message: "Food recognition isn't switched on yet." }, 503);
-  if (adminClient() && !(await caller(req))) return json({ error: "signin", message: "Sign in to use food recognition." }, 401);
+  if (sql() && !(await caller(req))) return json({ error: "signin", message: "Sign in to use food recognition." }, 401);
 
   let body: { image?: string; mediaType?: string; text?: string };
   try { body = await req.json(); } catch { return json({ error: "bad", message: "Couldn't read that." }, 400); }
