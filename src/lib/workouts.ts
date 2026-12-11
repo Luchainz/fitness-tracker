@@ -14,12 +14,17 @@ export const STARTER: Exercise[] = (starter as Exercise[]).map((e) => ({
   steps: e.steps,
 }));
 
+/** Starter exercises by id and by lower-case name, built once: screens look these up thousands of times. */
+export const STARTER_BY_ID = new Map(STARTER.map((e) => [e.id, e]));
+export const STARTER_BY_NAME = new Map<string, Exercise>();
+for (const e of STARTER) if (!STARTER_BY_NAME.has(e.name.toLowerCase())) STARTER_BY_NAME.set(e.name.toLowerCase(), e);
+
 export function allExercises(d: Data | null): Exercise[] {
   return d ? [...STARTER, ...d.customExercises] : STARTER;
 }
 
 export function findExercise(d: Data | null, id: string): Exercise | undefined {
-  return allExercises(d).find((e) => e.id === id);
+  return STARTER_BY_ID.get(id) ?? d?.customExercises.find((e) => e.id === id);
 }
 
 /** Warm-up picks (owner, Dec 9): shared by the workout screen and Help me build it. None picked = no warm-up. */
@@ -39,7 +44,7 @@ export const HIIT_MOVES = [
 ];
 
 export function hiitExerciseId(name: string): string {
-  const match = STARTER.find((e) => e.name.toLowerCase() === name.toLowerCase());
+  const match = STARTER_BY_NAME.get(name.toLowerCase());
   return match ? match.id : `move:${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 }
 

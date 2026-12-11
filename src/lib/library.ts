@@ -6,7 +6,7 @@ import { CATEGORIES, LIBRARY, type Amount, type CategoryKey, type LibItem, type 
 import { matchExercise, parseMove, toExercise } from "./moves";
 import { swapOptions } from "./swap";
 import { uid, update } from "./store";
-import { STARTER, estimateSeconds } from "./workouts";
+import { STARTER, STARTER_BY_ID, STARTER_BY_NAME, estimateSeconds } from "./workouts";
 import { todayKey } from "./dates";
 import type { Block, BodyPart, Data, Equipment, Extra, Profile, Workout } from "./types";
 
@@ -104,7 +104,7 @@ function fitted(text: string, fit: Fit): { text: string; was?: string } {
   if (fit.have) {
     const m = matchExercise(name);
     // Only moves that clearly need equipment: an exact library name, or the name says what it's done with.
-    const exact = STARTER.some((x) => x.name.toLowerCase() === name.toLowerCase());
+    const exact = STARTER_BY_NAME.has(name.toLowerCase());
     const says = /dumbbell|barbell|kettlebell|cable|machine|band|leg press|pulldown|ez-bar/i.test(name);
     if (!m.id.startsWith("move:") && (exact || says) && !fit.have.includes(m.equipment as Equipment)) {
       const opt = swapOptions(null, { exerciseId: m.id, name, equipment: m.equipment } as never, "none", [], fit.have)[0];
@@ -305,7 +305,7 @@ export function freshness(d: Data, today: string) {
     if (w.status !== "completed" || w.date > today) continue;
     for (const b of w.blocks) for (const e of b.exercises) {
       if (!e.sets.some((x) => x.done)) continue;
-      const part = STARTER.find((x) => x.id === e.exerciseId)?.body_part ?? (b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
+      const part = STARTER_BY_ID.get(e.exerciseId)?.body_part ?? (b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
       for (const a of AREAS) if (part && a.parts.includes(part) && (!last[a.key] || last[a.key] < w.date)) last[a.key] = w.date;
     }
   }
@@ -353,32 +353,37 @@ export const AREAS: { key: AreaKey; name: string; fig: string; parts: string[] }
 ];
 export const area = (k: string) => AREAS.find((a) => a.key === k);
 
+/** The body part of each move in a workout at this level (null when unknown). Cached: the shelves and body-part
+ * pages score every ready-made workout for every part, which was freezing the Workouts tab for seconds. */
+const movePartsCache = new Map<string, (string | null)[]>();
+function moveParts(w: LibWorkout, fit: Fit): (string | null)[] {
+  const k = `${w.key}|${fit.level}|${fit.joints ? 1 : 0}`;
+  const hit = movePartsCache.get(k);
+  if (hit) return hit;
+  const parts: (string | null)[] = [];
+  for (const b of w.blocks) {
+    for (const it of b.items) {
+      const name = parseMove(moveText(it[0], { ...fit, have: undefined, swaps: undefined })).name;
+      const ex = STARTER_BY_ID.get(matchExercise(name).id);
+      parts.push(ex?.body_part ?? (b.part && b.part !== "HIIT" && b.part !== "Full body" ? b.part : null));
+    }
+  }
+  movePartsCache.set(k, parts);
+  return parts;
+}
+
 /** How many moves in a workout work this area (by each move's body part; Pilates and core blocks count as core). */
 export function areaScore(w: LibWorkout, k: AreaKey, fit: Fit): number {
   const a = area(k)!;
   let n = 0;
-  for (const b of w.blocks) {
-    for (const it of b.items) {
-      const name = parseMove(moveText(it[0], { ...fit, have: undefined, swaps: undefined })).name;
-      const ex = STARTER.find((x) => x.id === matchExercise(name).id);
-      const part = ex?.body_part ?? (b.part && b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
-      if (part && a.parts.includes(part)) n++;
-    }
-  }
+  for (const part of moveParts(w, fit)) if (part && a.parts.includes(part)) n++;
   if (k === "core" && w.cat === "pilates") n += 2;
   return n;
 }
 /** How many moves in a workout work exactly this body part (Pilates counts toward core). */
 export function partScore(w: LibWorkout, part: BodyPart, fit: Fit): number {
   let n = 0;
-  for (const b of w.blocks) {
-    for (const it of b.items) {
-      const name = parseMove(moveText(it[0], { ...fit, have: undefined, swaps: undefined })).name;
-      const ex = STARTER.find((x) => x.id === matchExercise(name).id);
-      const p = ex?.body_part ?? (b.part && b.part !== "HIIT" && b.part !== "Full body" ? b.part : null);
-      if (p === part) n++;
-    }
-  }
+  for (const p of moveParts(w, fit)) if (p === part) n++;
   if (part === "Core" && w.cat === "pilates") n += 2;
   return n;
 }
