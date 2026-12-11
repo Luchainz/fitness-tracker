@@ -2,7 +2,7 @@
 
 import { notify } from "./api";
 import { getData, uid, update } from "./store";
-import { sb } from "./supabase";
+import { sb } from "./backend";
 import type { Block, Data, Partner, SetEntry, Workout } from "./types";
 
 // Train together (3.10, 3.6; handoff section 7 item 4: tag a friend on a block). A friend's sets sit beside yours

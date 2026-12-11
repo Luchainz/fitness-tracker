@@ -9,7 +9,7 @@ import {
   answerRequest, cancelRequest, cheer, findByEmail, fullName, loadFeed, loadFriends, PERSON,
   sendRequest, type Activity, type Person, type Request,
 } from "@/lib/social";
-import { sb } from "@/lib/supabase";
+import { sb } from "@/lib/backend";
 
 // Friends (3.23).
 export default function FriendsPage() {

@@ -3,7 +3,7 @@
 // 3D how-to and history; anything else becomes a named move.
 import { uid } from "./store";
 import type { WorkoutExercise } from "./types";
-import { STARTER, STARTER_BY_ID, STARTER_BY_NAME } from "./workouts";
+import { STARTER_BY_ID, STARTER_BY_NAME } from "./workouts";
 
 const ALIAS: Record<string, string> = {
   "goblet squat": "1760", "dumbbell front squat": "1760", "barbell back squat": "0043", "bodyweight squat": "1760", "jump squat": "1760",

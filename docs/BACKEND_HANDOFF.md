@@ -5,6 +5,11 @@ Supabase database as the DJ app**, and building the rest. It's written so you (a
 without going back to Lamar. Product details (screens, design system, data model, tests) are in
 `docs/HANDOFF_FULL.md`. Read that second. Where the two disagree about setup or the backend, **this file wins**.
 
+> **Superseded for setup and the database (Dec 11, v7.72): GIDDIT now has its own Neon project (Neon Postgres +
+> Neon Auth + Data API), not Supabase and not the DJ app's database. Follow `docs/NEON_SETUP.md`.** The sections
+> below are history, except §5 "Backend still to build" (read `giddit.` as `public.` and "Supabase Storage" as any
+> file store) and §6–7.
+
 > **Agent:** read this whole file, then `docs/HANDOFF_FULL.md`, before you change anything. The rules in §3 are
 > hard rules. A mistake there damages the DJ app, which is live and not part of this repo.
 
@@ -135,7 +140,9 @@ Do this:
   scoped to `bucket_id = 'giddit-media'`.
 - Search the code for any other `auth.admin.*` call, or a `.from()` that assumes `public`, and handle it the same way.
 - Run the three test commands from step 1. Then add a test, or an e2e step behind an env flag, to check that sign-in
-  creates exactly one `giddit.profiles` row.
+  creates exactly one `giddit.profiles` row. (Done: `tests/db/run.sh`, which needs only a local Postgres.)
+- Admin invites look up "does this email already have a login?" with `giddit.login_id_for_email(e)`, a read-only
+  function only the service role may run, instead of listing every login.
 
 ### Step 6: Supabase auth settings (shared with the DJ app; add, never replace)
 Supabase dashboard → **Authentication → URL Configuration**:

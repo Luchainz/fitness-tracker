@@ -1,7 +1,7 @@
 "use client";
 
 import { notify } from "./api";
-import { sb } from "./supabase";
+import { sb } from "./backend";
 import type { Block } from "./types";
 
 // Friends (3.23) and sending workouts (3.13, 3.14). Every call goes through row-level security in the database.

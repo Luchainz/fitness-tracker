@@ -6,7 +6,7 @@ import { CATEGORIES, LIBRARY, type Amount, type CategoryKey, type LibItem, type 
 import { matchExercise, parseMove, toExercise } from "./moves";
 import { swapOptions } from "./swap";
 import { uid, update } from "./store";
-import { STARTER, STARTER_BY_ID, STARTER_BY_NAME, estimateSeconds } from "./workouts";
+import { STARTER_BY_ID, STARTER_BY_NAME, estimateSeconds } from "./workouts";
 import { todayKey } from "./dates";
 import type { Block, BodyPart, Data, Equipment, Extra, Profile, Workout } from "./types";
 
