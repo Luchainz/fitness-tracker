@@ -331,10 +331,18 @@ function Builder({ d }: { d: Data }) {
         </div>
       )}
 
-      <label className="field">
-        <span className="label">Day</span>
-        <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-      </label>
+      {/* When is it for? (owner, Dec 11): the end of the queue is where you pick today or another day. */}
+      <div className="field">
+        <span className="label">When is it for?</span>
+        <div className="seg full" role="group" aria-label="Day">
+          <button className={date === today ? "on" : ""} aria-pressed={date === today} onClick={() => setDate(today)}>Today</button>
+          <button className={date === addDays(today, 1) ? "on" : ""} aria-pressed={date === addDays(today, 1)} onClick={() => setDate(addDays(today, 1))}>Tomorrow</button>
+          <button className={date !== today && date !== addDays(today, 1) ? "on" : ""} aria-pressed={date !== today && date !== addDays(today, 1)} onClick={() => { if (date === today || date === addDays(today, 1)) setDate(addDays(today, 2)); }}>Other day</button>
+        </div>
+        {date !== today && date !== addDays(today, 1) && (
+          <input className="input" type="date" value={date} min={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Pick a day" style={{ marginTop: 8 }} />
+        )}
+      </div>
 
       <PickField label="What kind of day?" placeholder="Optional · Leg day, Push day…" value={finalKind ? [finalKind] : []}
         options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Deload, Sprints, Hike…"
