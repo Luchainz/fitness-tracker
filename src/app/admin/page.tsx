@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { Avatar, NeedAccount } from "@/components/NeedAccount";
 import type { AdminUser } from "@/app/api/admin/route";
+import { sendReset } from "@/lib/account";
 import { api } from "@/lib/api";
 
 // Admin (3.16; admins only). The server checks the role on every call; this screen only shows what it returns.
@@ -50,8 +51,8 @@ function Admin() {
 
   const act = async (body: Record<string, string>, ok: string) => {
     setNote("");
-    const x = await api("/api/admin", body);
-    setNote(x.error ? x.error : ok);
+    const x = await api<{ message?: string }>("/api/admin", body);
+    setNote(x.error ? x.error : x.message ?? ok);
     if (!x.error) await load();
     return !x.error;
   };
@@ -94,7 +95,7 @@ function Admin() {
         <span className="label">Invite by email</span>
         <div className="row">
           <input className="input sm grow" type="email" inputMode="email" placeholder="name@example.com" value={invite} onChange={(e) => setInvite(e.target.value)} />
-          <button className="btn small primary" disabled={!validInvite} onClick={async () => { if (await act({ action: "invite", email: invite.trim() }, `Invite sent to ${invite.trim()} ✓`)) setInvite(""); }}>Invite</button>
+          <button className="btn small primary" disabled={!validInvite} onClick={async () => { if (await act({ action: "invite", email: invite.trim() }, `Added ${invite.trim()} ✓`)) setInvite(""); }}>Invite</button>
         </div>
       </section>
 
@@ -124,7 +125,7 @@ function Admin() {
               </span>
               <span className="small faint" style={{ textAlign: "right" }}>{ago(u.lastActive)}</span>
             </button>
-            {open === u.id && <UserDetail u={u} self={u.id === r.me} act={act} />}
+            {open === u.id && <UserDetail u={u} self={u.id === r.me} act={act} say={setNote} />}
           </div>
         ))}
       </section>
@@ -132,7 +133,7 @@ function Admin() {
   );
 }
 
-function UserDetail({ u, self, act }: { u: AdminUser; self: boolean; act: (b: Record<string, string>, ok: string) => Promise<boolean> }) {
+function UserDetail({ u, self, act, say }: { u: AdminUser; self: boolean; act: (b: Record<string, string>, ok: string) => Promise<boolean>; say: (m: string) => void }) {
   const [confirm, setConfirm] = useState(false);
   return (
     <div className="stack-sm" style={{ borderTop: "1px solid var(--divider)", paddingTop: 10 }}>
@@ -156,12 +157,14 @@ function UserDetail({ u, self, act }: { u: AdminUser; self: boolean; act: (b: Re
         {u.status === "invited" ? (
           <button className="btn small" onClick={() => void act({ action: "resend", email: u.email }, `Invite sent again to ${u.email} ✓`)}>Resend invite</button>
         ) : u.provider === "email" ? (
-          <button className="btn small" onClick={() => void act({ action: "reset", email: u.email }, `Password reset sent to ${u.email} ✓`)}>Send password reset</button>
+          <span className="stack-sm">
+            <button className="btn small" onClick={() => void sendReset(u.email).then(({ error }) => say(error ? error.message : `Password reset sent to ${u.email} ✓`))}>Send password reset</button>
+          </span>
         ) : (
           <span className="small muted">Signs in with {u.provider === "google" ? "Google" : "Apple"}</span>
         )}
         {!self && (
-          <button className="btn small ghost" onClick={() => void act({ action: u.status === "off" ? "on" : "off", id: u.id }, u.status === "off" ? "Account turned back on ✓" : "Account turned off ✓ They can't sign in.")}>
+          <button className="btn small ghost" onClick={() => void act({ action: u.status === "off" ? "on" : "off", id: u.id }, u.status === "off" ? "Account turned back on ✓" : "Account turned off ✓ They can't use GIDDIT now.")}>
             {u.status === "off" ? "Turn account on" : "Turn account off"}
           </button>
         )}

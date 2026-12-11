@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { api } from "@/lib/api";
 import { badges, streaks } from "@/lib/achievements";
-import { signOut, useAccount } from "@/lib/account";
+import { removeLogin, signOut, useAccount } from "@/lib/account";
 import { download, journalCsv, workoutsCsv } from "@/lib/export";
 import { disablePush, enablePush, pushState, type PushState } from "@/lib/push";
 import { loadFriends, myProfile, saveProfile, type Me } from "@/lib/social";
@@ -91,6 +91,7 @@ function Profile({ d }: { d: Data }) {
     if (a.user) {
       const r = await api("/api/account/delete", { confirm: "DELETE" });
       if (r.error) return setErr(r.error);
+      await removeLogin().catch(() => {});
       await signOut().catch(() => {});
     }
     resetAll();

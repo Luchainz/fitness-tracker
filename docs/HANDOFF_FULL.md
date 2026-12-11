@@ -5,7 +5,7 @@ with this frontend without losing any idea or visual. It describes the app **as 
 `claude/real-workouts`. The older `docs/GYM_APP_HANDOFF.md` is the history (sections 0–7 and a long Change log,
 v1 → v7.68). Where the two disagree, **this file and the code win**; the Change log explains why things changed.
 
-**Taking over? Read `docs/BACKEND_HANDOFF.md` first.** It moves the backend into the DJ app's Supabase (schema
+**Taking over? Read `docs/NEON_SETUP.md` first** (the backend is now its own Neon project). `docs/BACKEND_HANDOFF.md` is the earlier Supabase plan. It moves the backend into the DJ app's Supabase (schema
 `giddit`) on the new owner's Vercel and replaces §9.1 setup, §9.5 item 1 and the hosting/merge lines below.
 
 **Repository rules (from README; keep them):**
@@ -41,7 +41,7 @@ earn badges, and train with friends (send workouts, train together, cheer).
 | Framework | Next.js 16 App Router; every page is `"use client"` |
 | UI | React 19, TypeScript 5.9, one global stylesheet `src/app/globals.css` (no Tailwind, no CSS modules) |
 | Fonts | `@fontsource-variable/bricolage-grotesque` (headings), `@fontsource-variable/figtree` (body) |
-| Backend | Supabase (`@supabase/supabase-js`): auth, Postgres with row-level security |
+| Backend | Neon: Postgres with row-level security, Neon Auth, Data API (`@neon/neon-js/supabase` in the browser, `@neondatabase/serverless` on the server) |
 | AI | `@anthropic-ai/sdk`, server route `/api/food` only |
 | Other | `@zxing/browser` (barcode scan), `three` (3D exercise figure), `web-push` (notifications), `zod` |
 | Hosting | Vercel project `fitness-tracker`, team `lamboprogrammings-projects`; cron in `vercel.json` (`/api/cron/reminders`, `0 13 * * *`) |
@@ -64,7 +64,7 @@ src/app/            pages (one folder per route, §5) + api/ (server routes, §9
 src/components/     shared UI (Chrome = Screen/TabBar/BackButton/Logo; workout/ = live workout pieces)
 src/lib/            logic, one file per feature (§8); content/ = built-in content (§10)
 docs/               handoffs, schema.sql (first schema idea), starter-exercises.json (138), design/*.dc.html boards
-supabase/migrations 0001–0003 (the real backend schema, §9.1)
+db/                0001_giddit.sql (the backend schema, §9.1); legacy-supabase/ = old files, don't run
 tests/              logic.test.ts, e2e.cjs
 public/             icons and sw.js (service worker for push)
 ```
@@ -346,16 +346,18 @@ map, 3D figure) · weekLook (week tile looks) · theme (accent maths, themeVars)
 
 ## 9. Backend
 
-### 9.1 What exists (Supabase; run `supabase/migrations/0001`, `0002`, `0003` in order)
+### 9.1 What exists (own Neon project; run `db/0001_giddit.sql`, see NEON_SETUP)
+All tables are in `public`. `public.uid()` is the signed-in person (from Neon Auth's token). Writes need
+`public.is_active()` (a profile that isn't turned off). Test: `tests/db/run.sh` on a local Postgres.
 | Table | Purpose / rules (RLS on everywhere) |
 |---|---|
-| `profiles` | one per auth user (trigger `handle_new_user`): names, send_as, color, who_sees, streak, last_workout, last_active, role member/admin, status active/off/invited, provider, notify jsonb. Everyone signed in can read the public columns; only you update yours. |
+| `profiles` | one per person who opened GIDDIT, made by `ensure_profile()` (the app calls it after sign-in; no trigger on `auth.users`): names, send_as, color, who_sees, streak, last_workout, last_active, role member/admin, status active/off/invited, provider, notify jsonb, share_history/share_badges/share_plans. Everyone signed in can read the public columns; only you update yours. |
 | `user_data` | `user_id`, `data jsonb` (the whole `Data`), `updated_at`. Only you. |
 | `friend_requests` | email or link; pending/accepted/declined; `accept_friend_request(id)` makes two `friendships` rows. |
 | `friendships` | both directions; `are_friends(a,b)`, `remove_friend(other)`, `find_profile_by_email(e)`. |
 | `activity` | what friends see: kind workout/badge/program/record/plan, title, detail, day, ref (unique per user+kind+ref). Friends can read if `who_sees` allows. |
 | `cheers` | one per person per activity. |
-| `assignments`, `assignment_recipients` | sent workouts (1–4 options, mixing, meals, note); recipient status pending → your_pick → accepted → in_progress → completed / declined; picks jsonb. Email recipients are linked on sign-up. |
+| `assignments`, `assignment_recipients` | sent workouts (1–4 options, mixing, meals, note); recipient status pending → your_pick → accepted → in_progress → completed / declined; picks jsonb. Email recipients are linked by `ensure_profile()` on first sign-in. |
 | `shared_blocks` | Train together: a block with the friend's sets, owner ↔ friend. |
 | `push_subscriptions` | web push endpoints per user. |
 
@@ -374,17 +376,17 @@ map, 3D figure) · weekLook (week tile looks) · theme (accent maths, themeVars)
 | `POST /api/food` | photo or words → items with serving, kcal, protein, carbs, fat. Claude `claude-opus-5-5` via `client.beta.messages.parse`, `betas: ["server-side-fallback-2026-07-01"]`, `fallbacks: "default"`, `output_config: {effort: "low", format: zodOutputFormat(Result)}`. Needs `ANTHROPIC_API_KEY`; requires sign-in when Supabase is configured. |
 | `POST /api/notify` | push to a friend after the server verifies the event happened between them and their switches allow it. |
 | `GET /api/cron/reminders` | daily (13:00 UTC) "you have a workout today" pushes; guarded by `CRON_SECRET`. |
-| `POST /api/account/delete` | deletes the caller and everything of theirs. |
-| `GET/POST /api/admin` | admin screen; checks `is_admin()` then uses the service key. |
+| `POST /api/account/delete` | deletes the caller's profile and with it all their GIDDIT data; the app then asks Neon Auth to remove the login. |
+| `GET/POST /api/admin` | admin screen; checks the caller is an active admin, then uses `DATABASE_URL`. Lists profiles (emails and last sign-in read from `neon_auth`); turn off/on sets `status`; delete removes the profile; never changes logins. |
+| `/api/auth/*` | Neon Auth proxy (first-party sign-in cookie). |
 
 ### 9.4 Environment variables (Vercel only; never in git)
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `…_ANON_KEY`): browser. `SUPABASE_URL`,
-`SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`): server only. `ANTHROPIC_API_KEY`. `CRON_SECRET`.
-`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. With no Supabase vars the app runs fully
-local (sign-in screens say accounts are off).
+`NEXT_PUBLIC_NEON_DATA_API_URL`: browser. `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `DATABASE_URL`: server only.
+`ANTHROPIC_API_KEY`. `CRON_SECRET`. `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. With no
+`NEXT_PUBLIC_NEON_DATA_API_URL` the app runs fully local (sign-in screens say accounts are off).
 
 ### 9.5 What the backend still needs (in this order)
-1. **Owner setup:** run migration `0003_friend_plans.sql`; add `ANTHROPIC_API_KEY` in Vercel; merge the PR.
+1. **Owner setup:** `docs/NEON_SETUP.md` §2.
 2. **Media storage.** Photos/videos live only in IndexedDB on one phone (`MediaMeta` syncs, files don't). Add a
    private Supabase Storage bucket `media/<user_id>/<media id>`, upload after save, download on other devices
    (`useBlobUrl` falls back to a signed URL). Keep the "This file isn't on this device" message for failures.
@@ -403,7 +405,7 @@ local (sign-in screens say accounts are off).
 10. **Apple sign-in, email sending** (invites, resets) when moving beyond Google/email.
 
 ### 9.6 Security rules (don't break)
-Service key only in server routes (`lib/server.ts`, `import "server-only"`), each route checks the caller first.
+`DATABASE_URL` only in server routes (`lib/server.ts`, `import "server-only"`), each route checks the caller first.
 RLS on every table. Journal, weight, food and photos are never shared with friends. Shared links keep their data
 after `#`, so it never reaches a server.
 

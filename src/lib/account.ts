@@ -1,12 +1,11 @@
 "use client";
 
-import type { Session } from "@supabase/supabase-js";
 import { useEffect, useSyncExternalStore } from "react";
 import { badges, streaks } from "./achievements";
 import { fromCloud, getData, onChange, replaceFromCloud } from "./store";
 import { settingsOf } from "./theme";
 import { receiveTogether, shareTogether } from "./together";
-import { sb } from "./supabase";
+import { sb, type Session } from "./backend";
 import type { Data, JournalEntry } from "./types";
 
 // Accounts (3.15) and keeping this device in step with the account. Personal data is one JSON document per person
@@ -63,7 +62,10 @@ function start() {
     tell();
     if (s && s.user.id !== was) void pull();
     if (!s) setSync("off");
-    if (event === "SIGNED_OUT") writeMark(null);
+    if (event === "SIGNED_OUT") {
+      writeMark(null);
+      ensuredFor = null;
+    }
   });
   onChange(() => {
     if (!fromCloud && session) schedulePush();
@@ -125,6 +127,28 @@ export function merge(local: Data, remote: Data): Data {
   return out;
 }
 
+// Opening GIDDIT signed in -------------------------------------------------------------------------------------
+// A Neon Auth login doesn't come with a GIDDIT profile. Before the first pull or push for an account, ask the
+// database to make the caller's profiles row if it's missing (ensure_profile in db/0001_giddit.sql).
+// It also links friend requests and workouts sent to their email before they joined, and marks them active.
+let ensuredFor: string | null = null;
+let ensuring: Promise<boolean> | null = null;
+async function ensureProfile(me: string): Promise<boolean> {
+  const c = sb();
+  if (!c) return false;
+  if (ensuredFor === me) return true;
+  ensuring ??= Promise.resolve(c.rpc("ensure_profile"))
+    .then(({ error }) => {
+      if (error) return false;
+      ensuredFor = me;
+      return true;
+    })
+    .finally(() => {
+      ensuring = null;
+    });
+  return ensuring;
+}
+
 // Pull and push ------------------------------------------------------------------------------------------------
 let pulling: Promise<void> | null = null;
 export function pull(): Promise<void> {
@@ -140,6 +164,7 @@ async function doPull() {
   if (!c || !session) return;
   const me = session.user.id;
   setSync("syncing");
+  if (!(await ensureProfile(me))) return setSync("error");
   const { data: row, error } = await c.from("user_data").select("data, updated_at").eq("user_id", me).maybeSingle();
   if (error) return setSync("error");
   const mark = readMark();
@@ -175,6 +200,7 @@ export async function push() {
   const c = sb();
   if (!c || !session) return;
   const me = session.user.id;
+  if (!(await ensureProfile(me))) return setSync("error");
   const d = getData();
   const at = new Date().toISOString();
   const { error } = await c.from("user_data").upsert({ user_id: me, data: d, updated_at: at });
@@ -256,9 +282,8 @@ async function publish(d: Data) {
 
 // Signing in and out -------------------------------------------------------------------------------------------
 export async function signUp(name: string, email: string, password: string) {
-  const c = sb()!;
-  const [first, ...rest] = name.trim().split(/\s+/);
-  return c.auth.signUp({ email, password, options: { data: { first_name: first ?? "", last_name: rest.join(" ") }, emailRedirectTo: `${location.origin}/welcome` } });
+  // Neon Auth keeps one name; ensure_profile splits it into first and last name.
+  return sb()!.auth.signUp({ email, password, options: { data: { displayName: name.trim() }, emailRedirectTo: `${location.origin}/welcome` } });
 }
 export async function signIn(email: string, password: string) {
   return sb()!.auth.signInWithPassword({ email, password });
@@ -266,11 +291,23 @@ export async function signIn(email: string, password: string) {
 export async function signInWithGoogle() {
   return sb()!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/` } });
 }
+// Password reset: Neon Auth emails a link that comes back to /account?token=…; the new password is saved with that
+// token (Neon Auth doesn't change passwords through updateUser).
 export async function sendReset(email: string) {
-  return sb()!.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account?reset=1` });
+  return sb()!.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account` });
 }
-export async function setPassword(password: string) {
-  return sb()!.auth.updateUser({ password });
+export const resetToken = () => (typeof window === "undefined" ? null : new URLSearchParams(location.search).get("token"));
+export async function setPassword(password: string): Promise<{ error: { message: string } | null }> {
+  const token = resetToken();
+  if (!token) return { error: { message: "This reset link has expired. Ask for a new one." } };
+  const r = await sb()!.auth.getBetterAuthInstance().resetPassword({ newPassword: password, token });
+  if (r.error) return { error: { message: r.error.message || "Couldn't save the password. Ask for a new link." } };
+  history.replaceState(null, "", "/account");
+  return { error: null };
+}
+/** After Delete my account: ask Neon Auth to remove the sign-in too. GIDDIT's data is already gone by then. */
+export async function removeLogin() {
+  await sb()?.auth.getBetterAuthInstance().deleteUser({});
 }
 export async function signOut() {
   if (timer) {

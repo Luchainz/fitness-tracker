@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Logo, Screen } from "@/components/Chrome";
-import { sendReset, setPassword, signIn, signInWithGoogle, signOut, signUp, useAccount } from "@/lib/account";
+import { resetToken, sendReset, setPassword, signIn, signInWithGoogle, signOut, signUp, useAccount } from "@/lib/account";
 import type { Data } from "@/lib/types";
 
 // Sign in / Create account (3.15), and once signed in: the account, sync, privacy and sign out.
@@ -26,7 +26,7 @@ function Account({ d }: { d: Data }) {
   const a = useAccount();
   const [reset, setReset] = useState(false);
   useEffect(() => {
-    if (location.search.includes("reset=1") || location.hash.includes("type=recovery")) setReset(true);
+    if (resetToken()) setReset(true); // came back from a password-reset email
   }, []);
   if (!a.ready) return <div aria-busy="true" />;
   if (!a.backend)
@@ -36,7 +36,7 @@ function Account({ d }: { d: Data }) {
         <p className="muted">Accounts aren&apos;t switched on in this copy of the app. Everything stays on this device.</p>
       </>
     );
-  if (a.user && reset) return <NewPassword done={() => setReset(false)} />;
+  if (reset) return <NewPassword done={() => setReset(false)} />;
   if (a.user) return <SignedIn d={d} email={a.user.email ?? ""} sync={a.sync} />;
   return <SignInForm hasProfile={!!d.profile} />;
 }
