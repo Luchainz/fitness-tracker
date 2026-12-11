@@ -10,3 +10,6 @@
 - The new owner merges their own pull requests. Whenever a change is pushed, open a pull request for it (or reuse the
   open one for the branch) without being asked, and always end the reply with the pull request link to merge.
 - Never commit secrets: the repo is public.
+- Database changes go in a new file in `supabase/giddit/` (next is `0002_…`), safe to run twice, applied by hand by
+  the owner. Before pushing one, run `tests/db/run.sh` against a throwaway local Postgres: it fails if anything
+  outside the `giddit` schema changes.

@@ -24,6 +24,8 @@ Needs Node.js 20 or newer.
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build (also type-checks)
+npm test           # logic tests
+npx next dev -p 3123 & node tests/e2e.cjs   # phone click-through (Playwright; first time: npx playwright install chromium)
 ```
 
 On a phone: open the site in Safari or Chrome and choose **Add to Home Screen**; it opens full screen like an app.
@@ -75,17 +77,17 @@ The exercise list is read straight from `docs/starter-exercises.json`.
   with several options **pick or mix** pieces into their own workout, and you see what they chose.
 
 ### Switching on the backend (once)
-> **Out of date for the shared database:** follow `docs/BACKEND_HANDOFF.md` §2 instead. The steps below are
-> for a database GIDDIT has to itself.
+Follow `docs/BACKEND_HANDOFF.md` §2. GIDDIT lives in its own `giddit` schema in a Supabase database it shares with
+another app: run `supabase/giddit/0001_giddit.sql` by hand in the SQL Editor (after a backup), add `giddit` to
+**Project Settings → Data API → Exposed schemas**, and never use `supabase db push/reset` on it. The files in
+`supabase/legacy-public/` are history only; don't run them.
 
 The app reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel adds both when Supabase is
-connected). Without them it runs on the device only, as before. Then, in the Supabase dashboard:
-1. **SQL Editor → New query**: paste all of `supabase/migrations/0001_accounts_friends_sending.sql`, **Run**.
-2. **Authentication → URL Configuration**: Site URL = the app's address; add `https://<your-app>/**` to Redirect URLs.
-3. Optional: **Authentication → Sign In / Providers → Google** to make "Continue with Google" work.
+connected). Without them it runs on the device only, as before. Never put the service-role key, the JWT secret or
+the Postgres URLs in the app; only the two public values above. (The server routes read `SUPABASE_SERVICE_ROLE_KEY`
+on the server only; it never reaches the browser.)
 
-Never put the service-role key, the JWT secret or the Postgres URLs in the app; only the two public values above.
-(The server routes added in stage 6 read `SUPABASE_SERVICE_ROLE_KEY` on the server only; it never reaches the browser.)
+To test the database file without touching a real database: `createdb giddit_test && tests/db/run.sh postgresql://localhost/giddit_test`.
 
 ## Stage 6
 - **Profile + settings** (avatar on Home): name, birthday, "From" name, level, week starts Mon / Sun, rest timer to
@@ -100,19 +102,14 @@ Never put the service-role key, the JWT secret or the Postgres URLs in the app; 
   workouts planned that day.
 
 ### Switching on stage 6 (once)
-1. Supabase **SQL Editor**: run `supabase/migrations/0002_admin_together_notifications.sql`.
-2. Make yourself admin (same editor): `update public.profiles set role = 'admin' where lower(email) = lower('you@example.com');`
+1. The admin role, Train together, notifications and friends' plans are all in `supabase/giddit/0001_giddit.sql`.
+2. Make yourself admin (SQL Editor): `update giddit.profiles set role = 'admin' where lower(email) = lower('you@example.com');`
 3. Notifications: run `npx web-push generate-vapid-keys` and add to Vercel (Production + Preview):
    `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public key), `VAPID_PRIVATE_KEY` (private key, sensitive), and
    `VAPID_SUBJECT` = `mailto:` + an address you read. Add `CRON_SECRET` (any long random text) for the morning
    reminder (`vercel.json` runs it at 13:00 UTC). Without these keys everything else still works; Profile says
    notifications aren't switched on yet.
 4. Admin, invites and Delete my account use `SUPABASE_SERVICE_ROLE_KEY`, which the Supabase integration already added.
-
-
-### Friends see your plans (once)
-Supabase **SQL Editor**: run `supabase/migrations/0003_friend_plans.sql`. Until then friends see finished workouts
-(with the top sets) but not what you plan; nothing else changes.
 
 ### Food recognition (once)
 "Count it" and food photos call Claude from the server route `/api/food`. In Vercel → Settings → Environment

@@ -50,8 +50,8 @@ function Admin() {
 
   const act = async (body: Record<string, string>, ok: string) => {
     setNote("");
-    const x = await api("/api/admin", body);
-    setNote(x.error ? x.error : ok);
+    const x = await api<{ message?: string }>("/api/admin", body);
+    setNote(x.error ? x.error : x.message ?? ok);
     if (!x.error) await load();
     return !x.error;
   };
@@ -156,12 +156,15 @@ function UserDetail({ u, self, act }: { u: AdminUser; self: boolean; act: (b: Re
         {u.status === "invited" ? (
           <button className="btn small" onClick={() => void act({ action: "resend", email: u.email }, `Invite sent again to ${u.email} ✓`)}>Resend invite</button>
         ) : u.provider === "email" ? (
-          <button className="btn small" onClick={() => void act({ action: "reset", email: u.email }, `Password reset sent to ${u.email} ✓`)}>Send password reset</button>
+          <span className="stack-sm">
+            <button className="btn small" onClick={() => void act({ action: "reset", email: u.email }, `Password reset sent to ${u.email} ✓`)}>Send password reset</button>
+            <span className="small faint">This changes their password for every app on this account.</span>
+          </span>
         ) : (
           <span className="small muted">Signs in with {u.provider === "google" ? "Google" : "Apple"}</span>
         )}
         {!self && (
-          <button className="btn small ghost" onClick={() => void act({ action: u.status === "off" ? "on" : "off", id: u.id }, u.status === "off" ? "Account turned back on ✓" : "Account turned off ✓ They can't sign in.")}>
+          <button className="btn small ghost" onClick={() => void act({ action: u.status === "off" ? "on" : "off", id: u.id }, u.status === "off" ? "Account turned back on ✓" : "Account turned off ✓ They can't use GIDDIT now.")}>
             {u.status === "off" ? "Turn account on" : "Turn account off"}
           </button>
         )}
@@ -169,7 +172,7 @@ function UserDetail({ u, self, act }: { u: AdminUser; self: boolean; act: (b: Re
       {!self && (confirm ? (
         <div className="confirm">
           <b>Delete {u.name || u.email}?</b>
-          <span className="small">Their workouts, journal, plans and badges are removed for good. Workouts they sent stay with the people who got them.</span>
+          <span className="small">Their workouts, journal, plans and badges in GIDDIT are removed for good. Workouts they sent stay with the people who got them. Their login stays because it&apos;s also used by another app.</span>
           <div className="row">
             <button className="btn small grow" onClick={() => setConfirm(false)}>Keep</button>
             <button className="btn small danger grow" onClick={() => void act({ action: "delete", id: u.id }, "Account deleted.")}>Delete</button>

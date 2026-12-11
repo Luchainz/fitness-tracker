@@ -1,27 +1,31 @@
 import "server-only";
-import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { createClient, type User } from "@supabase/supabase-js";
 import webpush from "web-push";
+import { DB_SCHEMA, type GidditClient } from "./dbSchema";
 
 // Server-side only. The service key bypasses row-level security, so every route checks who is calling first.
 const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const service = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
 
-let admin: SupabaseClient | null = null;
-export function adminClient(): SupabaseClient | null {
+let admin: GidditClient | null = null;
+export function adminClient(): GidditClient | null {
   if (!url || !service) return null;
-  admin ??= createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  admin ??= createClient(url, service, { db: { schema: DB_SCHEMA }, auth: { persistSession: false, autoRefreshToken: false } });
   return admin;
 }
 
 export const json = (body: unknown, status = 200) => Response.json(body, { status });
 
-/** The signed-in person making this request (from their access token), or null. */
+/** The signed-in person making this request (from their access token), or null. Also null when an admin has turned
+ *  their GIDDIT account off: the login is shared with the DJ app, so "off" lives on giddit.profiles, not on the login. */
 export async function caller(req: Request): Promise<User | null> {
   const c = adminClient();
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!c || !token) return null;
   const { data } = await c.auth.getUser(token);
-  return data.user ?? null;
+  if (!data.user) return null;
+  const { data: p } = await c.from("profiles").select("status").eq("id", data.user.id).maybeSingle();
+  return p?.status === "off" ? null : data.user;
 }
 
 export async function isAdmin(id: string): Promise<boolean> {

@@ -290,6 +290,7 @@ function Profile({ d }: { d: Data }) {
         <div className="confirm">
           <b>{a.user ? "Delete my account?" : "Erase everything on this device?"}</b>
           <span className="small">Goes: your workouts, journal, plans, goals and badges{a.user ? ", on every device" : ""}.{a.user ? " Stays: workouts you sent stay with the people you sent them to." : ""} This can&apos;t be undone.</span>
+          {a.user && <span className="small muted">Deletes everything in GIDDIT. Your login stays because it&apos;s also used by another app.</span>}
           <label className="field"><span className="small">Type DELETE to confirm</span>
             <input className="input sm" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" />
           </label>

@@ -5,6 +5,13 @@ Supabase database as the DJ app**, and building the rest. It's written so you (a
 without going back to Lamar. Product details (screens, design system, data model, tests) are in
 `docs/HANDOFF_FULL.md`. Read that second. Where the two disagree about setup or the backend, **this file wins**.
 
+> **Status (Dec 11, v7.71):** the code side of steps 1, 4 and 5 is done on branch `claude/giddit-schema`:
+> `supabase/giddit/0001_giddit.sql` (tested on a throwaway Postgres with `tests/db/run.sh`, 36 checks, and proof
+> that nothing outside `giddit` changes), old files moved to `supabase/legacy-public/`, both clients on the `giddit`
+> schema, `ensure_profile` before the first sync, and Admin / Delete my account only touching GIDDIT rows. What's
+> left needs the owner's accounts: step 2, step 3 (look + **backup**), step 4.3–4.5 (run the file, expose the
+> schema, check), and steps 6–8.
+
 > **Agent:** read this whole file, then `docs/HANDOFF_FULL.md`, before you change anything. The rules in §3 are
 > hard rules. A mistake there damages the DJ app, which is live and not part of this repo.
 
@@ -135,7 +142,9 @@ Do this:
   scoped to `bucket_id = 'giddit-media'`.
 - Search the code for any other `auth.admin.*` call, or a `.from()` that assumes `public`, and handle it the same way.
 - Run the three test commands from step 1. Then add a test, or an e2e step behind an env flag, to check that sign-in
-  creates exactly one `giddit.profiles` row.
+  creates exactly one `giddit.profiles` row. (Done: `tests/db/run.sh`, which needs only a local Postgres.)
+- Admin invites look up "does this email already have a login?" with `giddit.login_id_for_email(e)`, a read-only
+  function only the service role may run, instead of listing every login.
 
 ### Step 6: Supabase auth settings (shared with the DJ app; add, never replace)
 Supabase dashboard → **Authentication → URL Configuration**:

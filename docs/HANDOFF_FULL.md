@@ -64,7 +64,7 @@ src/app/            pages (one folder per route, §5) + api/ (server routes, §9
 src/components/     shared UI (Chrome = Screen/TabBar/BackButton/Logo; workout/ = live workout pieces)
 src/lib/            logic, one file per feature (§8); content/ = built-in content (§10)
 docs/               handoffs, schema.sql (first schema idea), starter-exercises.json (138), design/*.dc.html boards
-supabase/migrations 0001–0003 (the real backend schema, §9.1)
+supabase/giddit    0001_giddit.sql (the backend schema, §9.1); legacy-public/ = old files, don't run
 tests/              logic.test.ts, e2e.cjs
 public/             icons and sw.js (service worker for push)
 ```
@@ -346,16 +346,18 @@ map, 3D figure) · weekLook (week tile looks) · theme (accent maths, themeVars)
 
 ## 9. Backend
 
-### 9.1 What exists (Supabase; run `supabase/migrations/0001`, `0002`, `0003` in order)
+### 9.1 What exists (Supabase schema `giddit`; run `supabase/giddit/0001_giddit.sql`, see BACKEND_HANDOFF)
+All tables below are `giddit.<name>`. Both Supabase clients use `db: { schema: "giddit" }` (`src/lib/dbSchema.ts`).
+Writes need `giddit.is_active()` (a profile that isn't turned off). Test: `tests/db/run.sh` on a local Postgres.
 | Table | Purpose / rules (RLS on everywhere) |
 |---|---|
-| `profiles` | one per auth user (trigger `handle_new_user`): names, send_as, color, who_sees, streak, last_workout, last_active, role member/admin, status active/off/invited, provider, notify jsonb. Everyone signed in can read the public columns; only you update yours. |
+| `profiles` | one per person who opened GIDDIT, made by `ensure_profile()` (the app calls it after sign-in; no trigger on `auth.users`): names, send_as, color, who_sees, streak, last_workout, last_active, role member/admin, status active/off/invited, provider, notify jsonb, share_history/share_badges/share_plans. Everyone signed in can read the public columns; only you update yours. |
 | `user_data` | `user_id`, `data jsonb` (the whole `Data`), `updated_at`. Only you. |
 | `friend_requests` | email or link; pending/accepted/declined; `accept_friend_request(id)` makes two `friendships` rows. |
 | `friendships` | both directions; `are_friends(a,b)`, `remove_friend(other)`, `find_profile_by_email(e)`. |
 | `activity` | what friends see: kind workout/badge/program/record/plan, title, detail, day, ref (unique per user+kind+ref). Friends can read if `who_sees` allows. |
 | `cheers` | one per person per activity. |
-| `assignments`, `assignment_recipients` | sent workouts (1–4 options, mixing, meals, note); recipient status pending → your_pick → accepted → in_progress → completed / declined; picks jsonb. Email recipients are linked on sign-up. |
+| `assignments`, `assignment_recipients` | sent workouts (1–4 options, mixing, meals, note); recipient status pending → your_pick → accepted → in_progress → completed / declined; picks jsonb. Email recipients are linked by `ensure_profile()` on first sign-in. |
 | `shared_blocks` | Train together: a block with the friend's sets, owner ↔ friend. |
 | `push_subscriptions` | web push endpoints per user. |
 
@@ -374,8 +376,8 @@ map, 3D figure) · weekLook (week tile looks) · theme (accent maths, themeVars)
 | `POST /api/food` | photo or words → items with serving, kcal, protein, carbs, fat. Claude `claude-opus-5-5` via `client.beta.messages.parse`, `betas: ["server-side-fallback-2026-07-01"]`, `fallbacks: "default"`, `output_config: {effort: "low", format: zodOutputFormat(Result)}`. Needs `ANTHROPIC_API_KEY`; requires sign-in when Supabase is configured. |
 | `POST /api/notify` | push to a friend after the server verifies the event happened between them and their switches allow it. |
 | `GET /api/cron/reminders` | daily (13:00 UTC) "you have a workout today" pushes; guarded by `CRON_SECRET`. |
-| `POST /api/account/delete` | deletes the caller and everything of theirs. |
-| `GET/POST /api/admin` | admin screen; checks `is_admin()` then uses the service key. |
+| `POST /api/account/delete` | deletes the caller's `giddit.profiles` row and with it all their GIDDIT data; the login stays (shared with the DJ app). |
+| `GET/POST /api/admin` | admin screen; checks the caller is an active admin, then uses the service key. Lists `giddit.profiles` only; turn off/on sets `status`; delete removes the GIDDIT profile; never bans or deletes logins. |
 
 ### 9.4 Environment variables (Vercel only; never in git)
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `…_ANON_KEY`): browser. `SUPABASE_URL`,
@@ -384,7 +386,7 @@ map, 3D figure) · weekLook (week tile looks) · theme (accent maths, themeVars)
 local (sign-in screens say accounts are off).
 
 ### 9.5 What the backend still needs (in this order)
-1. **Owner setup:** run migration `0003_friend_plans.sql`; add `ANTHROPIC_API_KEY` in Vercel; merge the PR.
+1. **Owner setup:** replaced by BACKEND_HANDOFF steps 2–8.
 2. **Media storage.** Photos/videos live only in IndexedDB on one phone (`MediaMeta` syncs, files don't). Add a
    private Supabase Storage bucket `media/<user_id>/<media id>`, upload after save, download on other devices
    (`useBlobUrl` falls back to a signed URL). Keep the "This file isn't on this device" message for failures.

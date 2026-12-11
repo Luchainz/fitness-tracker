@@ -63,7 +63,10 @@ function start() {
     tell();
     if (s && s.user.id !== was) void pull();
     if (!s) setSync("off");
-    if (event === "SIGNED_OUT") writeMark(null);
+    if (event === "SIGNED_OUT") {
+      writeMark(null);
+      ensuredFor = null;
+    }
   });
   onChange(() => {
     if (!fromCloud && session) schedulePush();
@@ -125,6 +128,28 @@ export function merge(local: Data, remote: Data): Data {
   return out;
 }
 
+// Opening GIDDIT signed in -------------------------------------------------------------------------------------
+// Logins are shared with the DJ app, so a login doesn't mean a GIDDIT profile yet. Before the first pull or push for
+// an account, ask the database to make the caller's giddit.profiles row if it's missing (giddit.ensure_profile).
+// It also links friend requests and workouts sent to their email before they joined, and marks them active.
+let ensuredFor: string | null = null;
+let ensuring: Promise<boolean> | null = null;
+async function ensureProfile(me: string): Promise<boolean> {
+  const c = sb();
+  if (!c) return false;
+  if (ensuredFor === me) return true;
+  ensuring ??= Promise.resolve(c.rpc("ensure_profile"))
+    .then(({ error }) => {
+      if (error) return false;
+      ensuredFor = me;
+      return true;
+    })
+    .finally(() => {
+      ensuring = null;
+    });
+  return ensuring;
+}
+
 // Pull and push ------------------------------------------------------------------------------------------------
 let pulling: Promise<void> | null = null;
 export function pull(): Promise<void> {
@@ -140,6 +165,7 @@ async function doPull() {
   if (!c || !session) return;
   const me = session.user.id;
   setSync("syncing");
+  if (!(await ensureProfile(me))) return setSync("error");
   const { data: row, error } = await c.from("user_data").select("data, updated_at").eq("user_id", me).maybeSingle();
   if (error) return setSync("error");
   const mark = readMark();
@@ -175,6 +201,7 @@ export async function push() {
   const c = sb();
   if (!c || !session) return;
   const me = session.user.id;
+  if (!(await ensureProfile(me))) return setSync("error");
   const d = getData();
   const at = new Date().toISOString();
   const { error } = await c.from("user_data").upsert({ user_id: me, data: d, updated_at: at });
