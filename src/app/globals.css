@@ -348,7 +348,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
   background: linear-gradient(180deg, transparent, var(--bg) 30%); display: flex; gap: 10px; max-width: 480px;
 }
 .sticky-cta .btn { height: 54px; border-radius: 999px; font-size: 17px; }
-.lib-actions { display: flex; gap: 10px; align-items: center; }
+.lib-actions { display: flex; gap: 10px; align-items: center; margin-bottom: 64px; } /* room for the gym bag below */
 .lib-actions .btn { height: 54px; border-radius: 999px; font-size: 17px; }
 .lib-actions > .btn:first-child { flex: 0 0 34%; }
 .seg.full { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }

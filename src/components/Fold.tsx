@@ -2,7 +2,7 @@
 
 // Fold any block (owner, Dec 10): tap a block's header to close it to one line, tap again to open it; "Collapse all"
 // / "Expand all" does every block on the screen. Done with the warm-up? Close it so it's out of the way, open it
-// again to change something. What's closed is remembered for this visit (per screen / workout).
+// again to change something. Blocks start closed (Dec 11). What's opened is remembered for this visit (per screen / workout).
 import { useEffect, useState } from "react";
 import { ChevronDown } from "./Icons";
 
@@ -13,8 +13,9 @@ export type Folds = {
 };
 
 export function useFolds(storeKey?: string, startClosed: string[] = [], opts: { startAllClosed?: boolean } = {}): Folds {
-  // startAllClosed (owner, Dec 11): every block starts folded and we remember what's been opened instead.
-  const flip = !!opts.startAllClosed;
+  // Start folded (owner, Dec 11): every block on every screen starts closed to one line, and we remember what's been
+  // opened instead. "Expand all" at the top opens them. Pass startAllClosed: false for the old open-by-default.
+  const flip = opts.startAllClosed ?? true;
   const slot = storeKey ? `giddit:${flip ? "unfold" : "fold"}:${storeKey}` : "";
   const [list, setList] = useState<string[]>(() => {
     if (slot) {
