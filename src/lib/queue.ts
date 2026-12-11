@@ -150,3 +150,39 @@ export function balanceHint(part: BodyPart, exs: Exercise[]): string | null {
   if (!missing.length || top[1] < 2) return null;
   return top[1] === mine.length ? `all ${top[0].toLowerCase()}` : `${top[1]} ${top[0].toLowerCase()}, no ${missing.map((m) => m.toLowerCase()).join(" or ")} yet`;
 }
+
+// ---------- The gym bag (owner, Dec 11): a small bag with a count, on every screen, that opens the queue so you can
+// take moves out one by one or empty it altogether. ----------
+export type BagItem = { key: string; exerciseId: string; name: string; equipment?: string; part: string };
+
+/** Everything queued: the draft's moves (by section), then picks not merged into it yet. */
+export function bagItems(d: Data): BagItem[] {
+  const out: BagItem[] = [];
+  for (const b of d.draft?.blocks ?? []) {
+    for (const e of b.exercises) out.push({ key: `w:${e.uid}`, exerciseId: e.exerciseId, name: e.name, equipment: e.equipment, part: b.part });
+  }
+  for (const ex of queuedExercises(d)) out.push({ key: `p:${ex.id}`, exerciseId: ex.id, name: ex.name, equipment: ex.equipment, part: ex.body_part });
+  return out;
+}
+
+/** Tells an open builder to reload what it shows (it keeps its own copy while you edit). */
+export const BAG_EVENT = "giddit:bag";
+const announce = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event(BAG_EVENT)); };
+
+/** Take one move out of the bag. */
+export function removeFromBag(key: string) {
+  update((d) => {
+    if (key.startsWith("p:")) { const id = key.slice(2); d.picks = d.picks.filter((x) => x !== id); return; }
+    const u = key.slice(2);
+    if (!d.draft) return;
+    d.draft.blocks = d.draft.blocks.map((b) => ({ ...b, exercises: b.exercises.filter((e) => e.uid !== u) })).filter((b) => b.exercises.length);
+    if (!d.draft.blocks.length && !d.draft.name?.trim() && !d.draft.extras?.length) delete d.draft;
+  });
+  announce();
+}
+
+/** Empty the bag: the workout being built and every pick waiting for it. */
+export function clearBag() {
+  update((d) => { delete d.draft; d.picks = []; delete d.queueRounds; });
+  announce();
+}

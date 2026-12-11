@@ -14,6 +14,7 @@ import { defaultFit } from "@/lib/library";
 import { SaveRoutine } from "@/components/SaveRoutine";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
+import { BAG_EVENT } from "@/lib/queue";
 import { KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type Data, type Extra, type Workout, type WorkoutExercise } from "@/lib/types";
 import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
 import { RepeatTimes } from "@/components/Icons";
@@ -75,6 +76,19 @@ function Builder({ d }: { d: Data }) {
   const [otherDay, setOtherDay] = useState(addDays(todayKey(), 1));
   const [picking, setPicking] = useState(false);
   const [editEx, setEditEx] = useState<string | null>(null);
+
+  // The gym bag can take moves out (or empty it) while you're here: show what's left.
+  useEffect(() => {
+    if (buddy) return;
+    const reload = () => {
+      const dr = getData().draft;
+      setBlocks(structuredClone(dr?.blocks ?? []));
+      setExtras(dr?.extras ?? []);
+      if (!dr) { setName(""); setKind(""); setCustomKind(""); }
+    };
+    window.addEventListener(BAG_EVENT, reload);
+    return () => window.removeEventListener(BAG_EVENT, reload);
+  }, [buddy]);
 
   useEffect(() => {
     if (!fresh && getData().picks.length) update((dd) => { dd.picks = []; delete dd.queueRounds; });

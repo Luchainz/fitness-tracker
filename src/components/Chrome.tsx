@@ -8,6 +8,7 @@ import type { Data, Workout } from "@/lib/types";
 import { elapsedSeconds } from "@/lib/workouts";
 import { ChartIcon, ChevronLeft, DotsIcon, DumbbellIcon, HomeIcon, PlayIcon } from "./Icons";
 import { todayKey } from "@/lib/dates";
+import { GymBag } from "./GymBag";
 
 /** GIDDIT wordmark: "GIDDI" + a T drawn as a racked barbell (section 2). */
 export function Logo() {
@@ -110,6 +111,7 @@ export function Screen({
   return (
     <>
       <main className={tabs ? "screen" : "screen no-tabs"}>{children(d)}</main>
+      {tabs && <GymBag d={d} />}
       {tabs && <TabBar d={d} />}
     </>
   );
