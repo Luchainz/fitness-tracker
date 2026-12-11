@@ -238,6 +238,23 @@ export function toggleSection(w: LibWorkout, fit: Fit, bi: number) {
   });
 }
 
+/** Put the whole workout in the queue (owner, Dec 11): every part not already there, plus its warm-up and cooldown.
+ *  The day is picked at the end of the queue. */
+export function addWholeToDraft(w: LibWorkout, fit: Fit) {
+  const p = plan(w, fit);
+  update((d) => {
+    d.draft ??= { name: "", kind: "", date: todayKey(), blocks: [], extras: [] };
+    const dr = d.draft;
+    if (!dr.name && !dr.blocks.length) { dr.name = w.name; dr.kind = category(w.cat)?.name ?? ""; }
+    for (const sec of p.blocks) {
+      const label = sectionFrom(w, sec.name);
+      if (dr.blocks.some((b) => b.from === label)) continue;
+      dr.blocks.push({ ...buildBlocks({ ...p, blocks: [sec] })[0], from: label });
+    }
+    for (const x of buildExtras(p)) if (!dr.extras.some((y) => y.where === x.where && y.name === x.name)) dr.extras.push(x);
+  });
+}
+
 /** How many times this ready-made workout was finished, and when last. */
 export function libraryHistory(d: Data, key: string) {
   const done = Object.values(d.workouts).filter((w) => w.libraryId === key && w.status === "completed");

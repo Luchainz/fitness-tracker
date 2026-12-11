@@ -9,8 +9,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { SaveButton } from "@/components/LibraryCards";
-import { addDays, shortDate, todayKey } from "@/lib/dates";
-import { timeOptions, switchOptions, sided, sectionInDraft, toggleSection, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
+import { shortDate, todayKey } from "@/lib/dates";
+import { addWholeToDraft, timeOptions, switchOptions, sided, sectionInDraft, toggleSection, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
 import { getPlanFor, setPlanFor } from "@/lib/planFor";
 import { howtoHref } from "@/lib/moves";
@@ -40,11 +40,9 @@ function Body({ d }: { d: Data }) {
   const [sheet, setSheet] = useState<null | "level" | "time" | "place" | "switch">(null);
   const [swapAt, setSwapAt] = useState<[number, number] | null>(null); // block, line
   const [watch, setWatch] = useState<{ title: string; lines: Line[] } | null>(null);
-  const [planning, setPlanning] = useState(false);
   const [planFor, setPf] = useState<string | null>(null);
-  useEffect(() => { const pf = getPlanFor(); if (pf) { setPf(pf); setDay(pf); } }, []);
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("plan")) { setPlanning(true); setTimeout(() => document.getElementById("plan-day")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); } }, []);
-  const [day, setDay] = useState(addDays(todayKey(), 1));
+  useEffect(() => { const pf = getPlanFor(); if (pf) setPf(pf); }, []);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("plan")) setTimeout(() => document.getElementById("lib-actions")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); }, []);
   const [more, setMore] = useState(false);
   const folds = useFolds(`lib:${key}`);
 
@@ -73,17 +71,11 @@ function Body({ d }: { d: Data }) {
     update((x) => { x.workouts[nw.id] = nw; });
     router.push(`/workout/${nw.id}`);
   };
-  const planItFor = (date: string) => {
-    const nw = toWorkout(w, fit, date, "planned");
-    update((x) => { x.workouts[nw.id] = nw; });
+  // Plan (owner, Dec 11): the whole workout goes into the queue; pick today or another day at the end of the queue.
+  const toQueue = () => {
+    addWholeToDraft(w, fit);
     setPlanFor(null);
-    router.push("/");
-  };
-  const planIt = () => {
-    const nw = toWorkout(w, fit, day, "planned");
-    update((x) => { x.workouts[nw.id] = nw; });
-    setPlanFor(null);
-    router.push("/workout?tab=scheduled");
+    router.push(planFor ? `/workout/new?date=${planFor}` : "/workout/new");
   };
 
   return (
@@ -150,17 +142,6 @@ function Body({ d }: { d: Data }) {
           </ul>
         )}
       </section>
-
-      {planning && (
-        <section className="card" id="plan-day">
-          <b>Plan it for a day</b>
-          <input className="input" type="date" value={day} min={todayKey()} onChange={(e) => setDay(e.target.value)} />
-          <div className="row">
-            <button className="btn primary small" onClick={planIt} disabled={!day}>Put it on my calendar</button>
-            <button className="btn small" onClick={() => setPlanning(false)}>Cancel</button>
-          </div>
-        </section>
-      )}
 
       {sheet === "switch" && (
         <SwitchSheet
@@ -238,11 +219,10 @@ function Body({ d }: { d: Data }) {
 
       {watch && <WatchMoves title={watch.title} lines={watch.lines} onClose={() => setWatch(null)} />}
 
-      <div className="sticky-cta">
-        {planFor
-          ? <button className="btn primary grow" onClick={() => { setDay(planFor); planItFor(planFor); }}>Plan for {shortDate(planFor).replace(/^\w+, /, "")}</button>
-          : <button className="btn grow" style={{ flex: "0 0 30%" }} onClick={() => setPlanning(true)}>Plan</button>}
-        <button className={`btn grow ${planFor ? "" : "primary"}`} onClick={start}>{planFor ? "Start now" : `Start · ${p.minutes} min`}</button>
+      {/* In the page, not pinned over it (owner, Dec 11): scroll to the bottom and everything is visible. */}
+      <div className="lib-actions" id="lib-actions">
+        <button className="btn grow" onClick={toQueue}>{planFor ? `Plan for ${shortDate(planFor).replace(/^\w+, /, "")}` : "Plan"}</button>
+        <button className="btn primary grow" onClick={start}>{`Start · ${p.minutes} min`}</button>
         <MusicButton d={d} />
       </div>
     </>
