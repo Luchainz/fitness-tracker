@@ -1310,3 +1310,11 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .tabbar a { justify-content: center; padding-top: 0; gap: 3px; }
 .tabbar .train-tab { justify-content: flex-end; padding-bottom: 5px; }
 .tabbar .train-tab .train-ic { margin-top: -18px; }
+
+/* Workouts | Exercises tabs with a small filter button beside them (owner, Dec 11) */
+.filter-bar .view-tabs { flex: 1; min-width: 0; }
+.view-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.view-tabs button .num { font-family: var(--font-head); }
+.filter-btn.icon-only { width: 48px; height: 48px; padding: 0; justify-content: center; flex: none; position: relative; border-radius: 14px; }
+.filter-btn.icon-only .filter-n { position: absolute; top: -6px; right: -6px; }
+.view-tabs button:not(.on) { color: var(--text-2); }
