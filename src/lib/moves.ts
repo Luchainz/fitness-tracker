@@ -3,7 +3,7 @@
 // 3D how-to and history; anything else becomes a named move.
 import { uid } from "./store";
 import type { WorkoutExercise } from "./types";
-import { STARTER } from "./workouts";
+import { STARTER, STARTER_BY_ID, STARTER_BY_NAME } from "./workouts";
 
 const ALIAS: Record<string, string> = {
   "goblet squat": "1760", "dumbbell front squat": "1760", "barbell back squat": "0043", "bodyweight squat": "1760", "jump squat": "1760",
@@ -54,14 +54,17 @@ export function parseMove(text: string): { name: string; weight: string; seconds
   return { name: rawName, weight, seconds, sets };
 }
 
+const matched = new Map<string, { id: string; name: string; equipment: string }>();
 export function matchExercise(name: string): { id: string; name: string; equipment: string } {
+  const hit = matched.get(name);
+  if (hit) return hit;
   const key = name.toLowerCase().trim();
-  const exact = STARTER.find((e) => e.name.toLowerCase() === key);
-  if (exact) return exact;
+  const exact = STARTER_BY_NAME.get(key);
   const id = ALIAS[key];
-  const ex = id ? STARTER.find((e) => e.id === id) : undefined;
-  if (ex) return { id: ex.id, name, equipment: ex.equipment };
-  return { id: `move:${key.replace(/[^a-z0-9]+/g, "-")}`, name, equipment: "Bodyweight" };
+  const ex = !exact && id ? STARTER_BY_ID.get(id) : undefined;
+  const out = exact ?? (ex ? { id: ex.id, name, equipment: ex.equipment } : { id: `move:${key.replace(/[^a-z0-9]+/g, "-")}`, name, equipment: "Bodyweight" });
+  matched.set(name, out);
+  return out;
 }
 
 /** One loggable exercise from a written move and the day's sets/reps scheme. */

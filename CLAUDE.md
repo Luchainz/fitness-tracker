@@ -7,5 +7,6 @@
 - Hosting: the new owner's Vercel project (fill in when created: project `<name>`, team `<team-slug>`, production
   link `<https://…>`). After every pushed change, end the reply with the newest READY preview link for the branch and
   the production link.
-- The new owner merges their own pull requests.
+- The new owner merges their own pull requests. Whenever a change is pushed, open a pull request for it (or reuse the
+  open one for the branch) without being asked, and always end the reply with the pull request link to merge.
 - Never commit secrets: the repo is public.
