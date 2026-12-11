@@ -12,21 +12,26 @@ export type Folds = {
   setAll: (keys: string[], open: boolean) => void;
 };
 
-export function useFolds(storeKey?: string, startClosed: string[] = []): Folds {
-  const [closed, setClosed] = useState<string[]>(() => {
-    if (storeKey) {
-      try { const raw = sessionStorage.getItem(`giddit:fold:${storeKey}`); if (raw) return JSON.parse(raw) as string[]; } catch { /* storage blocked */ }
+export function useFolds(storeKey?: string, startClosed: string[] = [], opts: { startAllClosed?: boolean } = {}): Folds {
+  // startAllClosed (owner, Dec 11): every block starts folded and we remember what's been opened instead.
+  const flip = !!opts.startAllClosed;
+  const slot = storeKey ? `giddit:${flip ? "unfold" : "fold"}:${storeKey}` : "";
+  const [list, setList] = useState<string[]>(() => {
+    if (slot) {
+      try { const raw = sessionStorage.getItem(slot); if (raw) return JSON.parse(raw) as string[]; } catch { /* storage blocked */ }
     }
-    return startClosed;
+    return flip ? [] : startClosed;
   });
   useEffect(() => {
-    if (!storeKey) return;
-    try { sessionStorage.setItem(`giddit:fold:${storeKey}`, JSON.stringify(closed)); } catch { /* storage blocked */ }
-  }, [closed, storeKey]);
+    if (!slot) return;
+    try { sessionStorage.setItem(slot, JSON.stringify(list)); } catch { /* storage blocked */ }
+  }, [list, slot]);
+  // `list` holds the closed keys normally, the open keys when flipped.
+  const inList = (k: string) => list.includes(k);
   return {
-    isOpen: (k) => !closed.includes(k),
-    toggle: (k) => setClosed((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k])),
-    setAll: (keys, open) => setClosed((c) => (open ? c.filter((x) => !keys.includes(x)) : [...new Set([...c, ...keys])])),
+    isOpen: (k) => (flip ? inList(k) : !inList(k)),
+    toggle: (k) => setList((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k])),
+    setAll: (keys, open) => setList((c) => (open !== flip ? c.filter((x) => !keys.includes(x)) : [...new Set([...c, ...keys])])),
   };
 }
 
