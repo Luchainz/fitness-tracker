@@ -36,3 +36,7 @@ export const RepeatTimes = ({ n, size = 30 }: { n: number; size?: number }) => (
     <text x="16" y="16" textAnchor="middle" dominantBaseline="central" fontSize={n > 9 ? 10 : 13} fontWeight="800" fill="currentColor" fontFamily="inherit">{n}</text>
   </svg>
 );
+/** Gym duffel bag: the queue (owner, Dec 11). */
+export const BagIcon = ({ size }: P) => (
+  <svg {...base(size)}><path d="M9 8V6.5A1.5 1.5 0 0110.5 5h3A1.5 1.5 0 0115 6.5V8" /><rect x="3" y="8" width="18" height="11" rx="3.5" /><path d="M3 12.5h18M9.5 12.5v2M14.5 12.5v2" /></svg>
+);

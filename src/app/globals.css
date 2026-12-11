@@ -1318,3 +1318,30 @@ button.qcard-head { width: 100%; background: none; border: 0; border-bottom: 1px
 .filter-btn.icon-only { width: 48px; height: 48px; padding: 0; justify-content: center; flex: none; position: relative; border-radius: 14px; }
 .filter-btn.icon-only .filter-n { position: absolute; top: -6px; right: -6px; }
 .view-tabs button:not(.on) { color: var(--text-2); }
+
+/* Gym bag (owner, Dec 11): the queue as a small bag with a count, bottom-right above the tab bar and any action bar. */
+.bag-fab {
+  position: fixed; z-index: 22; right: max(14px, calc(50% - 240px + 14px)); bottom: calc(var(--tabs-h) + 14px);
+  width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--glass-line); display: grid; place-items: center;
+  background: var(--glass); color: var(--text); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(15,23,42,.2); animation: sheet-up .2s ease-out;
+}
+.bag-fab:active { transform: scale(.94); }
+.bag-count {
+  position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+  background: var(--accent-fill); color: var(--on-accent); font-size: 12.5px; font-weight: 800; display: grid; place-items: center;
+  border: 2px solid var(--bg);
+}
+.screen:has(.queue-tray) ~ .bag-fab { bottom: calc(var(--tabs-h) + 88px); }
+.screen.no-tabs:has(.queue-tray) ~ .bag-fab { bottom: calc(14px + env(safe-area-inset-bottom) + 80px); }
+.screen:not(.no-tabs):has(.bottombar) ~ .bag-fab { bottom: calc(var(--tabs-h) + var(--bar-h, 132px) + 12px); }
+.bag-sheet { gap: 12px; }
+.bag-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; flex: none; }
+.bag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.bag-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.bag-row:last-child { border-bottom: 0; }
+.bag-name { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bag-x { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--surface-2); color: var(--text-muted); display: grid; place-items: center; }
+.bag-x:active { color: var(--danger-text); }
+.bag-clear { flex: none; background: var(--surface-2); color: var(--danger-text); }
+.bag-clear.sure { background: var(--danger); color: #fff; }
