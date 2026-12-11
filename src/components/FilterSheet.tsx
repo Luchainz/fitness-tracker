@@ -4,7 +4,7 @@
 // scroll sideways. It opens a sheet of large checkboxes in groups (each with Select all / Clear), an optional Sort,
 // Clear all, and a live "Show N" button. Ticks in a group mean any of them; different groups must all match.
 // The choice is remembered per page (Data.filters), so it's there next time.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
 
@@ -21,9 +21,11 @@ export function useSavedPick(d: Data, key: string, initial: Pick): [Pick, (p: Pi
 }
 
 /** The Filter button, the count, and what's ticked as chips you tap to remove. */
-export function FilterBar({ pick, groups, sorts, noun, count, onChange }: {
+export function FilterBar({ pick, groups, sorts, noun, count, onChange, tabs }: {
   pick: Pick; groups: Group[]; sorts?: string[]; noun: [string, string]; count: (p: Pick) => number;
   onChange: (p: Pick) => void;
+  /** Workouts | Exercises tabs (owner, Dec 11): side by side, filter shrinks to a small icon button beside them. */
+  tabs?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const n = pickCount(pick);
@@ -34,22 +36,25 @@ export function FilterBar({ pick, groups, sorts, noun, count, onChange }: {
     <>
       {/* Filter bar (owner, Dec 10): one clear control with the count beside it, bigger text. */}
       <div className="filter-bar">
-        <button className={`filter-btn ${n ? "on" : ""}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
+        {tabs}
+        <button className={`filter-btn ${n ? "on" : ""} ${tabs ? "icon-only" : ""}`} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={tabs ? `Filter${sorts ? " and sort" : ""}${n ? `, ${n} on` : ""}` : undefined}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
             <path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2.2" /><circle cx="10" cy="17" r="2.2" />
           </svg>
-          <span>Filter{sorts ? " & sort" : ""}</span>
+          {!tabs && <span>Filter{sorts ? " & sort" : ""}</span>}
           {n > 0 && <b className="filter-n">{n}</b>}
         </button>
-        <span className="filter-count"><b className="num">{shown}</b> {shown === 1 ? noun[0] : noun[1]}{sorted ? <span className="muted"> · {pick.sort}</span> : null}</span>
-        {(n > 0 || sorted) && <button className="link" onClick={() => onChange({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear</button>}
+        {!tabs && <span className="filter-count"><b className="num">{shown}</b> {shown === 1 ? noun[0] : noun[1]}{sorted ? <span className="muted"> · {pick.sort}</span> : null}</span>}
+        {!tabs && (n > 0 || sorted) && <button className="link" onClick={() => onChange({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear</button>}
       </div>
-      {chips.length > 0 && (
+      {(chips.length > 0 || (tabs && sorted)) && (
         <div className="chips">
+          {tabs && sorted && <span className="small muted" style={{ alignSelf: "center" }}>Sorted: {pick.sort}</span>}
           {chips.map((c) => (
             <button key={c.g + c.v} className="chip on" aria-label={`Remove ${c.label}`}
               onClick={() => onChange({ ...pick, sel: { ...pick.sel, [c.g]: (pick.sel[c.g] ?? []).filter((x) => x !== c.v) } })}>{c.label} ✕</button>
           ))}
+          {tabs && (n > 0 || sorted) && <button className="link small" onClick={() => onChange({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear</button>}
         </div>
       )}
       {open && <CheckSheet pick={pick} groups={groups} sorts={sorts} noun={noun} count={count} onClose={() => setOpen(false)} onApply={(p) => { onChange(p); setOpen(false); }} />}

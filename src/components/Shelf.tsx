@@ -4,10 +4,10 @@
 // big square cards you swipe sideways, name and a grey line under each. Used on the Workout tab.
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
+import { CATEGORIES, category, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { ChevronRight } from "./Icons";
 import { BodyFigure } from "./BodyFigure";
-import { PARTS, workoutsFor } from "@/lib/parts";
+import { PARTS } from "@/lib/parts";
 import { CategoryIcon } from "./CategoryIcons";
 import { SHELVES, shelfFit, shelfList, type ShelfKey } from "@/lib/shelves";
 import type { Data } from "@/lib/types";
@@ -53,7 +53,7 @@ export function cardTags(w: LibWorkout): string[] {
 
 /** Browse (owner, Dec 10): one row at the top of Workouts, Category or Body part, small square cards. Categories
  * open their list; body parts open their page (ready-made workouts, then every exercise with + and search). */
-export function BrowseRow({ d, fit }: { d: Data; fit: Fit }) {
+export function BrowseRow({ d }: { d: Data; fit: Fit }) {
   // Both rows show, categories first, body parts under them (owner, Dec 10): no toggle to find one.
   return (
     <section className="stack" id="browse" aria-label="Browse" style={{ gap: 14 }}>
@@ -63,7 +63,6 @@ export function BrowseRow({ d, fit }: { d: Data; fit: Fit }) {
           {CATEGORIES.map((c) => (
             <Link key={c.key} href={`/workout/browse?c=${c.key}`} className="shelf-card sm">
               <span className="shelf-art" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>
-                <span className="shelf-badge num">{inCategory(c.key).length}</span>
                 <span className="shelf-icon"><CategoryIcon k={c.key} size={56} /></span>
               </span>
               <span className="shelf-name">{c.name}</span>
@@ -72,12 +71,11 @@ export function BrowseRow({ d, fit }: { d: Data; fit: Fit }) {
         </div>
       </div>
       <div className="shelf">
-        <h2 className="shelf-title" style={{ margin: 0 }}>Body part</h2>
+        <h2 className="shelf-title" style={{ margin: 0 }}>Browse by body part</h2>
         <div className="hscroll shelf-row">
           {PARTS.map((p) => (
             <Link key={p.part} href={`/workout/browse?part=${encodeURIComponent(p.part)}`} className="shelf-card sm">
               <span className="shelf-art part-art" style={{ "--from": p.color, "--to": p.to } as CSSProperties}>
-                <span className="shelf-badge num">{workoutsFor(p.part, fit).length}</span>
                 <span className="part-fig"><BodyFigure part={p.part} female={d.mapBody === "female"} height={104} color="#FF5A1F" /></span>
               </span>
               <span className="shelf-name">{p.part}</span>

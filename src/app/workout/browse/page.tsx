@@ -10,6 +10,7 @@ import { SearchIcon } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
 import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryCards";
 import { PartExercises } from "@/components/PartShelf";
+import { allExercises } from "@/lib/workouts";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
 import { QueueTray } from "@/components/QueueTray";
 import { CATEGORIES, LIBRARY, category, defaultFit } from "@/lib/library";
@@ -50,6 +51,9 @@ function Body({ d }: { d: Data }) {
   const [q, setQ] = useState("");
   const qt = q.trim().toLowerCase().replace(/s$/, "");
   const list = filterWorkouts(base, pick, fit, d).filter((w) => !qt || [w.name, w.focus, w.equipment, w.format, category(w.cat)?.name ?? ""].join(" ").toLowerCase().includes(qt));
+  // Workouts | Exercises side by side (owner, Dec 11): one tap to switch instead of scrolling to the bottom.
+  const [tab, setTab] = useState<"workouts" | "exercises">(() => (typeof window !== "undefined" && window.location.hash === "#part-exercises" ? "exercises" : "workouts"));
+  const nEx = pt ? allExercises(d).filter((e) => pt.part === "Full body" || e.body_part === pt.part).length : 0;
   const where = pt ? `${pt.part.toLowerCase()} workouts` : cat ? `${cat.name.toLowerCase()} workouts` : shelf ? "these workouts" : "all workouts";
 
   return (
@@ -94,15 +98,21 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
-      <label className="search-field">
+      {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
+      {(!pt || tab === "workouts") ? (
+        <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved}
+          tabs={pt ? <PartTabs tab={tab} setTab={setTab} workouts={list.length} exercises={nEx} /> : undefined} />
+      ) : (
+        <div className="filter-bar"><PartTabs tab={tab} setTab={setTab} workouts={list.length} exercises={nEx} /></div>
+      )}
+      {(!pt || tab === "workouts") && <label className="search-field">
         <SearchIcon size={18} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${where}`} aria-label={`Search ${where}`} enterKeyHint="search" />
         {q && <button aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
-      </label>
-      {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
-      <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved} />
+      </label>}
       {!cat && !pt && !shelf && <QuickPick pick={pick} onChange={setSaved} />}
 
+      {(!pt || tab === "workouts") && <>
       <p className="small muted" style={{ margin: 0 }}>
         {shelf?.beginner ? "Shown at " : "Fitted to you: "}<b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
         changes its moves, sets and reps to your level. <Link className="link" href="/profile">Change level</Link>
@@ -114,22 +124,31 @@ function Body({ d }: { d: Data }) {
           <span className="small muted">Tell me how long and where; I&apos;ll pick balanced moves ({FOCUSES[pt.part].join(", ").toLowerCase()}).</span>
         </Link>
       )}
-      {pt && <h2 className="title" style={{ fontSize: 22, margin: "6px 0 0" }}>Ready-made {pt.part.toLowerCase()} workouts</h2>}
       <section>
         {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
         {list.length === 0 && qt && <p className="muted small">No {where} match “{q.trim()}”.</p>}
         {list.length === 0 && !qt && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
       </section>
+      </>}
 
-      {pt && (
+      {pt && tab === "exercises" && (
         <section className="stack-sm" id="part-exercises">
-          <h2 className="title" style={{ fontSize: 22, margin: "10px 0 0" }}>{pt.part} exercises</h2>
           <span className="small muted">Tap + to add it to your workout. Tap again to take it out.</span>
           <PartExercises d={d} p={pt} workouts={list.length} onPage />
         </section>
       )}
       <QueueTray d={d} />
     </>
+  );
+}
+
+/** Workouts | Exercises for a body part (owner, Dec 11): equal halves, count on each, one tap to switch. */
+function PartTabs({ tab, setTab, workouts, exercises }: { tab: "workouts" | "exercises"; setTab: (t: "workouts" | "exercises") => void; workouts: number; exercises: number }) {
+  return (
+    <div className="seg browse-seg view-tabs" role="tablist" aria-label="Show">
+      <button role="tab" className={tab === "workouts" ? "on" : ""} aria-selected={tab === "workouts"} onClick={() => setTab("workouts")}><b className="num">{workouts}</b> Workouts</button>
+      <button role="tab" className={tab === "exercises" ? "on" : ""} aria-selected={tab === "exercises"} onClick={() => setTab("exercises")}><b className="num">{exercises}</b> Exercises</button>
+    </div>
   );
 }
 
@@ -160,14 +179,15 @@ function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => vo
 
 /** What this category or body part is, what a session looks like, who it's for (owner, Dec 10). */
 function AboutCard({ a, title }: { a?: About; title: string }) {
-  const [open, setOpen] = useState(true);
+  // Starts hidden (owner, Dec 11): just the one-line header so it doesn't take the screen; tap Show for the rest.
+  const [open, setOpen] = useState(false);
   if (!a) return null;
   return (
     <section className="card about-card" aria-label={`About ${title}`}>
       <button className="between about-head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <b>What is {title}?</b><span className="link small">{open ? "Hide" : "Show"}</span>
       </button>
-      <p className="about-what">{a.what}</p>
+      {open && <p className="about-what">{a.what}</p>}
       {open && (
         <dl className="about-dl">
           <dt>A session</dt><dd>{a.session}</dd>
