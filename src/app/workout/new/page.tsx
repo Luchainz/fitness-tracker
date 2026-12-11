@@ -56,7 +56,7 @@ function Builder({ d }: { d: Data }) {
   const [customKind, setCustomKind] = useState(() => (src && src.kind && !KINDS_OF_DAY.includes(src.kind) ? src.kind : ""));
   const [extras, setExtras] = useState<Extra[]>(() => (fresh ? [] : saved?.extras ?? []));
   const [fromSheet, setFromSheet] = useState(false);
-  const folds = useFolds("builder");
+  const folds = useFolds("builder", [], { startAllClosed: true });
   const [blocks, setBlocks] = useState<Block[]>(() => {
     if (fromWorkout) return copyBlocks(fromWorkout.blocks, plugInLabel(fromWorkout));
     if (baseRoutine) return copyBlocks(baseRoutine.blocks, baseRoutine.name);
