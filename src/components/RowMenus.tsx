@@ -3,6 +3,7 @@
 // What's in each ⋯ menu (owner, Dec 10). Exercise: Add to queue · Favourite · Share, then Do it next / Build a
 // workout with this, then How to do it / Your history / More like this. Ready-made workout: Start · Save · Share,
 // then Add its moves to my queue / Plan it for a day, then See the plan / More like this.
+import { muscleNote } from "@/lib/parts";
 import { useRouter } from "next/navigation";
 import { ActionMenu, MI } from "./ActionMenu";
 import { shareLink } from "@/lib/share";
@@ -33,7 +34,7 @@ export function ExerciseMenu({ d, e }: { d: Data; e: Exercise }) {
           { icon: MI.build, label: "Build a workout with this", onClick: () => { if (!inQueue(getData(), e.id)) toggleQueue(e.id); router.push("/workout/new"); } },
         ],
         [
-          { icon: MI.info, label: "How to do it", sub: e.target ? `Works ${e.target}` : undefined, href: `/exercises/${e.id}` },
+          { icon: MI.info, label: "How to do it", sub: `Works ${muscleNote(e.body_part, e.target) || e.body_part.toLowerCase()}`, href: `/exercises/${e.id}` },
           { icon: MI.history, label: "Your history", sub: last ? `Last: ${last}` : "Not done yet", href: `/exercises/${e.id}` },
           { icon: MI.similar, label: "More like this", sub: `${e.body_part} · ${e.target || e.equipment}`, href: `/exercises?q=${encodeURIComponent(e.target || e.body_part)}` },
         ],

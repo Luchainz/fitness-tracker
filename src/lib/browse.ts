@@ -1,12 +1,13 @@
 // Filtering and sorting ready-made workouts (owner, Dec 9): the groups for the Filter sheet, "Only what I have"
 // (every move needs only your equipment, before any swaps), and the sorts.
 import type { Group, Pick } from "@/components/FilterSheet";
-import { CATEGORIES, GOAL_FILTERS, placesOf, plan, type Fit, type LibWorkout } from "./library";
+import { CATEGORIES, GOAL_FILTERS, OLD_GOAL, fitsCategory, placesOf, plan, type Fit, type LibWorkout } from "./library";
 import { matchExercise, parseMove } from "./moves";
 import { PARTS, workoutsFor } from "./parts";
 import type { BodyPart, Data, Exercise } from "./types";
 import { placeFits } from "./places";
 import { STARTER } from "./workouts";
+import { ENVS, FOCUSES, POPS, envOf, focusOf, goalsOf, popsOf } from "./tags";
 
 export const WORKOUT_SORTS = ["Best for you", "Shortest first", "Longest first", "Not done yet", "Most done by me", "A to Z"];
 
@@ -14,10 +15,13 @@ export function workoutGroups(d: Data, hide: ("cats" | "parts")[] = []): Group[]
   return [
     ...(hide.includes("cats") ? [] : [{ key: "cats", title: "Category", options: CATEGORIES.map((c) => [c.key, c.name] as [string, string]) }]),
     ...(hide.includes("parts") ? [] : [{ key: "parts", title: "Body part", options: PARTS.map((p) => [p.part, p.part] as [string, string]) }]),
+    // The Master Taxonomy filters (owner, Dec 12): found in Filter, never in the way of the main list.
     { key: "goals", title: "Goal", options: GOAL_FILTERS.map((g) => [g.key, g.label] as [string, string]) },
+    { key: "env", title: "Where", options: ENVS.map(([k, l]) => [k, l] as [string, string]) },
+    { key: "place", title: "What I have", note: "Only workouts you can do with what you have, no swaps needed. Change it in More → Equipment.", options: placesOf(d).map((p) => [p.id, "Only what I have"] as [string, string]) },
+    { key: "who", title: "Who it's for", note: "Pre & postnatal: check with your doctor or midwife first.", options: POPS.filter(([k]) => k !== "all").map(([k, l]) => [k, l] as [string, string]) },
+    ...(hide.includes("parts") ? [] : [{ key: "focus", title: "Body focus", options: FOCUSES.map(([k, l]) => [k, l] as [string, string]) }]),
     { key: "time", title: "Time", options: [["short", "25 min or less"], ["mid", "30–45 min"], ["long", "45+ min"]] },
-    { key: "place", title: "Equipment", note: "Only workouts you can do with what you have, no swaps needed. Change it in More → Equipment.", options: placesOf(d).map((p) => [p.id, "Only what I have"] as [string, string]) },
-    { key: "gear", title: "Equipment", options: [["none", "No equipment"], ["home", "At home"], ["gym", "Full gym"]] },
     { key: "more", title: "More", options: [["low", "Low impact only"]] },
   ];
 }
@@ -42,12 +46,14 @@ function needs(w: LibWorkout, fit: Fit): Exercise[] {
 export function filterWorkouts(list: LibWorkout[], p: Pick, fit: Fit, d: Data): LibWorkout[] {
   const s = p.sel;
   const partSets = (s.parts ?? []).map((x) => new Set(workoutsFor(x as BodyPart, fit).map((w) => w.key)));
-  const goalCats = new Set(GOAL_FILTERS.filter((g) => (s.goals ?? []).includes(g.key)).flatMap((g) => g.cats));
   const places = placesOf(d).filter((pl) => (s.place ?? []).includes(pl.id));
   const out = list.filter((w) => {
-    if (s.cats?.length && !s.cats.includes(w.cat)) return false;
+    if (s.cats?.length && !s.cats.some((c) => fitsCategory(w, c))) return false;
     if (partSets.length && !partSets.some((ps) => ps.has(w.key))) return false;
-    if (s.goals?.length && !goalCats.has(w.cat)) return false;
+    if (s.goals?.length && !goalsOf(w).some((g) => s.goals!.map((x) => OLD_GOAL[x] ?? x).includes(g))) return false;
+    if (s.env?.length && !s.env.includes(envOf(w))) return false;
+    if (s.who?.length && !popsOf(w).some((p) => s.who!.includes(p))) return false;
+    if (s.focus?.length && !focusOf(w).some((f) => s.focus!.includes(f))) return false;
     if (s.more?.includes("low") && w.impact !== "low") return false;
     if (s.gear?.length && !s.gear.some((g) => (g === "none" ? w.gear === "none" : g === "home" ? w.gear !== "gym" : w.gear === "gym"))) return false;
     if (places.length && !places.some((pl) => needs(w, fit).every((e) => placeFits(pl, e)))) return false;

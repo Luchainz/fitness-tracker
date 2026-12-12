@@ -49,8 +49,8 @@ function Body({ d }: { d: Data }) {
       <div className="stack-sm" style={{ gap: 2 }}>
         <h1 className="title">Activity <TourButton page="activity" /></h1>
       </div>
-      {/* Activity (owner, Dec 12): 1) Gid's read on how you're doing, 2) your week and plan, 3) the details, folded.
-          Then "want more? ask Gid". */}
+      {/* Activity (owner, Dec 12): 1) Giddit's read on how you're doing, 2) your week and plan, 3) the details, folded.
+          Then "want more? ask Giddit". */}
       <GidRead d={d} />
       <WeekCard d={d} />
       <ProgramTimeline d={d} />
@@ -104,6 +104,7 @@ function Hub({ d }: { d: Data }) {
   const goals = d.goals.length + (d.weightGoal ? 1 : 0);
   const lastMonth = reportMonths(d).filter((m) => m < today.slice(0, 7)).pop();
   const tiles = [
+    { href: "/journey", name: "Journey", sub: "Your story so far", emoji: "🗺️" },
     { href: "/goals", name: "Goals", sub: goals ? `${goals} set` : "Set one", emoji: "🎯" },
     { href: "/achievements", name: "Badges", sub: streak ? `${streak}-day streak` : "Streaks", emoji: "🏅" },
     { href: lastMonth ? `/report?m=${lastMonth}` : "/report", name: "Report", sub: "Your month", emoji: "📊" },

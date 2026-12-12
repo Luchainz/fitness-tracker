@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BackButton } from "./Chrome";
 import { partInfo } from "@/lib/parts";
+import { FoundationCard } from "./FoundationCard";
 
 export type DetailFact = { v: string; k: string };
 
@@ -67,6 +68,8 @@ export function ExerciseDetail({
           </div>
         )}
       </section>
+
+      <FoundationCard name={name} />
 
       {children}
 

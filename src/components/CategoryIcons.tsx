@@ -73,6 +73,45 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M6 40c6 3 30 3 36 0" />
     </g>
   ),
+  plyo: (
+    <g {...S}>
+      <path d="M24 30V8M16 16l8-8 8 8" />
+      <path d="M8 40h32" />
+      <path d="M14 35l4-4M34 35l-4-4" opacity=".55" />
+    </g>
+  ),
+  rehab: (
+    <g {...S}>
+      <rect x="8" y="8" width="32" height="32" rx="9" />
+      <path d="M24 16v16M16 24h16" />
+    </g>
+  ),
+  seated: (
+    <g {...S}>
+      <circle cx="22" cy="9" r="3" fill="currentColor" stroke="none" />
+      <path d="M21 14v12h12l4 9" />
+      <path d="M21 20h9" />
+      <circle cx="20" cy="33" r="8" />
+    </g>
+  ),
+  // The 10 master categories (owner, Dec 12). Strength = the barbell, Cross-Training = the kettlebell.
+  cardio: (
+    <g {...S}>
+      <path d="M24 40C14 33 6 26 6 17.5 6 12 10 8 15 8c4 0 7 2.5 9 5.5C26 10.5 29 8 33 8c5 0 9 4 9 9.5C42 26 34 33 24 40z" />
+      <path d="M9 23h8l3-5 4 10 3-5h12" />
+    </g>
+  ),
+  athletic: (
+    <g {...S}>
+      <path d="M27 5L12 27h10l-3 16 17-23H26z" />
+    </g>
+  ),
+  lowimpact: (
+    <g {...S}>
+      <path d="M9 39C9 21 21 9 40 8c0 19-11 31-29 31z" />
+      <path d="M11 37L31 17M19 29h8M24 24v-7" />
+    </g>
+  ),
   // Body parts (owner, Dec 10): same emblem treatment as the categories.
   "part:Chest": (
     <g {...S}>
@@ -140,8 +179,12 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
+// New key → drawing (strength takes the barbell, cross the kettlebell, adaptive the chair); old keys still draw.
+const ALIAS: Record<string, string> = { strength: "gym", cross: "strength", adaptive: "seated", running: "cardio", plyo: "athletic", rehab: "lowimpact" };
+const NEW_DRAWN = new Set(["hiit", "cardio", "athletic", "yoga", "pilates", "mobility", "lowimpact"]);
+
 export function CategoryIcon({ k, size = 64 }: { k: string; size?: number }) {
-  const icon = ICONS[k];
+  const icon = NEW_DRAWN.has(k) || k.startsWith("part:") ? ICONS[k] : ICONS[ALIAS[k] ?? k] ?? ICONS[k];
   if (!icon) return null;
   return <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden className="cat-icon">{icon}</svg>;
 }

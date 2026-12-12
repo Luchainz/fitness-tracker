@@ -1,5 +1,8 @@
 "use client";
 
+import { myRoutines, newPlan } from "@/lib/mine";
+import { partColor } from "@/lib/parts";
+import { giddOn } from "@/lib/helpWith";
 import { WorkoutsTabs } from "@/components/WorkoutsTabs";
 import Link from "next/link";
 import { PickField } from "@/components/FilterSheet";
@@ -10,10 +13,9 @@ import { CalendarIcon, SearchIcon } from "@/components/Icons";
 import { LibRow } from "@/components/LibraryCards";
 import { MoveRow } from "@/components/PartShelf";
 import { RoutineRow, WorkoutRow, savedWorkoutRows } from "@/components/SavedRows";
-import { QueueTray } from "@/components/QueueTray";
 import { PartShelfRow, PlanShelf, ShelfFor } from "@/components/Shelf";
 import { GidAskRow } from "@/components/GidCoach";
-import { RoutineSongRow, SentPlanRow } from "@/components/WorkoutsHub";
+import { PlanRow, RoutineSongRow, SentPlanRow } from "@/components/WorkoutsHub";
 import { SentToYou } from "@/components/SentToYou";
 import { keywordMatch } from "@/lib/queue";
 import { allExercises } from "@/lib/workouts";
@@ -24,7 +26,7 @@ import { materialize, occurrences, routineParts, startRoutine } from "@/lib/rout
 import type { Data } from "@/lib/types";
 import { update } from "@/lib/store";
 import { getPlanFor, setPlanFor } from "@/lib/planFor";
-import { STATUS_TEXT, sortedWorkouts } from "@/lib/workouts";
+import { sortedWorkouts } from "@/lib/workouts";
 
 // Workout tab (3.4, changed Dec 10): browsing. Your plan if you have one, the shelves (Categories first), Your workouts, then
 // Browse by Body part / Programs with one search. Building happens in one place (/workout/new); + here adds to it. Earlier:
@@ -47,11 +49,10 @@ function Body({ d }: { d: Data }) {
   const params = useSearchParams();
   const today = todayKey();
   const all = sortedWorkouts(d);
-  const active = all.filter((w) => w.status === "in_progress" || w.status === "paused");
   const planned = all.filter((w) => w.status === "planned").sort((a, b) => (a.date < b.date ? -1 : 1));
   const upcoming = occurrences(d, today, addDays(today, 60));
   const completed = all.filter((w) => w.status === "completed" || w.status === "incomplete").reverse();
-  const routines = Object.values(d.routines);
+  const routines = myRoutines(d);
   const saved = d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : k.startsWith("l:") ? libWorkout(k.slice(2)) : d.routines[k.slice(2)]));
   const fit = defaultFit(d);
   const myPlan = planState(d);
@@ -88,11 +89,11 @@ function Body({ d }: { d: Data }) {
             date: o.date,
             node: (
               <div key={`${o.schedule.id}:${o.date}`} className="list-row">
-                <span className="muted"><CalendarIcon size={18} /></span>
+                <span style={{ color: partColor(o.routine.blocks[0]?.part ?? "Full body") }}><CalendarIcon size={18} /></span>
                 <div className="grow">
                   <b>{o.routine.name}</b>
                   <div className="small muted">
-                    {shortDate(o.date)}{o.date === today ? " · Today" : ""} · from My routines{o.schedule.repeat === "weekly" ? " · every week" : ""}
+                    {shortDate(o.date)}{o.date === today ? " · Today" : ""} · from {o.routine.planDay ? (d.myPlans ?? []).find((x) => x.id === o.routine.planDay!.split(":")[0])?.name ?? "your plan" : "My workouts"}{o.schedule.repeat === "weekly" ? " · every week" : ""}
                   </div>
                 </div>
                 <button className="btn tiny primary" onClick={() => router.push(`/workout/${materialize(o)}`)}>{o.date === today ? "Start" : "Open"}</button>
@@ -106,9 +107,9 @@ function Body({ d }: { d: Data }) {
 
   const empty: Record<Tile, string> = {
     saved: "Nothing saved yet. Tap the bookmark on any workout to keep it here.",
-    scheduled: "Nothing scheduled. Press + New and pick a day, or save a routine to a date.",
+    scheduled: "Nothing scheduled. Press + New and pick a day, or keep one of your workouts and put it on a date.",
     completed: "No finished workouts yet. Start one, check off your sets, and press Finish.",
-    mine: "No routines yet. Build a workout and press Save as routine.",
+    mine: "Nothing yet. Build a workout and press Keep as my workout, or keep one you finished.",
   };
 
   const sent = d.sentPlans ?? [];
@@ -146,21 +147,15 @@ function Body({ d }: { d: Data }) {
       {!text && filter !== "all" && <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => { setFilter("all"); setTile(null); router.replace("/workout"); }}>‹ All workouts</button>}
       {shared && <span className="small accent" role="status">{shared}</span>}
 
-      {active.map((w) => (
-        <Link key={w.id} href={`/workout/${w.id}`} className="card featured">
-          <span className="label accent">{STATUS_TEXT[w.status]}</span>
-          <span className="between"><span className="card-title">{w.name}</span><span className="link">Continue ›</span></span>
-        </Link>
-      ))}
-
+      {/* No "In progress" card here (owner, Dec 12: not redundant): the middle tab button is the way back. */}
       {!text && filter === "all" && <>
         <SentToYou />
         {/* Restructure (owner, Dec 12): one job here, find a workout at your level, then moves by body part. No
-            Programs grid, Browse tab or category rows: anything else, you tell Gid. Where you're starting is asked
+            Programs grid, Browse tab or category rows: anything else, you tell Giddit. Where you're starting is asked
             once (3 levels); after that the level chips switch the row. */}
         {/* Workouts (owner, Dec 12: "way too much going on"): 3 sections, each opens into more when tapped.
-            1. Workouts Gid would build for your experience. 2. Plans you can change. 3. Body parts & styles (each
-            opens with Workouts | Exercises, the same moves reused). Then "Want something else? Tell Gid". */}
+            1. Workouts Giddit would build for your experience. 2. Plans you can change. 3. Body parts & styles (each
+            opens with Workouts | Exercises, the same moves reused). Then "Want something else? Tell Giddit". */}
         {/* The level switch sits at the top and sets everything below (owner, Dec 12). */}
         {!d.track ? <StartPick /> : <>
           <LevelChips d={d} />
@@ -168,7 +163,7 @@ function Body({ d }: { d: Data }) {
         </>}
         <PlanShelf level={trackLevel(d.track)} />
         <PartShelfRow d={d} />
-        <GidAskRow title="Want something else?" line="Tell Gid. He'll build a workout or a plan around you." />
+        {giddOn(d) && <GidAskRow title="Want something else?" line="Tell Giddit. He'll build a workout or a plan around you." />}
         <Link className="link small build-self" href="/workout/new">or build one yourself ›</Link>
       </>}
 
@@ -188,6 +183,11 @@ function Body({ d }: { d: Data }) {
 
       {!text && filter === "mine" && (
         <section className="stack-sm">
+          {/* Your plans and your workouts, all reusable (owner, Dec 12). */}
+          <div className="between"><h2 className="shelf-title">My plans</h2><Link className="shelf-all" href="/programs/mine">{(d.myPlans ?? []).length > 3 ? "View all ›" : ""}</Link></div>
+          {(d.myPlans ?? []).length > 0 && <div className="card song-list">{(d.myPlans ?? []).slice(0, 3).map((p) => <PlanRow key={p.id} p={p} />)}</div>}
+          <button className="btn block" onClick={() => router.push(`/programs/mine?id=${newPlan()}`)}>+ New plan</button>
+          <h2 className="shelf-title" style={{ marginTop: 10 }}>My workouts</h2>
           {routines.length > 1 && <PickField label="Sort" value={[sort]} options={[["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]]} onChange={(v) => v[0] && setSort(v[0] as typeof sort)} />}
           {routines.length ? <div className="card song-list">{sortedRoutines.map((r) => <RoutineSongRow key={r.id} d={d} r={r} onShared={setShared} />)}</div> : <span className="muted small">{empty.mine}</span>}
           {completed.length > 0 && <span className="between small"><span className="muted">{completed.length} workouts finished</span><Link className="link" href="/achievements">Achievements ›</Link></span>}
@@ -203,7 +203,6 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
-      <QueueTray d={d} />
     </>
   );
 }
@@ -233,7 +232,7 @@ function StartPick() {
 
 const LV_NAMES = ["Beginner", "Intermediate", "Advanced"];
 const LEVEL_LINE = [
-  "New here? Gid built these for day one. Try one, or let Gid make yours.",
+  "New here? Giddit built these for day one. Try one, or let Giddit make yours.",
   "Still learning? These build on the basics.",
   "You know your way around. These bring real work.",
 ];

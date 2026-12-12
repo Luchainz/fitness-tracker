@@ -1,5 +1,6 @@
 "use client";
 
+import { myRoutines } from "@/lib/mine";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -58,7 +59,7 @@ function Send({ d }: { d: Data }) {
 
   // What you can send: your saved routines, then recent workouts not already covered by a routine.
   const options = useMemo(() => {
-    const list: (SentOption & { key: string })[] = Object.values(d.routines).sort((a, b) => b.createdAt - a.createdAt).map((r) => ({ key: `r:${r.id}`, name: r.name, kind: r.kind, blocks: r.blocks }));
+    const list: (SentOption & { key: string })[] = myRoutines(d).sort((a, b) => b.createdAt - a.createdAt).map((r) => ({ key: `r:${r.id}`, name: r.name, kind: r.kind, blocks: r.blocks }));
     const seen = new Set(list.map((o) => o.name));
     for (const w of sortedWorkouts(d).reverse()) {
       if (list.length >= 12) break;

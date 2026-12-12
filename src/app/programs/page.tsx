@@ -55,7 +55,7 @@ function Body({ d }: { d: Data }) {
 
   // Owner, Dec 12: "3 steps max". 1) how often and how long, 2) look over the days (open one to swap or remove a
   // move), 3) Start. Changes apply to every week. No level tabs, presets grid or build-your-own dropdowns here.
-  const cat = PLAN_STYLE[c.kind] ?? "Plan";
+  const cat = PLAN_STYLE[c.kind] ?? KINDS[c.kind]?.name ?? "Your";
   return (
     <>
       <AppHeader d={d} />
@@ -112,10 +112,11 @@ function Body({ d }: { d: Data }) {
   );
 }
 
-const PLAN_STYLE: Record<string, string> = { ppl: "Strength", ul: "Strength", full: "Strength", hiit: "HIIT", pilates: "Pilates", yoga: "Yoga", box: "Boxing" };
+const PLAN_STYLE: Record<string, string> = { ppl: "Strength", ul: "Strength", full: "Strength", hiit: "HIIT", pilates: "Pilates", yoga: "Yoga", box: "Boxing", glute: "Glutes & legs" };
 const PLAN_ABOUT: Record<string, string> = {
   ppl: "Push, pull and leg days with dumbbells and bands.", ul: "Upper and lower body days.", full: "Your whole body each day.",
   hiit: "Short, sweaty interval days.", pilates: "Core, glutes and posture on the mat.", yoga: "Flow, stretch and breathe.", box: "Punches, footwork and cardio.",
+  glute: "Glute and leg days, plus an arms and tone day.",
 };
 
 function DayCard({ c, setC, day, w, editing, onEdit, onDone }: {

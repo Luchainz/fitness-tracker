@@ -1,7 +1,7 @@
 "use client";
 
 // Before you start: a water nudge only (owner, Dec 12: we don't ask how you feel or make a workout easier for it;
-// if someone wants less, they ask Gid). Low on water today? One line and +16 oz.
+// if someone wants less, they ask Giddit). Low on water today? One line and +16 oz.
 import { update, uid } from "@/lib/store";
 import { blankEntry } from "@/lib/journal";
 import { todayKey } from "@/lib/dates";

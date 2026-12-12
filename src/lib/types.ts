@@ -12,12 +12,13 @@ export type Equipment = (typeof EQUIPMENT)[number];
 export const KINDS_OF_DAY = [
   "Leg day", "Push day", "Pull day", "Upper body", "Full body", "Arms", "Glutes", "Core",
   "HIIT", "Cardio", "Running", "Boxing", "Yoga", "Pilates",
-  "Stretch & mobility", "Rest & recovery", "Rehab",
+  "Stretch & mobility", "Rest & recovery", "Rehab", "Plyometrics", "Seated",
 ];
 /** Kinds of day that have ready-made workouts to start from (Builder shows a link). */
 export const KIND_TO_CATEGORY: Record<string, string> = {
-  HIIT: "hiit", Cardio: "running", Running: "running", Boxing: "cross", Yoga: "yoga", Pilates: "pilates",
-  "Stretch & mobility": "mobility", "Rest & recovery": "mobility", Rehab: "mobility",
+  HIIT: "hiit", Cardio: "cardio", Running: "cardio", Boxing: "cross", Yoga: "yoga", Pilates: "pilates",
+  "Stretch & mobility": "mobility", "Rest & recovery": "mobility", Rehab: "lowimpact", Plyometrics: "athletic", Seated: "adaptive",
+  "Low impact": "lowimpact", Athletic: "athletic", "Cross-training": "cross",
 };
 
 export type Exercise = {
@@ -37,7 +38,7 @@ export type SetEntry = {
   target: number; // reps, or seconds for a timed set
   weight: string; // "" = body
   skipped?: boolean; // passed on today, kept so you can see it later (owner, Dec 10)
-  rest?: number; // seconds of rest after this set, when it differs from the move's (Gid: "1 min, then 2 min")
+  rest?: number; // seconds of rest after this set, when it differs from the move's (Giddit: "1 min, then 2 min")
 };
 
 export type WorkoutExercise = {
@@ -119,6 +120,21 @@ export type Routine = {
   createdAt: number;
   timesUsed: number;
   lastUsed?: string; // YYYY-MM-DD
+  extras?: Extra[]; // warm-up and cool-down lists, kept when a ready-made workout is saved as your own
+  libraryId?: string; // the ready-made workout it was saved from
+  planDay?: string; // "<plan id>:<day 0–6>": the day of one of your plans, made when the plan starts (not listed)
+};
+
+/** Your own plan (owner, Dec 12: "build out day or week long programs, name them, send them, do it again with
+ * yoga added"). Each day of the week holds any of your workouts, in order (one day can be push + core + yoga). */
+export type MyPlan = {
+  id: string;
+  name: string;
+  days: string[][]; // 7 days, Monday first: routine ids; empty = rest day
+  createdAt: number;
+  weeks?: number; // how long it runs once started
+  startDate?: string; // the Monday it started, while it runs
+  from?: string; // who sent it
 };
 
 /** A routine put on a date, once or every week (schema: routine_schedules). */
@@ -128,6 +144,7 @@ export type Schedule = {
   date: string; // first day
   repeat: "once" | "weekly";
   skip: string[]; // days taken off (a deleted plan), or already made into a workout
+  until?: string; // last day a weekly schedule runs (your own plans run for a set number of weeks)
 };
 
 export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
@@ -232,6 +249,7 @@ export type Data = {
   goals: Goal[];
   weightGoal?: WeightGoal;
   programs: ProgramRun[];
+  myPlans?: MyPlan[]; // your own named plans (lib/mine.ts)
   learn: LearnState;
   ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
   theme?: Theme;
@@ -248,17 +266,21 @@ export type Data = {
   media?: Record<string, MediaMeta>; // photos, videos and files (Dec 9); the files themselves stay on this device (IndexedDB)
   filters?: Record<string, { sel: Record<string, string[]>; sort: string }>; // each list page's last Filter & sort (owner, Dec 9)
   sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
-  shareLearning?: boolean; // "Help Gid learn" (anonymous patterns, Dec 12); off only when false
-  gid?: { workouts: number; plans: number; changes: number; logs: number; since: number }; // what Gid has done for you (shown on You)
+  shareLearning?: boolean; // "Help Giddit learn" (anonymous patterns, Dec 12); off only when false
+  gid?: { workouts: number; plans: number; changes: number; logs: number; since: number }; // what Giddit has done for you (shown on You)
   mealPlan?: MealPlan; // the week's meal plan the assistant made (shown on Home, Dec 12)
   track?: "new" | "some" | "exp" | "athlete"; // Where you're starting (Workouts, Dec 12): brand new / some experience / I got this ("athlete" = old "exp")
   homeCards?: string[]; // Home cards switched on (Edit Home, Dec 12); unset = the defaults in components/HomeEdit
   programStart?: string; // day 1 of the 12-week program timeline on Progress (Master UI, Dec 12)
   sentPlans?: SentPlan[]; // plans the assistant built for someone else (Workouts → Sent & Shared, Master UI Dec 12)
   waterGoal?: number;
-  hints?: Record<string, string>; // Gid's suggestions put off with "Not now": key → the day (hidden 7 days)
+  giddFacts?: { text: string; at: string }[]; // what the person told Giddit (round 24), shown and forgettable on /gidd
+  giddCheck?: number; // completed workouts when Giddit last asked "keep going or switch it up?"
+  hints?: Record<string, string>; // Giddit's suggestions put off with "Not now": key → the day (hidden 7 days)
+  giddOn?: boolean; // Giddit Trainer switched on (unset) or off (false): free, do-it-yourself mode
   helpWith?: ("food" | "water" | "photos" | "tips")[]; // what this person wants help with (everything optional, Dec 12); unset = all
-  foodAvoid?: string[]; // foods I avoid (allergies, dislikes): Gid's meal picks and plans leave them out
+  foodAvoid?: string[]; // foods I avoid (allergies, dislikes): Giddit's meal picks and plans leave them out
+  limits?: string[]; // injuries and limits (lib/limits.ts): knees, back, shoulders, wrists, ankles, impact, seated
   runs?: Run[]; // finished runs, outdoor (GPS route) or treadmill (owner, Dec 12)
   foodBank?: { name: string; portion: string; kcal: number; protein: number; cat: "Proteins" | "Carbs" | "Fats & Produce" }[]; // your own foods for the Journal food bank // daily water goal in oz (Fuel & Hydration card); unset = 100
 };

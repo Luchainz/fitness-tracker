@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { MoveRow } from "@/components/PartShelf";
-import { QueueTray } from "@/components/QueueTray";
 import { savedWorkoutKeys, savedWorkoutRows } from "@/components/SavedRows";
 import { todayKey } from "@/lib/dates";
 import { defaultFit } from "@/lib/library";
@@ -76,12 +75,11 @@ function Body({ d }: { d: Data }) {
 
       {/* Everything that's yours, in one place (restructure, Dec 12). */}
       <section className="card song-list" aria-label="Also yours" style={{ gap: 0 }}>
-        <Link className="set-row saved-link" href="/workout?tab=mine"><b>Made by me</b><span className="grow" /><span aria-hidden>›</span></Link>
+        <Link className="set-row saved-link" href="/workout?tab=mine"><b>My workouts &amp; plans</b><span className="grow" /><span aria-hidden>›</span></Link>
         <Link className="set-row saved-link" href="/workout?tab=sent"><b>Sent &amp; shared</b><span className="grow" /><span aria-hidden>›</span></Link>
         <Link className="set-row saved-link" href="/food/plan"><b>Meal plan</b><span className="grow" /><span aria-hidden>›</span></Link>
       </section>
 
-      <QueueTray d={d} />
     </>
   );
 }

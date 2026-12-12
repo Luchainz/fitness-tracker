@@ -63,6 +63,8 @@ export const DAYS: Record<string, string[]> = {
   'Push day': ['press', 'ohp', 'raise', 'tri'], 'Pull day': ['row', 'vpull', 'rear', 'curl'], 'Leg day': ['squat', 'hinge', 'lunge', 'calf'],
   'Upper body': ['press', 'row', 'ohp', 'vpull'], 'Lower body': ['squat', 'hinge', 'lunge', 'core'], 'Full body': ['squat', 'press', 'row', 'hinge', 'core'],
   'HIIT A': ['h1', 'h2', 'h3', 'h4'], 'HIIT B': ['h5', 'h3', 'h2', 'h1'], 'Pilates': ['p1', 'p2', 'p3', 'p4', 'p5'], 'Flow': ['y1', 'y2', 'y3', 'y4'],
+  // Glutes & tone (owner, Dec 12, round 24): two glute days and an upper-body tone day.
+  'Glutes & hamstrings': ['hipthrust', 'hinge', 'legcurl', 'p4'], 'Upper tone': ['curl', 'tri', 'raise', 'row', 'core'], 'Glutes & quads': ['squat', 'stepup', 'lunge', 'hipthrust', 'calf'],
   'Boxing': ['b1', 'b2', 'b3', 'core'], 'Kickboxing': ['b1', 'b4', 'b3', 'core'], 'Recovery': ['rec', 'mob'],
 };
 export const KINDS: Record<string, { name: string; cyc: string[]; gear: string; color: string; type: "lift" | "hiit" | "mat" | "box"; icon: string }> = {
@@ -72,6 +74,7 @@ export const KINDS: Record<string, { name: string; cyc: string[]; gear: string; 
   hiit: { name: 'HIIT', cyc: ['HIIT A', 'HIIT B'], gear: 'none, a kettlebell later', color: '#FF9F43', type: 'hiit', icon: 'M13 2L4 14h7l-1 8 9-12h-7z' },
   pilates: { name: 'Pilates', cyc: ['Pilates'], gear: 'a mat, a band or ring later', color: '#F38BD4', type: 'mat', icon: 'M12 6a2 2 0 1 0 0-.01M3 19h18M6 16c2-5 10-5 12 0' },
   yoga: { name: 'Yoga + stretch', cyc: ['Flow'], gear: 'a mat, a block if you have one', color: '#4FE0C2', type: 'mat', icon: 'M12 20c-4 0-8-3-9-7 4 0 7 2 9 7zm0 0c4 0 8-3 9-7-4 0-7 2-9 7zm0 0c-2-3-2-9 0-14 2 5 2 11 0 14z' },
+  glute: { name: 'Glutes & tone', cyc: ['Glutes & hamstrings', 'Upper tone', 'Glutes & quads'], gear: 'dumbbells and a mini band, a barbell later', color: '#F38BD4', type: 'lift', icon: 'M12 6a2 2 0 1 0 0-.01M8 21l1-7h6l1 7M7 11c2 2 8 2 10 0' },
   box: { name: 'Boxing', cyc: ['Boxing', 'Kickboxing'], gear: 'gloves, wraps, a rope; a bag or pads', color: '#FF5A4E', type: 'box', icon: 'M7 10V7a4 4 0 0 1 8 0v1h1a3 3 0 0 1 3 3v3a6 6 0 0 1-6 6h-3a3 3 0 0 1-3-3zM7 13h6' },
 };
 export const SCHEME: Record<"lift" | "hiit" | "mat" | "box", [string, string, string]> = {
@@ -87,4 +90,7 @@ export const LV: [string, string, string][] = [['Beginner', '#4FE0C2', '#10302A'
 export const PRESETS: [string, string, number, number, number, string][] = [
   ['Push/Pull Foundations', 'ppl', 3, 0, 3, 'any'], ['Pilates Core Builder', 'pilates', 3, 0, 2, 'any'], ['HIIT Burn', 'hiit', 3, 1, 2, 'endo'],
   ['7-Day Strong', 'ppl', 7, 1, 4, 'meso'], ['Boxing Basics', 'box', 3, 0, 3, 'any'], ['Lean Gainer', 'ul', 5, 0, 4, 'ecto'],
+  // Round 24 (owner: show a few, then View all): three more, added at the end so old links keep their number.
+  ['Full-Body Basics', 'full', 3, 0, 4, 'any'], ['Yoga Flow Weeks', 'yoga', 3, 0, 3, 'any'], ['Upper/Lower Power', 'ul', 5, 2, 6, 'meso'],
+  ['Glute & Legs Builder', 'glute', 3, 0, 6, 'any'], ['Booty & Tone 5-Day', 'glute', 5, 1, 8, 'any'],
 ];

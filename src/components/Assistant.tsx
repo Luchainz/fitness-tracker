@@ -1,8 +1,9 @@
 "use client";
 
-// Git, Gid (Dec 12): one "Ask Gid" pill bottom-right on every tab screen and on the workout screen
+// Git, Giddit (Dec 12): one "Ask Giddit" pill bottom-right on every tab screen and on the workout screen
 // (also mid-workout), opening a clean chat drawer. New people get a one-time hint that he's there to help. He builds
 // workouts and plans of up to 6 months, changes the workout in progress, makes meal plans and logs things.
+import { giddOn } from "@/lib/helpWith";
 import { findHits } from "@/lib/search";
 import { shareLink, shareUrl, workoutPayload } from "@/lib/share";
 import { todayKey } from "@/lib/dates";
@@ -39,13 +40,14 @@ export function Assistant({ d }: { d: Data; fab?: boolean }) {
   const [listen, setListen] = useState(false);
   const [auto, setAuto] = useState<string | null>(null); // a message to send as soon as the drawer opens (Home goals card)
   useEffect(() => {
-    const on = (e: Event) => { const det = (e as CustomEvent<{ text?: string; listen?: boolean; send?: boolean }>).detail; setListen(!!det?.listen); setOpen(true); if (det?.send && det.text) setAuto(det.text); else if (det?.text) setDraft(det.text); };
+    const on = (e: Event) => { if (!giddOn(getData())) { window.location.href = "/gidd"; return; } const det = (e as CustomEvent<{ text?: string; listen?: boolean; send?: boolean }>).detail; setListen(!!det?.listen); setOpen(true); if (det?.send && det.text) setAuto(det.text); else if (det?.text) setDraft(det.text); };
     window.addEventListener("giddit:assistant", on);
     // ?ask=<text> opens it too (old Pick for me / Build my week links land here).
     const q = new URLSearchParams(window.location.search).get("ask");
+    if (q !== null && !giddOn(getData())) { window.location.href = "/gidd"; return () => window.removeEventListener("giddit:assistant", on); }
     if (q !== null) {
       setOpen(true);
-      if (q) { if (/:\s*$/.test(q)) setDraft(q); else setAuto(q); } // a full question goes straight to Gid
+      if (q) { if (/:\s*$/.test(q)) setDraft(q); else setAuto(q); } // a full question goes straight to Giddit
       const u = new URL(window.location.href); u.searchParams.delete("ask"); window.history.replaceState(null, "", u.toString());
     }
     return () => window.removeEventListener("giddit:assistant", on);
@@ -58,10 +60,10 @@ export function Assistant({ d }: { d: Data; fab?: boolean }) {
   useEffect(() => { if (open && intro) seen(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
   return (
     <>
-      {/* Gid lives at the top only (owner, Dec 12: "top header only"). Pages with the app header already have his
+      {/* Giddit lives at the top only (owner, Dec 12: "top header only"). Pages with the app header already have his
           button; every other page (details, builders) gets the same button pinned top right. Mid-workout, it sits in
           the workout's own top bar. */}
-      {path !== "/welcome" && <button className="hdr-git gid-pin" onClick={() => { seen(); setListen(false); setOpen(true); }} aria-label="Ask Gid, your trainer" aria-haspopup="dialog"><Sparkle size={17} /><b>Gid</b></button>}
+      {path !== "/welcome" && path !== "/gidd" && path !== "/tour" && giddOn(d) && <button className="hdr-git gid-pin" onClick={() => { seen(); setListen(false); setOpen(true); }} aria-label="Ask Giddit, your trainer" aria-haspopup="dialog"><Sparkle size={17} /><b>Giddit</b></button>}
       {open && <Drawer d={d} draft={draft} setDraft={setDraft} autoListen={listen} auto={auto} onAuto={() => setAuto(null)} onClose={() => setOpen(false)} />}
     </>
   );
@@ -70,8 +72,8 @@ export function Assistant({ d }: { d: Data; fab?: boolean }) {
 // Kept for the session, so closing and reopening the drawer doesn't lose the conversation.
 let session: ChatMsg[] = [];
 
-// Undo anything Gid did (owner, Dec 12: "you didn't mean to say that? All right, let's do this"). A copy of your data
-// is kept before each change Gid makes or you tap in the chat; Undo puts it back. Last 5, this session only.
+// Undo anything Giddit did (owner, Dec 12: "you didn't mean to say that? All right, let's do this"). A copy of your data
+// is kept before each change Giddit makes or you tap in the chat; Undo puts it back. Last 5, this session only.
 const undoStack: string[] = [];
 let undoListeners: (() => void)[] = [];
 const ping = () => undoListeners.forEach((l) => l());
@@ -86,7 +88,7 @@ function Drawer({ d, draft, setDraft, onClose, autoListen, auto, onAuto }: { d: 
   const [plus, setPlus] = useState(false);
   const router = useRouter();
   const [msgs, setMsgs] = useState<ChatMsg[]>(session);
-  // Owner, Dec 12: a smaller sheet so you can still see what you're working on. It grows to full height when Gid
+  // Owner, Dec 12: a smaller sheet so you can still see what you're working on. It grows to full height when Giddit
   // builds something (a workout, plan or meals) or when you tap the handle.
   const built = msgs.some((m) => m.plan || m.meals || m.program || m.find);
   const [big, setBig] = useState(false);
@@ -104,7 +106,7 @@ function Drawer({ d, draft, setDraft, onClose, autoListen, auto, onAuto }: { d: 
   }, [onClose]);
 
   // A tap on a card (Start now, Save, Put it on my calendar, Log it): copy the data first so it can be undone, and count
-  // what Gid helped with once the tap changes something.
+  // what Giddit helped with once the tap changes something.
   const armed = useRef<{ snap: string; kind: GidKind | null } | null>(null);
   const armTap = (m: ChatMsg) => { armed.current = { snap: JSON.stringify(getData()), kind: m.plan ? "workouts" : m.program ? "plans" : m.log || m.meals ? "logs" : null }; setTimeout(() => { armed.current = null; }, 1500); };
   const [canUndo, setCanUndo] = useState(undoStack.length > 0);
@@ -143,6 +145,15 @@ function Drawer({ d, draft, setDraft, onClose, autoListen, auto, onAuto }: { d: 
     if (a.meals && a.meals.meals.length) reply.meals = a.meals;
     if (a.log && (a.log.meals.length || a.log.waterOz || a.log.weightLb || a.log.note)) reply.log = a.log;
     if (a.person) reply.person = a.person;
+    // Remember what they told Giddit (round 24). Only about them, never about other people (a plan for someone else
+    // comes back as person, and its details stay on that card).
+    if (!a.person && a.remember?.length) {
+      const add = a.remember.map((t) => t.trim()).filter((t) => t && t.length <= 80);
+      if (add.length) {
+        update((dd) => { const have = dd.giddFacts ?? []; dd.giddFacts = [...have.filter((f) => !add.some((x) => x.toLowerCase() === f.text.toLowerCase())), ...add.map((text) => ({ text, at: todayKey() }))].slice(-20); });
+        reply.changed = [...(reply.changed ?? []), ...add.map((t) => `Got it, I'll remember: ${t}`)];
+      }
+    }
     if (a.go && PLACES[a.go]) reply.go = a.go;
     if (a.find && a.find.trim() && findHits(getData(), a.find).length) reply.find = a.find.trim();
     if (a.program && a.program.phases.length) reply.program = a.program;
@@ -176,11 +187,11 @@ function Drawer({ d, draft, setDraft, onClose, autoListen, auto, onAuto }: { d: 
 
   return (
     <div className="ai-back" onClick={onClose}>
-      <section className={`ai-drawer ${tall ? "" : "half"}`} role="dialog" aria-modal="true" aria-label="Gid, your trainer" onClick={(e) => e.stopPropagation()}>
+      <section className={`ai-drawer ${tall ? "" : "half"}`} role="dialog" aria-modal="true" aria-label="Giddit, your trainer" onClick={(e) => e.stopPropagation()}>
         <button className="ai-handle" aria-label={tall ? "Make smaller" : "Make bigger"} onClick={() => setBig(!tall)}><i /></button>
         <header className="ai-head">
           <span className="ai-mark" aria-hidden><Sparkle size={18} /></span>
-          <span className="grow ai-name"><b>Gid</b><small>Your trainer</small></span>
+          <span className="grow ai-name"><b>Giddit</b><small>Your trainer</small></span>
           {msgs.length > 0 && <button className="link small" onClick={() => setMsgs([])}>New chat</button>}
           <button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button>
         </header>
@@ -220,7 +231,7 @@ function Drawer({ d, draft, setDraft, onClose, autoListen, auto, onAuto }: { d: 
         )}
         {canUndo && <button className="ai-undo" onClick={() => { if (gidUndo()) setMsgs((ms) => [...ms, { id: uid(), role: "assistant", text: "Done, I put it back how it was. What would you like instead?" }]); }}>↺ Undo last change</button>}
         <form className="ai-compose" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-          <textarea className="ai-field" rows={1} placeholder="Talk to Gid…" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Ask Gid"
+          <textarea className="ai-field" rows={1} placeholder="Talk to Giddit…" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Ask Giddit"
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} autoFocus />
           <div className="ai-row">
             <button type="button" className={`ai-round ${plus ? "on" : ""}`} aria-label={plus ? "Close quick asks" : "Quick asks"} aria-expanded={plus} onClick={() => setPlus(!plus)}>
@@ -241,7 +252,7 @@ function Drawer({ d, draft, setDraft, onClose, autoListen, auto, onAuto }: { d: 
   );
 }
 
-/** 3 asks that fit the screen you opened Gid from. */
+/** 3 asks that fit the screen you opened Giddit from. */
 export function suggestFor(d: Data, where = whereAmI()): string[] {
   if (liveOf(d)) return ["Set my rest to 90 seconds", "Swap this move", "Add 5 lb to my next sets"];
   const part = /^(.+) section$/.exec(where)?.[1];
@@ -256,7 +267,7 @@ export function suggestFor(d: Data, where = whereAmI()): string[] {
   return ["What should I do today?", "Build me a plan", "Log my water"];
 }
 
-/** Pick for me, folded in (owner, Dec 12): two taps (what and how long) and Gid builds it; no typing needed.
+/** Pick for me, folded in (owner, Dec 12): two taps (what and how long) and Giddit builds it; no typing needed.
  *  Plus the other common asks as one-tap chips. */
 const QP_PARTS = ["Chest", "Back", "Shoulders", "Arms", "Legs", "Glutes", "Core", "Full body"];
 function QuickPick({ onSend }: { onSend: (t: string) => void }) {
@@ -366,7 +377,7 @@ function MealsCard({ m }: { m: AiMeals }) {
     <div className="ai-card">
       <b>{m.days}-day meal prep</b>
       {m.meals.map((x, i) => (
-        <div key={i} className="ai-meal"><span className="label">{x.label}</span><span>{x.items}</span><span className="small muted num">~{x.kcal} kcal · {x.protein}g P (estimate)</span></div>
+        <div key={i} className="ai-meal"><span className="label">{x.label}</span><span>{x.items}</span><span className="small muted num">about {x.kcal} cal · {x.protein}g protein (estimate)</span></div>
       ))}
       {m.shopping.length > 0 && (
         <details className="ai-shop">
@@ -442,7 +453,7 @@ export function guidedUrl(p: SentPlan, from?: string) {
   return `${window.location.origin}/guided#${encodeLink(payload)}`;
 }
 
-/** What Gid points you to (owner, Dec 12: "our talking should bring us somewhere"): up to 3 things in the app, tap to open. */
+/** What Giddit points you to (owner, Dec 12: "our talking should bring us somewhere"): up to 3 things in the app, tap to open. */
 function FindCards({ d, q, onOpen }: { d: Data; q: string; onOpen: (href: string) => void }) {
   const hits = findHits(d, q);
   if (!hits.length) return null;

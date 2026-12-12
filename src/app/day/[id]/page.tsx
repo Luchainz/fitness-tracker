@@ -1,5 +1,7 @@
 "use client";
 
+import { keepWorkout, keptFrom } from "@/lib/mine";
+import { update } from "@/lib/store";
 import Link from "next/link";
 import { useState } from "react";
 import { RepeatSheet } from "@/components/RepeatSheet";
@@ -111,6 +113,10 @@ function Body({ d }: { d: Data }) {
 
       <JournalThatDay d={d} date={w.date} />
 
+      {/* Every workout you did can be kept and used again (owner, Dec 12). */}
+      {keptFrom(d, w)
+        ? <Link className="btn block" href="/workout?tab=mine">In My workouts ✓</Link>
+        : <button className="btn block" onClick={() => { const id = keepWorkout(w); update((x) => { if (x.workouts[w.id]) x.workouts[w.id].routineId = id; }); }}>Keep as my workout</button>}
       <Link className="btn block" href={`/workout/${w.id}`}>Open and edit this workout</Link>
     </>
   );

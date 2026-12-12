@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
+import { keepWorkout, saveWorkoutChanges } from "@/lib/mine";
 import { uid, update } from "@/lib/store";
 import type { Block } from "@/lib/types";
-import { copyBlocks } from "@/lib/workouts";
 
-// Save as routine (3.2, v5): name, "Just save it" or "Put it on a date" (date + Just once / Every week).
-export function SaveRoutine({ name, kind, blocks, onClose }: { name: string; kind: string; blocks: Block[]; onClose: () => void }) {
+// Keep as my workout (3.2, v5; was "Save as routine"): name, "Just save it" or "Put it on a date" (date + Just once / Every week).
+// Editing one of yours (?routine=<id>&edit=1): save over it, or keep this as a new one next to it.
+export function SaveRoutine({ name, kind, blocks, onClose, editId }: { name: string; kind: string; blocks: Block[]; onClose: () => void; editId?: string }) {
+  const [asNew, setAsNew] = useState(!editId);
   const [title, setTitle] = useState(name);
   const [when, setWhen] = useState<"none" | "date">("none");
   const [date, setDate] = useState(addDays(todayKey(), 1));
@@ -16,19 +18,15 @@ export function SaveRoutine({ name, kind, blocks, onClose }: { name: string; kin
   const [saved, setSaved] = useState<string | null>(null);
 
   const save = () => {
-    const id = uid();
-    const n = title.trim() || "My routine";
-    update((d) => {
-      d.routines[id] = {
-        id, name: n, kind, createdAt: Date.now(), timesUsed: 0,
-        blocks: copyBlocks(blocks.filter((b) => b.exercises.length)).map((b) => ({ ...b, from: undefined })),
-      };
-      if (when === "date") d.schedules.push({ id: uid(), routineId: id, date, repeat, skip: [] });
-    });
+    const n = title.trim() || "My workout";
+    let id = editId;
+    if (editId && !asNew) saveWorkoutChanges(editId, { name: n, kind, blocks });
+    else id = keepWorkout({ name: n, kind, blocks });
+    if (when === "date") update((d) => { d.schedules.push({ id: uid(), routineId: id!, date, repeat, skip: [] }); });
     setSaved(
       when === "date"
         ? `${n} · Planned for ${shortDate(date)}${repeat === "weekly" ? ", then every week" : ""}. It shows as Coming up on your calendar; start, pause, finish, mark incomplete or delete it from that day.`
-        : `${n} is in Made by me on the Workout tab.`,
+        : editId && !asNew ? `${n} is updated. Any plan that uses it gets the change.` : `${n} is in My workouts. Use it again, change it, or put it in a plan.`,
     );
   };
 
@@ -39,15 +37,21 @@ export function SaveRoutine({ name, kind, blocks, onClose }: { name: string; kin
         <span className="small">{saved}</span>
         <div className="row">
           <button className="btn small grow" onClick={onClose}>Keep building</button>
-          <Link className="btn small primary grow" href="/workout?tab=mine">See my routines</Link>
+          <Link className="btn small primary grow" href="/workout?tab=mine">See my workouts</Link>
         </div>
       </div>
     );
   }
   return (
     <div className="card featured">
-      <span className="card-title">Save as routine</span>
-      <input className="input" value={title} placeholder="Routine name, e.g. Push day A" onChange={(e) => setTitle(e.target.value)} aria-label="Routine name" autoFocus />
+      <span className="card-title">{editId ? "Save your changes" : "Keep as my workout"}</span>
+      {editId && (
+        <div className="seg" style={{ alignSelf: "flex-start", background: "var(--surface-2)" }}>
+          <button className={!asNew ? "on" : ""} onClick={() => setAsNew(false)}>Update it</button>
+          <button className={asNew ? "on" : ""} onClick={() => { setAsNew(true); if (title === name) setTitle(`${name} 2`); }}>Save as a new one</button>
+        </div>
+      )}
+      <input className="input" value={title} placeholder="Name it, e.g. Push day + core" onChange={(e) => setTitle(e.target.value)} aria-label="Workout name" autoFocus />
       <div className="seg" style={{ alignSelf: "flex-start", background: "var(--surface-2)" }}>
         <button className={when === "none" ? "on" : ""} onClick={() => setWhen("none")}>Just save it</button>
         <button className={when === "date" ? "on" : ""} onClick={() => setWhen("date")}>Put it on a date</button>

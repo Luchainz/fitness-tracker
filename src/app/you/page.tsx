@@ -1,7 +1,8 @@
 "use client";
 
-// You (owner, Dec 12): the last tab, and where the avatar goes. You, what Gid has done for you, then More: everything
+// You (owner, Dec 12): the last tab, and where the avatar goes. You, what Giddit has done for you, then More: everything
 // else in the app in one list. Your progress moved to the Activity tab.
+import { giddOn } from "@/lib/helpWith";
 import { wants } from "@/lib/helpWith";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -23,8 +24,9 @@ function Body({ d }: { d: Data }) {
   const a = useAccount();
   const [admin, setAdmin] = useState(false);
   useEffect(() => { if (a.user) void myProfile().then((p) => setAdmin(p?.role === "admin")).catch(() => {}); }, [a.user]);
-  const name = `${d.profile?.firstName ?? ""} ${d.profile?.lastName ?? ""}`.trim() || "You";
+  const name = d.profile?.firstName?.trim() || "You";
   const more = [
+    { href: "/gidd", title: "Giddit Trainer", sub: giddOn(d) ? "On · what he does for you" : "Off · what he can do", ic: "✦" },
     ...(!wants(d, "food") && !wants(d, "water") ? [] : [{ href: "/food", title: "Nutrition", sub: "Log food and water, scan, meal plans, your targets", ic: "🍽" }]),
     { href: "/journal", title: "Journal", sub: d.journal[todayKey()] ? "Today's entry started" : "How did today go?", ic: "📓" },
     ...(wants(d, "photos") ? [{ href: "/photos", title: "Photos", sub: "Progress pics, food, anything you took", ic: "📷" }] : []),
@@ -42,7 +44,7 @@ function Body({ d }: { d: Data }) {
         <h1 className="title">You <TourButton page="you" /></h1>
         <span className="small muted">{name} · {a.user ? "signed in" : "on this phone"}</span>
       </div>
-      <GidDoneCard d={d} />
+      {giddOn(d) && <GidDoneCard d={d} />}
       <section className="stack-sm" aria-label="More" id="more">
         <h2 className="shelf-title">More</h2>
         <div className="card" style={{ gap: 0, padding: "2px 14px" }}>

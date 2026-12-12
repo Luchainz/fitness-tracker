@@ -3,6 +3,7 @@ import "@fontsource-variable/figtree/wght.css";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeApplier } from "@/components/ThemeApplier";
+import { OfflineReady } from "@/components/Offline";
 import { THEME_BOOT } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -22,12 +23,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-catlook="b" data-partlook="b" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body>
         <ThemeApplier />
+        <OfflineReady />
         <div className="app">{children}</div>
       </body>
     </html>

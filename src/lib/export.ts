@@ -35,3 +35,15 @@ export function download(name: string, text: string, type = "text/csv") {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Read a backup file (the "Backup" download). Returns the data and a one-line summary, or an error in plain words.
+ * Only GIDDIT backups are accepted, so a wrong file can't wipe anything. */
+export function readBackup(text: string): { data: Data; summary: string } | { error: string } {
+  let d: Data;
+  try { d = JSON.parse(text) as Data; } catch { return { error: "That file isn't a GIDDIT backup." }; }
+  if (!d || typeof d !== "object" || d.version !== 1 || typeof d.workouts !== "object" || d.workouts === null) return { error: "That file isn't a GIDDIT backup." };
+  const ws = Object.values(d.workouts);
+  const done = ws.filter((w) => w.status === "completed").length;
+  const last = ws.map((w) => w.date).sort().pop();
+  return { data: d, summary: `${done} workout${done === 1 ? "" : "s"}${last ? `, latest ${last}` : ""}` };
+}

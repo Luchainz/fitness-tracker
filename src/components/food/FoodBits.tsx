@@ -77,7 +77,7 @@ export function DiaryCards({ d, date }: { d: Data; date: string }) {
                 <span className="grow" style={{ minWidth: 0, textAlign: "left" }}>
                   <b className="dc-title">{c.k === "snack" ? "Snacks" : c.label}</b>
                   <span className="dc-sum">{ms.length ? `${ms[0].text}${ms.length > 1 ? ` and ${ms.length - 1} more` : ""}` : "Nothing yet"}</span>
-                  {t.kcal > 0 && <span className="small muted num">{t.kcal} cal · C {p.c}% · F {p.f}% · P {p.p}%</span>}
+                  {t.kcal > 0 && <span className="small muted num">{t.kcal} cal · {p.p}% protein · {p.c}% carbs · {p.f}% fat</span>}
                 </span>
               </button>
               <Link className="dc-log" href={`/food/add?meal=${c.k}${date !== todayKey() ? `&date=${date}` : ""}`}>Log</Link>

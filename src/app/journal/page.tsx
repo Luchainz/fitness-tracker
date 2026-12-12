@@ -38,7 +38,7 @@ function Body({ d }: { d: Data }) {
       <AppHeader d={d} />
       <div className="between">
         <h1 className="title">Journal</h1>
-        <Link href="/progress" className="pill-link">12-Wk Trends ›</Link>
+        <Link href="/progress" className="pill-link">12-week trends ›</Link>
       </div>
       <div className="seg" role="tablist" style={{ alignSelf: "flex-start" }}>
         <button role="tab" aria-selected={tab === "entry"} className={tab === "entry" ? "on" : ""} onClick={() => setTab("entry")}>{date === today ? "Today's entry" : "This day"}</button>

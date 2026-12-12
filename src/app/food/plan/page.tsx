@@ -3,6 +3,7 @@
 // Meal plan (owner, Dec 12: "if I ask for a meal prep plan and it's built, I could also edit what was proposed and
 // tweak it to my liking, or input stuff myself and make my own plan"). One day of meals you repeat; every meal, food
 // and number can be changed, foods can be added from search, and the day's total is checked against your goal.
+import { giddOn } from "@/lib/helpWith";
 import { resolveAll } from "@/lib/foodLookup";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,7 +33,7 @@ function Body({ d }: { d: Data }) {
   const auto = useSearchParams().get("check");
   const runCheck = useRef<() => void>(null);
   const did = useRef(false);
-  // Gid's plans get checked against the food database by default (Dec 12), not only when asked.
+  // Giddit's plans get checked against the food database by default (Dec 12), not only when asked.
   useEffect(() => { if ((auto || (p?.by === "ai" && !p.checkedAt)) && p && !did.current) { did.current = true; runCheck.current?.(); } }, [auto, p]);
   const start = () => update((x) => { x.mealPlan = { createdAt: Date.now(), days: 5, name: "My meal plan", meals: BLANK.map((m) => ({ ...m })), shopping: [], by: "me" }; });
 
@@ -42,9 +43,9 @@ function Body({ d }: { d: Data }) {
         <div className="head"><BackButton href="/food" label="Back to Nutrition" /><div className="grow"><span className="label">Nutrition</span><h1 className="title">Meal plan</h1></div></div>
         <section className="card stack-sm">
           <b>Make a plan for the week</b>
-          <span className="small muted">Pick what you'll eat each day, and GIDDIT adds up calories and protein against your goal. Build it yourself, or have the assistant build one and change whatever you like.</span>
+          <span className="small muted">Pick what you'll eat each day, and GIDDIT adds up calories and protein against your goal. Build it yourself in a few taps{giddOn(d) ? ", or have Giddit build one" : ""}. You can change anything.</span>
           <button className="btn primary block" onClick={start}>{fresh ? "Start with a blank plan" : "Build my own"}</button>
-          <button className="btn block" onClick={() => openAssistant("Build me a meal plan: ")}>Ask Gid to build one</button>
+          {giddOn(d) && <button className="btn block" onClick={() => openAssistant("Build me a meal plan: ")}>Ask Giddit to build one</button>}
         </section>
       </>
     );
@@ -70,7 +71,7 @@ function Body({ d }: { d: Data }) {
     <>
       <div className="head">
         <BackButton href="/food" label="Back to Nutrition" />
-        <div className="grow"><span className="label">{p.by === "ai" ? "Built by Gid · yours to change" : "Nutrition"}</span><h1 className="title">Meal plan</h1></div>
+        <div className="grow"><span className="label">{p.by === "ai" ? "Built by Giddit · yours to change" : "Nutrition"}</span><h1 className="title">Meal plan</h1></div>
       </div>
       <section className="card stack-sm">
         <input className="input plan-name" value={p.name ?? ""} placeholder="Name this plan" onChange={(e) => setPlan((x) => { x.name = e.target.value; })} aria-label="Plan name" />
@@ -92,7 +93,7 @@ function Body({ d }: { d: Data }) {
         {Array.from({ length: p.days }, (_, k) => { const dt = new Date(p.createdAt + k * 86400000); return <span key={k} className="pd"><b>{dt.toLocaleDateString(undefined, { weekday: "short" })}</b><small>Day {k + 1}</small></span>; })}
       </div>
       <span className="small muted" style={{ marginTop: -6 }}>The same {p.meals.length} meals each day; prep them all at once.</span>
-      {p.by === "ai" && !p.checkedAt && !checking && <span className="small" style={{ color: "var(--warn)" }}>Gid&apos;s numbers are estimates until you check them against the food database.</span>}
+      {p.by === "ai" && !p.checkedAt && !checking && <span className="small" style={{ color: "var(--warn)" }}>Giddit&apos;s numbers are estimates until you check them against the food database.</span>}
       <button className="btn dashed block" disabled={checking} onClick={checkAll}>{checking ? "Checking every food…" : "✓ Check all numbers against the food database"}</button>
       {missing.length > 0 && <span className="small" style={{ color: "var(--warn)" }}>Not found, so not counted: {missing.join(", ")}. Add their numbers by hand.</span>}
 
@@ -106,7 +107,7 @@ function Body({ d }: { d: Data }) {
       </section>
 
       <div className="row" style={{ gap: 8 }}>
-        <button className="btn grow" onClick={() => openAssistant("Change my meal plan: ")}>Ask Gid to change it</button>
+        {giddOn(d) && <button className="btn grow" onClick={() => openAssistant("Change my meal plan: ")}>Ask Giddit to change it</button>}
         {sure
           ? <><button className="btn" onClick={() => setSure(false)}>Keep</button><button className="btn danger" onClick={() => { update((x) => { delete x.mealPlan; }); router.push("/food"); }}>Delete plan</button></>
           : <button className="btn" onClick={() => setSure(true)}>Delete</button>}

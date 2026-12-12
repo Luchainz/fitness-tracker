@@ -7,6 +7,7 @@ import { BODY_PARTS, type Block, type BodyPart, type Data, type Exercise } from 
 import { estimateSeconds, findExercise, newWorkoutExercise, weightText } from "./workouts";
 import { FOCUSES, focusOf } from "./coach";
 import { barFor } from "./places";
+import { todayKey } from "./dates";
 
 const inDraft = (d: Data, id: string) => !!d.draft?.blocks.some((b) => b.exercises.some((e) => e.exerciseId === id));
 
@@ -159,7 +160,7 @@ export type BagItem = { key: string; exerciseId: string; name: string; equipment
 export function bagItems(d: Data): BagItem[] {
   const out: BagItem[] = [];
   for (const b of d.draft?.blocks ?? []) {
-    for (const e of b.exercises) out.push({ key: `w:${e.uid}`, exerciseId: e.exerciseId, name: e.name, equipment: e.equipment, part: b.part });
+    for (const e of b.exercises) out.push({ key: `w:${e.uid}`, exerciseId: e.exerciseId, name: e.name, equipment: e.equipment, part: findExercise(d, e.exerciseId)?.body_part ?? b.part });
   }
   for (const ex of queuedExercises(d)) out.push({ key: `p:${ex.id}`, exerciseId: ex.id, name: ex.name, equipment: ex.equipment, part: ex.body_part });
   return out;
@@ -184,5 +185,23 @@ export function removeFromBag(key: string) {
 /** Empty the bag: the workout being built and every pick waiting for it. */
 export function clearBag() {
   update((d) => { delete d.draft; d.picks = []; delete d.queueRounds; });
+  announce();
+}
+
+/** Add any named move to the workout being built (owner, Dec 12, round 24: "go to one section, add stuff, go to a
+ * completely different section, add something, and make a complete workout"). Library moves join the picks; moves
+ * that only live in workouts (yoga poses, stretches, drills) go straight into the draft as 3 × 30 s holds. */
+export function toggleNamedMove(id: string, name: string, part: BodyPart) {
+  if (!id.startsWith("move:")) return toggleQueue(id);
+  update((d) => {
+    if (inDraft(d, id)) {
+      d.draft!.blocks = d.draft!.blocks.map((b) => ({ ...b, exercises: b.exercises.filter((e) => e.exerciseId !== id) })).filter((b) => b.exercises.length);
+      return;
+    }
+    d.draft ??= { name: "", kind: "", date: todayKey(), blocks: [], extras: [] };
+    const ex = { uid: uid(), exerciseId: id, name, equipment: "Bodyweight", kind: "timed" as const, rest: 30, sets: Array.from({ length: 3 }, () => ({ done: false, target: 30, weight: "" })) };
+    const blk = d.draft.blocks.find((b) => b.part === part && !b.from);
+    if (blk) blk.exercises.push(ex); else d.draft.blocks.push({ uid: uid(), part, exercises: [ex] });
+  });
   announce();
 }

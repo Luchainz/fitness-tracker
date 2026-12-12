@@ -1,7 +1,10 @@
 "use client";
 
-import { HELP, helpList, type Help } from "@/lib/helpWith";
+import { HELP, giddOn, helpList, type Help } from "@/lib/helpWith";
+import { todaysPick } from "@/lib/library";
+import { todayKey } from "@/lib/dates";
 import { HelpWithPicker } from "@/components/HelpWith";
+import { LimitsPicker } from "@/components/LimitsPicker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -20,7 +23,9 @@ const OFTEN: { v: Profile["workoutsAWeek"]; t: "new" | "some" | "exp"; title: st
   { v: "5+", t: "exp", title: "I know what I'm doing", line: "I got this. Give me real work.", level: 2 },
 ];
 const GOALS = ["Build muscle", "Lose fat", "Get stronger", "Tone up", "Move more", "Learn the basics"];
-const ENJOYS = ["Lifting", "HIIT", "Pilates", "Yoga + stretch", "Boxing", "Cardio", "Not sure yet"];
+const STEPS = 3;
+const DONE = 4;
+const ENJOYS = ["Lifting", "HIIT", "Pilates", "Yoga + stretch", "Boxing", "Cardio", "Plyometrics", "Seated", "Not sure yet"];
 
 export default function Welcome() {
   return <Screen tabs={false} needsProfile={false}>{(d) => <WelcomeSteps existing={d.profile} />}</Screen>;
@@ -28,18 +33,17 @@ export default function Welcome() {
 
 function WelcomeSteps({ existing }: { existing: Profile | null }) {
   const router = useRouter();
-  const [step, setStep] = useState(existing ? 4 : 1);
+  const [step, setStep] = useState(existing ? DONE : 1);
   const [erasing, setErasing] = useState(false);
   const trySample = () => { update(() => sampleData(first.trim() || "Alex")); router.push("/"); };
   const [first, setFirst] = useState(existing?.firstName ?? "");
-  const [last, setLast] = useState(existing?.lastName ?? "");
-  const [birthday, setBirthday] = useState(existing?.birthday ?? "");
-  const [tips, setTips] = useState(existing?.tips ?? false);
   const [agreed, setAgreed] = useState(!!existing);
   const [often, setOften] = useState<Profile["workoutsAWeek"] | null>(existing?.workoutsAWeek ?? null);
   const [goals, setGoals] = useState<string[]>(existing?.goals ?? []);
   const [enjoys, setEnjoys] = useState<string[]>(existing?.enjoys ?? []);
   const [help, setHelp] = useState<Help[]>(() => (existing ? helpList(getData()) : HELP.map((h) => h.k)));
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [limits, setLimits] = useState<string[]>(() => (existing ? getData().limits ?? [] : []));
   const [body, setBody] = useState<"male" | "female" | null>(() => (existing ? getData().mapBody ?? "male" : null));
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
@@ -49,57 +53,52 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
     const o = OFTEN.find((x) => x.v === often) ?? OFTEN[0];
     update((d) => {
       d.profile = {
-        firstName: first.trim(), lastName: last.trim(), birthday, tips, workoutsAWeek: o.v, level: o.level,
-        goals, enjoys, createdAt: d.profile?.createdAt ?? Date.now(),
+        firstName: first.trim(), lastName: "", birthday: existing?.birthday ?? "", tips: existing?.tips ?? false,
+        workoutsAWeek: o.v, level: o.level, goals, enjoys, createdAt: d.profile?.createdAt ?? Date.now(),
       };
       d.mapBody = body ?? "male";
       d.track = o.t;
       d.helpWith = help;
+      d.limits = limits;
     });
-    setStep(4);
+    setStep(DONE);
   };
 
   const ready = step === 1 ? first.trim().length > 0 && agreed && !!body : step === 2 ? !!often : true;
+  const pick = step === DONE ? todaysPick(getData(), todayKey()) : null;
 
   return (
     <>
       <div className="between">
-        {step > 1 && step < 4 ? (
+        {step > 1 && step < DONE ? (
           <button className="icon-btn" aria-label="Back" onClick={() => setStep(step - 1)}><ChevronLeft /></button>
         ) : (
           <Logo />
         )}
-        {step < 4 && <span className="label">{step} of 3</span>}
+        {step < DONE && <span className="label">{step} of {STEPS}</span>}
       </div>
-      {step < 4 && (
+      {step < DONE && (
         <div style={{ height: 4, background: "var(--surface-2)", borderRadius: 4 }}>
-          <div style={{ width: `${(step / 3) * 100}%`, height: "100%", background: "var(--accent-fill)", borderRadius: 4 }} />
+          <div style={{ width: `${(step / STEPS) * 100}%`, height: "100%", background: "var(--accent-fill)", borderRadius: 4 }} />
         </div>
       )}
 
+      {/* Step 1 (owner, Dec 12): just hello, your first name and man or woman. Muscle pictures follow it quietly. */}
       {step === 1 && (
         <>
-          <h1 className="title">A bit about you</h1>
-          <p className="muted" style={{ margin: 0 }}>Train, track and look back on every workout. Everything stays on this device for now.</p>
-          <label className="field"><span className="label">First name</span>
-            <input className="input" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" /></label>
-          <div className="field" role="group" aria-label="Show exercises on">
-            <span className="label">Show exercises on a</span>
+          <h1 className="title">Hey there 👋</h1>
+          <p className="muted" style={{ margin: 0 }}>Let&apos;s get you set up. It takes 30 seconds.</p>
+          <label className="field"><span className="label">What should we call you?</span>
+            <input className="input" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" placeholder="First name" /></label>
+          <div className="field" role="group" aria-label="I'm a">
+            <span className="label">I&apos;m a</span>
             <div className="seg browse-seg">
               {(["male", "female"] as const).map((b) => (
-                <button key={b} className={body === b ? "on" : ""} aria-pressed={body === b} onClick={() => setBody(b)}>{b === "male" ? "Man's body" : "Woman's body"}</button>
+                <button key={b} className={body === b ? "on" : ""} aria-pressed={body === b} onClick={() => setBody(b)}>{b === "male" ? "Man" : "Woman"}</button>
               ))}
             </div>
-            <span className="small muted">The muscle maps match it. Change it any time in Profile.</span>
           </div>
-          <label className="field"><span className="label">Last name · optional</span>
-            <input className="input" value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" /></label>
-          <label className="field"><span className="label">Birthday · optional</span>
-            <input className="input" type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} />
-            <span className="small muted">Only used for a birthday badge.</span></label>
-          <label className="row"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} />
-            <span>Email me tips and new programs</span></label>
-          <label className="row"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <label className="row" style={{ marginTop: 6 }}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>I agree to the Terms and <Link className="link" href="/privacy">Privacy Policy</Link></span></label>
           <button className="link small" style={{ alignSelf: "flex-start" }} onClick={trySample}>Just looking? Try it with sample data</button>
         </>
@@ -107,8 +106,8 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
 
       {step === 2 && (
         <>
-          <h1 className="title">Where are you starting?</h1>
-          <p className="muted" style={{ margin: 0 }}>You can change this any time.</p>
+          <h1 className="title">Where are you starting{first.trim() ? `, ${first.trim()}` : ""}?</h1>
+          <p className="muted" style={{ margin: 0 }}>No wrong answer. Change it any time.</p>
           <div className="stack">
             {OFTEN.map((o) => (
               <button key={o.v} className="card" style={{ border: often === o.v ? "1px solid var(--accent)" : "1px solid transparent", textAlign: "left" }} onClick={() => setOften(o.v)} aria-pressed={often === o.v}>
@@ -120,38 +119,51 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
         </>
       )}
 
+      {/* Step 3: two quick tap questions, so Home has a real pick for you right away. What shows up stays folded. */}
       {step === 3 && (
         <>
-          <h1 className="title">What do you want most?</h1>
+          <h1 className="title">What are you after?</h1>
+          <p className="muted" style={{ margin: 0 }}>Tap all that fit. We&apos;ll pick your first workout from this.</p>
+          <span className="label">Your goal</span>
           <div className="chips">
             {GOALS.map((g) => (
               <button key={g} className={`chip ${goals.includes(g) ? "on" : ""}`} aria-pressed={goals.includes(g)} onClick={() => toggle(goals, setGoals, g)}>{g}</button>
             ))}
           </div>
-          <h2 className="h2">What do you want help with?</h2>
-          <p className="small muted" style={{ margin: 0 }}>All optional. Turn off anything you don&apos;t care about. Change it any time in Settings.</p>
-          <HelpWithPicker on={help} onChange={setHelp} />
-          <h2 className="h2">What do you enjoy?</h2>
+          <span className="label" style={{ marginTop: 8 }}>You like</span>
           <div className="chips">
             {ENJOYS.map((g) => (
               <button key={g} className={`chip ${enjoys.includes(g) ? "on" : ""}`} aria-pressed={enjoys.includes(g)} onClick={() => toggle(enjoys, setEnjoys, g)}>{g}</button>
             ))}
           </div>
+          <span className="label" style={{ marginTop: 8 }}>Anything to work around? · optional</span>
+          <LimitsPicker on={limits} onChange={setLimits} />
+          <button className="wel-fold" style={{ marginTop: 10 }} onClick={() => setHelpOpen(!helpOpen)} aria-expanded={helpOpen}>
+            <span className="grow" style={{ textAlign: "left" }}><b>What shows up</b><span className="small muted" style={{ display: "block" }}>{help.length === HELP.length ? "Food, water, photos and tips are all on" : `${help.length} of ${HELP.length} on`}</span></span>
+            <span className="wel-pm" aria-hidden>{helpOpen ? "−" : "+"}</span>
+          </button>
+          {helpOpen && <HelpWithPicker on={help} onChange={setHelp} />}
         </>
       )}
 
-      {step === 4 && (
+      {step === DONE && (
         <>
           <h1 className="title">You&apos;re all set{first ? `, ${first}` : ""}!</h1>
-          <p className="muted" style={{ margin: 0 }}>I&apos;m Gid, your trainer. Want me to build your first workout, or would you rather look around first?</p>
-          <Link className="btn primary block" href={`/train?ask=${encodeURIComponent("Build my first workout. Ask me what I want to work on and how long I've got.")}`}>Build my first workout with Gid</Link>
-          <Link className="btn block" href="/workout">I&apos;ll pick one myself</Link>
-          {goals.includes("Learn the basics") && <Link className="btn block" href="/learn">Start with 7 short lessons</Link>}
+          {pick && (
+            <Link href={`/workout/browse/${pick.key}`} className="card first-pick">
+              <span className="sec-label">Your first workout</span>
+              <b className="card-title">{pick.name}</b>
+              <span className="small muted">{pick.focus}</span>
+              <span className="btn primary small" style={{ alignSelf: "flex-start", marginTop: 6 }}>Let&apos;s go ›</span>
+            </Link>
+          )}
+          {giddOn(getData()) && <Link className="btn block" href={`/train?ask=${encodeURIComponent("Build my first workout. Ask me what I want to work on and how long I've got.")}`}>Have Giddit build a different one</Link>}
           <Link className="btn ghost block" href="/">Go to Home</Link>
+          <Link className="link" style={{ alignSelf: "center" }} href="/tour">New to apps like this? Take the 1-minute picture tour</Link>
           {existing && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setStep(1)}>Change my answers</button>}
           {existing && (erasing ? (
             <div className="confirm">
-              <span className="small">Erase everything on this device (workouts, journal, goals, routines)? You can&apos;t undo this.</span>
+              <span className="small">Erase everything on this device (workouts, journal, goals, your own workouts and plans)? You can&apos;t undo this.</span>
               <div className="row">
                 <button className="btn small grow" onClick={() => setErasing(false)}>Keep it</button>
                 <button className="btn small danger grow" onClick={() => { resetAll(); setErasing(false); setStep(1); setFirst(""); }}>Yes, erase</button>
@@ -163,14 +175,14 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
         </>
       )}
 
-      {step < 4 && (
+      {step < DONE && (
         <div className="bottombar">
           <button
             className="btn primary block"
             disabled={!ready}
-            onClick={() => (step === 3 ? finish() : setStep(step + 1))}
+            onClick={() => (step === STEPS ? finish() : setStep(step + 1))}
           >
-            {step === 3 ? (goals.length || enjoys.length ? "Finish" : "Skip and finish") : "Continue"}
+            {step === STEPS ? "Finish" : step === 3 && !goals.length && !enjoys.length ? "Skip" : "Continue"}
           </button>
         </div>
       )}

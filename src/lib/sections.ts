@@ -1,5 +1,5 @@
 // Whole sections of a workout (owner, Dec 12): warm-up, each body-part section and the cool-down can be swapped as a
-// whole, moved, removed or added. Used by the workout page's ⋯ menus and by Gid ("drop the warm-up", "swap legs").
+// whole, moved, removed or added. Used by the workout page's ⋯ menus and by Giddit ("drop the warm-up", "swap legs").
 import { buildChatPlan, planWorkout } from "./assistant";
 import { uid } from "./store";
 import { WARMUPS } from "./workouts";

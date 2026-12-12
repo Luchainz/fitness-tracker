@@ -2,6 +2,7 @@
 
 // GIDDIT Master UI (Dec 12, owner): the barbell app badge, the inline wordmark, the Light / Gym Dark toggle and the
 // header that pairs them with the activity ring and the avatar (which opens the Profile & Account sheet).
+import { giddOn } from "@/lib/helpWith";
 import Link from "next/link";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
@@ -62,7 +63,7 @@ export function ModeToggle({ d, wide = false }: { d: Data; wide?: boolean }) {
 
 /** Home header: badge + wordmark on the left; mode toggle, activity ring and avatar (→ Profile & Account sheet). */
 /** One header on every main screen (owner, Dec 12): your avatar (opens You: progress, settings, more) on the left, the GIDDIT
- *  badge in the middle, then Saved and Git, Gid, on the right. Light/Gym Dark lives in the profile
+ *  badge in the middle, then Saved and Git, Giddit, on the right. Light/Gym Dark lives in the profile
  *  menu; the week's ring is on Home and Progress. */
 export function AppHeader({ d }: { d: Data }) {
   const path = usePathname();
@@ -73,7 +74,7 @@ export function AppHeader({ d }: { d: Data }) {
       <Link href="/you" className="avatar-wrap" aria-label="You: settings and more">
         <span className="avatar">{initial}</span>
       </Link>
-      {/* No logo in the middle (owner, Dec 12): the logo is the app icon and splash. Left: you. Right: search, saved, Gid. */}
+      {/* No logo in the middle (owner, Dec 12): the logo is the app icon and splash. Left: you. Right: search, saved, Giddit. */}
       <span className="row" style={{ gap: 8 }}>
         <Link href="/search" className={`hdr-btn lg ${path === "/search" ? "on" : ""}`} aria-label="Search" aria-current={path === "/search" ? "page" : undefined}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -81,7 +82,7 @@ export function AppHeader({ d }: { d: Data }) {
         <Link href="/saved" className={`hdr-btn lg ${path === "/saved" ? "on" : ""}`} aria-label={`Saved${saved ? `, ${saved} items` : ""}`} aria-current={path === "/saved" ? "page" : undefined}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill={path === "/saved" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
         </Link>
-        <button className="hdr-git" aria-label="Ask Gid, your trainer" aria-haspopup="dialog" onClick={() => openAssistant()}><Sparkle size={17} /><b>Gid</b></button>
+        {giddOn(d) && <button className="hdr-git" aria-label="Ask Giddit, your trainer" aria-haspopup="dialog" onClick={() => openAssistant()}><Sparkle size={17} /><b>Giddit</b></button>}
       </span>
     </div>
   );

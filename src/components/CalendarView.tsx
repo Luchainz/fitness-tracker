@@ -113,7 +113,7 @@ export function CalendarView({ d, embedded = false }: { d: Data; embedded?: bool
           </section>
         </>
       )}
-      {firstDone && <p className="small faint" style={{ margin: 0 }}>First workout: {fromKey(firstDone).toDateString()}</p>}
+      {firstDone && <p className="small faint" style={{ margin: 0 }}>First workout: {fromKey(firstDone).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>}
     </>
   );
 }

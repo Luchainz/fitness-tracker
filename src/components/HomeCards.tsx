@@ -152,7 +152,7 @@ export function ActivityCard({ d }: { d: Data }) {
 }
 
 // ---------- For you today ----------
-const MOOD_CATS: Record<"strength" | "stretch" | "cardio" | "hiit", string[]> = { strength: ["strength", "gym"], stretch: ["yoga", "pilates", "mobility"], cardio: ["running", "cross"], hiit: ["hiit"] };
+const MOOD_CATS: Record<"strength" | "stretch" | "cardio" | "hiit", string[]> = { strength: ["strength"], stretch: ["yoga", "pilates", "mobility"], cardio: ["cardio", "cross"], hiit: ["hiit"] };
 const UPPER = ["Chest", "Back", "Shoulders", "Arms"];
 
 /** What to train next, from your last workout: upper body last time → legs and core; legs → upper body; else full body. */

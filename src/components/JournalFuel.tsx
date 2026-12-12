@@ -3,6 +3,7 @@
 // Journal & Fuel (Master UI, Dec 12): the date bar shared with Home (‹ Thu, Dec 10 | Fri, Dec 11 (Today) ›), the
 // daily summary, hands-free voice & text entry (spoken meals, weigh-ins and soreness notes become timeline cards),
 // every entry editable and deletable, and a food bank: tick foods, Log Meal.
+import { giddOn } from "@/lib/helpWith";
 import { OpenClose } from "./Icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,7 @@ import { ask, saveLog, localAnswer, type ChatMsg } from "@/lib/assistant";
 import { addDays, shortDate, todayKey, nowHM } from "@/lib/dates";
 import { totals } from "@/lib/food";
 import { blankEntry } from "@/lib/journal";
-import { uid, update } from "@/lib/store";
+import { getData, uid, update } from "@/lib/store";
 import type { Data, JournalEntry, Meal } from "@/lib/types";
 import { waterOz, hm, MEAL_CATS } from "./DayLog";
 import { getRecognition } from "./MicButton";
@@ -40,9 +41,9 @@ export function DailySummary({ d, date }: { d: Data; date: string }) {
     <section className="card">
       <span className="sec-label">Daily summary</span>
       <b className="num" style={{ fontSize: 20, lineHeight: 1.25 }}>
-        {t.kcal.toLocaleString()}{g.kcal ? ` / ${g.kcal.toLocaleString()}` : ""} kcal · {t.protein}g{g.protein ? ` / ${g.protein}g` : ""} Protein
+        {t.kcal.toLocaleString()}{g.kcal ? ` / ${g.kcal.toLocaleString()}` : ""} cal · {t.protein}g{g.protein ? ` / ${g.protein}g` : ""} protein
       </b>
-      <span className="muted num">Hydration: {waterOz(e)} / {g.water} oz{e?.weight ? ` · Scale: ${e.weight} lb` : ""}</span>
+      <span className="muted num">Water: {waterOz(e)} / {g.water} oz{e?.weight ? ` · Weight: ${e.weight} lb` : ""}</span>
     </section>
   );
 }
@@ -80,7 +81,7 @@ export function VoiceLog({ d, date }: { d: Data; date: string }) {
     <section className="card voice-log">
       <button className={`speak-btn ${listening ? "on" : ""}`} onClick={speak} aria-pressed={listening}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" /></svg>
-        {listening ? "Listening… tap to stop" : "Tap to Speak"}
+        {listening ? "Listening… tap to stop" : "Tap to talk"}
       </button>
       <form className="row" style={{ gap: 8 }} onSubmit={(ev) => { ev.preventDefault(); void submit(); }}>
         <input className="input grow" value={text} onChange={(ev) => setText(ev.target.value)} placeholder="Meals, weigh-in, soreness…" aria-label="What to log" />
@@ -120,7 +121,7 @@ export function MealDiary({ d, date }: { d: Data; date: string }) {
     <section className="stack-sm diary" aria-label="Food diary">
       <div className="between">
         <span className="sec-label muted-label">Food</span>
-        <button className="sec-link" style={{ background: "none", border: 0, padding: 0 }} onClick={() => openAssistant()}>+ Log via AI Chat</button>
+        {giddOn(getData()) && <button className="sec-link" style={{ background: "none", border: 0, padding: 0 }} onClick={() => openAssistant()}>+ Log by telling Giddit</button>}
       </div>
       {goal ? (
         <div className="card diary-sum num">
@@ -240,7 +241,7 @@ export function Timeline({ d, date }: { d: Data; date: string }) {
                 <button className="tl-ic danger" aria-label={`Delete ${r.title}`} onClick={() => del(r)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg></button>
               </span>
             </div>
-            <b className="tl-text">{r.text}{r.meal?.kcal ? <span className="num"> ({r.meal.kcal} kcal · {r.meal.protein ?? 0}g P)</span> : null}</b>
+            <b className="tl-text">{r.text}{r.meal?.kcal ? <span className="num"> ({r.meal.kcal} cal · {r.meal.protein ?? 0}g protein)</span> : null}</b>
           </div>
         ))}
     </section>
@@ -333,7 +334,7 @@ export function FoodBank({ d, date }: { d: Data; date: string }) {
           <button className="btn small" disabled={!custom.trim()}>Add</button>
         </form>
       )}
-      {sel.length > 0 && <button className="btn primary block" onClick={log}>Log Meal · <span className="num">{t.kcal} kcal · {t.protein}g P</span></button>}
+      {sel.length > 0 && <button className="btn primary block" onClick={log}>Log meal · <span className="num">{t.kcal} cal · {t.protein}g protein</span></button>}
     </section>
   );
 }

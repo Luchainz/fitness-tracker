@@ -116,7 +116,7 @@ export function badges(d: Data): Badge[] {
     b("Try 5 kinds", "diamond", "5", "#F38BD4", kinds.length, 5, `Try 5 kinds of training${kinds.length ? `: you've done ${kinds.join(", ").toLowerCase()}` : ""}.`, kinds5),
     b("Program done", "shield", "PRO", "#B7F43C", programDone ? 1 : 0, 1, "Finish every workout of a program.", programDone),
     b("Journal week", "diamond", "J7", "#A98BFF", jbest, 7, "Write in your journal 7 days in a row.", jdate),
-    b("Birthday", "circle", "B-DAY", "#F38BD4", onBirthday ? 1 : 0, 1, d.profile?.birthday ? "Work out on your birthday." : "Work out on your birthday. Add it in Welcome (it's used only for this).", onBirthday?.date),
+    b("Birthday", "circle", "B-DAY", "#F38BD4", onBirthday ? 1 : 0, 1, d.profile?.birthday ? "Work out on your birthday." : "Work out on your birthday. Add it in Settings (it's only used for this).", onBirthday?.date),
   ];
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-// A long plan (from Gid or "Build on this"): its phases, then pick which weeks to add (owner, Dec 12:
+// A long plan (from Giddit or "Build on this"): its phases, then pick which weeks to add (owner, Dec 12:
 // "add week 1 and week 3 and just do those 2"). All weeks are picked to start; tap a week to leave it out.
 import { useRouter } from "next/navigation";
 import { useState } from "react";

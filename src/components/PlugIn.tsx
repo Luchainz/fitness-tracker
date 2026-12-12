@@ -1,5 +1,6 @@
 "use client";
 
+import { myRoutines } from "@/lib/mine";
 import { useState } from "react";
 import { shortDate } from "@/lib/dates";
 import { READY_MADE, routineParts } from "@/lib/routines";
@@ -12,7 +13,7 @@ import { copyBlocks, plugInLabel, sortedWorkouts } from "@/lib/workouts";
 type Tab = "ready" | "routines" | "past";
 
 export function PlugIn({ d, onPlug }: { d: Data; onPlug: (blocks: Block[]) => void }) {
-  const routines = Object.values(d.routines).sort((a, b) => b.createdAt - a.createdAt);
+  const routines = myRoutines(d).sort((a, b) => b.createdAt - a.createdAt);
   const finished = sortedWorkouts(d).filter((w) => w.status === "completed" || w.status === "incomplete");
   const [tab, setTab] = useState<Tab>("ready");
   const [done, setDone] = useState<string | null>(null);
@@ -51,7 +52,7 @@ export function PlugIn({ d, onPlug }: { d: Data; onPlug: (blocks: Block[]) => vo
           ))}
         {tab === "routines" && (
           routines.length === 0
-            ? <span className="small muted" style={{ padding: "8px 0" }}>No routines yet. Build a workout, then press Save as routine.</span>
+            ? <span className="small muted" style={{ padding: "8px 0" }}>None yet. Build a workout, then press Keep as my workout.</span>
             : routines.map((r) => (
               <Row key={r.id} k={`m:${r.id}`} name={r.name} badge={["Routine", "blue"]}
                 what={`${routineParts(r)} · ${r.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercises`}

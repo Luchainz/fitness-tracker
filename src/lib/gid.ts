@@ -1,18 +1,18 @@
-// Gid calls the shots (owner, Dec 12): "this workout is coming up today… get some water and log it… log what you eat
+// Giddit calls the shots (owner, Dec 12): "this workout is coming up today… get some water and log it… log what you eat
 // today… if they have a meal plan, they're supposed to eat their chicken… make sure you're getting a certain amount of
 // calories for the workout today, tomorrow, the arm workout in 2 days. He's involved. He cares."
 // Pure: works out today's nudges from your own data. Calorie numbers are the same labelled estimate as Nutrition
-// (your set goal, else Mifflin-St Jeor / rule of thumb from your weight); Gid never invents food numbers.
+// (your set goal, else Mifflin-St Jeor / rule of thumb from your weight); Giddit never invents food numbers.
 import { badges } from "./achievements";
 import type { Data, Workout } from "./types";
 import { addDays, todayKey } from "./dates";
 import { occurrences } from "./routines";
 import { targets } from "./nutrition";
 import { totals } from "./food";
-import { wants } from "./helpWith";
+import { giddOn, wants } from "./helpWith";
 
 export type GidDay = { date: string; offset: number; name: string | null; parts: string[]; kcal: number; protein: number };
-export type GidTip = { k: "water" | "food" | "meal" | "kcal" | "stretch" | "rest" | "back"; text: string; sub?: string; done?: boolean; mealIdx?: number };
+export type GidTip = { k: "water" | "food" | "meal" | "kcal" | "stretch" | "rest" | "back" | "check"; text: string; sub?: string; done?: boolean; mealIdx?: number };
 
 const partsOf = (blocks: Workout["blocks"]) => [...new Set(blocks.map((b) => b.part))];
 const BIG = ["Legs", "Glutes", "Full body"];
@@ -64,7 +64,7 @@ export function comeback(d: Data, today = todayKey()) {
   return { days, gap, last: { date: last.date, name: last.name || "Workout" }, top, kcal };
 }
 
-/** Gid's headline and to-dos for today. hour lets tests pin the time of day. */
+/** Giddit's headline and to-dos for today. hour lets tests pin the time of day. */
 export function gidToday(d: Data, today = todayKey(), hour = new Date().getHours()) {
   const week = gidWeek(d, today);
   const t = week[0];
@@ -90,6 +90,9 @@ export function gidToday(d: Data, today = todayKey(), hour = new Date().getHours
 
   const tips: GidTip[] = [];
   if (back && !w?.done) tips.push({ k: "back", text: "Build my comeback plan", sub: "Eases you back in, then past where you were" });
+  // One quick check-in every few workouts (round 24): keep going like this, or switch it up? One tap either way.
+  const doneN = Object.values(d.workouts).filter((x) => x.status === "completed").length;
+  if (!back && giddOn(d) && doneN >= 4 && doneN - (d.giddCheck ?? 0) >= 4) tips.unshift({ k: "check", text: `${doneN} workouts in. Keep going like this or switch it up?`, sub: "Your call. Tell me what you want more of." });
   if (wat) tips.push({ k: "water", text: water >= waterGoal ? "Water done for today" : water ? `Keep drinking: ${water} of ${waterGoal} oz` : w && !w.done ? "Drink 16 oz before you train" : "Log your water", done: water >= waterGoal });
   const plan = food ? d.mealPlan?.meals ?? [] : [];
   const logged = (items: string) => !!e?.meals.some((m) => m.text === items);
@@ -97,7 +100,7 @@ export function gidToday(d: Data, today = todayKey(), hour = new Date().getHours
   const mi = plan.findIndex((m, i) => !logged(m.items) && i >= Math.min(slot, plan.length - 1));
   const pick = mi >= 0 ? mi : plan.findIndex((m) => !logged(m.items));
   if (pick >= 0) tips.push({ k: "meal", text: `${plan[pick].label}: ${plan[pick].items}`, sub: `Your plan · ${plan[pick].kcal} cal · ${plan[pick].protein}g protein`, mealIdx: pick });
-  else if (food && !plan.length) tips.push({ k: "food", text: e?.meals.length ? `Log your next meal` : "Log what you eat today", sub: e?.meals.length ? `${eaten.kcal.toLocaleString()} cal logged so far` : "Tell me or scan it. I'll use real numbers.", done: false });
+  else if (food && !plan.length) tips.push({ k: "food", text: e?.meals.length ? `Log your next meal` : "Log what you eat today", sub: eaten.kcal ? `${eaten.kcal.toLocaleString()} cal so far` : e?.meals.length ? "Logged. Add the next one when you eat." : "Tell me or scan it. I'll use real numbers.", done: false });
   const left = Math.max(0, t.kcal - eaten.kcal);
   if (food) tips.push({ k: "kcal", text: w ? `Eat about ${t.kcal.toLocaleString()} cal today` : `About ${t.kcal.toLocaleString()} cal on a rest day`, sub: `${left.toLocaleString()} left · ${Math.max(0, t.protein - eaten.protein)}g protein left`, done: eaten.kcal >= t.kcal });
   if (w && !w.done && !Object.values(d.workouts).some((x) => x.date === today && x.status !== "completed" && x.extras.some((e) => e.where === "warmup"))) tips.push({ k: "stretch", text: "No warm-up yet. Want one?", sub: "5 minutes helps you avoid injury" });

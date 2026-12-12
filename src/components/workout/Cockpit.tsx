@@ -1,5 +1,6 @@
 "use client";
 
+import { giddOn } from "../../lib/helpWith";
 import { wants } from "../../lib/helpWith";
 import { CameraButton } from "../CameraButton";
 import { Sparkle, openAssistant } from "../Assistant";
@@ -18,7 +19,7 @@ import { partnerSets } from "@/lib/together";
 import type { Data, SetEntry, Workout, WorkoutExercise } from "@/lib/types";
 import { elapsedSeconds, lastTime } from "@/lib/workouts";
 import { countDown, nudge, timerMs, type Timer } from "./timer";
-import { OpenClose, PlayIcon, XIcon } from "../Icons";
+import { OpenClose, XIcon } from "../Icons";
 
 type Props = {
   d: Data;
@@ -69,6 +70,8 @@ export function Cockpit({ d, w, now, timer, setTimer, mutate, toggleSet, onSwap,
   const [i, setI] = useState(firstOpen);
   const [plateFor, setPlateFor] = useState<number | null>(null);
   const [info, setInfo] = useState(false);
+  const [swipe, setSwipe] = useState<{ x: number; y: number } | null>(null);
+  const [swiped] = useState(() => { try { return !!localStorage.getItem("giddit:swiped"); } catch { return true; } });
   const partner = w.blocks.find((b) => b.partner)?.partner;
   const [side, setSide] = useState<"me" | "partner">("me");
   useEffect(() => { if (i >= list.length) setI(Math.max(0, list.length - 1)); }, [i, list.length]);
@@ -102,31 +105,41 @@ export function Cockpit({ d, w, now, timer, setTimer, mutate, toggleSet, onSwap,
   const scheme = `${e.sets.length} sets × ${timed ? `${target}s` : reps.size > 1 ? `${Math.min(...reps)}–${Math.max(...reps)} reps` : `${target} reps`}`;
   const pSets = b.partner ? partnerSets(b.partner, e.uid, e.sets) : null;
 
+  // Rest sits right under the set you just finished (owner, Dec 12), and only while it's counting.
+  const lastDone = e.sets.reduce((n, x, k) => (x.done ? k : n), -1);
+  // Last time's numbers, set by set (owner, Dec 12: "make it feel alive"): set 2 starts where set 2 was last time.
+  const lastW = (k: number) => { const ls = last?.sets.filter((x) => x.done) ?? []; return (ls[k] ?? ls[ls.length - 1])?.weight ?? ""; };
+  // What's next, shown on the rest timer so you can get set up while you rest.
+  const nextOpen = e.sets.findIndex((x) => !x.done && !x.skipped);
+  const after = list.slice(i + 1).find(({ e: x }) => x.sets.some((y) => !y.done && !y.skipped));
+  const nextText = nextOpen >= 0
+    ? `Set ${nextOpen + 1}${e.sets[nextOpen].weight || lastW(nextOpen) ? ` · ${e.sets[nextOpen].weight || lastW(nextOpen)} lb` : ""} × ${e.sets[nextOpen].target}${timed ? "s" : ""}`
+    : after ? after.e.name : "Last one. Finish strong";
+  const restRow = (
+    <div className={`ck-rest-in ${timeUp ? "up" : ""}`} role="timer">
+      <span className="grow ck-rest-txt">
+        <span>{timeUp ? "Time's up. Go!" : <>Rest <b className="num">{clock(Math.ceil(tLeft / 1000))}</b></>}</span>
+        <span className="ck-next">Next: {nextText}</span>
+      </span>
+      {timer && !timeUp && <button onClick={() => setTimer(nudge(timer, -15, Date.now()))} aria-label="15 seconds less">−15</button>}
+      {timer && !timeUp && <button onClick={() => setTimer(nudge(timer, 15, Date.now()))} aria-label="15 seconds more">+15</button>}
+      <button className="x" onClick={() => setTimer(null)} aria-label="Close the rest timer"><XIcon size={16} /></button>
+    </div>
+  );
+
   return (
     <div className="cockpit">
       {/* One dark block on top (owner, Dec 12): the workout clock and the rest timer in one place, kept when you
           move between exercises or leave the screen (the timer is saved, lib: useSharedTimer). */}
-      <div className="ck-top">
-      {/* Simple top (owner, Dec 12): − to tuck the workout away, the clock (tap to pause), End. Co-Train is gone:
-          everyone runs their own workout. */}
+      {/* Slim top (owner, Dec 12: "everything feels cluttered"): − to tuck it away, name + clock (tap to pause),
+          Giddit as one icon, End. The camera moved onto the exercise card; rest lives with your sets. */}
       <div className="ck-bar">
         <button className="ck-min oc-btn" onClick={onMinimize} aria-label="Minimize workout"><OpenClose open /></button>
         <button className="ck-title" onClick={paused ? onResume : onPause} aria-label={paused ? "Resume the clock" : "Pause the clock"}>
           <b>{w.name}</b><span className="num">{paused ? "Paused · " : ""}{elapsed}</span>
         </button>
-        {wants(d, "photos") && <CameraButton owner={{ where: "workout", workoutId: w.id, date: w.date }} className="ck-cam" />}
-        <button className="ck-gid" onClick={() => openAssistant()} aria-label="Ask Gid, your trainer"><Sparkle size={15} /><b>Gid</b></button>
+        {giddOn(d) && <button className="ck-gid icon" onClick={() => openAssistant()} aria-label="Ask Giddit, your trainer"><Sparkle size={17} /></button>}
         <button className="ck-end" onClick={onEnd}>End</button>
-      </div>
-      <div className={`ck-rest ${timer ? "on" : ""} ${timeUp ? "up" : ""}`} role="timer">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M10 2.5h4" /></svg>
-        <b className="num grow">{timeUp ? "Time's up" : `Rest ${clock(timer ? Math.ceil(tLeft / 1000) : e.rest || 90)}`}</b>
-        {timer && !timeUp && <button onClick={() => setTimer(nudge(timer, -15, Date.now()))} aria-label="15 seconds less">−15</button>}
-        {timer && !timeUp && <button onClick={() => setTimer(nudge(timer, 15, Date.now()))} aria-label="15 seconds more">+15</button>}
-        {timer
-          ? <button className="ck-x" onClick={() => setTimer(null)} aria-label="Close the rest timer"><XIcon size={20} /></button>
-          : <button className="ck-play" onClick={() => setTimer(countDown(e.rest || 90, `Rest · ${e.name}`))} aria-label="Start the rest timer"><PlayIcon size={16} /></button>}
-      </div>
       </div>
 
       {partner && (
@@ -165,29 +178,40 @@ export function Cockpit({ d, w, now, timer, setTimer, mutate, toggleSet, onSwap,
       )}
 
 
-      <section className="card ck-ex" aria-label={e.name}>
-        <div className="between" style={{ alignItems: "flex-start", gap: 8 }}>
+      <section className="card ck-ex" aria-label={e.name}
+        // Swipe left on the move to swap it for a similar one (owner, Dec 12). The Swap button does the same.
+        onTouchStart={(ev) => { const t = ev.touches[0]; setSwipe({ x: t.clientX, y: t.clientY }); }}
+        onTouchEnd={(ev) => { const t = ev.changedTouches[0]; if (swipe && swipe.x - t.clientX > 70 && Math.abs(t.clientY - swipe.y) < 40) { onSwap(e.uid); try { localStorage.setItem("giddit:swiped", "1"); } catch {} } setSwipe(null); }}>
+        {/* Room to breathe (owner, Dec 12): the label gets its own line with Swap; the small tools sit by the sets line. */}
+        <div className="between" style={{ alignItems: "center", gap: 10 }}>
           <span className="ck-head">{head}</span>
-          <span className="row" style={{ gap: 6 }}>
-            <button className="ck-ic" aria-label="How to do it" aria-expanded={info} onClick={() => setInfo(!info)}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" strokeLinecap="round" /></svg>
-            </button>
             <button className="ck-swap" onClick={() => onSwap(e.uid)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9h14l-3-3M20 15H6l3 3" /></svg>Swap
             </button>
-          </span>
         </div>
         <h2 className="ck-name-h">{e.name}</h2>
-        <span className="ck-scheme num">{scheme}{lastSet ? ` · Last: ${lastSet.weight ? `${lastSet.weight} lb × ` : ""}${lastSet.target}${timed ? "s" : ""}` : ""}</span>
+        {i === 0 && !swiped && <span className="small faint">Tip: swipe left on a move to swap it.</span>}
+        <div className="between" style={{ alignItems: "center", gap: 10 }}>
+          <span className="ck-scheme num">{scheme}{lastSet ? ` · Last: ${lastSet.weight ? `${lastSet.weight} lb × ` : ""}${lastSet.target}${timed ? "s" : ""}` : ""}</span>
+          <span className="row" style={{ gap: 6, flex: "none" }}>
+              {wants(d, "photos") && <CameraButton owner={{ where: "workout", workoutId: w.id, date: w.date }} className="ck-ic" />}
+              {!timer && <button className="ck-ic" onClick={() => setTimer(countDown(e.rest || 90, `Rest · ${e.name}`))} aria-label="Start a rest timer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M10 2.5h4" /></svg></button>}
+              <button className="ck-ic" aria-label="How to do it" aria-expanded={info} onClick={() => setInfo(!info)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" strokeLinecap="round" /></svg>
+              </button>
+          </span>
+        </div>
         {info && <span className="small muted">{e.exerciseId.startsWith("move:") ? "Move from a ready-made workout." : <Link className="link" href={howtoHref(e.name, e.exerciseId)}>See how to do it ›</Link>}</span>}
 
         <div className="ck-sets">
+          {timer && lastDone < 0 && restRow}
           {e.sets.map((s, k) => {
+            const restHere = !!timer && k === lastDone;
             const ps = side === "partner" && pSets ? pSets[k] : null;
             const row = ps ?? s;
             const wNum = Number(row.weight) || 0;
             const body = !row.weight && !(lastSet?.weight) && /bodyweight|band/i.test(e.equipment);
-            const shown = row.weight || (k === 0 || !e.sets[k - 1]?.weight ? lastSet?.weight ?? "" : e.sets[k - 1].weight);
+            const shown = row.weight || lastW(k) || (k > 0 ? e.sets[k - 1]?.weight ?? "" : "");
             const upd = (fn: (x: SetEntry) => void) => (ps ? setPartner(b.uid, e.uid, e.sets, (ss) => { if (ss[k]) fn(ss[k]); }) : setEx(e.uid, (x) => { if (x.sets[k]) fn(x.sets[k]); }));
             return (
               <div key={k} className={`ck-set ${row.done ? "done" : ""}`}>
@@ -215,11 +239,11 @@ export function Cockpit({ d, w, now, timer, setTimer, mutate, toggleSet, onSwap,
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </button>
                 {plateFor === k && <div className="ck-plates"><Plates total={wNum || Number(shown) || 45} /></div>}
+                {restHere && restRow}
               </div>
             );
           })}
         </div>
-        {!wNumZero(e) && isBarbell(e) && <span className="small muted">Tip: tap the underlined barbell weight for plates per side.</span>}
         <button className="ck-add" onClick={() => setEx(e.uid, (x) => { const l = x.sets[x.sets.length - 1]; x.sets.push({ done: false, target: l?.target ?? 10, weight: l?.weight ?? "" }); })}>+ Add Set</button>
         <div className="ck-nav">
           <button disabled={i === 0} onClick={() => setI(i - 1)}>Prev</button>
@@ -231,4 +255,3 @@ export function Cockpit({ d, w, now, timer, setTimer, mutate, toggleSet, onSwap,
   );
 }
 
-const wNumZero = (e: WorkoutExercise) => /bodyweight/i.test(e.equipment);

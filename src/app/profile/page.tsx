@@ -1,8 +1,9 @@
 "use client";
 
-import { helpList } from "@/lib/helpWith";
+import { giddOn, helpList } from "@/lib/helpWith";
 import { HelpWithPicker } from "@/components/HelpWith";
-import { startFullTour } from "@/components/Tour";
+import { GiddSwitch } from "@/components/GiddSwitch";
+import { LimitsPicker } from "@/components/LimitsPicker";
 
 import Link from "next/link";
 import { PickField } from "@/components/FilterSheet";
@@ -14,6 +15,7 @@ import { api } from "@/lib/api";
 import { badges, streaks } from "@/lib/achievements";
 import { removeLogin, signOut, useAccount } from "@/lib/account";
 import { download, journalCsv, workoutsCsv } from "@/lib/export";
+import { BackupRow } from "@/components/Backup";
 import { disablePush, enablePush, pushState, type PushState } from "@/lib/push";
 import { loadFriends, myProfile, saveProfile, type Me } from "@/lib/social";
 import { resetAll, update } from "@/lib/store";
@@ -67,7 +69,7 @@ function Profile({ d }: { d: Data }) {
   const [customFrom, setCustomFrom] = useState(false);
   const st = settingsOf(d);
   const p = d.profile!;
-  const name = `${p.firstName} ${p.lastName}`.trim() || "You";
+  const name = p.firstName.trim() || "You";
   const admin = me?.role === "admin";
 
   useEffect(() => {
@@ -107,11 +109,23 @@ function Profile({ d }: { d: Data }) {
     <>
       <div className="head"><BackButton href="/you#more" label="Back to You" /><h1 className="title grow">Settings</h1></div>
 
+      {/* Giddit Trainer on or off (owner, Dec 12). */}
+      <section className="card stack-sm">
+        <GiddSwitch on={giddOn(d)} onChange={(v) => update((x) => { x.giddOn = v; })} />
+      </section>
+
       {/* Everything is optional (owner, Dec 12): pick what you want help with. */}
       <section className="card stack-sm">
         <span className="sec-label">What do you want help with?</span>
-        <span className="small muted">Anything off disappears from the app and from Gid&apos;s nudges.</span>
+        <span className="small muted">Anything off disappears from the app and from Giddit&apos;s nudges.</span>
         <HelpWithPicker on={helpList(d)} onChange={(v) => update((x) => { x.helpWith = v; })} />
+      </section>
+
+      {/* Injuries & limits (owner, Dec 12). */}
+      <section className="card stack-sm">
+        <span className="sec-label">Injuries &amp; limits</span>
+        <span className="small muted">Tap anything to work around. Workouts picked for you will fit, and others show a heads up. Not medical advice.</span>
+        <LimitsPicker on={d.limits ?? []} onChange={(v) => update((x) => { x.limits = v; })} />
       </section>
 
       {/* Look (Dec 12): Light / Gym Dark and the app colour, here in Settings with everything else. */}
@@ -162,7 +176,6 @@ function Profile({ d }: { d: Data }) {
           <div className="stack-sm" style={{ padding: "10px 0" }}>
             <div className="row">
               <input className="input sm grow" aria-label="First name" value={p.firstName} onChange={(e) => setProfile((x) => { x.firstName = e.target.value.slice(0, 40); })} />
-              <input className="input sm grow" aria-label="Last name" placeholder="Last name" value={p.lastName} onChange={(e) => setProfile((x) => { x.lastName = e.target.value.slice(0, 40); })} />
             </div>
             <button className="btn small primary" disabled={!p.firstName.trim()} onClick={() => setEditName(false)}>Done</button>
           </div>
@@ -197,15 +210,15 @@ function Profile({ d }: { d: Data }) {
           <div className="seg" style={{ alignSelf: "flex-start" }}>
             {LEVELS.map((l, i) => <button key={l} className={p.level === i ? "on" : ""} onClick={() => { setProfile((x) => { x.level = i as 0 | 1 | 2; }); update((x) => { x.track = (["new", "some", "exp"] as const)[i]; }); }}>{l}</button>)}
           </div>
-          <span className="small muted">Sets the workouts you see, Gid&apos;s suggestions and starting weights.</span>
+          <span className="small muted">Sets the workouts you see, Giddit&apos;s suggestions and starting weights.</span>
         </div>
         <div className="between">
-          <span><b>Help Gid learn</b><span className="small muted" style={{ display: "block" }}>Shares anonymous patterns, like &ldquo;a beginner kept a 3-day plan for 6 weeks&rdquo;, so Gid gets better for everyone. Never your name, weight, notes or anything that points to you. Nobody else ever sees your details.</span></span>
-          <button role="switch" aria-checked={d.shareLearning !== false} aria-label="Help Gid learn" className={`switch ${d.shareLearning !== false ? "on" : ""}`} onClick={() => update((x) => { x.shareLearning = x.shareLearning === false; })}><i /></button>
+          <span><b>Help Giddit learn</b><span className="small muted" style={{ display: "block" }}>Shares anonymous patterns, like &ldquo;a beginner kept a 3-day plan for 6 weeks&rdquo;, so Giddit gets better for everyone. Never your name, weight, notes or anything that points to you. Nobody else ever sees your details.</span></span>
+          <button role="switch" aria-checked={d.shareLearning !== false} aria-label="Help Giddit learn" className={`switch ${d.shareLearning !== false ? "on" : ""}`} onClick={() => update((x) => { x.shareLearning = x.shareLearning === false; })}><i /></button>
         </div>
         <div className="between">
-          <span><b>Take the tour</b><span className="small muted" style={{ display: "block" }}>Gid walks you through every page: what&apos;s there and how to use it.</span></span>
-          <button className="btn small" onClick={() => startFullTour((h) => router.push(h))}>Start</button>
+          <span><b>Take the tour</b><span className="small muted" style={{ display: "block" }}>Swipe through every screen with pictures: what&apos;s there, what to tap, what to explore.</span></span>
+          <Link className="btn small" href="/tour">Start</Link>
         </div>
         <div className="between">
           <span style={{ fontWeight: 600 }}>Units</span>
@@ -224,7 +237,7 @@ function Profile({ d }: { d: Data }) {
           <span className="small muted">New exercises start with this rest.</span>
         </div>
         <div className="between">
-          <span style={{ fontWeight: 600 }}>Show exercises on a</span>
+          <span style={{ fontWeight: 600 }}>I&apos;m a</span>
           <div className="seg">
             {(["male", "female"] as const).map((b) => <button key={b} className={(d.mapBody ?? "male") === b ? "on" : ""} onClick={() => update((x) => { x.mapBody = b; })}>{b === "male" ? "Man" : "Woman"}</button>)}
           </div>
@@ -301,9 +314,11 @@ function Profile({ d }: { d: Data }) {
         <div className="row wrap" style={{ gap: 8 }}>
           <button className="btn small" onClick={() => download(`giddit-workouts-${new Date().toISOString().slice(0, 10)}.csv`, workoutsCsv(d))}>Download my workouts</button>
           <button className="btn small ghost" onClick={() => download(`giddit-journal-${new Date().toISOString().slice(0, 10)}.csv`, journalCsv(d))}>Journal</button>
-          <button className="btn small ghost" onClick={() => download(`giddit-everything-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d, null, 2), "application/json")}>Everything</button>
         </div>
         <span className="small faint">Spreadsheets open in Excel, Numbers or Google Sheets.</span>
+        <b style={{ marginTop: 6 }}>Backup</b>
+        <span className="small muted">One file with everything. Keep it safe, and use it to move to a new phone.</span>
+        <BackupRow d={d} />
       </section>
 
       {/* 8. Admin */}

@@ -18,9 +18,9 @@ import { PRESETS } from "@/lib/content/programs";
 export const HOME_CARDS: { k: string; name: string; sub: string; on: boolean }[] = [
   { k: "week", name: "This week", sub: "Your 7 days and what's coming up", on: true },
   { k: "today", name: "Today's workout", sub: "Start, continue or see what you did", on: true },
-  { k: "fuel", name: "Fuel & water", sub: "Calories and protein left, water (Gid covers this up top)", on: false },
+  { k: "fuel", name: "Fuel & water", sub: "Calories and protein left, water (Giddit covers this up top)", on: false },
   { k: "meals", name: "Meal plan", sub: "Today's meals, when you have a plan", on: true },
-  { k: "goals", name: "Plan my goals", sub: "Tick your goals; Gid builds the plan (hides once you have one)", on: true },
+  { k: "goals", name: "Plan my goals", sub: "Tick your goals; Giddit builds the plan (hides once you have one)", on: true },
   { k: "try", name: "Try a plan", sub: "A ready-made plan picked for you (hides once you have one)", on: false },
   { k: "program", name: "Program progress", sub: "Where you are in your plan", on: false },
   { k: "weight", name: "Weight goal", sub: "Your weigh-ins and goal", on: false },
@@ -83,7 +83,7 @@ export function JournalCard({ d, today }: { d: Data; today: string }) {
   );
 }
 
-/** Goals → a plan (owner, Dec 12): tick what you want, Gid builds it. Any goal, any way of eating (or
+/** Goals → a plan (owner, Dec 12): tick what you want, Giddit builds it. Any goal, any way of eating (or
  *  none), any length, kept realistic, with an honest note that results depend on the person. */
 const GOALS = ["Build muscle", "Lose fat", "Put on weight", "Get stronger", "Move better & stretch", "Run farther or faster", "Train for a sport", "Just get started"];
 const FOOD = ["Food plan too", "Workouts only"];
@@ -98,7 +98,7 @@ export function GoalsCard() {
   return (
     <section className="card goals-card" aria-label="Plan my goals">
       <b className="goals-q">What are you working toward?</b>
-      <span className="small muted">Tick what fits and Gid will build your plan.</span>
+      <span className="small muted">Tick what fits and Giddit will build your plan.</span>
       <div className="chips">{GOALS.map((x) => <button key={x} className={`chip sq ${g.includes(x) ? "on" : ""}`} aria-pressed={g.includes(x)} onClick={() => flip(x)}>{g.includes(x) && "✓ "}{x}</button>)}</div>
       {g.length > 0 && <>
         <OneOf label="Food" opts={FOOD} v={food} set={setFood} />
@@ -106,7 +106,7 @@ export function GoalsCard() {
         <OneOf label="Days a week" opts={["2", "3", "4", "5"]} v={String(days)} set={(x) => setDays(Number(x))} />
         <button className="btn primary block" onClick={build}>Build my plan</button>
       </>}
-      <span className="small faint">No plan can promise results. They come from consistency and discipline, and everyone&apos;s body, genetics and starting point are different.</span>
+      <span className="small faint">Results come from consistency and discipline, and every body is different. Keep showing up and they&apos;ll come.</span>
     </section>
   );
 }

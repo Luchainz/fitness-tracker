@@ -19,7 +19,7 @@ const SMALL: [number, number, number] = [15, 12, 10];
 export const MORE: LibWorkout[] = [
   // ---------- FOR THE GYM: cable station and machines (Bodycraft guide) ----------
   {
-    key: "gym-cable-chest", cat: "gym", name: "Cable Chest Builder", focus: "Chest, Triceps", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
+    key: "gym-cable-chest", cat: "strength", name: "Cable Chest Builder", focus: "Chest, Triceps", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
     format: "Straight sets + superset", fig: "bc-converging-chest-press", parts: ["Chest", "Arms"],
     desc: "Every angle of the chest on cables: flat, converging, incline, then low-to-high flys, and a triceps finisher. Cables keep tension on the muscle the whole way.",
     prep: CABLE_PREP,
@@ -31,7 +31,7 @@ export const MORE: LibWorkout[] = [
     cool: UPPER_COOL,
   },
   {
-    key: "gym-chest-shoulders", cat: "gym", name: "Chest & Shoulders Press Day", focus: "Chest, Shoulders", equipment: "Chest press and shoulder press (machine or cable)", gear: "gym", impact: "low",
+    key: "gym-chest-shoulders", cat: "strength", name: "Chest & Shoulders Press Day", focus: "Chest, Shoulders", equipment: "Chest press and shoulder press (machine or cable)", gear: "gym", impact: "low",
     format: "Supersets", fig: "0576", parts: ["Chest", "Shoulders"],
     desc: "Flat, incline and decline presses for the whole chest, paired with overhead presses and raises for round shoulders.",
     prep: CABLE_PREP,
@@ -43,7 +43,7 @@ export const MORE: LibWorkout[] = [
     cool: UPPER_COOL,
   },
   {
-    key: "gym-cable-shoulders", cat: "gym", name: "Cable Shoulders 360", focus: "Front, Side and Rear Delts, Rotator Cuff", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
+    key: "gym-cable-shoulders", cat: "strength", name: "Cable Shoulders 360", focus: "Front, Side and Rear Delts, Rotator Cuff", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
     format: "Straight sets", fig: "bc-cable-shoulder-press", parts: ["Shoulders"],
     desc: "All three heads of the shoulder plus the small rotator cuff muscles that keep it healthy. Light and strict beats heavy and swinging here.",
     prep: [["Arm circles", "30s"], ["Band pull-apart", 15], ["Cable external rotation", 12, "Very light, each side"]],
@@ -55,7 +55,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Cross-body shoulder stretch", "30s", "Each side"], ["Sleeper stretch", "30s", "Each side"], ["Child's pose", "45s"]],
   },
   {
-    key: "gym-cable-arms", cat: "gym", name: "Cable Arms", focus: "Biceps, Triceps, Forearms", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
+    key: "gym-cable-arms", cat: "strength", name: "Cable Arms", focus: "Biceps, Triceps, Forearms", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
     format: "Supersets", fig: "0868", parts: ["Arms"],
     desc: "Biceps and triceps in pairs so one rests while the other works, then forearms. Cables keep the muscle working at the top and the bottom.",
     prep: [["Arm circles", "30s"], ["Cable curl", 15, "Light, to warm the elbows"], ["Triceps pushdown (cable rope)", 15, "Light"]],
@@ -67,7 +67,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Biceps stretch on a wall", "30s", "Each side"], ["Overhead triceps stretch", "30s", "Each side"], ["Wrist flexor stretch", "30s", "Each side"]],
   },
   {
-    key: "gym-cable-back", cat: "gym", name: "Cable Back & Biceps", focus: "Lats, Upper Back, Biceps", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
+    key: "gym-cable-back", cat: "strength", name: "Cable Back & Biceps", focus: "Lats, Upper Back, Biceps", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
     format: "Straight sets + superset", fig: "0150", parts: ["Back", "Arms"],
     desc: "A pull from above, two rows and a straight-arm pulldown for a wide, strong back, then biceps to finish what the rows started.",
     prep: CABLE_PREP,
@@ -79,7 +79,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Lat stretch on a bench", "30s"], ["Child's pose", "45s"], ["Biceps stretch on a wall", "30s", "Each side"]],
   },
   {
-    key: "gym-back-rear", cat: "gym", name: "Back & Rear Shoulders", focus: "Upper Back, Rear Delts, Posture", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
+    key: "gym-back-rear", cat: "strength", name: "Back & Rear Shoulders", focus: "Upper Back, Rear Delts, Posture", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
     format: "Supersets", fig: "bc-cable-mid-row", parts: ["Back", "Shoulders"],
     desc: "The posture workout: rows, face pulls and rotator cuff work for the muscles that pull your shoulders back after a day at a desk.",
     prep: [["Rower, easy", "4min"], ["Band pull-apart", 15], ["Wall angels", 10]],
@@ -91,7 +91,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Doorway chest stretch", "30s", "Each side"], ["Thread the needle", "30s", "Each side"], ["Child's pose", "45s"]],
   },
   {
-    key: "gym-leg-machines", cat: "gym", name: "Leg Machine Circuit", focus: "Quads, Hamstrings, Inner and Outer Thighs, Calves", equipment: "Leg press, leg extension, leg curl, hip machines", gear: "gym", impact: "low",
+    key: "gym-leg-machines", cat: "strength", name: "Leg Machine Circuit", focus: "Quads, Hamstrings, Inner and Outer Thighs, Calves", equipment: "Leg press, leg extension, leg curl, hip machines", gear: "gym", impact: "low",
     format: "Circuit", fig: "1463", parts: ["Legs", "Glutes"],
     desc: "Every leg machine, one after another. A safe first leg day (the machines guide you) and a real burn for experienced lifters.",
     prep: LOWER_PREP,
@@ -103,7 +103,7 @@ export const MORE: LibWorkout[] = [
     cool: LOWER_COOL,
   },
   {
-    key: "gym-cable-glutes", cat: "gym", name: "Cable Glutes & Hamstrings", focus: "Glutes, Hamstrings", equipment: "Cable station, Barbell or dumbbell for thrusts", gear: "gym", impact: "low",
+    key: "gym-cable-glutes", cat: "strength", name: "Cable Glutes & Hamstrings", focus: "Glutes, Hamstrings", equipment: "Cable station, Barbell or dumbbell for thrusts", gear: "gym", impact: "low",
     format: "Supersets", fig: "0196", parts: ["Glutes", "Legs"],
     desc: "Hinge, thrust and kick for strong, round glutes, with hamstring curls to balance the legs.",
     prep: [["Bike, easy", "4min"], ["Glute bridge", 15], ["Mini band side walk", 10, "Each way"]],
@@ -115,7 +115,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Figure-4 stretch", "30s", "Each side"], ["Hamstring stretch", "30s", "Each side"], ["Hip flexor stretch", "30s", "Each side"]],
   },
   {
-    key: "gym-cable-core", cat: "gym", name: "Cable Core", focus: "Abs, Obliques, Rotation", equipment: "Cable station or cable machine, Bench", gear: "gym", impact: "low",
+    key: "gym-cable-core", cat: "strength", name: "Cable Core", focus: "Abs, Obliques, Rotation", equipment: "Cable station or cable machine, Bench", gear: "gym", impact: "low",
     format: "Circuit", fig: "bc-cable-woodchop", parts: ["Core"],
     desc: "Crunch, chop, twist and resist: the cable lets you load your core in every direction, the way sport and life do.",
     prep: [["Cat-cow", 8], ["Dead bug", 8, "Slow"], ["Torso twists", "30s"]],
@@ -129,7 +129,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Cobra stretch", "30s"], ["Supine twist", "30s", "Each side"], BREATHE],
   },
   {
-    key: "gym-functional", cat: "gym", name: "Functional Cable Circuit", focus: "Rotation, Balance, Total Body", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
+    key: "gym-functional", cat: "strength", name: "Functional Cable Circuit", focus: "Rotation, Balance, Total Body", equipment: "Cable station or cable machine", gear: "gym", impact: "low",
     format: "Circuit", fig: "bc-standing-cable-press", parts: ["Full body", "Core"],
     desc: "Standing, one side at a time, the way you push, pull and twist in real life and sport: a golf-swing chop, a one-arm press and row, and a lunge.",
     prep: [["Rower or bike, easy", "4min"], ["World's greatest stretch", 3, "Each side"], ["Torso twists", "30s"]],
@@ -143,7 +143,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Hip flexor stretch", "30s", "Each side"], ["Thread the needle", "30s", "Each side"], BREATHE],
   },
   {
-    key: "gym-home-total", cat: "gym", name: "Home Gym Total Body", focus: "Total Body, Every Station", equipment: "Multi-station home gym or machines", gear: "gym", impact: "low",
+    key: "gym-home-total", cat: "strength", name: "Home Gym Total Body", focus: "Total Body, Every Station", equipment: "Multi-station home gym or machines", gear: "gym", impact: "low",
     format: "Circuit", fig: "0603", parts: ["Full body", "Chest", "Back"],
     desc: "One trip around a multi-station home gym: press, pull, legs, shoulders, row and abs. Six moves, every major muscle, about 40 minutes.",
     prep: [["Brisk walk or bike", "5min"], ["Arm circles", "30s"], ["Bodyweight squat", 10]],
@@ -158,7 +158,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Chest stretch in a doorway", "30s", "Each side"], ["Hamstring stretch", "30s", "Each side"], ["Child's pose", "45s"]],
   },
   {
-    key: "gym-push-day", cat: "gym", name: "Push Day", focus: "Chest, Shoulders, Triceps", equipment: "Full Gym", gear: "gym", impact: "low",
+    key: "gym-push-day", cat: "strength", name: "Push Day", focus: "Chest, Shoulders, Triceps", equipment: "Full Gym", gear: "gym", impact: "low",
     format: "Straight sets", fig: "0025", parts: ["Chest", "Shoulders", "Arms"],
     desc: "Everything that pushes: a big chest press, an overhead press, then flys, raises and triceps. Pair it with Pull Day and a leg day.",
     prep: [["Bike, easy", "4min"], ["Band pull-apart", 15], ["Push-up plus", 8]],
@@ -170,7 +170,7 @@ export const MORE: LibWorkout[] = [
     cool: UPPER_COOL,
   },
   {
-    key: "gym-pull-day", cat: "gym", name: "Pull Day", focus: "Back, Biceps, Rear Delts", equipment: "Full Gym", gear: "gym", impact: "low",
+    key: "gym-pull-day", cat: "strength", name: "Pull Day", focus: "Back, Biceps, Rear Delts", equipment: "Full Gym", gear: "gym", impact: "low",
     format: "Straight sets", fig: "0652", parts: ["Back", "Arms", "Shoulders"],
     desc: "Everything that pulls: from above, from the front and one arm at a time, then rear delts and biceps. The other half of Push Day.",
     prep: [["Rower, easy", "4min"], ["Band pull-apart", 15], ["Scapular pull-up or hang", 6]],
@@ -244,7 +244,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Figure-4 stretch", "30s", "Each side"], ["Hip flexor stretch", "30s", "Each side"], ["Child's pose", "45s"]],
   },
   {
-    key: "str-glute-bridge-ladder", cat: "strength", name: "Bridge & Band Glutes", focus: "Glutes, Core", equipment: "Mini band, Mat", gear: "none", impact: "low",
+    key: "str-glute-bridge-ladder", cat: "strength", also: ["lowimpact", "pilates"], pop: ["natal"], name: "Bridge & Band Glutes", focus: "Glutes, Core", equipment: "Mini band, Mat", gear: "none", impact: "low",
     format: "Circuit", fig: "3013", parts: ["Glutes", "Core"],
     desc: "No weights needed: bridges, band work and core on the mat. Kind to knees and backs, and a real burn by the last round.",
     prep: [["Pelvic tilts", 10], ["Cat-cow", 8], ["Glute bridge", 10, "Slow"]],
@@ -258,7 +258,7 @@ export const MORE: LibWorkout[] = [
     cool: [["Figure-4 stretch", "30s", "Each side"], ["Child's pose", "45s"], BREATHE],
   },
   {
-    key: "str-standing-core", cat: "strength", name: "Standing Core Strength", focus: "Core, Grip, Total Body", equipment: "Dumbbells or kettlebell, Band", gear: "home", impact: "low",
+    key: "str-standing-core", cat: "strength", also: ["pilates"], name: "Standing Core Strength", focus: "Core, Grip, Total Body", equipment: "Dumbbells or kettlebell, Band", gear: "home", impact: "low",
     format: "Circuit", fig: "0979", parts: ["Core", "Full body"],
     desc: "Core work on your feet: carry, resist twisting, chop and squat. Builds the trunk strength you use for lifting groceries and kids.",
     prep: HOME_PREP,

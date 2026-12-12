@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { shortDate, todayKey } from "@/lib/dates";
+import { DAY_SHORT, savePlanFrom } from "@/lib/mine";
 import { nextMonday, programWorkouts } from "@/lib/programs";
 import { readShared, sharedBlocks, type Shared } from "@/lib/share";
 import { uid, update } from "@/lib/store";
@@ -61,6 +62,25 @@ function Body({ d }: { d: Data }) {
     );
   }
 
+  if (o.t === "m") {
+    const save = () => { const id = savePlanFrom(o); router.push(`/programs/mine?id=${id}`); };
+    return (
+      <>
+        <div className="head"><BackButton href="/" /><div className="grow"><span className="label">A plan{o.from ? ` from ${o.from}` : ""}</span><h1 className="title">{o.name}</h1></div></div>
+        <section className="card" style={{ gap: 6 }}>
+          {DAY_SHORT.map((day, i) => (
+            <div key={day} className="between small">
+              <b>{day}</b>
+              <span className={o.days[i]?.length ? "" : "muted"}>{o.days[i]?.length ? o.days[i].map((k) => o.ws[k]?.name).join(" + ") : "Rest"}</span>
+            </div>
+          ))}
+        </section>
+        <span className="small muted">It goes in your plans. Change any day, then start it when you&apos;re ready.</span>
+        <button className="btn primary block big" onClick={save}>Save to my plans</button>
+      </>
+    );
+  }
+
   const blocks = sharedBlocks(o, uid);
   const sets = blocks.reduce((n, b) => n + b.exercises.reduce((m, e) => m + e.sets.length, 0), 0);
   const make = (status: Workout["status"], day: string): Workout => ({
@@ -70,7 +90,7 @@ function Body({ d }: { d: Data }) {
   });
   const save = () => {
     update((dd) => { const id = uid(); dd.routines[id] = { id, name: o.name, kind: o.kind, blocks: sharedBlocks(o, uid), createdAt: Date.now(), timesUsed: 0 }; });
-    setMsg("Saved ✓ in Workouts → Made by me");
+    setMsg("Saved ✓ in My workouts & plans");
   };
   const put = (status: Workout["status"]) => {
     const w = make(status, status === "in_progress" ? todayKey() : date);

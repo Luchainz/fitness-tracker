@@ -1,6 +1,6 @@
 "use client";
 
-// One of Gid's ready suggestions (lib/suggest): icon, one line, one button, and "Not now" (hidden for a week).
+// One of Giddit's ready suggestions (lib/suggest): icon, one line, one button, and "Not now" (hidden for a week).
 import Link from "next/link";
 import type { Suggestion } from "@/lib/suggest";
 import { dismiss } from "@/lib/suggest";
@@ -10,7 +10,7 @@ export function SuggestRow({ s, onOp }: { s: Suggestion | null; onOp?: (op: NonN
   if (!s) return null;
   const notNow = () => update((x) => { dismiss(x, s.key); });
   return (
-    <div className="gid-suggest" role="note" aria-label="Gid suggests">
+    <div className="gid-suggest" role="note" aria-label="Giddit suggests">
       <span className="gid-suggest-ic" aria-hidden>{s.icon}</span>
       <span className="grow" style={{ minWidth: 0 }}>
         <b>{s.text}</b>

@@ -1,4 +1,4 @@
-// Gid's ready suggestions (owner, Dec 12): "always have some recommendations ready… if there's no warm up maybe you
+// Giddit's ready suggestions (owner, Dec 12): "always have some recommendations ready… if there's no warm up maybe you
 // want one? Notice their workout and suggest their workout if it makes sense and if it's needed." Built only from
 // this person's own history on this phone. One suggestion per spot at most, only when it makes sense, and a dismissed
 // one stays away for a week so it never nags.
@@ -109,7 +109,7 @@ export function eatPicks(d: Data, today = todayKey()): { left: number; protein: 
   return { left, protein, picks };
 }
 
-/** What they usually eat (last 30 days, most often first), for Gid's swaps: "same protein from a peanut butter
+/** What they usually eat (last 30 days, most often first), for Giddit's swaps: "same protein from a peanut butter
  *  smoothie". Real logged numbers only. */
 export function usualFoods(d: Data, today = todayKey(), n = 8): string[] {
   const c = new Map<string, { text: string; kcal: number; protein: number; n: number }>();
@@ -122,4 +122,17 @@ export function usualFoods(d: Data, today = todayKey(), n = 8): string[] {
     }
   }
   return [...c.values()].sort((a, b) => b.n - a.n).slice(0, n).map((m) => `${m.text}${m.kcal ? ` (${m.kcal} cal, ${m.protein}g protein)` : ""}`);
+}
+
+/** A new best, the moment you check the set off (Dec 12: "at the gym we're looking for encouragement"). True when
+ *  this weight beats every weight you've finished for this move before. Needs at least one earlier session. */
+export function newBest(d: Data, workoutId: string, exerciseId: string, weight: string): boolean {
+  const lb = Number(weight);
+  if (!(lb > 0)) return false;
+  let prev = 0, seen = false;
+  for (const w of Object.values(d.workouts)) {
+    if (w.id === workoutId || w.status !== "completed") continue;
+    for (const b of w.blocks) for (const e of b.exercises) if (e.exerciseId === exerciseId) for (const st of e.sets) if (st.done) { seen = true; prev = Math.max(prev, Number(st.weight) || 0); }
+  }
+  return seen && prev > 0 && lb > prev;
 }

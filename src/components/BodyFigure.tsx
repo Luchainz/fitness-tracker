@@ -13,11 +13,16 @@ export const PART_GROUPS: Record<string, { front?: string[]; back?: string[] }> 
   Chest: { front: ["chest"] },
   Back: { back: ["traps", "lats", "lowerback"] },
   Shoulders: { front: ["shoulders", "traps"] },
-  Arms: { front: ["biceps", "triceps", "forearms"] },
-  Legs: { front: ["quads", "adductors", "calves"], back: ["glutes", "hamstrings", "calves"] },
-  Glutes: { back: ["glutes", "hamstrings"] },
+  // Owner, Dec 12: the whole arm, the whole leg (quads, hamstrings, calves; glutes have their own card), and glutes
+  // seen from behind with the hamstrings and lower back that work with them.
+  Arms: { front: ["biceps", "triceps", "forearms"], back: ["triceps", "forearms"] },
+  Legs: { front: ["quads", "adductors", "calves"], back: ["hamstrings", "calves"] },
+  Glutes: { back: ["glutes", "hamstrings", "lowerback"] },
   Core: { front: ["abs", "obliques"] },
-  "Full body": { front: ["chest", "shoulders", "abs", "quads", "biceps"], back: ["lats", "glutes", "hamstrings", "calves", "triceps"] },
+  "Upper body": { front: ["chest", "shoulders", "biceps", "triceps", "forearms"], back: ["traps", "lats", "triceps"] },
+  "Lower body": { front: ["quads", "adductors", "calves"], back: ["glutes", "hamstrings", "calves"] },
+  // Full body (owner, Dec 12): everything lit but the head, the whole person in view.
+  "Full body": { front: ["traps", "shoulders", "chest", "biceps", "triceps", "forearms", "abs", "obliques", "quads", "adductors", "calves"], back: ["traps", "shoulders", "lats", "triceps", "forearms", "lowerback", "glutes", "hamstrings", "calves"] },
 };
 
 function One({ list, lit, female, height, color }: { list: [string, string, string][]; lit: string[]; female: boolean; height: number; color: string }) {
@@ -28,15 +33,15 @@ function One({ list, lit, female, height, color }: { list: [string, string, stri
         <filter id={`${id}g`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
       </defs>
       {[undefined, MIRROR].map((tf) => (
-        <path key={tf ?? "r"} d={warp(BODY, female)} transform={tf} fill="rgba(0,0,0,.30)" stroke="rgba(255,255,255,.35)" strokeWidth="1.2" />
+        <path key={tf ?? "r"} d={warp(BODY, female)} transform={tf} style={{ fill: "var(--bf-body, rgba(0,0,0,.30))", stroke: "var(--bf-line, rgba(255,255,255,.35))" }} strokeWidth="1.2" />
       ))}
-      <ellipse cx="100" cy="32" rx={female ? 15 : 17} ry={female ? 21 : 23} fill="rgba(0,0,0,.30)" stroke="rgba(255,255,255,.35)" strokeWidth="1.2" />
+      <ellipse cx="100" cy="32" rx={female ? 15 : 17} ry={female ? 21 : 23} style={{ fill: "var(--bf-body, rgba(0,0,0,.30))", stroke: "var(--bf-line, rgba(255,255,255,.35))" }} strokeWidth="1.2" />
       {list.filter(([g]) => g !== "knee").map(([g, d]) =>
         [undefined, MIRROR].map((tf) => {
           const on = lit.includes(g);
           return (
             <path key={g + (tf ?? "")} d={warp(d, female)} transform={tf}
-              fill={on ? color : "rgba(255,255,255,.10)"} stroke={on ? color : "rgba(255,255,255,.18)"} strokeWidth=".8"
+              style={on ? { fill: `var(--bf-on, ${color})`, stroke: `var(--bf-on, ${color})` } : { fill: "var(--bf-off, rgba(255,255,255,.10))", stroke: "var(--bf-off-line, rgba(255,255,255,.18))" }} strokeWidth=".8"
               filter={on ? `url(#${id}g)` : undefined} />
           );
         }))}

@@ -17,7 +17,7 @@ const fits: Fit[] = ([0, 1, 2] as Level[]).flatMap((level) => [false, true].map(
 for (const f of fits) {
   for (const w of shelfList("quick", d, f)) ok(plan(w, f).minutes <= 20, `Quick hits: ${w.name} is ${plan(w, f).minutes} min at level ${f.level}${f.joints ? " joints" : ""}`);
   for (const w of shelfList("start", d, f)) ok(plan(w, { ...f, level: 0 }).minutes <= 25, `Start here: ${w.name} is ${plan(w, { ...f, level: 0 }).minutes} min`);
-  for (const w of shelfList("calm", d, f)) ok(["pilates", "yoga", "mobility"].includes(w.cat), `Calm shelf has ${w.name} (${w.cat})`);
+  for (const w of shelfList("calm", d, f)) ok(["pilates", "yoga", "mobility", "lowimpact"].includes(w.cat), `Calm shelf has ${w.name} (${w.cat})`);
 }
 for (const k of Object.keys(SHELVES) as ShelfKey[]) ok(!!SHELVES[k].title, `shelf ${k} has a title`);
 
@@ -99,6 +99,50 @@ ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).sli
   ok(e.weight === 184.2 && logsOf(e, "weight").length === 1, "weight: one number for the day, replaced when changed");
   setValue(e, "steps", 0);
   ok(e.steps === undefined, "steps: clearing removes today's number");
+}
+
+// Categories for every need (owner, Dec 12): each stands on its own; limits are respected.
+{
+  const { CATEGORIES } = require("../src/lib/content/library") as typeof import("../src/lib/content/library");
+  const { inCategory, todaysPick } = require("../src/lib/library") as typeof import("../src/lib/library");
+  const { workoutLoads, fitsMe } = require("../src/lib/limits") as typeof import("../src/lib/limits");
+  for (const c of CATEGORIES) ok(inCategory(c.key).length >= 5, `category ${c.key} has ${inCategory(c.key).length} workouts`);
+  for (const w of LIBRARY.filter((x) => x.cat === "adaptive")) ok(!workoutLoads(w).includes("seated") && w.seated === true, `seated workout ${w.key} is done sitting`);
+  for (const w of LIBRARY.filter((x) => !x.seated)) ok(workoutLoads(w).includes("seated"), `${w.key} is flagged as standing`);
+  const seatedUser = { ...d, limits: ["seated"] } as Data;
+  for (let i = 0; i < 20; i++) { const day = `2026-12-${String(i + 1).padStart(2, "0")}`; const w = todaysPick(seatedUser, day); ok(fitsMe(seatedUser, w), `seated pick ${w.key} on ${day}`); }
+  const kneeUser = { ...d, limits: ["knees", "impact"] } as Data;
+  for (let i = 0; i < 20; i++) { const day = `2026-11-${String(i + 1).padStart(2, "0")}`; const w = todaysPick(kneeUser, day); ok(fitsMe(kneeUser, w), `knee pick ${w.key} on ${day}`); }
+  ok(workoutLoads(LIBRARY.find((x) => x.key === "plyo-basics")!).includes("impact"), "plyo basics has jumping");
+}
+
+// Master Workout Taxonomy (owner, Dec 12): 10 categories, tags, foundations, templates, old keys still work.
+{
+  const { CATEGORIES } = require("../src/lib/content/library") as typeof import("../src/lib/content/library");
+  const { inCategory, category, normCat, isRebuild } = require("../src/lib/library") as typeof import("../src/lib/library");
+  const { envOf, popsOf, focusOf, goalsOf, POPS, FOCUSES, ENVS } = require("../src/lib/tags") as typeof import("../src/lib/tags");
+  const { FOUNDATIONS, foundationFor } = require("../src/lib/content/foundations") as typeof import("../src/lib/content/foundations");
+  const { GOAL_FILTERS } = require("../src/lib/library") as typeof import("../src/lib/library");
+  ok(CATEGORIES.length === 10, "10 master categories");
+  ok(new Set(CATEGORIES.map((c) => c.color)).size === 10, "every category has its own colour");
+  for (const c of CATEGORIES) ok(inCategory(c.key).length >= 6, `category ${c.key} has ${inCategory(c.key).length} workouts`);
+  for (const [old, now] of [["gym", "strength"], ["running", "cardio"], ["plyo", "athletic"], ["seated", "adaptive"], ["rehab", "lowimpact"]]) ok(category(old)?.key === now && normCat(old) === now, `old ${old} opens ${now}`);
+  for (const w of LIBRARY.filter((x) => x.cat === "lowimpact" || x.also?.includes("lowimpact"))) ok(w.impact === "low", `low-impact ${w.key} has no jumping`);
+  for (const w of LIBRARY) {
+    ok(CATEGORIES.some((c) => c.key === w.cat) && (w.also ?? []).every((a) => CATEGORIES.some((c) => c.key === a)), `${w.key} categories are real`);
+    ok(popsOf(w).includes("all") && focusOf(w).length > 0 && !!envOf(w), `${w.key} is tagged`);
+  }
+  for (const [p] of POPS) ok(LIBRARY.filter((w) => popsOf(w).includes(p)).length >= 5, `5+ workouts for ${p}`);
+  for (const [f] of FOCUSES) ok(LIBRARY.filter((w) => focusOf(w).includes(f)).length >= 5, `5+ workouts for focus ${f}`);
+  for (const [e] of ENVS) ok(LIBRARY.filter((w) => envOf(w) === e).length >= 5, `5+ workouts for ${e}`);
+  for (const g of GOAL_FILTERS) ok(LIBRARY.filter((w) => goalsOf(w).includes(g.key)).length >= 5, `5+ workouts for goal ${g.key}`);
+  ok(!LIBRARY.some((w) => popsOf(w).includes("natal") && w.impact === "high"), "nothing pre/postnatal has jumping");
+  ok(!LIBRARY.filter(isRebuild).some((w) => popsOf(w).includes("youth")), "rebuild plans aren't tagged for teens");
+  ok(FOUNDATIONS.length === 20, "20 foundational moves");
+  for (const f of FOUNDATIONS) ok(f.cats.length >= 3 && f.cats.every((c) => CATEGORIES.some((x) => x.key === c)), `${f.key} hits 3+ real categories`);
+  for (const [m, k] of [["Dumbbell goblet squat · 20 lb", "goblet-squat"], ["Sit-to-stand from a chair", "goblet-squat"], ["Bird dog", "bird-dog"], ["Seated band row", "row"], ["Band pull-apart", "pull-apart"], ["World's greatest stretch", "wgs"], ["Incline push-up", "push-up"], ["Seated band anti-rotation press", "pallof"]]) ok(foundationFor(m)?.key === k, `${m} → ${k}`);
+  for (const k of ["tmpl-universal-20", "tmpl-seated-power", "tmpl-gym-athletic"]) ok(!!LIBRARY.find((w) => w.key === k), `template ${k}`);
+  ok(LIBRARY.find((w) => w.key === "tmpl-seated-power")!.seated === true, "seated template is seated");
 }
 
 console.log(`${passes} passed, ${fails} failed`);

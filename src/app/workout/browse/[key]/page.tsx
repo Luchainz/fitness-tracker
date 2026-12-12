@@ -1,9 +1,13 @@
 "use client";
 
+import { ENVS, POPS, envOf, popsOf } from "@/lib/tags";
+import { clashLine, clashes, insteadFor } from "@/lib/limits";
+
 // A ready-made workout (3.4, Dec 9): title, time / focus / equipment / format, what it's for, then every section
 // (Prep, the circuits with their rounds, Cooldown). Three chips fit it to you: Level (+ easy on joints), Time, Place.
 // Any move can be swapped before you start (⇄).
 import Link from "next/link";
+import { CategoryIcon } from "@/components/CategoryIcons";
 import { placeSummary } from "@/lib/places";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -66,6 +70,7 @@ function Body({ d }: { d: Data }) {
     setFit({ ...fit, have: id ? places.find((pl) => pl.id === id)?.equipment : undefined });
   };
   const changed = swappedCount(p);
+  const hit = clashes(d, w);
   const planSecs = [
     ...(p.prep.length ? [{ name: "Warm-up", rounds: 1, rest: 0, lines: p.prep }] : []),
     ...p.blocks,
@@ -87,12 +92,12 @@ function Body({ d }: { d: Data }) {
 
   return (
     <>
-      <div className="cat-card cat-hero" style={{ "--from": c.from, "--to": c.to, height: 150 } as React.CSSProperties}>
-        <span className="hero-word">{c.name}</span>
+      <div className="cat-card cat-hero cat-look" style={{ "--from": c.from, "--to": c.to, "--c": c.color, height: 150 } as React.CSSProperties}>
+        <span className="cat-emblem mid" aria-hidden><CategoryIcon k={w.cat} size={48} /></span>
       </div>
       <div className="float-top" style={{ right: 14, display: "flex", justifyContent: "space-between" }}>
         <BackButton />
-        <span style={{ background: "var(--surface)", borderRadius: "50%" }}><SaveButton d={d} k={`l:${w.key}`} name={w.name} /></span>
+        <span className="float-circle"><SaveButton d={d} k={`l:${w.key}`} name={w.name} /></span>
       </div>
 
       <div className="stack-sm">
@@ -102,6 +107,14 @@ function Body({ d }: { d: Data }) {
         {/* Why, in one line (owner, Dec 12: say what it's for; the rest is in More info). */}
         <p className="why-line"><b>Why:</b> {firstSentence(CATEGORY_ABOUT[w.cat]?.good ?? "") || `${w.focus}.`}</p>
       </div>
+      {hit.length > 0 && (
+        // Injuries & limits (owner, Dec 12): say it once, offer a better fit, never block it.
+        <div className="card limit-note" role="note">
+          <b>Heads up: {clashLine(hit).toLowerCase()}</b>
+          <span className="small muted">You told us to go easy there. Do what feels okay, or try this instead.</span>
+          <Link className="link small" href={insteadFor(hit).href}>{insteadFor(hit).label} ›</Link>
+        </div>
+      )}
 
       <div className="stat-strip">
         <div className="stat"><span className="v">{p.minutes} min</span><span className="k">{fit.mins ? "Fitted time" : "Time"}</span></div>
@@ -156,7 +169,7 @@ function Body({ d }: { d: Data }) {
         <MusicButton d={d} />
       </div>
       {/* Runs live in Workouts now (owner, Dec 12); the GPS / treadmill tracker launches from here. */}
-      {(w.cat === "running" || key.startsWith("track-")) && (
+      {(key.startsWith("run-") || key.startsWith("track-")) && (
         <Link href="/run" className="saved-link card" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <span aria-hidden>🏃</span><span className="grow"><b>Track your run</b><span className="small muted" style={{ display: "block" }}>Outdoor GPS miles and pace, or treadmill</span></span><span aria-hidden>›</span>
         </Link>
@@ -177,6 +190,16 @@ function Body({ d }: { d: Data }) {
             {!["Full Gym", "None"].includes(w.equipment) && <div className="info-row">{GEAR}<span>{w.equipment}</span></div>}
             <div className="info-row">{FORMAT}<span>{w.format}{w.impact === "low" ? " · Low impact" : ""}</span></div>
           </div>
+          {/* Master Taxonomy (owner, Dec 12): written once, found in every category it fits. Tap one to see more like it. */}
+          <div className="fnd-cats" aria-label="Also in">
+            {[w.cat, ...(w.also ?? [])].map((k) => category(k)!).filter(Boolean).map((x) => (
+              <Link key={x.key} href={`/workout/browse?c=${x.key}`} className="fnd-chip" style={{ "--c": x.color } as React.CSSProperties}><CategoryIcon k={x.key} size={22} />{x.name}</Link>
+            ))}
+          </div>
+          <dl className="fnd-meta">
+            <dt>Where</dt><dd>{ENVS.find(([k]) => k === envOf(w))?.[1]}</dd>
+            <dt>Good for</dt><dd>{POPS.filter(([k]) => popsOf(w).includes(k)).map(([, l]) => l).join(", ")}</dd>
+          </dl>
           <div className="fit-chips" role="group" aria-label="Fit this workout">
             <button className="fit-chip" onClick={() => setSheet("level")}>{LEVEL_NAMES[fit.level]}{fit.joints ? " · joints" : ""} <ChevronDown size={14} /></button>
             <button className="fit-chip" onClick={() => setSheet("time")}>{p.minutes} min <ChevronDown size={14} /></button>

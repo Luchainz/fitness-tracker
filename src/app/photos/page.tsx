@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { Thumb, Viewer } from "@/components/MediaStrip";
+import { PhotoCompare } from "@/components/PhotoCompare";
 import { mediaWhere } from "@/lib/media";
 import { shortDate } from "@/lib/dates";
 import type { Data, MediaMeta } from "@/lib/types";
@@ -19,6 +20,8 @@ export default function PhotosPage() {
 function Body({ d }: { d: Data }) {
   const [kind, setKind] = useState<(typeof KINDS)[number][0]>("all");
   const [open, setOpen] = useState<MediaMeta | null>(null);
+  const [compare, setCompare] = useState(false);
+  const pics = mediaWhere(d, (m) => m.kind === "photo");
   const all = mediaWhere(d, (m) => m.kind !== "file" && (kind === "all" || m.where === kind)).sort((a, b) => b.createdAt - a.createdAt);
   const label = (m: MediaMeta) => {
     const w = m.workoutId ? d.workouts[m.workoutId] : undefined;
@@ -30,6 +33,8 @@ function Body({ d }: { d: Data }) {
     <>
       <div className="head"><BackButton /><h1 className="title page-title grow">Photos</h1></div>
       <span className="small muted">Progress pics, food, anything you took. On this phone only.</span>
+      {pics.length >= 2 && !compare && <button className="btn small" style={{ alignSelf: "flex-start" }} onClick={() => setCompare(true)}>⇆ Compare: day 1 vs today</button>}
+      {compare && <PhotoCompare photos={pics} onClose={() => setCompare(false)} />}
       <div className="chips">{KINDS.map(([k, t]) => <button key={k} className={`chip ${kind === k ? "on" : ""}`} aria-pressed={kind === k} onClick={() => setKind(k)}>{t}</button>)}</div>
       {!all.length && <span className="small muted">Nothing yet. Tap the 📷 on a workout to add one.</span>}
       {[...groups.entries()].map(([day, list]) => (

@@ -50,7 +50,7 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
       {!q.trim() && !recent.length && <span className="small muted">Search workouts, exercises, plans and your past workouts.</span>}
-      {q.trim() && !groups.length && <span className="small muted">Nothing for “{q.trim()}”. Try another word, or ask Gid.</span>}
+      {q.trim() && !groups.length && <span className="small muted">Nothing for “{q.trim()}”. Try another word, or ask Giddit.</span>}
 
       {groups.filter((g) => !all || g.key === all).map((g) => {
         const open = all === g.key;
@@ -60,6 +60,7 @@ function Body({ d }: { d: Data }) {
             <div className="between"><b>{g.label}</b>{g.hits.length > 3 && <button className="link small" onClick={() => setAll(open ? null : g.key)}>{open ? "Back" : `See all ${g.hits.length}`}</button>}</div>
             {shown.map((h, i) => (
               <Link key={h.href + i} href={h.href} className="search-hit" onClick={remember}>
+                {h.color && <span className="hit-dot" aria-hidden style={{ background: h.color }} />}
                 <span className="grow" style={{ minWidth: 0 }}><b>{h.title}</b><span className="small muted">{h.sub}</span></span>
                 <span aria-hidden className="muted">›</span>
               </Link>

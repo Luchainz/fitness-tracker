@@ -16,13 +16,14 @@ export function SentToYou() {
   }, [a.user]);
   if (!a.user) return null;
   const open = inbox.filter((x) => x.status !== "declined" && x.status !== "completed").slice(0, 4);
+  // Nothing sent yet: say nothing (Dec 12 clean-up). Sending lives on each workout's Share button.
+  if (!open.length) return null;
   return (
     <section className="stack-sm" aria-label="Sent to you">
       <div className="between">
         <span className="label">Sent to you</span>
         <span className="small"><Link className="link" href="/send">Send a workout</Link> <span className="muted">·</span> <Link className="link" href="/friends">Friends</Link></span>
       </div>
-      {open.length === 0 && <span className="small muted">When a friend sends you a workout, it shows here.</span>}
       {open.map((x) => {
         const st = STATUS[x.status] ?? STATUS.pending;
         const n = x.a.options.length;

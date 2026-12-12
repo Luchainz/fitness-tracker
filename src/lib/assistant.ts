@@ -29,7 +29,8 @@ export type AiMeals = { days: number; meals: AiMeal[]; shopping: { aisle: string
 export type AiLog = { meals: { text: string; kcal: number; protein: number; cat: MealCategory }[]; waterOz: number; weightLb: number; note: string };
 export type AiPerson = { name: string; summary: string; weightLb: number; goalLb: number; diet: string; limits: string };
 export type Weekday = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
-export type DayStyle = "lift" | Exclude<CategoryKey, "strength" | "gym">;
+// Day styles Giddit writes (new 10 categories) plus the old words saved plans may still hold; normCat maps both.
+export type DayStyle = "lift" | Exclude<CategoryKey, "strength"> | "running" | "plyo" | "seated" | "rehab";
 /** lib / lv: a day that is one of GIDDIT's ready-made workouts at a set level ("Build on this", Dec 12). */
 export type AiDay = { weekday: Weekday; name: string; style: DayStyle; parts: BodyPart[]; minutes: number; lib?: string; lv?: 0 | 1 | 2 };
 export type AiPhase = { name: string; weeks: number; goal: CoachGoal; focus: string; days: AiDay[] };
@@ -37,7 +38,7 @@ export type AiProgram = { name: string; expect: string; phases: AiPhase[] };
 export type AiEdit = { action: "swap" | "replace" | "remove" | "add" | "sets" | "timer" | "warmup" | "cooldown" | "section_remove" | "section_swap" | "section_add"; move: string; part: BodyPart; sets: number; reps: number; weight: string;
   to?: string; weights?: string[]; rest?: number; rests?: number[]; seconds?: number; warmup?: { name: string; details: string }[] };
 export type AiSettings = { level: "" | "beginner" | "intermediate" | "advanced"; waterGoalOz: number; kcal: number; protein: number };
-/** Places Gid can take you (owner, Dec 12: "he's the guide; we can get anywhere by talking to him"). */
+/** Places Giddit can take you (owner, Dec 12: "he's the guide; we can get anywhere by talking to him"). */
 export const PLACES: Record<string, { name: string; href: string; words: RegExp }> = {
   home: { name: "Home", href: "/", words: /\bhome\b/ },
   workouts: { name: "Workouts", href: "/workout", words: /\bworkouts?\b(?! plan)/ },
@@ -73,7 +74,7 @@ export function placeFor(text: string): PlaceKey | null {
   return order.find((k) => hit.includes(k)) ?? null;
 }
 
-export type AiAnswer = { reply: string; go?: string | null; find?: string | null; workout: AiWorkout | null; meals: AiMeals | null; log: AiLog | null; person: AiPerson | null; program?: AiProgram | null; edits?: AiEdit[] | null; settings?: AiSettings | null; undo?: boolean };
+export type AiAnswer = { reply: string; go?: string | null; find?: string | null; workout: AiWorkout | null; meals: AiMeals | null; log: AiLog | null; person: AiPerson | null; remember?: string[]; program?: AiProgram | null; edits?: AiEdit[] | null; settings?: AiSettings | null; undo?: boolean };
 
 /** A built workout in the chat: the moves, editable in place. */
 export type ChatPlan = { name: string; parts: BodyPart[]; goal: CoachGoal; items: Item[]; seed: number; supersets?: boolean; level?: 0 | 1 | 2 /* who it's for, when not you */ };
@@ -88,7 +89,7 @@ export type ChatMsg = {
   person?: AiPerson;
   program?: AiProgram & { startedId?: string };
   edits?: { list: AiEdit[]; workoutId: string; done?: string[] };
-  changed?: string[]; // settings Gid changed, or "Undone"
+  changed?: string[]; // settings Giddit changed, or "Undone"
   go?: string; // a place in the app (PLACES) Git offers to open
   find?: string; // keywords: the top matching workouts / plans / moves show as cards to tap (Dec 12)
   sharedId?: string; // a plan for someone else, saved under Workouts → Sent & Shared
@@ -261,7 +262,7 @@ export function localAnswer(text: string): AiAnswer {
   }
   const topic = /stretch|mobility|yoga|pilates|hiit|cardio|boxing|warm[- ]?up|recovery|injur|plan|program|running|run\b/.exec(t);
   if (topic) return { ...none, reply: "Here are a few that fit. Tap one to open it.", find: topic[0] };
-  return { ...none, reply: "I can build workouts and log water or weight on this phone. Meal prep and plans for other people need Gid online, which needs you signed in." };
+  return { ...none, reply: "I can build workouts and log water or weight on this phone. Meal prep and plans for other people need Giddit online, which needs you signed in." };
 }
 
 /** The heaviest finished set of each move from your last 10 workouts, newest moves first (up to 12): "Goblet squat 35 lb × 10". */
@@ -278,7 +279,7 @@ export function lastWeights(d: Data): string[] {
   return [...out.values()].slice(0, 12);
 }
 
-/** Where you asked from (owner, Dec 12): in the Arms section, Gid builds around arms but offers to add more. */
+/** Where you asked from (owner, Dec 12): in the Arms section, Giddit builds around arms but offers to add more. */
 export function whereAmI(loc: { pathname: string; search: string } | null = typeof window === "undefined" ? null : window.location): string {
   if (!loc) return "";
   const q = new URLSearchParams(loc.search);
@@ -297,6 +298,10 @@ export async function ask(d: Data, history: ChatMsg[]): Promise<AiAnswer> {
   const context = {
     // What they want help with (everything optional, Dec 12). First, so it's never cut off.
     helpWith: helpList(d),
+    // Injuries & limits (owner, Dec 12): what to work around in every workout and swap.
+    limits: d.limits ?? [],
+    // What they told Giddit before (round 24): he remembers and says so once, so they can trust him.
+    remembered: (d.giddFacts ?? []).map((f) => f.text),
     name: d.profile?.firstName ?? "", level: ["beginner", "intermediate", "advanced"][d.profile?.level ?? 0], goals: d.profile?.goals ?? [],
     weightLb: lastW ?? null, foodGoal: d.foodGoal ?? null, today: { kcal: food.kcal, protein: food.protein, waterOz: e?.waterOz ?? 0 },
     liveWorkout: targetOf(d) ? { ...workoutBrief(targetOf(d)!), sections: sectionsOf(targetOf(d)!) } : null,
@@ -313,7 +318,7 @@ export async function ask(d: Data, history: ChatMsg[]): Promise<AiAnswer> {
     comeback: comeback(d),
     foodAvoid: d.foodAvoid ?? [],
     usualFoods: wants(d, "food") ? usualFoods(d) : [],
-    // A suggestion Gid can offer when it fits (lib/suggest): from this person's own pattern only.
+    // A suggestion Giddit can offer when it fits (lib/suggest): from this person's own pattern only.
     nextUp: nextUp(d)?.text ?? null,
   };
   const res = await api<Partial<AiAnswer> & { message?: string }>("/api/assistant", {
@@ -327,10 +332,10 @@ export async function ask(d: Data, history: ChatMsg[]): Promise<AiAnswer> {
     if (res.error === "signin" || res.error === "setup" || res.error?.startsWith("Couldn't reach")) return local;
     return { ...local, reply: local.workout || local.log ? local.reply : (res.message ?? local.reply) };
   }
-  return { reply: res.reply, settings: (res as { settings?: AiSettings }).settings ?? null, undo: !!(res as { undo?: boolean }).undo, workout: res.workout ?? null, meals: res.meals ?? null, log: res.log ?? null, person: res.person ?? null, program: res.program ?? null, edits: res.edits ?? null, go: res.go ?? null, find: (res as { find?: string | null }).find ?? null };
+  return { reply: res.reply, settings: (res as { settings?: AiSettings }).settings ?? null, undo: !!(res as { undo?: boolean }).undo, workout: res.workout ?? null, meals: res.meals ?? null, log: res.log ?? null, person: res.person ?? null, remember: (res as { remember?: string[] }).remember ?? [], program: res.program ?? null, edits: res.edits ?? null, go: res.go ?? null, find: (res as { find?: string | null }).find ?? null };
 }
 
-/** Settings Gid can change by asking (owner, Dec 12: "anything I would normally edit"). Returns what changed. */
+/** Settings Giddit can change by asking (owner, Dec 12: "anything I would normally edit"). Returns what changed. */
 export function applySettings(st: AiSettings): string[] {
   const out: string[] = [];
   update((x) => {
@@ -347,7 +352,7 @@ export function applySettings(st: AiSettings): string[] {
 export function liveOf(d: Data): Workout | null {
   return Object.values(d.workouts).find((w) => w.status === "in_progress" || w.status === "paused") ?? null;
 }
-/** The workout Gid changes: the one in progress, else the planned one open on screen (owner, Dec 12). */
+/** The workout Giddit changes: the one in progress, else the planned one open on screen (owner, Dec 12). */
 export function targetOf(d: Data): Workout | null {
   const live = liveOf(d);
   if (live) return live;
@@ -507,7 +512,7 @@ export function applyEdits(d: Data, wid: string, edits: AiEdit[]): string[] {
 }
 
 // ---------- Long plans (2 weeks to 2 years) ----------
-/** Longest plan Gid puts on the calendar in one go (owner, Dec 12: plans can run for years; two years at a time
+/** Longest plan Giddit puts on the calendar in one go (owner, Dec 12: plans can run for years; two years at a time
  *  keeps the phone's storage sane, and a new plan can follow it). */
 export const MAX_WEEKS = 104;
 const OFFSET: Record<Weekday, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
@@ -523,7 +528,7 @@ export function startProgram(d: Data, p: AiProgram, start = nextMonday(), pick?:
   // Pick weeks (owner, Dec 12): add only the weeks you choose (say week 1 and week 3); they run back to back.
   const chosen = pick?.length ? new Set(pick) : null;
   const weeks = chosen ? Math.min(chosen.size, programWeeks(p)) : programWeeks(p);
-  const run: ProgramRun = { name: p.name, kind: "git", days: daysPerWeek(p), lv: d.profile?.level ?? 0, weeks, body: p.expect || "Built by Gid", ov: {}, id, status: "active", startDate: start, createdAt: Date.now() };
+  const run: ProgramRun = { name: p.name, kind: "git", days: daysPerWeek(p), lv: d.profile?.level ?? 0, weeks, body: p.expect || "Built by Giddit", ov: {}, id, status: "active", startDate: start, createdAt: Date.now() };
   const fit = defaultFit(d);
   const turn: Record<string, number> = {};
   const out: Workout[] = [];
@@ -531,7 +536,7 @@ export function startProgram(d: Data, p: AiProgram, start = nextMonday(), pick?:
   let slot = 0;
   p.phases.forEach((ph, pi) => {
     const days = [...new Map(ph.days.map((x) => [x.weekday, x])).values()];
-    const plans = days.map((day, di) => day.lib ? null : (day.style === "lift" || !inCategory(day.style as CategoryKey).length)
+    const plans = days.map((day, di) => day.lib ? null : (day.style === "lift" || !inCategory(day.style).length)
       ? buildChatPlan(d, { name: day.name, parts: day.parts.length ? day.parts : ["Full body"], minutes: day.minutes || 45, goal: ph.goal }, pi * 3 + di)
       : null);
     for (let k = 0; k < Math.max(1, Math.round(ph.weeks)) && wk < MAX_WEEKS; k++, wk++) {
@@ -545,7 +550,7 @@ export function startProgram(d: Data, p: AiProgram, start = nextMonday(), pick?:
         if (lw) w = toWorkout(lw, { ...fit, level: day.lv ?? fit.level, mins: day.minutes || null }, date, "planned");
         else if (pl) w = planWorkout(d, pl, "planned", date);
         else {
-          const list = inCategory(day.style as CategoryKey);
+          const list = inCategory(day.style);
           const n = turn[day.style] = (turn[day.style] ?? -1) + 1;
           w = toWorkout(list[n % list.length], { ...fit, mins: day.minutes || fit.mins }, date, "planned");
         }

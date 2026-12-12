@@ -55,6 +55,7 @@ export const READY_MADE: ReadyMade[] = [
 export function scheduleDays(s: Schedule, from: string, to: string): string[] {
   if (s.repeat === "once") return s.date >= from && s.date <= to && !s.skip.includes(s.date) ? [s.date] : [];
   const out: string[] = [];
+  if (s.until && s.until < to) to = s.until;
   let d = s.date;
   if (d < from) {
     const gap = Math.ceil((fromKey(from).getTime() - fromKey(d).getTime()) / (7 * 864e5));
@@ -93,7 +94,7 @@ export function workoutFrom(r: Routine, date: string, status: Workout["status"],
   return {
     id: extra.id ?? uid(), name: r.name, kind: r.kind, date, status, createdAt: now, elapsedMs: 0,
     startedAt: status === "in_progress" ? now : undefined, runningSince: status === "in_progress" ? now : undefined,
-    blocks: copyBlocks(r.blocks).map((b) => ({ ...b, from: undefined })), extras: [], note: "", routineId: r.id, ...extra,
+    blocks: copyBlocks(r.blocks).map((b) => ({ ...b, from: undefined })), extras: (r.extras ?? []).map((x) => ({ ...x, uid: uid(), done: false })), note: "", routineId: r.id, ...extra,
   };
 }
 

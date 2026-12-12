@@ -5,7 +5,9 @@ import type { Block, ProgramChoice, Workout } from "./types";
 
 export type SharedWorkout = { v: 1; t: "w"; name: string; kind: string; from?: string; note?: string; blocks: SharedBlock[] };
 export type SharedProgram = { v: 1; t: "p"; from?: string; c: ProgramChoice };
-export type Shared = SharedWorkout | SharedProgram;
+/** One of your own plans (owner, Dec 12): its workouts once each, and which go on which day of the week. */
+export type SharedMyPlan = { v: 1; t: "m"; from?: string; name: string; weeks?: number; ws: SharedWorkout[]; days: number[][] };
+export type Shared = SharedWorkout | SharedProgram | SharedMyPlan;
 type SharedBlock = { p: Block["part"]; x: [id: string, name: string, equipment: string, kind: "reps" | "timed", rest: number, sets: [target: number, weight: string][], ss?: string][] };
 
 const enc = (o: unknown) => {
@@ -35,7 +37,7 @@ export const shareUrl = (o: Shared) => `${window.location.origin}/import#${enc(o
 export function readShared(hash: string): Shared | null {
   try {
     const o = dec(hash.replace(/^#/, "")) as Shared;
-    if (!o || o.v !== 1 || (o.t !== "w" && o.t !== "p")) return null;
+    if (!o || o.v !== 1 || (o.t !== "w" && o.t !== "p" && o.t !== "m")) return null;
     return o;
   } catch {
     return null;
@@ -59,4 +61,10 @@ export async function shareLink(title: string, url: string): Promise<string> {
     try { await nav.share({ title, url }); return "Shared ✓"; } catch { /* closed the sheet: fall through to copy */ }
   }
   try { await navigator.clipboard.writeText(url); return "Link copied ✓ Paste it in a text or email."; } catch { return url; }
+}
+
+/** A plan of yours as a link: each workout once, days point at them. */
+export function myPlanPayload(p: { name: string; weeks?: number; days: string[][] }, routines: Record<string, Pick<Workout, "name" | "kind" | "blocks">>, from?: string): SharedMyPlan {
+  const ids = [...new Set(p.days.flat())].filter((id) => routines[id]);
+  return { v: 1, t: "m", from, name: p.name, weeks: p.weeks, ws: ids.map((id) => workoutPayload(routines[id])), days: p.days.map((day) => day.map((id) => ids.indexOf(id)).filter((i) => i >= 0)) };
 }

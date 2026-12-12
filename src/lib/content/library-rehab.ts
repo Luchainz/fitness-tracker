@@ -13,7 +13,7 @@ const BREATHE: LibItem = ["Deep breathing, lying down", "60s", "In through the n
 
 export const REHAB: LibWorkout[] = [
   {
-    key: "rehab-hamstring", cat: "mobility", name: "Rebuild: Hamstring", focus: "Hamstring strain, old or new", equipment: "Mat, Sliders or a towel, Dumbbells (phase 2+)", gear: "home", impact: "low",
+    key: "rehab-hamstring", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Hamstring", focus: "Hamstring strain, old or new", equipment: "Mat, Sliders or a towel, Dumbbells (phase 2+)", gear: "home", impact: "low",
     format: "3 phases", fig: "custom-sliding-leg-curl", parts: ["Legs", "Glutes"],
     desc: `For a healing or old hamstring strain, including one that keeps coming back. Hamstrings re-injure most often when they're strong when short but weak when long, so this builds strength at long lengths and on the way down. ${RULES}`,
     prep: [WALK, ["Leg swings", 8, "Small and easy; only as high as is comfortable"]],
@@ -34,7 +34,7 @@ export const REHAB: LibWorkout[] = [
     cool: [["Hamstring stretch", "30s", "Each side; a gentle pull, never pain"], BREATHE],
   },
   {
-    key: "rehab-knee", cat: "mobility", name: "Rebuild: Knee & Quads", focus: "Knee pain, sprains, after surgery (once cleared)", equipment: "Mat, Band, Step, Wall", gear: "home", impact: "low",
+    key: "rehab-knee", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Knee & Quads", focus: "Knee pain, sprains, after surgery (once cleared)", equipment: "Mat, Band, Step, Wall", gear: "home", impact: "low",
     format: "3 phases", fig: "0585", parts: ["Legs"],
     desc: `Gets the thigh muscles that protect the knee firing again, then rebuilds strength and control on one leg. ${RULES}`,
     prep: [WALK, ["Heel slides", 10, "Lying down, slide the heel in and out as far as is comfortable"]],
@@ -55,7 +55,7 @@ export const REHAB: LibWorkout[] = [
     cool: [["Quad stretch", "30s", "Each side"], ["Calf stretch on a wall", "30s", "Each side"]],
   },
   {
-    key: "rehab-ankle", cat: "mobility", name: "Rebuild: Ankle", focus: "Ankle sprains, weak or wobbly ankles", equipment: "Band, Towel, Step", gear: "home", impact: "low",
+    key: "rehab-ankle", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Ankle", focus: "Ankle sprains, weak or wobbly ankles", equipment: "Band, Towel, Step", gear: "home", impact: "low",
     format: "3 phases", fig: "0417", parts: ["Legs"],
     desc: `Range of motion first, then strength in every direction, then balance and hops so the ankle trusts itself again. Balance work is the part people skip, and it's the part that stops repeat sprains. ${RULES}`,
     prep: [["Ankle alphabet", "60s", "Draw the alphabet in the air with your big toe"], ["Ankle circles", "30s", "Each foot"]],
@@ -73,7 +73,7 @@ export const REHAB: LibWorkout[] = [
     cool: [["Calf stretch on a wall", "30s", "Each side"], ["Knee-to-wall ankle stretch", 10, "Each side"]],
   },
   {
-    key: "rehab-low-back", cat: "mobility", name: "Rebuild: Lower Back", focus: "Achy or recovering lower back", equipment: "Mat", gear: "none", impact: "low",
+    key: "rehab-low-back", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Lower Back", focus: "Achy or recovering lower back", equipment: "Mat", gear: "none", impact: "low",
     format: "3 phases", fig: "0276", parts: ["Back", "Core"],
     desc: `Moves the spine gently, then builds the 'big three' that steady it (curl-up, side plank, bird dog), then adds the hinge and carries you need in daily life. Most back pain eases with the right movement rather than rest. ${RULES}`,
     prep: [["Pelvic tilts", 10], ["Cat-cow", 8, "Small and slow"], ["Knee to chest", "30s", "Each side"]],
@@ -92,7 +92,7 @@ export const REHAB: LibWorkout[] = [
     cool: [["Child's pose", "45s"], ["Supine twist", "30s", "Each side"], BREATHE],
   },
   {
-    key: "rehab-shoulder", cat: "mobility", name: "Rebuild: Shoulder", focus: "Shoulder pain, rotator cuff, after a dislocation (once cleared)", equipment: "Band, Light dumbbells, Wall", gear: "home", impact: "low",
+    key: "rehab-shoulder", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Shoulder", focus: "Shoulder pain, rotator cuff, after a dislocation (once cleared)", equipment: "Band, Light dumbbells, Wall", gear: "home", impact: "low",
     format: "3 phases", fig: "bc-cable-external-rotation", parts: ["Shoulders", "Back"],
     desc: `Gentle movement, then the small rotator cuff and shoulder-blade muscles that keep the joint centred, then pressing and pushing again. ${RULES}`,
     prep: [["Pendulum swings", "45s", "Lean on a table, let the arm hang and swing in small circles"], ["Shoulder rolls", 10]],
@@ -111,7 +111,7 @@ export const REHAB: LibWorkout[] = [
     cool: [["Cross-body shoulder stretch", "30s", "Each side"], ["Sleeper stretch", "30s", "Each side, gentle"]],
   },
   {
-    key: "rehab-hip-groin", cat: "mobility", name: "Rebuild: Hip & Groin", focus: "Groin strains, tight or achy hips", equipment: "Mat, Small ball or pillow, Mini band", gear: "home", impact: "low",
+    key: "rehab-hip-groin", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Hip & Groin", focus: "Groin strains, tight or achy hips", equipment: "Mat, Small ball or pillow, Mini band", gear: "home", impact: "low",
     format: "3 phases", fig: "0597", parts: ["Glutes", "Legs"],
     desc: `Squeezes and side-lying work for the inner thigh (where groin strains happen), outer hip strength, then the Copenhagen plank, which is shown to cut groin injuries in sport. ${RULES}`,
     prep: [WALK, ["90/90 hip switch", "60s"]],
@@ -129,7 +129,7 @@ export const REHAB: LibWorkout[] = [
     cool: [["Butterfly stretch", "45s", "Gentle"], ["Figure-4 stretch", "30s", "Each side"]],
   },
   {
-    key: "rehab-neck", cat: "mobility", name: "Rebuild: Neck & Upper Back", focus: "Stiff neck, desk posture, after whiplash (once cleared)", equipment: "Band", gear: "none", impact: "low",
+    key: "rehab-neck", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Neck & Upper Back", focus: "Stiff neck, desk posture, after whiplash (once cleared)", equipment: "Band", gear: "none", impact: "low",
     format: "3 phases", fig: "0993", parts: ["Back", "Shoulders"],
     desc: `Gentle neck movement and holds, then the upper back muscles that carry your head all day. ${RULES} See someone urgently for neck pain with numbness, weakness or after a fall or crash.`,
     prep: [["Chin tucks", 8], ["Shoulder rolls", 10]],
@@ -143,7 +143,7 @@ export const REHAB: LibWorkout[] = [
     cool: [["Chest stretch in a doorway", "30s", "Each side"], BREATHE],
   },
   {
-    key: "rehab-wrist-elbow", cat: "mobility", name: "Rebuild: Wrist & Elbow", focus: "Tennis / golfer's elbow, sore wrists", equipment: "Light dumbbell, Band or a towel", gear: "home", impact: "low",
+    key: "rehab-wrist-elbow", cat: "lowimpact", also: ["mobility"], name: "Rebuild: Wrist & Elbow", focus: "Tennis / golfer's elbow, sore wrists", equipment: "Light dumbbell, Band or a towel", gear: "home", impact: "low",
     format: "3 phases", fig: "custom-dumbbell-reverse-curl", parts: ["Arms"],
     desc: `Stretches and holds first, then slow lowering work for the forearm tendons (the best-studied fix for tennis and golfer's elbow), then grip strength. ${RULES}`,
     prep: [["Wrist circles", "30s"], ["Grip squeeze", 10, "Squeeze a towel or soft ball, 3 s each"]],

@@ -87,7 +87,7 @@ export function TodayHero({ d }: { d: Data }) {
       </section>
     );
   }
-  // Nothing on today: no card (owner, Dec 12: "get rid of today's pick"). Gid's card up top covers what to do.
+  // Nothing on today: no card (owner, Dec 12: "get rid of today's pick"). Giddit's card up top covers what to do.
   return null;
 }
 
@@ -137,7 +137,7 @@ export function FuelCard({ d, date = todayKey() }: { d: Data; date?: string }) {
 }
 
 /** Weigh-in with ±0.2 steppers, and Journal / 12-week progress. */
-export function WeighStrip({ d, href = "/progress", label = "View 12-Wk Progress ›" }: { d: Data; href?: string; label?: string }) {
+export function WeighStrip({ d, href = "/progress", label = "See 12-week progress ›" }: { d: Data; href?: string; label?: string }) {
   const today = todayKey();
   const lb = d.journal[today]?.weight ?? latestWeight(d);
   return (
@@ -191,9 +191,9 @@ export function DayReceipt({ d, date, onToday }: { d: Data; date: string; onToda
       {(t.kcal > 0 || oz > 0 || (e?.meals.length ?? 0) > 0) && (
         <section className="card">
           <span className="sec-label">Nutrition &amp; hydration</span>
-          <b className="num" style={{ fontSize: 18 }}>{t.kcal.toLocaleString()} kcal · {t.protein}g P · {oz} oz Water</b>
+          <b className="num" style={{ fontSize: 18 }}>{t.kcal.toLocaleString()} cal · {t.protein}g protein · {oz} oz water</b>
           {(e?.meals ?? []).filter((m) => m.text.trim()).map((m) => (
-            <div key={m.uid} className="receipt-ex"><span className="small"><span className="num muted">{m.time ? `${hm(m.time)} · ` : ""}</span>{m.text}</span>{m.kcal ? <span className="small muted num">{m.kcal} kcal · {m.protein ?? 0}g P</span> : null}</div>
+            <div key={m.uid} className="receipt-ex"><span className="small"><span className="num muted">{m.time ? `${hm(m.time)} · ` : ""}</span>{m.text}</span>{m.kcal ? <span className="small muted num">{m.kcal} cal · {m.protein ?? 0}g protein</span> : null}</div>
           ))}
         </section>
       )}
@@ -268,7 +268,7 @@ export function MealPlanCard({ d }: { d: Data }) {
           : <button className="link small" onClick={() => setSure(true)}>Remove</button>}
         </span>
       </div>
-      <span className="small muted num">A day on the plan: {kcal.toLocaleString()} kcal · {protein}g protein</span>
+      <span className="small muted num">A day on the plan: {kcal.toLocaleString()} cal · {protein}g protein</span>
       <div className="pm-list">
         {p.meals.map((m, i) => {
           const done = logged(m.items);
@@ -278,7 +278,7 @@ export function MealPlanCard({ d }: { d: Data }) {
               <span className="grow" style={{ minWidth: 0 }}>
                 <span className="label">{m.label}</span>
                 <b className="pm-items">{m.items}</b>
-                <span className="small muted num">{m.kcal} kcal · {m.protein}g P</span>
+                <span className="small muted num">{m.kcal} cal · {m.protein}g protein</span>
               </span>
               <button className={`btn tiny ${done ? "" : "primary"}`} disabled={done} onClick={() => saveLog({ meals: [{ text: m.items, kcal: m.kcal, protein: m.protein, cat: mealCatOf(m.label) }], waterOz: 0, weightLb: 0, note: "" })}>{done ? "Logged ✓" : "Log"}</button>
             </div>

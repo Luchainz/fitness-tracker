@@ -12,7 +12,7 @@ const MAT_PREP: LibItem[] = [["Pelvic tilts", 10], ["Cat-cow", 8], ["Dead bug", 
 export const CATS: LibWorkout[] = [
   // ---------- RUNNING ----------
   {
-    key: "run-tempo", cat: "running", name: "Tempo Run", focus: "Speed Endurance", equipment: "Running shoes", gear: "none", impact: "high",
+    key: "run-tempo", cat: "cardio", name: "Tempo Run", focus: "Speed Endurance", equipment: "Running shoes", gear: "none", impact: "high",
     format: "Steady, zone 2", fig: "0685", parts: ["Legs"],
     desc: "A 'comfortably hard' block in the middle of an easy run. You can say a few words, not sentences. Teaches your body to hold a faster pace for longer.",
     prep: RUN_PREP,
@@ -24,7 +24,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-long", cat: "running", name: "Long Run", focus: "Endurance", equipment: "Running shoes, Water", gear: "none", impact: "high",
+    key: "run-long", cat: "cardio", name: "Long Run", focus: "Endurance", equipment: "Running shoes, Water", gear: "none", impact: "high",
     format: "Steady, zone 1", fig: "1460", parts: ["Legs"],
     desc: "The weekly long one, slow on purpose. Builds the engine for every distance. Walk breaks are allowed, at every level.",
     prep: RUN_PREP,
@@ -32,7 +32,7 @@ export const CATS: LibWorkout[] = [
     cool: [...RUN_COOL, ["Half pigeon", "45s", "Each side"]],
   },
   {
-    key: "run-hills", cat: "running", name: "Hill Repeats", focus: "Power, Leg Strength", equipment: "Running shoes, A hill or treadmill incline", gear: "none", impact: "high",
+    key: "run-hills", cat: "cardio", also: ["athletic"], name: "Hill Repeats", focus: "Power, Leg Strength", equipment: "Running shoes, A hill or treadmill incline", gear: "none", impact: "high",
     format: "Intervals, zone 3", fig: "2368", parts: ["Legs", "Glutes"],
     desc: "Strength training disguised as running: push up a hill, walk back down. Builds powerful legs and a stronger stride with less pounding than flat sprints.",
     prep: RUN_PREP,
@@ -43,7 +43,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-treadmill-pyramid", cat: "running", name: "Treadmill Pyramid", focus: "Speed, Fitness", equipment: "Treadmill", gear: "gym", impact: "high",
+    key: "run-treadmill-pyramid", cat: "cardio", name: "Treadmill Pyramid", focus: "Speed, Fitness", equipment: "Treadmill", gear: "gym", impact: "high",
     format: "Intervals, zone 2–3", fig: "0685", parts: ["Legs"],
     desc: "Short to long to short: 1, 2, 3, 2, 1 minutes faster with easy recoveries. The minutes fly by, and you set the speed.",
     prep: [["Treadmill walk, brisk", "3min"], ["Leg swings", 10, "Each side"]],
@@ -60,7 +60,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-fartlek", cat: "running", name: "Fartlek Play", focus: "Speed, Fun", equipment: "Running shoes", gear: "none", impact: "high",
+    key: "run-fartlek", cat: "cardio", name: "Fartlek Play", focus: "Speed, Fun", equipment: "Running shoes", gear: "none", impact: "high",
     format: "Unstructured intervals", fig: "1460", parts: ["Legs"],
     desc: "Swedish for 'speed play': pick a lamp post, tree or song and go faster until you reach it, then jog until you're ready again. No watch needed.",
     prep: RUN_PREP,
@@ -73,7 +73,7 @@ export const CATS: LibWorkout[] = [
   // Running basics (owner, Dec 12: "running a mile, 2, or more… walk or jog into sprinting or striding, runner warm ups
   // like high knees and track and field drills, plyometric drills… pushups and core").
   {
-    key: "run-mile", cat: "running", name: "Run a Mile", focus: "Aerobic Base, Pacing", equipment: "Running shoes", gear: "none", impact: "high",
+    key: "run-mile", cat: "cardio", name: "Run a Mile", focus: "Aerobic Base, Pacing", equipment: "Running shoes", gear: "none", impact: "high",
     format: "Distance", fig: "1460", parts: ["Legs"],
     desc: "One mile at a pace you can hold the whole way. Walk breaks are fine at first; each week, take fewer. Track it with GPS outside or on the treadmill.",
     prep: RUN_PREP,
@@ -84,7 +84,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-two-mile", cat: "running", name: "Run 2 Miles (or More)", focus: "Endurance", equipment: "Running shoes", gear: "none", impact: "high",
+    key: "run-two-mile", cat: "cardio", name: "Run 2 Miles (or More)", focus: "Endurance", equipment: "Running shoes", gear: "none", impact: "high",
     format: "Distance", fig: "0630", parts: ["Legs"],
     desc: "Two miles at an easy, talking pace. When two feels good, add half a mile a week. Most of your running should feel like this.",
     prep: RUN_PREP,
@@ -95,7 +95,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-strides", cat: "running", name: "Walk, Jog, Stride", focus: "Speed, Form", equipment: "Running shoes, Grass or track", gear: "none", impact: "high",
+    key: "run-strides", cat: "cardio", name: "Walk, Jog, Stride", focus: "Speed, Form", equipment: "Running shoes, Grass or track", gear: "none", impact: "high",
     format: "Build-ups", fig: "1460", parts: ["Legs"],
     desc: "Walk into a jog, jog into a stride, stride into a sprint, then walk back. Builds speed and good form without beating up your legs.",
     prep: RUN_PREP,
@@ -106,7 +106,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-drills", cat: "running", name: "Runner Warm-Up & Track Drills", focus: "Form, Warm-Up, Power", equipment: "None, 20–30 m of space", gear: "none", impact: "high",
+    key: "run-drills", cat: "cardio", also: ["athletic"], name: "Runner Warm-Up & Track Drills", focus: "Form, Warm-Up, Power", equipment: "None, 20–30 m of space", gear: "none", impact: "high",
     format: "Drills", fig: "0630", parts: ["Legs", "Core"],
     desc: "The warm-up track athletes do before every session: high knees, skips, butt kicks and side shuffles, then a few bounds. Do it alone or before any run.",
     prep: [["Brisk walk or easy jog", "3min"], ["Leg swings", 10, "Each side, front and side"]],
@@ -118,7 +118,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-5k-pace", cat: "running", name: "5K Race Pace", focus: "Race Speed", equipment: "Running shoes, Track or treadmill", gear: "none", impact: "high",
+    key: "run-5k-pace", cat: "cardio", name: "5K Race Pace", focus: "Race Speed", equipment: "Running shoes, Track or treadmill", gear: "none", impact: "high",
     format: "Intervals, zone 3", fig: "0630", parts: ["Legs"],
     desc: "Practise the pace you want to race. Repeats at goal 5K speed with jog recoveries; each week, add a repeat or shorten the rest.",
     prep: RUN_PREP,
@@ -129,7 +129,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "run-strength", cat: "running", name: "Runner's Strength", focus: "Glutes, Calves, Core, Injury Prevention", equipment: "Dumbbells (optional), Step", gear: "home", impact: "low",
+    key: "run-strength", cat: "cardio", also: ["strength"], name: "Runner's Strength", focus: "Glutes, Calves, Core, Injury Prevention", equipment: "Dumbbells (optional), Step", gear: "home", impact: "low",
     format: "Circuit", fig: "0417", parts: ["Legs", "Glutes", "Core"],
     desc: "Twice a week, this is what keeps runners running: single-leg strength, strong calves and hips, and a steady core. Most running injuries start where these are weak.",
     prep: [["Brisk walk or march", "2min"], ["Leg swings", 10, "Each side"], ["Glute bridge", 10]],
@@ -167,7 +167,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Child's pose", "60s"], ["Supine twist", "45s", "Each side"], ["Corpse pose", "2min"]],
   },
   {
-    key: "yoga-back", cat: "yoga", name: "Yoga for a Happy Back", focus: "Low Back, Spine, Posture", equipment: "Mat", gear: "none", impact: "low",
+    key: "yoga-back", cat: "yoga", also: ["lowimpact", "mobility"], name: "Yoga for a Happy Back", focus: "Low Back, Spine, Posture", equipment: "Mat", gear: "none", impact: "low",
     format: "Gentle flow", fig: "3013", parts: ["Back", "Core"],
     desc: "Gentle moves that ease a stiff back: move the spine every way, stretch the hips and hamstrings, and wake the muscles that hold you up. Stop if anything hurts.",
     prep: [BREATHE],
@@ -208,7 +208,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Legs up the wall", "2min"], ["Corpse pose", "2min"]],
   },
   {
-    key: "yoga-yin", cat: "yoga", name: "Yin Deep Stretch", focus: "Flexibility, Calm", equipment: "Mat, Pillow or blocks", gear: "none", impact: "low",
+    key: "yoga-yin", cat: "yoga", also: ["mobility"], name: "Yin Deep Stretch", focus: "Flexibility, Calm", equipment: "Mat, Pillow or blocks", gear: "none", impact: "low",
     format: "Long holds (2–4 min)", fig: "3013", parts: ["Glutes", "Back"],
     desc: "Few poses, long holds, no effort: let gravity do the stretching. Deeply calming, and it reaches the joints and connective tissue faster flows miss.",
     prep: [BREATHE],
@@ -222,9 +222,9 @@ export const CATS: LibWorkout[] = [
     cool: [["Corpse pose", "4min"]],
   },
   {
-    key: "yoga-chair", cat: "yoga", name: "Chair Yoga", focus: "Mobility, Balance, Gentle Strength", equipment: "A sturdy chair", gear: "none", impact: "low",
+    key: "yoga-chair", cat: "yoga", also: ["adaptive", "lowimpact", "mobility"], pop: ["natal"], seated: true, name: "Chair Yoga", focus: "Mobility, Balance, Gentle Strength", equipment: "A sturdy chair", gear: "none", impact: "low",
     format: "Seated + standing", fig: "0405", parts: ["Full body"],
-    desc: "All the benefits without getting down on the floor. Great for beginners, older adults, desk breaks or sore knees.",
+    desc: "All the benefits without getting down on the floor. Great for beginners, older adults, desk breaks or sore knees. The standing part is optional: stay seated if you need to.",
     prep: [["Seated breathing", "60s"], ["Neck rolls", "30s"]],
     blocks: [
       { name: "Seated", rounds: 1, rest: 0, part: "Full body", items: [["Seated cat-cow", 8], ["Seated side bend", "30s", "Each side"], ["Seated twist", "30s", "Each side"], ["Seated figure-4 stretch", "45s", "Each side"]] },
@@ -282,7 +282,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Butterfly stretch", "45s"], ["Figure-4 stretch", "30s", "Each side"]],
   },
   {
-    key: "pil-standing", cat: "pilates", name: "Standing Pilates", focus: "Balance, Core, Legs", equipment: "None", gear: "none", impact: "low",
+    key: "pil-standing", cat: "pilates", also: ["lowimpact"], pop: ["natal"], name: "Standing Pilates", focus: "Balance, Core, Legs", equipment: "None", gear: "none", impact: "low",
     format: "Standing sequence", fig: "2368", parts: ["Legs", "Core"],
     desc: "Pilates on your feet: no getting up and down from the floor. Balance, core and legs, kind to knees and wrists.",
     prep: [["March in place", "60s"], ["Standing roll-down", 5]],
@@ -296,7 +296,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Standing forward fold", "30s"], ["Standing quad stretch", "30s", "Each side"]],
   },
   {
-    key: "pil-back-care", cat: "pilates", name: "Pilates for Back Care", focus: "Deep Core, Spine", equipment: "Mat", gear: "none", impact: "low",
+    key: "pil-back-care", cat: "pilates", also: ["lowimpact"], pop: ["natal"], name: "Pilates for Back Care", focus: "Deep Core, Spine", equipment: "Mat", gear: "none", impact: "low",
     format: "Mat sequence", fig: "3013", parts: ["Back", "Core"],
     desc: "The gentlest Pilates: find your deep core, move the spine bone by bone, strengthen the back. Physio-friendly; stop if anything hurts.",
     prep: [BREATHE, ["Pelvic tilts", 10]],
@@ -337,7 +337,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Cross-body shoulder stretch", "30s", "Each side"], ["Wrist circles", "30s"], BREATHE],
   },
   {
-    key: "cross-kettlebell", cat: "cross", name: "Kettlebell Conditioning", focus: "Power, Posterior Chain, Grip", equipment: "Kettlebell", gear: "home", impact: "low",
+    key: "cross-kettlebell", cat: "cross", also: ["hiit"], name: "Kettlebell Conditioning", focus: "Power, Posterior Chain, Grip", equipment: "Kettlebell", gear: "home", impact: "low",
     format: "Every minute on the minute (EMOM)", fig: "0549", parts: ["Glutes", "Full body"],
     desc: "Every minute on the minute: do the reps, rest whatever's left of the minute. Swings, goblet squats, presses and rows build power without jumping.",
     prep: [["Hip hinge with a broomstick", 10], ["Goblet squat hold", "20s"], ["Halo", 5, "Each way"]],
@@ -350,7 +350,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Half pigeon", "30s", "Each side"], ["Child's pose", "45s"], BREATHE],
   },
   {
-    key: "cross-jump-rope", cat: "cross", name: "Jump Rope Skills", focus: "Coordination, Calves, Conditioning", equipment: "Jump rope", gear: "none", impact: "high",
+    key: "cross-jump-rope", cat: "cross", also: ["cardio", "athletic"], name: "Jump Rope Skills", focus: "Coordination, Calves, Conditioning", equipment: "Jump rope", gear: "none", impact: "high",
     format: "Rounds", fig: "2612", parts: ["Legs", "Full body"],
     desc: "Learn the rope, then play with it: basic bounce, boxer skip, high knees and doubles for the brave. Ten minutes of rope is serious cardio.",
     prep: [["Ankle circles", "30s", "Each foot"], ["Calf raise", 15], ["Arm circles", "30s"]],
@@ -361,7 +361,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Calf stretch on a wall", "30s", "Each side"], ["Standing quad stretch", "30s", "Each side"]],
   },
   {
-    key: "cross-ropes", cat: "cross", name: "Battle Ropes & Sled", focus: "Shoulders, Conditioning, Legs", equipment: "Battle ropes, Sled (or a heavy push)", gear: "gym", impact: "low",
+    key: "cross-ropes", cat: "cross", also: ["hiit"], name: "Battle Ropes & Sled", focus: "Shoulders, Conditioning, Legs", equipment: "Battle ropes, Sled (or a heavy push)", gear: "gym", impact: "low",
     format: "Station rounds", fig: "0128", parts: ["Shoulders", "Full body"],
     desc: "Waves, slams and pushes: big-muscle work that spikes your heart rate without any jumping or running.",
     prep: [["Rower or bike, easy", "4min"], ["Arm circles", "30s"], ["Bodyweight squat", 10]],
@@ -374,7 +374,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Cross-body shoulder stretch", "30s", "Each side"], ["Quad stretch", "30s", "Each side"], BREATHE],
   },
   {
-    key: "cross-agility", cat: "cross", name: "Agility & Speed Drills", focus: "Footwork, Speed, Reaction", equipment: "Cones or markers (or shoes), Open space", gear: "none", impact: "high",
+    key: "cross-agility", cat: "cross", also: ["athletic"], name: "Agility & Speed Drills", focus: "Footwork, Speed, Reaction", equipment: "Cones or markers (or shoes), Open space", gear: "none", impact: "high",
     format: "Drills", fig: "0685", parts: ["Legs"],
     desc: "Athlete footwork: quick feet, side shuffles, shuttles and short sprints. Beginners move at a steady pace; advanced go full speed.",
     prep: [["Jog easy", "3min"], ["A-skips", "30s"], ["Leg swings", 10, "Each side"], ["Walking lunge", 8, "Each side"]],
@@ -446,7 +446,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Deep breathing, standing", "60s"]],
   },
   {
-    key: "mob-knees-ankles", cat: "mobility", name: "Knees & Ankles", focus: "Ankles, Knees, Hips", equipment: "Wall, Step", gear: "none", impact: "low",
+    key: "mob-knees-ankles", cat: "mobility", also: ["lowimpact"], name: "Knees & Ankles", focus: "Ankles, Knees, Hips", equipment: "Wall, Step", gear: "none", impact: "low",
     format: "Follow along", fig: "0417", parts: ["Legs"],
     desc: "Happy knees need moving ankles and strong hips. Better squats, easier stairs and fewer aches, especially for runners and older joints.",
     prep: [["Ankle circles", "30s", "Each foot"]],
@@ -461,7 +461,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Calf stretch on a wall", "30s", "Each side"], ["Quad stretch", "30s", "Each side"]],
   },
   {
-    key: "mob-foam-roll", cat: "mobility", name: "Foam Roll Recovery", focus: "Recovery, Soreness", equipment: "Foam roller", gear: "home", impact: "low",
+    key: "mob-foam-roll", cat: "mobility", also: ["lowimpact"], name: "Foam Roll Recovery", focus: "Recovery, Soreness", equipment: "Foam roller", gear: "home", impact: "low",
     format: "Self-massage + stretch", fig: "3013", parts: ["Legs", "Back"],
     desc: "Roll slowly, pause on the tender spots for 20–30 s, breathe, then stretch. Helps sore muscles after hard days. Never roll on joints or the low back.",
     prep: [],
@@ -476,7 +476,7 @@ export const CATS: LibWorkout[] = [
     cool: [["Hamstring stretch", "30s", "Each side"], ["Child's pose", "60s"], BREATHE],
   },
   {
-    key: "mob-dynamic-warmup", cat: "mobility", name: "Dynamic Warm-Up", focus: "Full Body Prep", equipment: "None", gear: "none", impact: "low",
+    key: "mob-dynamic-warmup", cat: "mobility", also: ["athletic"], name: "Dynamic Warm-Up", focus: "Full Body Prep", equipment: "None", gear: "none", impact: "low",
     format: "Follow along, 8 min", fig: "1460", parts: ["Full body"],
     desc: "The warm-up trainers use before every session: moving stretches that raise your temperature and get every joint ready. Do it before any workout.",
     prep: [],
@@ -493,7 +493,7 @@ export const CATS: LibWorkout[] = [
     cool: [],
   },
   {
-    key: "mob-full-stretch", cat: "mobility", name: "Full Body Stretch", focus: "Flexibility, Every Major Muscle", equipment: "Mat", gear: "none", impact: "low",
+    key: "mob-full-stretch", cat: "mobility", also: ["lowimpact"], pop: ["natal"], name: "Full Body Stretch", focus: "Flexibility, Every Major Muscle", equipment: "Mat", gear: "none", impact: "low",
     format: "Holds, 30 s", fig: "2368", parts: ["Full body"],
     desc: "Head to toe, every big muscle held 30 seconds (the trainer's rule for a stretch that lasts). Perfect after any workout.",
     prep: [BREATHE],
@@ -540,7 +540,7 @@ export const CATS: LibWorkout[] = [
     cool: HIIT_COOL,
   },
   {
-    key: "hiit-stairs", cat: "hiit", name: "Stairs HIIT", focus: "Legs, Glutes, Conditioning", equipment: "StairMaster or a flight of stairs", gear: "none", impact: "low",
+    key: "hiit-stairs", cat: "hiit", also: ["cardio"], name: "Stairs HIIT", focus: "Legs, Glutes, Conditioning", equipment: "StairMaster or a flight of stairs", gear: "none", impact: "low",
     format: "Intervals", fig: "2368", parts: ["Legs", "Glutes"],
     desc: "Climb hard, recover easy. On a StairMaster, change the speed; on real stairs, climb fast and walk down. Brutal on the legs, easy on the joints.",
     prep: [["Stairs, easy pace", "3min"], ["Leg swings", 10, "Each side"], ["Glute bridge", 10]],
@@ -567,7 +567,7 @@ export const CATS: LibWorkout[] = [
   },
   // Track & athletes (owner, Dec 12: "I was a track runner myself"): sprint starts, 400s, plyometrics, sprinter's strength.
   {
-    key: "track-sprint-starts", cat: "running", name: "Sprint Starts & Acceleration", focus: "Acceleration, Speed", equipment: "Track or open space", gear: "none", impact: "high",
+    key: "track-sprint-starts", cat: "athletic", also: ["cardio"], name: "Sprint Starts & Acceleration", focus: "Acceleration, Speed", equipment: "Track or open space", gear: "none", impact: "high",
     format: "Sprints", fig: "0685", parts: ["Legs", "Glutes"],
     desc: "The first 30 metres of a race: drive phase, low body angle, big arm swing. Full rest between runs so every rep is fast.",
     prep: [["Jog easy", "4min"], ["A-skips", "30s"], ["B-skips", "30s"], ["High knees", "20s"], ["Leg swings", 10, "Each side"]],
@@ -578,7 +578,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "track-400s", cat: "running", name: "400 m Repeats", focus: "Speed Endurance", equipment: "Track (or a treadmill)", gear: "none", impact: "high",
+    key: "track-400s", cat: "athletic", also: ["cardio"], name: "400 m Repeats", focus: "Speed Endurance", equipment: "Track (or a treadmill)", gear: "none", impact: "high",
     format: "Intervals", fig: "0685", parts: ["Legs"],
     desc: "One lap hard, then walk or jog half a lap. The classic track session for a faster mile and 5K.",
     prep: [["Jog easy", "5min"], ["A-skips", "30s"], ["Strides, building speed", 3, "About 80 m each"]],
@@ -586,7 +586,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "track-plyo", cat: "running", name: "Plyometrics for Speed", focus: "Power, Elastic Speed", equipment: "Open space, Box or step (optional)", gear: "none", impact: "high",
+    key: "track-plyo", cat: "athletic", also: ["cardio"], name: "Plyometrics for Speed", focus: "Power, Elastic Speed", equipment: "Open space, Box or step (optional)", gear: "none", impact: "high",
     format: "Jumps", fig: "0685", parts: ["Legs", "Glutes"],
     desc: "Springy legs: pogo hops, jumps and bounds teach your feet to spend less time on the ground. Land soft; quality over quantity.",
     prep: [["Jog easy", "3min"], ["A-skips", "30s"], ["Bodyweight squat", 10], ["Ankle hops in place", "20s"]],
@@ -597,7 +597,7 @@ export const CATS: LibWorkout[] = [
     cool: RUN_COOL,
   },
   {
-    key: "track-strength", cat: "running", name: "Sprinter's Strength", focus: "Legs, Hamstrings, Core", equipment: "Dumbbells (optional), Mat", gear: "home", impact: "low",
+    key: "track-strength", cat: "athletic", also: ["strength"], name: "Sprinter's Strength", focus: "Legs, Hamstrings, Core", equipment: "Dumbbells (optional), Mat", gear: "home", impact: "low",
     format: "Circuits", fig: "0685", parts: ["Legs", "Glutes", "Core"],
     desc: "The gym work sprinters do: single-leg strength, hip thrusts, calves, Nordic curls for strong hamstrings, and side planks.",
     prep: [["March or jog in place", "2min"], ["Glute bridge", 10], ["Leg swings", 10, "Each side"]],

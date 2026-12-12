@@ -1,5 +1,6 @@
 "use client";
 
+import { myRoutines } from "@/lib/mine";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { newPartner } from "@/lib/together";
@@ -59,7 +60,7 @@ function Builder({ d }: { d: Data }) {
   const folds = useFolds("builder", [], { startAllClosed: false });
   const [blocks, setBlocks] = useState<Block[]>(() => {
     if (fromWorkout) return copyBlocks(fromWorkout.blocks, plugInLabel(fromWorkout));
-    if (baseRoutine) return copyBlocks(baseRoutine.blocks, baseRoutine.name);
+    if (baseRoutine) return copyBlocks(baseRoutine.blocks, params.get("edit") ? undefined : baseRoutine.name);
     // The saved draft, then exercises added with + since (one section per body part, in the order picked).
     const out: Block[] = structuredClone(saved?.blocks ?? []);
     for (const id of fresh ? [] : getData().picks) {
@@ -71,7 +72,8 @@ function Builder({ d }: { d: Data }) {
     }
     return out;
   });
-  const [savingRoutine, setSavingRoutine] = useState(false);
+  const editId = params.get("edit") && baseRoutine ? baseRoutine.id : undefined; // changing one of your workouts
+  const [savingRoutine, setSavingRoutine] = useState(!!editId);
   const [saveOpen, setSaveOpen] = useState(false); // Save… (owner, Dec 10): today, another day, or as a routine
   const [sentMsg, setSentMsg] = useState("");
   const [otherDay, setOtherDay] = useState(addDays(todayKey(), 1));
@@ -242,7 +244,7 @@ function Builder({ d }: { d: Data }) {
       )}
 
       {/* Build in 3 steps (owner, Dec 12): what you're working on, pick the moves, then set them. Nothing extra
-          shows until you tap it, and Gid can help from the header at any point. */}
+          shows until you tap it, and Giddit can help from the header at any point. */}
       <section className="card plan-step">
         <span className="plan-n">1</span>
         <b>What are you working on?</b>
@@ -266,7 +268,7 @@ function Builder({ d }: { d: Data }) {
         <span className="plan-n">2</span>
         <b>Pick your moves</b>
         <button className="btn primary" onClick={() => setPicking(true)}>+ {nEx ? "Add more moves" : focus ? `Pick ${focus.toLowerCase()} moves` : "Pick moves"}</button>
-        <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => setFromSheet(true)}>Or start from a past workout or routine</button>
+        <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => setFromSheet(true)}>Or start from a past workout or one of yours</button>
       </section>
 
       {nEx > 0 && (
@@ -407,9 +409,9 @@ function Builder({ d }: { d: Data }) {
 
       <div id="save-routine" />
       {nEx > 0 && (savingRoutine ? (
-        <SaveRoutine name={name.trim() || finalKind} kind={finalKind} blocks={blocks} onClose={() => setSavingRoutine(false)} />
+        <SaveRoutine name={name.trim() || finalKind} kind={finalKind} blocks={blocks} editId={editId} onClose={() => setSavingRoutine(false)} />
       ) : (
-        <button className="btn block" onClick={() => setSavingRoutine(true)}>Save as routine</button>
+        <button className="btn block" onClick={() => setSavingRoutine(true)}>{editId ? "Save changes" : "Keep as my workout"}</button>
       ))}
 
       {saveOpen && (
@@ -439,8 +441,9 @@ function Builder({ d }: { d: Data }) {
 
       <div className="bottombar">
         <div className="between small">
-          <span><b>{nEx} exercise{nEx === 1 ? "" : "s"}</b> · {nSets} set{nSets === 1 ? "" : "s"}{nMore ? <span className="accent"> · +{nMore} day{nMore === 1 ? "" : "s"}</span> : null}</span>
-          <span className="muted">{finalKind ? `${finalKind} · ` : ""}{nEx ? `about ${duration(est)} with rests` : "add an exercise to start"}</span>
+          {/* Same words as the bag bar you tapped to get here (owner, Dec 12: two bars, one meaning; only one shows at a time). */}
+          <span><b>{nEx} move{nEx === 1 ? "" : "s"}</b> · {nSets} set{nSets === 1 ? "" : "s"}{nMore ? <span className="accent"> · +{nMore} day{nMore === 1 ? "" : "s"}</span> : null}</span>
+          <span className="muted">{finalKind ? `${finalKind} · ` : ""}{nEx ? `~${duration(est)} with rests` : "add a move to start"}</span>
         </div>
         <div className="row">
           {date === today ? (
@@ -469,13 +472,13 @@ const LEG_PARTS: { name: string; has: RegExp; add: string; label: string }[] = [
 /** ↺ Start from… (owner, Dec 10): recent workouts and your routines, added to what you're building. */
 function StartFrom({ d, onPick, onClose }: { d: Data; onPick: (blocks: Block[], name: string, extras: Extra[]) => void; onClose: () => void }) {
   const recent = Object.values(d.workouts).filter((w) => w.blocks.some((b) => b.exercises.length)).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt)).slice(0, 8);
-  const routines = Object.values(d.routines).sort((a, b) => (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "") || b.createdAt - a.createdAt);
+  const routines = myRoutines(d).sort((a, b) => (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "") || b.createdAt - a.createdAt);
   const strip = (es: Extra[]) => es.map((x) => ({ ...x, uid: uid(), done: false, skipped: undefined }));
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Start from" onClick={(e) => e.stopPropagation()}>
         <div className="between"><h2 className="h2">Start from…</h2><button className="icon-btn sm" aria-label="Close" onClick={onClose}>✕</button></div>
-        {routines.length > 0 && <span className="label">My routines</span>}
+        {routines.length > 0 && <span className="label">My workouts</span>}
         {routines.map((r) => (
           <button key={r.id} className="pick-row" onClick={() => onPick(copyBlocks(r.blocks).map((b) => ({ ...b, from: undefined })), r.name, [])}>
             <b>{r.name}</b><span className="muted small">{r.blocks.reduce((t, b) => t + b.exercises.length, 0)} moves</span>
@@ -487,7 +490,7 @@ function StartFrom({ d, onPick, onClose }: { d: Data; onPick: (blocks: Block[], 
             <b>{w.name || "Workout"}</b><span className="muted small">{shortDate(w.date)} · {countExercises(w)} moves</span>
           </button>
         ))}
-        {!routines.length && !recent.length && <span className="small muted">Nothing yet. Finish a workout or save a routine and it shows up here.</span>}
+        {!routines.length && !recent.length && <span className="small muted">Nothing yet. Finish a workout or keep one as yours and it shows up here.</span>}
         <Link className="link small" href="/workout/browse">Or a ready-made workout: ⋯ → Add its moves ›</Link>
       </div>
     </div>

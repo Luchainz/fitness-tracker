@@ -5,7 +5,7 @@
 // cardio. Then "Exactly the same" or "A little more weight". Every day is its own copy, so you can still edit any one.
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { shortDate } from "@/lib/dates";
+import { addDays, shortDate } from "@/lib/dates";
 import { defaultFit, type Fit } from "@/lib/library";
 import {
   applyPlan, backToBack, everyOtherDay, FILLERS, fillerMinutes, heavierPlan, needsRest, repeatDays,
@@ -16,6 +16,7 @@ import type { Data, Workout } from "@/lib/types";
 import { RepeatIcon, XIcon } from "./Icons";
 
 const DAY = ["S", "M", "T", "W", "T", "F", "S"];
+const LENGTHS: [number, string][] = [[1, "This week"], [2, "2 weeks"], [4, "1 month"], [13, "3 months"], [26, "6 months"]];
 const dayOf = (k: string) => new Date(`${k}T12:00:00`);
 export type DayPlan = Record<string, DayChoice>;
 
@@ -121,9 +122,14 @@ export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: (
   const n = Object.keys(plan).length;
   const nThis = Object.values(plan).filter((c) => c === "this").length;
 
+  // For how long (owner, Dec 12: "build it out for a week or 2, a month, a 6-month plan … do the hard work once,
+  // then just show up"): the days you picked repeat every week for as long as you choose.
+  const [weeks, setWeeks] = useState(1);
   const add = () => {
     let out: { id: string; date: string; choice: DayChoice }[] = [];
-    update((dd) => { out = applyPlan(dd, w, plan, ups.length ? how : "same", fit); });
+    const all: DayPlan = {};
+    for (let i = 0; i < weeks; i++) for (const [k, c] of Object.entries(plan)) all[addDays(k, i * 7)] = c;
+    update((dd) => { out = applyPlan(dd, w, all, ups.length ? how : "same", fit); });
     setMade(out);
   };
   const what = (c: DayChoice) => (c === "this" ? `${w.name}${how === "heavier" && ups.length ? " · a little more weight" : ""}` : FILLERS.find((f) => f.key === c)!.label);
@@ -140,13 +146,14 @@ export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: (
           <>
             <span>Added to {made.length} day{made.length === 1 ? "" : "s"}. Tap a day to change anything on it; the others stay as they are.</span>
             <div className="stack-sm">
-              {made.map((m) => (
+              {made.slice(0, 5).map((m) => (
                 <Link key={m.id} href={`/workout/${m.id}`} className="pick-row">
                   <span><b style={{ display: "block" }}>{shortDate(m.date)}</b><span className="small muted">{what(m.choice)}</span></span>
                   <span className="link">Edit ›</span>
                 </Link>
               ))}
             </div>
+            {made.length > 5 && <Link className="link small" href="/progress#calendar">+ {made.length - 5} more on your calendar ›</Link>}
             <button className="btn primary block" onClick={onClose}>Done</button>
           </>
         ) : (
@@ -154,6 +161,16 @@ export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: (
             <span className="small muted">Plan your next days around {w.name}. Every day is its own copy, so you can change any one later.</span>
             <DayPlanner d={d} from={w.date} days={days} name={w.name} plan={plan} onChange={setPlan} fit={fit} />
             <RestWarning w={w} plan={plan} />
+
+            {n > 0 && (
+              <div className="stack-sm">
+                <b>For how long?</b>
+                <div className="chips" role="radiogroup" aria-label="For how long">
+                  {LENGTHS.map(([wk, l]) => <button key={wk} role="radio" aria-checked={weeks === wk} className={`chip ${weeks === wk ? "on" : ""}`} onClick={() => setWeeks(wk)}>{l}</button>)}
+                </div>
+                {weeks > 1 && <span className="small muted">The same days every week until {shortDate(addDays(Object.keys(plan).sort().slice(-1)[0], (weeks - 1) * 7))}. Do the work once, then just show up.</span>}
+              </div>
+            )}
 
             {ups.length > 0 && nThis > 0 && (
               <div className="stack-sm">
@@ -174,7 +191,7 @@ export function RepeatSheet({ d, w, onClose }: { d: Data; w: Workout; onClose: (
             )}
 
             <button className="btn primary block" disabled={!n} onClick={add}>
-              {n ? `Add to ${n} day${n === 1 ? "" : "s"}` : "Tap a day to start"}
+              {n ? `Add to ${n * weeks} day${n * weeks === 1 ? "" : "s"}` : "Tap a day to start"}
             </button>
             <div className="between small">
               <Link className="link" href={`/workout/new?from=${w.id}`}>Change it first ›</Link>

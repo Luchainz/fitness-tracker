@@ -1,4 +1,4 @@
-// Gid learns from everyone, anonymously (owner, Dec 12; db/0002_gid_learning.sql). Signed-in phones send coarse
+// Giddit learns from everyone, anonymously (owner, Dec 12; db/0002_gid_learning.sql). Signed-in phones send coarse
 // patterns ("a beginner kept a 3-day strength plan 6 weeks"). Who sent it is checked (to keep out spam) and then
 // thrown away: the row has no user id, email or name, and is dated by month only.
 import { z } from "zod";

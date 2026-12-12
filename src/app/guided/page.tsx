@@ -126,7 +126,7 @@ function Body({ d }: { d: Data }) {
 
       {g.m.length > 0 && (
         <section className="card guided-card">
-          <span className="sec-label">Meals · {kcal.toLocaleString()} kcal · {protein}g protein</span>
+          <span className="sec-label">Meals · {kcal.toLocaleString()} cal · {protein}g protein</span>
           {g.m.map(([label, items, k, p], i) => (
             <div key={i} className="guided-row">
               <span className="grow stack-tight">

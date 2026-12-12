@@ -8,6 +8,18 @@ import { longBuild, partnerFor, shortBuild } from "../src/lib/buildOn";
 import { comeback, dayFuel, gidToday } from "../src/lib/gid";
 import { patternsOf } from "../src/lib/learn";
 import { wants } from "../src/lib/helpWith";
+import { journey, recapWeek, weekRecap } from "../src/lib/alive";
+import { weekStart } from "../src/lib/achievements";
+import { addDays, todayKey } from "../src/lib/dates";
+import { readBackup } from "../src/lib/export";
+import { sampleData } from "../src/lib/sample";
+import { WHY } from "../src/lib/content/about";
+import { GROUP_INFO, PARTS } from "../src/lib/parts";
+import { CATEGORIES } from "../src/lib/library";
+import { TOUR_SLIDES } from "../src/lib/content/tour";
+import { copyPlan, copyWorkout, deletePlan, editPlan, keepReadyMade, keepWorkout, myRoutines, newPlan, saveWorkoutChanges, savePlanFrom, startPlan, stopPlan } from "../src/lib/mine";
+import { myPlanPayload } from "../src/lib/share";
+import { occurrences } from "../src/lib/routines";
 import { usualFoods, eatPicks, forWorkout, hidden, dismiss, nextUp } from "../src/lib/suggest";
 
 let fails = 0, passes = 0;
@@ -93,15 +105,15 @@ const m = maintenance(180, { heightIn: 70, sex: "m", age: 30 });
 ok(m.how === "Mifflin-St Jeor" && m.kcal > 2700 && m.kcal < 2850, `Mifflin-St Jeor for 180 lb 5'10" 30 M ≈ 2,780 (got ${m.kcal})`);
 ok(maintenance(180).how === "rule of thumb", "falls back to the rule of thumb without height/sex/age");
 
-// Gid calls the shots (Dec 12): rest days eat a bit less, leg days a bit more; nudges cover water, food and calories.
+// Giddit calls the shots (Dec 12): rest days eat a bit less, leg days a bit more; nudges cover water, food and calories.
 {
   const base = { kcal: 2400, protein: 180 };
   ok(dayFuel(base, null).kcal === 2160, "rest day is about 10% less");
   ok(dayFuel(base, ["Legs"]).kcal === 2520, "leg day is a bit more");
   ok(dayFuel(base, ["Arms"]).kcal === 2400, "arm day is the target");
   const g = gidToday(getData(), "2031-03-03", 12);
-  ok(g.tips.some((t) => t.k === "water") && g.tips.some((t) => t.k === "kcal"), "Gid nudges water and calories");
-  ok(g.week.length === 4 && g.say.length > 10, "Gid looks 3 days ahead and says something");
+  ok(g.tips.some((t) => t.k === "water") && g.tips.some((t) => t.k === "kcal"), "Giddit nudges water and calories");
+  ok(g.week.length === 4 && g.say.length > 10, "Giddit looks 3 days ahead and says something");
 }
 
 // Supersets and "where you asked from" (Dec 12).
@@ -110,8 +122,8 @@ ok(maintenance(180).how === "rule of thumb", "falls back to the rule of thumb wi
   const w = planWorkout(getData(), p, "planned");
   const ex = w.blocks.flatMap((b) => b.exercises);
   ok(ex.length >= 2 && ex[0].superset === "A" && ex[1].superset === "A" && ex[0].rest === 0, "supersets pair moves A, A");
-  ok(whereAmI({ pathname: "/workout/browse", search: "?part=Arms" }) === "Arms section", "Gid knows you're in Arms");
-  ok(whereAmI({ pathname: "/food", search: "" }) === "Nutrition", "Gid knows you're in Nutrition");
+  ok(whereAmI({ pathname: "/workout/browse", search: "?part=Arms" }) === "Arms section", "Giddit knows you're in Arms");
+  ok(whereAmI({ pathname: "/food", search: "" }) === "Nutrition", "Giddit knows you're in Nutrition");
 }
 
 // Comeback after a break (Dec 12).
@@ -119,7 +131,7 @@ ok(maintenance(180).how === "rule of thumb", "falls back to the rule of thumb wi
   const far = "2033-06-01";
   const c = comeback(getData(), far);
   const anyDone = Object.values(getData().workouts).some((w) => w.status === "completed");
-  ok(!anyDone || (!!c && c.days >= 14 && /months|weeks/.test(c.gap)), "Gid notices a long break");
+  ok(!anyDone || (!!c && c.days >= 14 && /months|weeks/.test(c.gap)), "Giddit notices a long break");
   ok(!anyDone || gidToday(getData(), far, 9).tips.some((t) => t.k === "back"), "offers a comeback plan");
 }
 
@@ -133,7 +145,7 @@ ok(maintenance(180).how === "rule of thumb", "falls back to the rule of thumb wi
   ok(patternsOf(d0, ps.map((x) => x.key), "2031-03-10").length === 0, "each pattern goes only once");
 }
 
-// Gid's ready suggestions (Dec 12): from your own history, only when they make sense.
+// Giddit's ready suggestions (Dec 12): from your own history, only when they make sense.
 {
   const d0 = structuredClone(getData());
   d0.workouts = {}; d0.journal = {}; d0.mealPlan = undefined; d0.hints = {};
@@ -172,7 +184,7 @@ ok(maintenance(180).how === "rule of thumb", "falls back to the rule of thumb wi
   ok(e.picks.length === 1 && e.picks[0].text === "Chicken rice bowl", `eat picks use real numbers and skip avoided foods (got ${e.picks.map((x) => x.text)})`);
 }
 
-// Everything optional (Dec 12): switched-off help disappears from Gid's card.
+// Everything optional (Dec 12): switched-off help disappears from Giddit's card.
 {
   const d0 = structuredClone(getData());
   ok(wants(d0, "food") || d0.helpWith !== undefined, "unset means everything on");
@@ -184,6 +196,69 @@ ok(maintenance(180).how === "rule of thumb", "falls back to the rule of thumb wi
   ok(gidToday(d0, "2031-03-25", 12).tips.some((x) => x.k === "kcal"), "food rows back when on");
   d0.journal = { "2031-03-24": { date: "2031-03-24", notes: "", updatedAt: 0, meals: [{ uid: "1", cat: "lunch", time: "12:00", text: "Chicken rice bowl", kcal: 600, protein: 45 }] } };
   ok(usualFoods(d0, "2031-03-25")[0] === "Chicken rice bowl (600 cal, 45g protein)", "usual foods carry real numbers");
+}
+
+// Round 24: alive (recap, journey), Giddit check-in, backup, picture tour.
+{
+  const empty = structuredClone(getData()); empty.workouts = {}; empty.runs = [];
+  ok(recapWeek("2031-03-23") === weekStart("2031-03-23"), "Sunday recaps this week");
+  ok(recapWeek("2031-03-24") === addDays(weekStart("2031-03-24"), -7), "Monday recaps last week");
+  ok(recapWeek("2031-03-26") === null, "no recap midweek");
+  const r0 = weekRecap(empty, "2031-03-17");
+  ok(r0.workouts === 0 && r0.best === null && /One workout/.test(r0.aim.text), "a zero week has no stats and an easy aim");
+  ok(journey(empty).length === 0, "no milestones before the first workout");
+  const full = sampleData("Alex");
+  const j = journey(full);
+  ok(j.some((m) => /First workout/i.test(m.title)), "journey has the first workout");
+  ok(j.every((m, i) => i === 0 || j[i - 1].date >= m.date), "journey is newest first");
+  const c = structuredClone(full); c.giddOn = true; c.giddCheck = 0;
+  const n = Object.values(c.workouts).filter((w) => w.status === "completed").length;
+  if (n >= 4) {
+    ok(gidToday(c, todayKey(), 12).tips.some((t) => t.k === "check"), "check-in shows after 4+ workouts");
+    c.giddCheck = n;
+    ok(!gidToday(c, todayKey(), 12).tips.some((t) => t.k === "check"), "check-in hides once answered");
+  }
+  c.giddOn = false; c.giddCheck = 0;
+  ok(!gidToday(c, todayKey(), 12).tips.some((t) => t.k === "check"), "no check-in with Giddit off");
+  const b = readBackup(JSON.stringify(full));
+  ok(!("error" in b), "own backup reads back");
+  ok("error" in readBackup("{}") && "error" in readBackup("not json"), "wrong files are refused");
+  const fs = require("fs") as typeof import("fs");
+  ok(TOUR_SLIDES.every((s) => fs.existsSync(`public/tour/${s.img}.jpg`)), "every tour slide has its picture");
+  ok([...PARTS.map((x) => x.part), ...GROUP_INFO.map((x) => x.part), ...CATEGORIES.map((c) => c.key)].every((k) => (WHY[k] ?? "").length > 40), "every body part, group and style says why it matters");
+  ok(TOUR_SLIDES.filter((s) => s.gidd).length === 1, "only one tour slide is about Giddit");
+}
+
+// Everything you build is reusable (owner, Dec 12): keep, change, copy, plan, send.
+{
+  const push = keepWorkout({ name: "Push day", kind: "Push", blocks: [{ uid: "b", part: "Chest", exercises: [{ uid: "e", exerciseId: "0662", name: "Push-up", equipment: "Bodyweight", kind: "reps", rest: 60, sets: [{ done: true, target: 10, weight: "" }] }] }] });
+  ok(getData().routines[push].blocks[0].exercises[0].sets[0].done === false, "a kept workout starts with nothing checked off");
+  const copy = copyWorkout(push)!;
+  ok(getData().routines[copy].name === "Push day 2", "a copy gets its own name");
+  const yoga = keepReadyMade("tone-stretch-flow")!;
+  ok(!!yoga && keepReadyMade("tone-stretch-flow") === yoga, "a ready-made workout is kept once");
+  ok((getData().routines[yoga].extras ?? []).length > 0, "a kept ready-made keeps its warm-up and cool-down");
+  const plan = newPlan("My 7-day push & pull");
+  editPlan(plan, (p) => { p.days[0].push(push); p.days[2].push(push); });
+  const variant = copyPlan(plan)!;
+  editPlan(variant, (p) => { p.days[0].push(yoga); });
+  const pv = getData().myPlans!.find((p) => p.id === variant)!, po = getData().myPlans!.find((p) => p.id === plan)!;
+  ok(pv.name === "My 7-day push & pull 2" && pv.days[0].length === 2 && po.days[0].length === 1, "a copied plan changes without touching the first");
+  startPlan(variant, 4, "2030-01-07");
+  const occ = occurrences(getData(), "2030-01-07", "2030-03-31");
+  ok(occ.length === 8 && occ.every((o) => o.date <= "2030-02-03"), "a 4-week plan puts 2 days a week on the calendar and stops after 4 weeks");
+  ok(occ[0].routine.blocks.length === 1 + getData().routines[yoga].blocks.length && occ[0].routine.name.includes(" + "), "two workouts on one day run as one session");
+  ok(!myRoutines(getData()).some((r) => r.planDay), "plan days stay out of My workouts");
+  saveWorkoutChanges(push, { name: "Push day", kind: "Push", blocks: [...getData().routines[push].blocks, ...getData().routines[push].blocks] });
+  ok(occurrences(getData(), "2030-01-09", "2030-01-09")[0].routine.blocks.length === 2, "changing a workout updates the running plan");
+  const link = myPlanPayload(pv, getData().routines, "Sam");
+  const got = savePlanFrom(JSON.parse(JSON.stringify(link)));
+  const gp = getData().myPlans!.find((p) => p.id === got)!;
+  ok(gp.days[0].length === 2 && gp.days[2].length === 1 && gp.from === "Sam" && !gp.startDate, "a sent plan arrives whole and not started");
+  stopPlan(variant);
+  ok(occurrences(getData(), "2030-01-07", "2030-03-31").length === 0, "stopping a plan takes its days off");
+  deletePlan(plan); deletePlan(variant); deletePlan(got);
+  ok(!(getData().myPlans ?? []).length && !!getData().routines[push], "deleting a plan keeps your workouts");
 }
 
 console.log(`${passes} passed, ${fails} failed`);

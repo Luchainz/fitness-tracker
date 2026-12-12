@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { allExercises } from "@/lib/workouts";
-import { exerciseCount, partInfo, workoutsFor, type PartInfo } from "@/lib/parts";
+import { MUSCLE_GROUPS, exerciseCount, partInfo, partsIn, workoutsFor, type PartInfo , muscleNote } from "@/lib/parts";
 import { ExerciseMenu } from "./RowMenus";
 import { BodyFigure } from "./BodyFigure";
 
@@ -15,7 +15,7 @@ import { BodyFigure } from "./BodyFigure";
 export const MUSCLE_HOT = "#FF5A1F";
 import { balanceHint, equipmentIn, inQueue, keywordMatch, lastLifted, planText, queuedExercises, toggleQueue } from "@/lib/queue";
 import type { Fit } from "@/lib/library";
-import type { Data, Exercise } from "@/lib/types";
+import type { BodyPart, Data, Exercise } from "@/lib/types";
 import { CheckIcon, PlusIcon, SearchIcon, XIcon } from "./Icons";
 
 const EQUIP_TAG: Record<string, string> = { Dumbbells: "DB", Kettlebell: "KB", Barbell: "BB", Bands: "Band", Machine: "Mach", Cable: "Cable", Bodyweight: "BW" };
@@ -43,11 +43,11 @@ export function PartShelf({ d, p, fit, open, onToggle }: { d: Data; p: PartInfo;
 export function PartExercises({ d, p, workouts, onPage = false }: { d: Data; p: PartInfo; workouts: number; onPage?: boolean }) {
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
-  const pool = allExercises(d).filter((e) => p.part === "Full body" || e.body_part === p.part);
+  const pool = allExercises(d).filter((e) => p.part === "Full body" || (partsIn(p.part) as readonly string[]).includes(e.body_part));
   const list = pool.filter((e) => keywordMatch(e, q));
   const shown = all || q ? list : list.slice(0, 6);
   const gear = equipmentIn(pool);
-  const hint = balanceHint(p.part, queuedExercises(d));
+  const hint = p.part in MUSCLE_GROUPS ? null : balanceHint(p.part as BodyPart, queuedExercises(d));
   const word = (g: string) => EQUIP_WORD[g] ?? g;
   const qWords = q.toLowerCase().split(/\s+/);
 
@@ -91,7 +91,7 @@ export function MoveRow({ d, e }: { d: Data; e: Exercise }) {
       </Link>
       <Link href={`/exercises/${e.id}`} className="li-txt">
         <b>{e.name}</b>
-        <span className="num">{e.body_part} · {e.equipment === "Bodyweight" ? "No equipment" : e.equipment} · {planText(e)}{last ? ` · Last: ${last}` : ""}</span>
+        <span className="num">{e.body_part}{muscleNote(e.body_part, e.target) ? ` (${muscleNote(e.body_part, e.target)})` : ""} · {e.equipment === "Bodyweight" ? "No equipment" : e.equipment} · {planText(e)}{last ? ` · Last: ${last}` : ""}</span>
       </Link>
       <button className={`li-add ${on ? "on" : ""}`} onClick={() => toggleQueue(e.id)} aria-pressed={on} aria-label={on ? `Take ${e.name} out of the queue` : `Add ${e.name} to the queue`}>
         {on ? <CheckIcon size={18} /> : <PlusIcon size={20} />}

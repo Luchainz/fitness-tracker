@@ -76,6 +76,14 @@ export function onChange(l: () => void) {
   };
 }
 
+/** Put back a backup file the person saved (Settings → Restore). Replaces what's on this phone, and the account copy
+ * follows through the normal sync. */
+export function restoreAll(d: Data) {
+  data = { ...EMPTY, ...d };
+  save();
+  listeners.forEach((l) => l());
+}
+
 export function resetAll() {
   data = EMPTY;
   save();

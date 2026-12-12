@@ -16,18 +16,21 @@ export const SPANS: { key: Span; title: string; line: string }[] = [
 
 // What balances what: strength days pair with mobility, cardio with strength, stretch days with strength.
 const PARTNER: Record<CategoryKey, CategoryKey[]> = {
-  strength: ["mobility", "hiit"], gym: ["mobility", "hiit"], hiit: ["strength", "mobility"], running: ["strength", "mobility"],
+  strength: ["mobility", "hiit"], hiit: ["strength", "mobility"], cardio: ["strength", "mobility"],
   cross: ["strength", "mobility"], pilates: ["strength", "yoga"], yoga: ["strength", "pilates"], mobility: ["strength", "pilates"],
+  athletic: ["strength", "mobility"], lowimpact: ["mobility", "pilates"], adaptive: ["adaptive"],
 };
 const WHY_PARTNER: Record<CategoryKey, string> = {
   strength: "Strength days pair with mobility so muscles recover and joints stay loose.",
-  gym: "Heavy days pair with mobility so muscles recover and joints stay loose.",
   hiit: "Hard cardio pairs with strength: muscle makes the intervals easier and protects joints.",
-  running: "Runners need strength work: it prevents the common running injuries.",
+  cardio: "Cardio pairs with strength: it prevents the common running and overuse injuries.",
   cross: "Conditioning pairs with strength so you build muscle, not just sweat.",
   pilates: "Pilates pairs with strength: a strong core plus stronger legs and arms.",
   yoga: "Yoga pairs with strength so flexibility comes with muscle to control it.",
   mobility: "Moving well comes first; a light strength day makes it stick.",
+  athletic: "Jump and sprint days pair with strength and stretching: strong legs land safer.",
+  lowimpact: "Gentle days pair with mobility and core work so joints stay happy.",
+  adaptive: "Mix seated strength, cardio and stretching through your week.",
 };
 
 /** A partner workout that balances this one: similar length and kit, different kind. n picks the 1st, 2nd… choice. */
@@ -55,7 +58,7 @@ export function longBuild(w: LibWorkout, fit: Fit, span: "month" | "2months"): A
   const up = (Math.min(2, lv + 1)) as 0 | 1 | 2;
   const p1 = partnerFor(w, fit), p2 = partnerFor(w, fit, 1);
   const day = (weekday: "Mon" | "Wed" | "Fri", x: LibWorkout, level: 0 | 1 | 2) => ({
-    weekday, name: x.name, style: (x.cat === "strength" || x.cat === "gym" ? "lift" : x.cat) as DayStyle, parts: [], minutes: 0, lib: x.key, lv: level,
+    weekday, name: x.name, style: (x.cat === "strength" ? "lift" : x.cat) as DayStyle, parts: [], minutes: 0, lib: x.key, lv: level,
   });
   const phases: AiProgram["phases"] = [
     { name: "Learn it", weeks: 2, goal: "tone", focus: `Get the moves right in ${w.name}. Stop each set with 2 reps left.`, days: [day("Mon", w, lv), day("Wed", p1, lv), day("Fri", w, lv)] },

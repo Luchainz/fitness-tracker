@@ -74,7 +74,7 @@ function CheckSheet({ pick, groups, sorts, noun, count, onApply, onClose }: {
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Filter" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 0 }}>
-        <div className="between">
+        <div className="between sheet-top">
           <h2 className="title" style={{ fontSize: 22, margin: 0 }}>Filter{sorts ? " & sort" : ""}</h2>
           <button className="link" onClick={() => setP({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear all</button>
         </div>

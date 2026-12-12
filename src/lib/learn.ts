@@ -1,5 +1,5 @@
-// Gid learns from everyone, anonymously (owner, Dec 12). The phone works out coarse patterns from your own data and
-// sends them once each, only when you're signed in and "Help Gid learn" is on in Settings. Nothing personal goes:
+// Giddit learns from everyone, anonymously (owner, Dec 12). The phone works out coarse patterns from your own data and
+// sends them once each, only when you're signed in and "Help Giddit learn" is on in Settings. Nothing personal goes:
 // no names, dates, weights or notes, just level, kind of plan, weeks and days a week.
 import type { Data } from "./types";
 import { api } from "./api";

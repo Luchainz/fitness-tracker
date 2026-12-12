@@ -2,7 +2,7 @@
 
 // The gym bag (owner, Dec 11): "a small icon … a gym bag … that shows my queue on my screen. So I can click on that,
 // expand my queue, and then delete it altogether." A round button with the count sits above the tab bar on every
-// screen while anything is queued; it opens a sheet to take moves out one by one, or clear the lot.
+// screen while anything is queued (Dec 12: merged with the Review & Go tray into one bar); it opens a sheet to take moves out one by one, or clear the lot.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,15 +22,25 @@ export function GymBag({ d }: { d: Data }) {
   useEffect(() => { if (!items.length) { setOpen(false); setSure(false); } }, [items.length]);
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3500); return () => clearTimeout(t); }, [sure]);
   const onBuilder = path.startsWith("/workout/new");
+  // Mid-workout the bag would sit on your sets (clash sweep, Dec 12): it waits until you finish.
+  const onLive = Object.values(d.workouts).some((w) => (w.status === "in_progress" || w.status === "paused") && path === `/workout/${w.id}`);
   // On the builder the bag is the list you're looking at, so the floating button would only cover it (Dec 12).
-  if (!items.length || onBuilder) return null;
+  if (!items.length || onBuilder || onLive) return null;
 
   return (
     <>
-      <button className="bag-fab" onClick={() => { setSure(false); setOpen(true); }} aria-label={`Your workout bag: ${items.length} move${items.length === 1 ? "" : "s"}. Tap to see or clear`}>
-        <BagIcon size={24} />
-        <span className="bag-count num" aria-hidden>{items.length > 99 ? "99+" : items.length}</span>
-      </button>
+      {/* One bar (Dec 12): the bag and Review & Go together, sitting clear of the tab bar's Train button, so
+          nothing stacks on top of anything else. Tap the bag side to see or clear moves. */}
+      <div className="bag-bar" role="region" aria-label="Your workout so far">
+        <button className="bag-bar-txt" onClick={() => { setSure(false); setOpen(true); }} aria-label={`Your workout bag: ${items.length} move${items.length === 1 ? "" : "s"}. Tap to see or clear`}>
+          <span className="bag-bar-ic" aria-hidden><BagIcon size={20} /><span className="bag-count num">{items.length > 99 ? "99+" : items.length}</span></span>
+          <span className="grow" style={{ minWidth: 0 }}>
+            <b className="num">{items.length} move{items.length === 1 ? "" : "s"} ready</b>
+            <span className="small muted num">~{s.minutes} min{s.balance ? ` · ${s.balance}` : ""}</span>
+          </span>
+        </button>
+        <Link className="queue-go" href="/workout/new">Review &amp; Go →</Link>
+      </div>
       {open && (
         <div className="sheet-back" onClick={() => setOpen(false)}>
           <div className="sheet bag-sheet" role="dialog" aria-modal="true" aria-label="Your workout bag" onClick={(e) => e.stopPropagation()}>
@@ -54,6 +64,7 @@ export function GymBag({ d }: { d: Data }) {
                 </li>
               ))}
             </ul>
+            <Link className="link small" href="/exercises" style={{ alignSelf: "flex-start" }}>+ Add another move</Link>
             <div className="row" style={{ gap: 10 }}>
               <button className={`btn bag-clear ${sure ? "sure" : ""}`} onClick={() => (sure ? clearBag() : setSure(true))}>
                 {sure ? "Tap again to empty" : "Clear all"}

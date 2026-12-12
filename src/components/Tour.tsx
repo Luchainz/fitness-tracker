@@ -1,8 +1,10 @@
 "use client";
 
 // Tours (owner, Dec 12): for people who'd rather not talk to their phone, every main page has a small "?" by its
-// title. Tap it and Gid explains, in plain words, what the page has and how to use it, with a tap to each thing. No
+// title. Tap it and Giddit explains, in plain words, what the page has and how to use it, with a tap to each thing. No
 // pop-ups: it only opens when you tap it, or when you start the full tour from Settings (then Next walks every page).
+import { giddOn } from "@/lib/helpWith";
+import { getData } from "@/lib/store";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { openAssistant } from "./Assistant";
@@ -13,7 +15,7 @@ type Stop = { title: string; href: string; intro: string; items: [string, string
 
 export const TOURS: Record<TourKey, Stop> = {
   home: { title: "Home", href: "/", intro: "Your day at a glance. I sit at the top and tell you what's on.", items: [
-    ["My card (Gid)", "Today's workout, water, your next meal and how much to eat. Tap a button on any row to do it."],
+    ["My card (Giddit)", "Today's workout, water, your next meal and how much to eat. Tap a button on any row to do it."],
     ["This week", "Your 7 days. Tap a day to see it, + to add a workout, swipe for other weeks."],
     ["Today's workout", "Start it, or pick another."],
     ["Edit Home", "At the bottom: choose which cards show here."]] },
@@ -38,11 +40,11 @@ export const TOURS: Record<TourKey, Stop> = {
     ["Food & water", "Today's numbers, +8 oz, and Open Nutrition for logging, scanning and meal plans."],
     ["Lifts, Body, History, Goals", "Tap + on any to open it."]] },
   you: { title: "You", href: "/you", intro: "You, your settings, and everything else in the app.", items: [
-    ["With Gid", "What I've built and changed for you."],
+    ["With Giddit", "What I've built and changed for you."],
     ["More", "Nutrition, Journal, Friends, Learn, Equipment, Settings and Account."]] },
   saved: { title: "Saved", href: "/saved", intro: "Everything you kept, in one place.", items: [
     ["Workouts and Exercises", "Tap the bookmark on any workout or move to keep it here."],
-    ["Made by me, Sent & shared, Meal plan", "Your own workouts, ones you sent, and your meal plan."]] },
+    ["My workouts & plans, Sent & shared, Meal plan", "Everything you built (use it again, change it, copy it, send it), ones you sent, and your meal plan."]] },
 };
 const ORDER: TourKey[] = ["home", "workouts", "train", "activity", "you", "saved"];
 const KEY = "giddit:tour"; // set while the full tour is running
@@ -87,7 +89,7 @@ function TourSheet({ page, onClose }: { page: TourKey; onClose: () => void }) {
           </div>
         ) : (
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn grow" onClick={() => { onClose(); openAssistant(`Tell me more about the ${t.title} page`, false, true); }}>Ask Gid more</button>
+            {giddOn(getData()) && <button className="btn grow" onClick={() => { onClose(); openAssistant(`Tell me more about the ${t.title} page`, false, true); }}>Ask Giddit more</button>}
             <button className="btn primary grow" onClick={onClose}>Got it</button>
           </div>
         )}

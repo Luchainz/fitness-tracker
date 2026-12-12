@@ -43,7 +43,7 @@ export function WorkoutRow({ d, w, today }: { d: Data; w: Workout; today: string
       <div className="row" style={{ gap: 8, alignItems: "flex-start" }}>
         <div className="grow" style={{ minWidth: 0 }}>
           <Link href={done ? `/day/${w.id}` : `/workout/${w.id}`} style={{ fontWeight: 700 }}>{w.name}</Link>
-          <div className="small muted">{sub}{w.status === "incomplete" ? " · Incomplete" : ""}{w.routineId && d.routines[w.routineId] ? " · My routine" : ""}</div>
+          <div className="small muted">{sub}{w.status === "incomplete" ? " · Incomplete" : ""}{w.routineId && d.routines[w.routineId] ? " · One of yours" : ""}</div>
         </div>
         <Bookmark d={d} k={`w:${w.id}`} name={w.name} />
       </div>

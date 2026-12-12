@@ -139,7 +139,7 @@ export function UnifiedMetrics({ d }: { d: Data }) {
       <Link href="/journal" className="card metric">
         <span className="label">Nutrition</span>
         <b className="num">{pct === null ? "—" : `${pct}%`}</b>
-        <span className="small muted">{goal ? "on target, 28 days" : "days logged, 28 days"}</span>
+        <span className="small muted">{goal ? "days on target in the last 4 weeks" : "days logged in the last 4 weeks"}</span>
       </Link>
       <div className="card metric">
         <span className="label">Lifts</span>

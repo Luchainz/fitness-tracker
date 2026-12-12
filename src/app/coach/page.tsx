@@ -1,6 +1,6 @@
 "use client";
 
-// Pick for me was folded into Ask Gid (owner, Dec 12: one way to do one thing). Old links land here and open it.
+// Pick for me was folded into Ask Giddit (owner, Dec 12: one way to do one thing). Old links land here and open it.
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
