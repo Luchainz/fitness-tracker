@@ -1,11 +1,9 @@
 "use client";
 
-// Progress, made lively (owner, Dec 10). This week: a ring for workouts against your usual week, how it compares
-// with last week, your streak, and seven day bars. Strength: your most-trained lifts as cards (best, a little trend
+// Progress, made lively (owner, Dec 10). This week: seven day bars and your streak. Strength: your most-trained lifts as cards (best, a little trend
 // line, change this month, PR badge); tap one and its full chart opens. Muscles: front and back figures glowing by
 // how much each muscle was trained this week or month; tap a muscle for its sets and workouts.
 import Link from "next/link";
-import { Tick } from "./Tick";
 import { useId, useState } from "react";
 import { BACK, BODY, FRONT, NAMES, warp } from "@/lib/bodymap";
 import { addDays, fromKey, MONTHS, shortDate, todayKey, weekdayLetters } from "@/lib/dates";
@@ -17,38 +15,14 @@ import { XIcon } from "./Icons";
 import type { Data } from "@/lib/types";
 
 // ---------- This week ----------
-const USUAL: Record<string, number> = { "0-1": 2, "2-4": 3, "5+": 5 };
-
+// Just the week's bars (owner, Dec 12: no "usual week" ring; the note above already says how the week is going).
 export function WeekCard({ d }: { d: Data }) {
   const s = weekSummary(d);
-  const goal = USUAL[d.profile?.workoutsAWeek ?? "2-4"] ?? 3;
-  const pct = Math.min(1, s.thisWeek / goal);
-  const diff = s.thisWeek - s.lastWeek;
   const maxSets = Math.max(1, ...s.days.map((x) => x.sets));
-  const r = 34, c = 2 * Math.PI * r;
   const letters = weekdayLetters(false);
   return (
     <section className="card week-glance" aria-label="This week">
-      <div className="row" style={{ gap: 16, alignItems: "center" }}>
-        <div className="ring" role="img" aria-label={`${s.thisWeek} of ${goal} workouts this week`}>
-          <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden>
-            <circle cx="42" cy="42" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="8" />
-            <circle cx="42" cy="42" r={r} fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round"
-              strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 42 42)" />
-          </svg>
-          <span className="ring-num num"><b><Tick value={s.thisWeek} from={0} /></b><small>of {goal}</small></span>
-        </div>
-        <div className="grow" style={{ minWidth: 0 }}>
-          <span className="label">This week</span>
-          <b style={{ display: "block", fontSize: 19, lineHeight: 1.25 }}>
-            {s.thisWeek >= goal ? "Week done. Nice work." : `${goal - s.thisWeek} more to hit your usual week`}
-          </b>
-          <span className="small muted num" style={{ display: "block" }}>
-            {diff > 0 ? `${diff} more than last week so far` : diff < 0 ? `${-diff} fewer than last week so far` : "Same as last week so far"}
-            {s.streak > 1 ? ` · 🔥 ${s.streak}-day streak` : ""}
-          </span>
-        </div>
-      </div>
+      <span className="label">This week{s.streak > 1 ? ` · 🔥 ${s.streak}-day streak` : ""}</span>
       <div className="week-bars" role="img" aria-label={`Sets this week: ${s.days.map((x) => x.sets).join(", ")}`}>
         {s.days.map((x, i) => (
           <div key={x.date} className={`wb ${x.isToday ? "today" : ""} ${x.future ? "future" : ""}`}>

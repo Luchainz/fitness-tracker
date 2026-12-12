@@ -5,7 +5,9 @@ import { uid, update } from "@/lib/store";
 import { EQUIPMENT, type BlockPart, type BodyPart, type Data, type Equipment } from "@/lib/types";
 import { MUSCLES_BY_PART, forMuscle, mainMuscle } from "@/lib/muscles";
 import { HIIT_MOVES, allExercises, hiitExerciseId } from "@/lib/workouts";
-import { ExerciseDemo, ExerciseThumb } from "./ExerciseFigure";
+import Link from "next/link";
+import { videoUrl } from "@/lib/content/howto";
+import { ExerciseThumb } from "./ExerciseFigure";
 import { PlusIcon } from "./Icons";
 
 export type Picked = { id: string; name: string; equipment: string; muscle?: string | null };
@@ -133,7 +135,12 @@ function Row({ r, onPick, helper, part, on }: { r: Picked; onPick: (e: Picked) =
           {on ? <span className="pick-on" aria-label={`${r.name} added`}>✓</span> : <span className="accent" aria-label={`Add ${r.name}`}><PlusIcon size={20} /></span>}
         </button>
       </div>
-      {open && <ExerciseDemo id={r.id} name={r.name} equipment={r.equipment} bodyPart={part} />}
+      {open && (
+        <div className="row" style={{ gap: 14, paddingLeft: 66 }}>
+          {part !== "HIIT" && <Link className="link small" href={`/exercises/${encodeURIComponent(r.id)}`}>How-to steps ›</Link>}
+          <a className="link small" href={videoUrl(r.name)} target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>
+        </div>
+      )}
     </div>
   );
 }

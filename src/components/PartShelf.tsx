@@ -33,7 +33,7 @@ export function PartShelf({ d, p, fit, open, onToggle }: { d: Data; p: PartInfo;
           <span className="name">{p.part}</span>
           <span className="sub">{p.line}</span>
         </span>
-        <span className="count num">{n} workouts · {ex} exercises {open ? "↓" : "→"}</span>
+        <span className="count">{open ? "↓" : "→"}</span>
       </button>
       {open && <PartExercises d={d} p={p} workouts={n} />}
     </div>

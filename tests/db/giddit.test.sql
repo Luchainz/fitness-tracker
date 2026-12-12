@@ -131,4 +131,15 @@ select pg_temp.check(pg_temp.fails($$select email from public.profiles$$), 'emai
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
 
+-- Gid's anonymous learning (0002): no person columns, server-only, small groups hidden -------------------------------
+select pg_temp.check((select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'gid_patterns' and column_name ~ '(user|email|name|profile|weight|note|birth)') = 0, 'gid_patterns has no way to tell who a row came from');
+insert into public.gid_patterns (kind, level, plan_kind, weeks, days_per_week) select 'plan_kept', 0, 'strength', 6, 3 from generate_series(1, 5);
+insert into public.gid_patterns (kind, level, plan_kind, weeks, days_per_week) values ('plan_kept', 2, 'hiit', 4, 5);
+select pg_temp.check((select count(*) from public.gid_insights) = 1, 'groups under 5 are left out of what Gid sees');
+set role authenticated;
+select pg_temp.check(pg_temp.fails($$select * from public.gid_patterns$$), 'signed-in people cannot read the patterns');
+select pg_temp.check(pg_temp.fails($$select * from public.gid_insights$$), 'signed-in people cannot read the totals');
+reset role;
+delete from public.gid_patterns;
+
 \echo 'All giddit database checks passed.'

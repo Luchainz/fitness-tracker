@@ -9,11 +9,14 @@ export const HomeIcon = ({ size }: P) => (<svg {...base(size)}><path d="M3 11l9-
 export const DumbbellIcon = ({ size }: P) => (<svg {...base(size)}><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12" /></svg>);
 export const CalendarIcon = ({ size }: P) => (<svg {...base(size)}><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>);
 export const ChartIcon = ({ size }: P) => (<svg {...base(size)}><path d="M4 19h16" /><path d="M5 15l4-5 4 3 6-7" /></svg>);
+export const YouIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a8 8 0 0116 0v1" /></svg>);
 export const ChevronLeft = ({ size }: P) => (<svg {...base(size)}><path d="M15 5l-7 7 7 7" /></svg>);
 export const ChevronRight = ({ size }: P) => (<svg {...base(size)}><path d="M9 5l7 7-7 7" /></svg>);
 export const ChevronDown = ({ size }: P) => (<svg {...base(size)}><path d="M5 9l7 7 7-7" /></svg>);
 export const SearchIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>);
 export const PlusIcon = ({ size }: P) => (<svg {...base(size)}><path d="M12 5v14M5 12h14" /></svg>);
+export const ForkIcon = ({ size }: P) => (<svg {...base(size)}><path d="M7 3v8M4.5 3v5a2.5 2.5 0 005 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7v3H17" /></svg>);
+export const BarcodeIcon = ({ size }: P) => (<svg {...base(size)}><path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8" /></svg>);
 export const CheckIcon = ({ size }: P) => (<svg {...base(size)} strokeWidth={3}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
 export const XIcon = ({ size }: P) => (<svg {...base(size)}><path d="M6 6l12 12M18 6L6 18" /></svg>);
 export const DotsIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>);
@@ -40,3 +43,18 @@ export const RepeatTimes = ({ n, size = 30 }: { n: number; size?: number }) => (
 export const BagIcon = ({ size }: P) => (
   <svg {...base(size)}><path d="M9 8V6.5A1.5 1.5 0 0110.5 5h3A1.5 1.5 0 0115 6.5V8" /><rect x="3" y="8" width="18" height="11" rx="3.5" /><path d="M3 12.5h18M9.5 12.5v2M14.5 12.5v2" /></svg>
 );
+
+/** Open / close (owner, Dec 12): one icon everywhere a section, bar or screen folds. − when open (tap to close),
+ *  + when closed (tap to open), in a small circle so it reads as a button. */
+export function OpenClose({ open, size = 18 }: { open: boolean; size?: number }) {
+  return (
+    <span className={`oc ${open ? "is-open" : ""}`} aria-hidden>
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 12h12" />{!open && <path d="M12 6v12" />}</svg>
+    </span>
+  );
+}
+
+/** Activity tab: a pulse line. */
+export function ActivityIcon({ size = 24 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>;
+}

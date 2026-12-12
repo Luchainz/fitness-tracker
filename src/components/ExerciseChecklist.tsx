@@ -12,15 +12,16 @@ export type Checked = { id: string; name: string; equipment: string; part: Block
 // Add exercises (owner, Dec 10): one full-screen checklist instead of body-part tiles and sections. Tap a body part
 // chip, tick boxes, switch body part and keep ticking, then Add. No typing unless you open search. The other tab
 // copies a starter set, a routine or a past workout in one tap.
-export function ExerciseChecklist({ d, have, onAdd, onCopy, onClose }: {
+export function ExerciseChecklist({ d, have, onAdd, onCopy, onClose, start }: {
   d: Data;
+  start?: BlockPart; // opens on this body part (the builder's step 1)
   have: string[]; // exercise ids already in the workout: shown ticked and locked
   onAdd: (list: Checked[]) => void;
   onCopy: (blocks: Block[]) => void;
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<"pick" | "copy">("pick");
-  const [part, setPart] = useState<BlockPart>("Chest");
+  const [part, setPart] = useState<BlockPart>(start ?? "Chest");
   const [equipment, setEquipment] = useState<"" | Equipment>("");
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState("");

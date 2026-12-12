@@ -21,8 +21,9 @@ export function GymBag({ d }: { d: Data }) {
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => { if (!items.length) { setOpen(false); setSure(false); } }, [items.length]);
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3500); return () => clearTimeout(t); }, [sure]);
-  if (!items.length) return null;
   const onBuilder = path.startsWith("/workout/new");
+  // On the builder the bag is the list you're looking at, so the floating button would only cover it (Dec 12).
+  if (!items.length || onBuilder) return null;
 
   return (
     <>

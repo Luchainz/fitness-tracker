@@ -7,16 +7,16 @@ import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseControls, REST_OPTIONS, restText } from "@/components/ExerciseControls";
 import { ExerciseChecklist, type Checked } from "@/components/ExerciseChecklist";
-import { PickField } from "@/components/FilterSheet";
 import { DayPlanner, RestWarning, type DayPlan } from "@/components/RepeatSheet";
 import { applyPlan, repeatDays } from "@/lib/repeat";
 import { defaultFit } from "@/lib/library";
 import { SaveRoutine } from "@/components/SaveRoutine";
+import { shareLink, shareUrl, workoutPayload } from "@/lib/share";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { getData, uid, update } from "@/lib/store";
 import { BAG_EVENT } from "@/lib/queue";
-import { KINDS_OF_DAY, KIND_TO_CATEGORY, type Block, type Data, type Extra, type Workout, type WorkoutExercise } from "@/lib/types";
-import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
+import { BODY_PARTS, KINDS_OF_DAY, type Block, type BlockPart, type Data, type Extra, type Workout, type WorkoutExercise } from "@/lib/types";
+import { FoldChevron, useFolds } from "@/components/Fold";
 import { RepeatTimes } from "@/components/Icons";
 import { blockTint } from "@/lib/parts";
 import { ExerciseThumb } from "@/components/ExerciseFigure";
@@ -56,7 +56,7 @@ function Builder({ d }: { d: Data }) {
   const [customKind, setCustomKind] = useState(() => (src && src.kind && !KINDS_OF_DAY.includes(src.kind) ? src.kind : ""));
   const [extras, setExtras] = useState<Extra[]>(() => (fresh ? [] : saved?.extras ?? []));
   const [fromSheet, setFromSheet] = useState(false);
-  const folds = useFolds("builder");
+  const folds = useFolds("builder", [], { startAllClosed: false });
   const [blocks, setBlocks] = useState<Block[]>(() => {
     if (fromWorkout) return copyBlocks(fromWorkout.blocks, plugInLabel(fromWorkout));
     if (baseRoutine) return copyBlocks(baseRoutine.blocks, baseRoutine.name);
@@ -73,8 +73,16 @@ function Builder({ d }: { d: Data }) {
   });
   const [savingRoutine, setSavingRoutine] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false); // Save… (owner, Dec 10): today, another day, or as a routine
+  const [sentMsg, setSentMsg] = useState("");
   const [otherDay, setOtherDay] = useState(addDays(todayKey(), 1));
   const [picking, setPicking] = useState(false);
+  // Step 1 (owner, Dec 12): what you're working on and how you count it, set once; every move you pick starts there.
+  const [focus, setFocus] = useState<BlockPart | "">(() => (blocks[0]?.part ?? ""));
+  const [style, setStyleState] = useState<Style>(() => (typeof window !== "undefined" && (localStorage.getItem("giddit:build-style") as Style)) || "muscle");
+  const setStyle = (v: Style) => { setStyleState(v); try { localStorage.setItem("giddit:build-style", v); } catch {} };
+  const pickFocus = (p: BlockPart) => { setFocus(p); if (!kind) setKind(FOCUS_KIND[p] ?? ""); };
+  // ⛓ Superset: tap two moves to pair them.
+  const [pairing, setPairing] = useState<string | null | false>(false);
   const [editEx, setEditEx] = useState<string | null>(null);
 
   // The gym bag can take moves out (or empty it) while you're here: show what's left.
@@ -135,7 +143,7 @@ function Builder({ d }: { d: Data }) {
       for (const c of list) {
         let b = out.find((x) => x.part === c.part && !x.from);
         if (!b) { b = { uid: uid(), part: c.part, exercises: [] }; out.push(b); }
-        b.exercises.push(withLast(newWorkoutExercise(c, { hiit: c.part === "HIIT" })));
+        b.exercises.push(withStyle(withLast(newWorkoutExercise(c, { hiit: c.part === "HIIT" })), c.part === "HIIT" ? null : style));
       }
       return out;
     });
@@ -153,6 +161,36 @@ function Builder({ d }: { d: Data }) {
       setEditEx(null);
       return bs.map((b) => (b.uid === buid ? { ...b, exercises: b.exercises.filter((x) => x.uid !== e.uid) } : b)).filter((b) => b.exercises.length);
     });
+  // Pair two picked moves as a superset: the second moves right after the first, each keeps its own sets and reps.
+  const pairTap = (euid: string) => {
+    if (!pairing) { setPairing(euid); return; }
+    if (pairing === euid) { setPairing(null); return; }
+    const first = pairing;
+    setBlocks((bs) => {
+      const out = bs.map((b) => ({ ...b, exercises: [...b.exercises] }));
+      const ai = out.findIndex((b) => b.exercises.some((e) => e.uid === first));
+      const bi = out.findIndex((b) => b.exercises.some((e) => e.uid === euid));
+      if (ai < 0 || bi < 0) return bs;
+      const second = out[bi].exercises.find((e) => e.uid === euid)!;
+      out[bi].exercises = out[bi].exercises.filter((e) => e.uid !== euid);
+      const list = out[ai].exercises;
+      const at = list.findIndex((e) => e.uid === first);
+      const a = list[at];
+      const used = new Set(out.flatMap((b) => b.exercises.map((e) => e.superset)).filter(Boolean) as string[]);
+      const letter = a.superset ?? ("ABCDEFGHIJKLMNOP".split("").find((l) => !used.has(l)) ?? "Z");
+      list[at] = { ...a, superset: letter };
+      let end = at + 1;
+      while (end < list.length && list[end].superset === letter) end++;
+      list.splice(end, 0, { ...second, superset: letter });
+      return out.filter((b) => b.exercises.length);
+    });
+    setPairing(false);
+  };
+  const unpair = (buid: string, e: WorkoutExercise) => setBlock(buid, (b) => {
+    const ex = b.exercises.map((x) => (x.uid === e.uid ? { ...x, superset: undefined } : x));
+    const left = ex.filter((x) => x.superset === e.superset);
+    return { ...b, exercises: left.length === 1 ? ex.map((x) => (x.uid === left[0].uid ? { ...x, superset: undefined } : x)) : ex };
+  });
   const [dayPlan, setDayPlan] = useState<DayPlan>({});
   const [moreOpen, setMoreOpen] = useState(false);
   const [undoBlocks, setUndoBlocks] = useState<{ text: string; blocks: Block[] } | null>(null);
@@ -188,7 +226,7 @@ function Builder({ d }: { d: Data }) {
 
   return (
     <>
-      <div className="head">
+      <div className="head build-head">
         <BackButton />
         <div className="grow stack-sm">
           <span className="label">{fromWorkout ? "REPEAT A DAY" : baseRoutine ? `FROM MY ROUTINE · ${baseRoutine.name.toUpperCase()}` : "BUILD A WORKOUT"}</span>
@@ -203,31 +241,43 @@ function Builder({ d }: { d: Data }) {
         </div>
       )}
 
-      {/* Three ways to fill it (owner, Dec 10): Pick for me, I'll pick, Start from. */}
-      {nEx === 0 ? (
-        <div className="fill-grid">
-          <Link className="fill-card hot" href={`/coach?into=draft&date=${date}`}>
-            <span className="fill-ic" aria-hidden>✦</span><b>Pick for me</b><span className="small">Tell me the body part and time. I&apos;ll pick balanced moves.</span>
-          </Link>
-          <button className="fill-card" onClick={() => setPicking(true)}>
-            <span className="fill-ic" aria-hidden>+</span><b>I&apos;ll pick</b><span className="small muted">Tick exercises by body part, or tap + on any exercise in Workouts.</span>
-          </button>
-          <button className="fill-card" onClick={() => setFromSheet(true)}>
-            <span className="fill-ic" aria-hidden>↺</span><b>Start from…</b><span className="small muted">A past workout or one of your routines.</span>
-          </button>
+      {/* Build in 3 steps (owner, Dec 12): what you're working on, pick the moves, then set them. Nothing extra
+          shows until you tap it, and Gid can help from the header at any point. */}
+      <section className="card plan-step">
+        <span className="plan-n">1</span>
+        <b>What are you working on?</b>
+        <div className="chips">
+          {[...BODY_PARTS, "HIIT" as const].map((p) => (
+            <button key={p} className={`chip ${focus === p ? "on" : ""}`} aria-pressed={focus === p} onClick={() => pickFocus(p)}>{p}</button>
+          ))}
         </div>
-      ) : (
-        <>
-          {/* Three tools as tiles (owner, Dec 10: cleaner, a little 3D when pressed). */}
-          <div className="tool-row">
-            <Link className="tool-tile hot" href={`/coach?into=draft&date=${date}`}><span className="tool-ic" aria-hidden>✦</span><b>Pick for me</b></Link>
-            <button className="tool-tile" onClick={() => setPicking(true)}><span className="tool-ic" aria-hidden>+</span><b>Add moves</b></button>
-            <button className="tool-tile" onClick={() => setFromSheet(true)}><span className="tool-ic" aria-hidden>↺</span><b>Start from…</b></button>
+        {focus !== "HIIT" && (
+          <>
+            <span className="small muted">How do you want to count it?</span>
+            <div className="seg plan-seg" role="group" aria-label="Count">
+              {STYLES.map((x) => <button key={x.id} className={style === x.id ? "on" : ""} aria-pressed={style === x.id} onClick={() => setStyle(x.id)}>{x.label}</button>)}
+            </div>
+            <span className="small faint">{STYLES.find((x) => x.id === style)!.about}</span>
+          </>
+        )}
+      </section>
+
+      <section className="card plan-step">
+        <span className="plan-n">2</span>
+        <b>Pick your moves</b>
+        <button className="btn primary" onClick={() => setPicking(true)}>+ {nEx ? "Add more moves" : focus ? `Pick ${focus.toLowerCase()} moves` : "Pick moves"}</button>
+        <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => setFromSheet(true)}>Or start from a past workout or routine</button>
+      </section>
+
+      {nEx > 0 && (
+        <div className="build-step3">
+          <div className="row" style={{ gap: 10, alignItems: "center" }}>
+            <span className="plan-n static">3</span>
+            <b className="grow">Set it</b>
+            {nEx > 1 && <button className={`btn tiny ${pairing !== false ? "primary" : ""}`} aria-pressed={pairing !== false} onClick={() => setPairing(pairing === false ? null : false)}>⛓ Superset</button>}
           </div>
-          <div className="row" style={{ justifyContent: "flex-end", marginTop: -6 }}>
-            <FoldAll folds={folds} keys={blocks.filter((b) => b.exercises.length).map((b) => b.uid)} />
-          </div>
-        </>
+          <span className="small muted">{pairing === false ? "Tap a move to change its sets, reps, weight or time." : pairing ? "Now tap the move to pair it with." : "Tap two moves to do them back to back."}</span>
+        </div>
       )}
       {extras.some((x) => x.where === "warmup") && (
         <div className="panel small" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -256,12 +306,12 @@ function Builder({ d }: { d: Data }) {
               {open && <div className="sec-body">
               {b.exercises.map((e, ei) => {
                 const next = b.exercises[ei + 1];
-                const linked = !!e.superset && next?.superset === e.superset;
                 const inPair = !!e.superset && b.exercises.filter((x) => x.superset === e.superset).length > 1;
                 const open = editEx === e.uid;
                 return (
                   <div key={e.uid} className="ex-card">
-                    <div className="ex-head">
+                    <div className={`ex-head tap ${pairing === e.uid ? "picked" : ""}`} role="button" tabIndex={0}
+                      onClick={(ev) => { if ((ev.target as HTMLElement).closest("a")) return; if (pairing !== false) pairTap(e.uid); else setEditEx(open ? null : e.uid); }}>
                       {!e.exerciseId.startsWith("move:") && (
                         <Link href={`/exercises/${encodeURIComponent(e.exerciseId)}`} aria-label={`How to do ${e.name}`} style={{ flex: "none" }}>
                           <ExerciseThumb id={e.exerciseId} size={48} equipment={e.equipment} />
@@ -269,12 +319,12 @@ function Builder({ d }: { d: Data }) {
                       )}
                       <div className="grow" style={{ minWidth: 0 }}>
                         <div className="ex-name">{e.name}</div>
-                        <div className="small muted">{e.equipment}{inPair ? ` · Superset ${e.superset}` : ""}</div>
+                        <div className="small muted num">{setsLine(e)}{inPair ? ` · ⛓ Superset ${e.superset}` : ""}</div>
                       </div>
-                      <button className="icon-btn sm plain" aria-label={`More for ${e.name}`} aria-expanded={open} onClick={() => setEditEx(open ? null : e.uid)}>⋯</button>
+                      {pairing === false && <span className="open-ic" aria-hidden>{open ? "−" : "+"}</span>}
                     </div>
-                    <BuilderControls e={e} hiit={hiit} last={lastWeight(e.exerciseId)} onChange={(fn) => setEx(b.uid, e.uid, fn)} />
-                    {open && (
+                    {open && pairing === false && <BuilderControls e={e} hiit={hiit} last={lastWeight(e.exerciseId)} onChange={(fn) => setEx(b.uid, e.uid, fn)} />}
+                    {open && pairing === false && (
                       <div className="panel" style={{ gap: 10 }}>
                         {!hiit && (
                           <div className="row wrap" style={{ gap: 8 }}>
@@ -298,21 +348,17 @@ function Builder({ d }: { d: Data }) {
                         <div className="row wrap" style={{ gap: 8 }}>
                           <button className="btn tiny" onClick={() => moveEx(b.uid, ei, -1)} disabled={ei === 0} aria-label="Move up">↑ Up</button>
                           <button className="btn tiny" onClick={() => moveEx(b.uid, ei, 1)} disabled={!next} aria-label="Move down">↓ Down</button>
-                          {!hiit && next && (
-                            <button className={`btn tiny ${linked ? "primary" : ""}`} aria-pressed={linked} onClick={() => setBlock(b.uid, (bb) => ({ ...bb, exercises: pairWithNext(bb.exercises, ei, blocks) }))}>
-                              {linked ? "⛓ Superset ✓" : "⛓ Superset with next"}
-                            </button>
-                          )}
+                          {inPair && <button className="btn tiny" onClick={() => unpair(b.uid, e)}>Unpair</button>}
                           <button className="btn tiny danger" style={{ marginLeft: "auto" }} onClick={() => removeEx(b.uid, e)}>Remove</button>
                         </div>
-                        {linked && <span className="small faint">Do one set of each back to back, then rest.</span>}
+                        {inPair && <span className="small faint">Do one set of each back to back, then rest.</span>}
                       </div>
                     )}
                   </div>
                 );
               })}
               {b.part === "Legs" && b.exercises.length > 0 && <LegDayTip b={b} onAdd={(x) => setBlock(b.uid, (bb) => ({ ...bb, exercises: [...bb.exercises, withLast(newWorkoutExercise(x))] }))} />}
-              <button className="sec-add" onClick={() => setPicking(true)}>+ Add exercises</button>
+              <button className="sec-add" onClick={() => setPicking(true)}>+ Add moves</button>
               </div>}
             </div>
           );
@@ -321,7 +367,7 @@ function Builder({ d }: { d: Data }) {
       </section>
       {fromSheet && <StartFrom d={d} onClose={() => setFromSheet(false)} onPick={(bs, nm, ex) => { setBlocks((cur) => [...cur, ...bs]); if (!name.trim() && nm) setName(nm); if (ex.length) setExtras((cur) => [...cur, ...ex]); setFromSheet(false); }} />}
       {picking && (
-        <ExerciseChecklist d={d} have={blocks.flatMap((b) => b.exercises.map((e) => e.exerciseId))}
+        <ExerciseChecklist d={d} start={focus || undefined} have={blocks.flatMap((b) => b.exercises.map((e) => e.exerciseId))}
           onAdd={addChecked} onCopy={(bs) => setBlocks((cur) => [...cur, ...bs])} onClose={() => setPicking(false)} />
       )}
       {undoBlocks && (
@@ -343,15 +389,6 @@ function Builder({ d }: { d: Data }) {
           <input className="input" type="date" value={date} min={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Pick a day" style={{ marginTop: 8 }} />
         )}
       </div>
-
-      <PickField label="What kind of day?" placeholder="Optional · Leg day, Push day…" value={finalKind ? [finalKind] : []}
-        options={KINDS_OF_DAY.map((k) => [k, k])} own="Type your own: Deload, Sprints, Hike…"
-        onChange={(v) => { const k = v[0] ?? ""; if (!k || KINDS_OF_DAY.includes(k)) { setKind(k); } else { setKind("__custom"); setCustomKind(k); } }} />
-      {KIND_TO_CATEGORY[finalKind] && (
-        <Link className="link small" style={{ marginTop: -6 }} href={finalKind === "Rehab" ? "/workout/browse?c=mobility#rebuild" : `/workout/browse?c=${KIND_TO_CATEGORY[finalKind]}`}>
-          {finalKind === "Rest & recovery" ? "Want it done for you? Easy stretch and recovery sessions ›" : finalKind === "Rehab" ? "Rebuild after an injury: physio-style plans ›" : `Or start from a ready-made ${finalKind.toLowerCase()} workout ›`}
-        </Link>
-      )}
 
       {nEx > 0 && !buddy && (
         <section className="card" style={{ gap: 10 }}>
@@ -390,6 +427,9 @@ function Builder({ d }: { d: Data }) {
                 <button className="btn small primary" onClick={() => { setSaveOpen(false); save(false, otherDay); }}>Plan it</button>
               </div>
             </div>
+            <button className="add-opt" onClick={async () => setSentMsg(await shareLink(name.trim() || finalKind || "Workout", shareUrl(workoutPayload({ name: name.trim() || finalKind || "Workout", kind: finalKind, blocks }, d.profile?.firstName))))}>
+              <span className="add-opt-ic" aria-hidden>↗</span><span className="grow" style={{ textAlign: "left" }}><b>Send to someone</b><span className="small muted" style={{ display: "block" }}>{sentMsg || "A private link: they open it to start it or put it on a day. Only the workout and your first name go with it."}</span></span>
+            </button>
             <button className="add-opt" onClick={() => { setSaveOpen(false); setSavingRoutine(true); setTimeout(() => document.getElementById("save-routine")?.scrollIntoView({ behavior: "smooth", block: "center" }), 100); }}>
               <span className="add-opt-ic" aria-hidden>🔁</span><span className="grow" style={{ textAlign: "left" }}><b>As a routine</b><span className="small muted" style={{ display: "block" }}>Reuse it any time, or repeat it every week.</span></span>
             </button>
@@ -470,29 +510,6 @@ function LegDayTip({ b, onAdd }: { b: Block; onAdd: (x: { id: string; name: stri
 
 /** Link (or unlink) an exercise with the one after it as a superset (owner, Dec 9). Letters run A, B, C… across the
  * whole workout; the live screen rests only after the last move of a superset. */
-function pairWithNext(list: WorkoutExercise[], i: number, all: Block[]): WorkoutExercise[] {
-  const out = list.map((e) => ({ ...e }));
-  const a = out[i], b = out[i + 1];
-  if (!b) return out;
-  const used = new Set(all.flatMap((bl) => bl.exercises.map((e) => e.superset)).filter(Boolean) as string[]);
-  const fresh = () => "ABCDEFGHIJKLMNOP".split("").find((l) => !used.has(l) && !out.some((e) => e.superset === l)) ?? "Z";
-  if (a.superset && b.superset === a.superset) {
-    // Split the chain after i; a lone move left on either side stops being a superset.
-    const old = a.superset, letter = fresh();
-    for (let k = i + 1; k < out.length && out[k].superset === old; k++) out[k].superset = letter;
-    for (const l of [old, letter]) { const g = out.filter((e) => e.superset === l); if (g.length === 1) g[0].superset = undefined; }
-    return out;
-  }
-  const letter = a.superset ?? b.superset ?? fresh();
-  const merge = b.superset;
-  a.superset = letter;
-  for (const e of out) if (merge && e.superset === merge) e.superset = letter;
-  b.superset = letter;
-  return out;
-}
-
-/** Sets, reps and weight with + / − only (owner, Dec 10), each set on its own row so set 1 can be 125 and set 3 175.
- * "Last time" puts the weight you finished with last time on every set. */
 function BuilderControls({ e, hiit, last, onChange }: {
   e: WorkoutExercise; hiit: boolean; last: string | null;
   onChange: (fn: (e: WorkoutExercise) => WorkoutExercise) => void;
@@ -509,4 +526,28 @@ function BuilderControls({ e, hiit, last, onChange }: {
       {!hiit && last && same && <span className="small faint">Same as last time</span>}
     </div>
   );
+}
+
+// How a picked move starts (owner, Dec 12): set once in step 1, changed per move with a tap.
+type Style = "muscle" | "strength" | "timed";
+const STYLES: { id: Style; label: string; about: string; sets: number; target: number }[] = [
+  { id: "muscle", label: "Reps", about: "Build muscle: moves start at 3 sets of 10.", sets: 3, target: 10 },
+  { id: "strength", label: "Heavy", about: "Get stronger: moves start at 5 sets of 5, heavier weight.", sets: 5, target: 5 },
+  { id: "timed", label: "Timed", about: "On the clock: moves start at 3 rounds of 40 seconds.", sets: 3, target: 40 },
+];
+const FOCUS_KIND: Partial<Record<BlockPart, string>> = {
+  Chest: "Push day", Back: "Pull day", Shoulders: "Upper body", Arms: "Arms", Legs: "Leg day", Glutes: "Glutes",
+  Core: "Core", "Full body": "Full body", HIIT: "HIIT",
+};
+function withStyle(e: WorkoutExercise, style: Style | null): WorkoutExercise {
+  if (!style) return e;
+  const st = STYLES.find((x) => x.id === style)!;
+  if (style !== "timed" && e.kind === "timed") return e; // planks and holds stay on the clock
+  const base = e.sets[0] ?? { done: false, target: 10, weight: "" };
+  return { ...e, kind: style === "timed" ? "timed" : "reps", sets: Array.from({ length: st.sets }, () => ({ ...base, done: false, target: st.target })) };
+}
+function setsLine(e: WorkoutExercise): string {
+  const n = e.sets.length, t = e.sets[0]?.target ?? 0;
+  const w = e.sets[0]?.weight?.trim();
+  return `${n} × ${t}${e.kind === "timed" ? " sec" : ""}${w ? ` · ${/^\d/.test(w) ? `${w} lb` : w}` : ""}${e.perSide ? " each side" : ""}`;
 }

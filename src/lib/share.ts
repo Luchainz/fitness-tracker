@@ -26,6 +26,10 @@ export function workoutPayload(w: Pick<Workout, "name" | "kind" | "blocks">, fro
   };
 }
 
+/** The same link encoding, for other link kinds (Guided Answers plans). */
+export const encodeLink = (o: unknown) => enc(o);
+export const decodeLink = (s: string): unknown => dec(s);
+
 export const shareUrl = (o: Shared) => `${window.location.origin}/import#${enc(o)}`;
 
 export function readShared(hash: string): Shared | null {

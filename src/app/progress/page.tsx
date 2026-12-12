@@ -1,9 +1,20 @@
 "use client";
 
+import { wants } from "@/lib/helpWith";
+import { TourButton } from "@/components/Tour";
+
+import { gidRead } from "@/lib/gid";
+import { FoodCard } from "@/components/FoodCard";
+
 import { CalendarView } from "@/components/CalendarView";
 import Link from "next/link";
 import { useState } from "react";
+import { Fold, useSections } from "@/components/FoldSection";
+import { latestLb } from "@/lib/nutrition";
 import { Screen } from "@/components/Chrome";
+import { AppHeader } from "@/components/Brand";
+import { ProgramTimeline, UnifiedMetrics } from "@/components/ProgramTimeline";
+import { WeighStrip } from "@/components/HomeToday";
 import { MuscleHeat, StrengthSnapshot, WeekCard } from "@/components/ProgressCards";
 import { shortDate, todayKey } from "@/lib/dates";
 import { loggedExercises, records, setsPerPart } from "@/lib/progress";
@@ -14,61 +25,75 @@ import { Thumb, Viewer } from "@/components/MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import type { MediaMeta } from "@/lib/types";
 
-// Progress (3.7, redone Dec 10 by the owner): This week (ring, compared with last week, streak, day bars), the
-// calendar, Goals · Badges · Report, Strength (your top lifts; tap one for its chart), Muscles worked (heat map),
-// progress photos and new personal records. All from saved sets.
+// Progress (owner, Dec 12: back as a tab, in Nutrition's place): your plan, this week, food & water, then folding
+// sections (Lifts & muscles, Body, History, Goals & badges). You and More moved to /you.
 export default function Progress() {
   return <Screen>{(d) => <Body d={d} />}</Screen>;
 }
 
-
 function Body({ d }: { d: Data }) {
+  const { open, toggle } = useSections("giddit:you-open");
   const today = todayKey();
   const month = today.slice(0, 7);
   const logged = loggedExercises(d);
   const recs = records(d);
   const recsThisMonth = recs.filter((r) => r.date.startsWith(month)).reverse();
-
-  if (logged.length === 0 && setsPerPart(d, month).length === 0 && !Object.values(d.workouts).some((w) => w.status === "completed")) {
-    return (
-      <>
-        <h1 className="title">Progress</h1>
-        <WeekCard d={d} />
-        <CalendarView d={d} embedded />
-        <Hub d={d} />
-        <ProgressPhotos d={d} />
-        <section className="card">
-          <span className="card-title">Nothing to chart yet</span>
-          <span className="muted small">Finish a workout with weights or reps checked off. Your lifts, muscles and records fill in from there.</span>
-          <Link className="btn primary" href="/workout/new">Build a workout</Link>
-        </section>
-      </>
-    );
-  }
-
+  const anything = logged.length > 0 || setsPerPart(d, month).length > 0 || Object.values(d.workouts).some((w) => w.status === "completed");
+  const lb = latestLb(d);
+  const doneThisMonth = Object.values(d.workouts).filter((w) => w.status === "completed" && w.date.startsWith(month)).length;
+  const goals = d.goals.length + (d.weightGoal ? 1 : 0);
+  const streak = streaks(d, today).now;
   return (
     <>
-      <h1 className="title">Progress</h1>
+      <AppHeader d={d} />
+      <div className="stack-sm" style={{ gap: 2 }}>
+        <h1 className="title">Activity <TourButton page="activity" /></h1>
+      </div>
+      {/* Activity (owner, Dec 12): 1) Gid's read on how you're doing, 2) your week and plan, 3) the details, folded.
+          Then "want more? ask Gid". */}
+      <GidRead d={d} />
       <WeekCard d={d} />
-      <CalendarView d={d} embedded />
-      <Hub d={d} />
-      <StrengthSnapshot d={d} />
-      <MuscleHeat d={d} />
-      <ProgressPhotos d={d} />
+      <ProgramTimeline d={d} />
 
-      <section className="card">
-        <div className="between">
-          <span className="card-title">New personal records</span>
-          <span className="small accent">{recsThisMonth.length} this month</span>
-        </div>
-        {recsThisMonth.length === 0 && <span className="small muted">Lift more weight, or do more reps on a bodyweight move, than ever before and it shows here.</span>}
-        {recsThisMonth.map((r) => (
-          <Link key={r.workoutId + r.exerciseId} href={`/day/${r.workoutId}`} className="between list-row">
-            <span>{r.name}<span className="small muted" style={{ display: "block" }}>{shortDate(r.date)}</span></span>
-            <b>{r.text}</b>
-          </Link>
-        ))}
-      </section>
+      {wants(d, "food") && <FoodCard d={d} open={!!open.food} onToggle={() => toggle("food")} />}
+
+      <Fold id="lifts" icon="💪" title="Lifts & muscles" open={!!open.lifts} onToggle={() => toggle("lifts")}
+        summary={anything ? `${logged.length} lift${logged.length === 1 ? "" : "s"} tracked · ${recsThisMonth.length} record${recsThisMonth.length === 1 ? "" : "s"} this month` : "Fills in after your first workout"}>
+        {anything ? (
+          <>
+            <UnifiedMetrics d={d} />
+            <StrengthSnapshot d={d} />
+            <MuscleHeat d={d} />
+            <section className="card">
+              <div className="between"><span className="card-title">New personal records</span><span className="small accent">{recsThisMonth.length} this month</span></div>
+              {recsThisMonth.length === 0 && <span className="small muted">Lift more weight, or do more reps on a bodyweight move, than ever before and it shows here.</span>}
+              {recsThisMonth.map((r) => (
+                <Link key={r.workoutId + r.exerciseId} href={`/day/${r.workoutId}`} className="between list-row">
+                  <span>{r.name}<span className="small muted" style={{ display: "block" }}>{shortDate(r.date)}</span></span>
+                  <b>{r.text}</b>
+                </Link>
+              ))}
+            </section>
+          </>
+        ) : (
+          <span className="small muted">Finish a workout with weights or reps checked off. Your lifts, muscles and records fill in from there.</span>
+        )}
+      </Fold>
+
+      <Fold id="body" icon="⚖️" title="Body" open={!!open.body} onToggle={() => toggle("body")} summary={lb ? `${lb} lb${d.weightGoal ? ` · goal ${d.weightGoal.targetLb} lb` : ""}` : "Weight and progress photos"}>
+        <WeighStrip d={d} href="/goals/weight" label="Weight goal ›" />
+        <ProgressPhotos d={d} />
+      </Fold>
+
+      <Fold id="history" icon="📅" title="History" open={!!open.history} onToggle={() => toggle("history")} summary={`${doneThisMonth} workout${doneThisMonth === 1 ? "" : "s"} this month`}>
+        <CalendarView d={d} embedded />
+      </Fold>
+
+      <Fold id="goals" icon="🎯" title="Goals, badges & report" open={!!open.goals} onToggle={() => toggle("goals")} summary={[goals ? `${goals} goal${goals === 1 ? "" : "s"}` : "No goals yet", streak ? `${streak}-day streak` : ""].filter(Boolean).join(" · ")}>
+        <Hub d={d} />
+      </Fold>
+
+
     </>
   );
 }
@@ -109,6 +134,18 @@ function ProgressPhotos({ d }: { d: Data }) {
       </div>
       <div className="m-grid">{all.slice(0, 12).map((m) => <Thumb key={m.id} m={m} onOpen={() => setOpen(m)} />)}</div>
       {open && <Viewer m={open} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
+
+function GidRead({ d }: { d: Data }) {
+  const r = gidRead(d, todayKey());
+  return (
+    <section className="card gid-card" aria-label="How you're doing">
+      <p className="gid-say">{r.say}</p>
+      {r.nudge && <span className="small" style={{ lineHeight: 1.45 }}>{r.nudge}</span>}
+      {r.go && <Link className="btn small primary" style={{ alignSelf: "flex-start" }} href={r.go.href}>{r.go.label} ›</Link>}
     </section>
   );
 }

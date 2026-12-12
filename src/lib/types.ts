@@ -37,6 +37,7 @@ export type SetEntry = {
   target: number; // reps, or seconds for a timed set
   weight: string; // "" = body
   skipped?: boolean; // passed on today, kept so you can see it later (owner, Dec 10)
+  rest?: number; // seconds of rest after this set, when it differs from the move's (Gid: "1 min, then 2 min")
 };
 
 export type WorkoutExercise = {
@@ -85,6 +86,7 @@ export type Workout = {
   extras: Extra[];
   noWarmup?: boolean; // "No warm-up today": the warm-up card folds to one line
   feeling?: number; // 1–5, journal card at the end
+  effort?: "easy" | "right" | "tough"; // How hard was that? (owner, Dec 12): only for next time's progression, never to make today easier
   routineId?: string; // the routine it came from
   scheduleId?: string; // the routine schedule it came from (once or weekly)
   programId?: string; // the program run it belongs to (3.19)
@@ -131,7 +133,8 @@ export type Schedule = {
 export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
 export type Meal = {
   uid: string; cat: MealCategory; time: string; text: string; serving?: string; kcal?: number; protein?: number; carbs?: number; fat?: number;
-  counted?: "auto" | "none"; // auto = GIDDIT estimated the numbers from the words; none = it found no food in them
+  counted?: "auto" | "none"; // auto = numbers filled in from the food databases from the words; none = no food found in them
+  src?: string; // where the numbers came from: "USDA", "Open Food Facts · Brand", "Label scan", "You entered" (accuracy, Dec 12)
 };
 
 /** Journal entry (3.8): one per day. Body weight here is also the day's weigh-in for the weight goal (3.11). */
@@ -183,7 +186,7 @@ export type Goal = {
 export type WeightGoal = { startLb: number; startDate: string; targetLb: number; months: number };
 
 /** A program's edits (3.19 Edit any day): "Push day|all" (every week) or "Push day|w1" (one week) → its moves. */
-export type ProgramItem = { slot?: string; lv?: number | null; own?: string; sets?: number; reps?: number }; // sets/reps: this move only (reps = seconds on timed days)
+export type ProgramItem = { slot?: string; lv?: number | null; own?: string; sets?: number; reps?: number; wt?: number }; // sets/reps: this move only (reps = seconds on timed days)
 export type ProgramChoice = { name: string; kind: string; days: number; lv: number; weeks: number; body: string; ov: Record<string, ProgramItem[]> };
 
 /** A program saved, running or done (schema: program_runs, saved_items). */
@@ -218,7 +221,8 @@ export type Data = {
   picks: string[]; // exercises picked in the library, waiting for the builder (the workout queue, lib/queue.ts)
   queueRounds?: Record<string, number>;
   /** The one workout being built (owner, Dec 10: one builder). Kept between visits, so + anywhere adds to it. */
-  foodGoal?: { kcal?: number; protein?: number }; // daily food goal (owner, Dec 10)
+  foodGoal?: FoodGoal; // daily food goal (owner, Dec 10; macros and aim Dec 12)
+  recentFoods?: SavedFood[]; // foods you've logged from search or scan, newest first (Food tab)
   draft?: Draft; // queue: sets for every move of a body part ("⟳ 3x" on its card); unset = 3
   mapBody?: "male" | "female"; // muscle map shape (3.3), remembered
   routines: Record<string, Routine>;
@@ -244,6 +248,41 @@ export type Data = {
   media?: Record<string, MediaMeta>; // photos, videos and files (Dec 9); the files themselves stay on this device (IndexedDB)
   filters?: Record<string, { sel: Record<string, string[]>; sort: string }>; // each list page's last Filter & sort (owner, Dec 9)
   sharedSeen?: string[]; // shared blocks from friends already put on this calendar (Train together)
+  shareLearning?: boolean; // "Help Gid learn" (anonymous patterns, Dec 12); off only when false
+  gid?: { workouts: number; plans: number; changes: number; logs: number; since: number }; // what Gid has done for you (shown on You)
+  mealPlan?: MealPlan; // the week's meal plan the assistant made (shown on Home, Dec 12)
+  track?: "new" | "some" | "exp" | "athlete"; // Where you're starting (Workouts, Dec 12): brand new / some experience / I got this ("athlete" = old "exp")
+  homeCards?: string[]; // Home cards switched on (Edit Home, Dec 12); unset = the defaults in components/HomeEdit
+  programStart?: string; // day 1 of the 12-week program timeline on Progress (Master UI, Dec 12)
+  sentPlans?: SentPlan[]; // plans the assistant built for someone else (Workouts → Sent & Shared, Master UI Dec 12)
+  waterGoal?: number;
+  hints?: Record<string, string>; // Gid's suggestions put off with "Not now": key → the day (hidden 7 days)
+  helpWith?: ("food" | "water" | "photos" | "tips")[]; // what this person wants help with (everything optional, Dec 12); unset = all
+  foodAvoid?: string[]; // foods I avoid (allergies, dislikes): Gid's meal picks and plans leave them out
+  runs?: Run[]; // finished runs, outdoor (GPS route) or treadmill (owner, Dec 12)
+  foodBank?: { name: string; portion: string; kcal: number; protein: number; cat: "Proteins" | "Carbs" | "Fats & Produce" }[]; // your own foods for the Journal food bank // daily water goal in oz (Fuel & Hydration card); unset = 100
+};
+
+/** A plan built for someone else (Master UI, Dec 12): a workout and a meal plan fitted to them, shared as a
+ * Guided Answers link (/guided#…) that shows exact weights, reps and food portions. */
+export type FoodGoal = { kcal?: number; protein?: number; carbs?: number; fat?: number; aim?: "lose" | "maintain" | "gain"; rate?: number; auto?: boolean; heightIn?: number; sex?: "m" | "f" };
+/** A food with its numbers for one serving (search, scan, or typed). */
+export type SavedFood = { name: string; brand?: string; serving: string; kcal: number; protein: number; carbs: number; fat: number; code?: string; src?: string };
+export type PlanMeal = { label: string; items: string; kcal: number; protein: number; carbs?: number; fat?: number };
+/** A meal plan: one day of meals you repeat for `days` days. Built by you, or by the assistant and then edited. */
+export type MealPlan = { createdAt: number; days: number; name?: string; meals: PlanMeal[]; shopping: { aisle: string; items: string[] }[]; by?: "ai" | "me"; checkedAt?: number /* numbers checked against the food databases */ };
+
+export type SentPlan = {
+  id: string;
+  name: string; // who it's for
+  summary: string;
+  createdAt: number;
+  weightLb?: number;
+  goalLb?: number;
+  diet?: string;
+  limits?: string;
+  workout?: { name: string; blocks: Block[] };
+  meals?: { label: string; items: string; kcal: number; protein: number }[];
 };
 
 /** A photo, video or file (owner, Dec 9). Where it belongs: one exercise in a workout (e.g. a new machine), the
@@ -258,5 +297,13 @@ export type MediaMeta = {
   where: "exercise" | "workout" | "journal";
   workoutId?: string;
   exerciseName?: string; // so "your photos of this" shows again next time the exercise comes up
+  mealUid?: string; // a photo of a logged meal (Journal food diary, Dec 12)
   date: string; // YYYY-MM-DD it belongs to
+};
+
+/** A GPS fix on a run: latitude, longitude, ms since the start, altitude in metres when the phone gives one. */
+export type RunPoint = [number, number, number, number?];
+export type Run = {
+  id: string; kind: "outdoor" | "treadmill"; startedAt: number; ms: number; miles: number; kcal: number; name: string;
+  laps: { ms: number; miles: number }[]; points?: RunPoint[]; elevFt?: number; mph?: number; incline?: number; note?: string;
 };

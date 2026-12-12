@@ -29,7 +29,6 @@ export function FilterBar({ pick, groups, sorts, noun, count, onChange, tabs }: 
 }) {
   const [open, setOpen] = useState(false);
   const n = pickCount(pick);
-  const shown = count(pick);
   const chips = groups.flatMap((g) => (pick.sel[g.key] ?? []).map((v) => ({ g: g.key, v, label: g.options.find((o) => o[0] === v)?.[1] ?? v })));
   const sorted = sorts && pick.sort && pick.sort !== sorts[0];
   return (
@@ -44,7 +43,8 @@ export function FilterBar({ pick, groups, sorts, noun, count, onChange, tabs }: 
           {!tabs && <span>Filter{sorts ? " & sort" : ""}</span>}
           {n > 0 && <b className="filter-n">{n}</b>}
         </button>
-        {!tabs && <span className="filter-count"><b className="num">{shown}</b> {shown === 1 ? noun[0] : noun[1]}{sorted ? <span className="muted"> · {pick.sort}</span> : null}</span>}
+        {/* No count beside it (owner, Dec 12: no numbers while browsing). */}
+        {!tabs && sorted && <span className="filter-count muted">{pick.sort}</span>}
         {!tabs && (n > 0 || sorted) && <button className="link" onClick={() => onChange({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear</button>}
       </div>
       {(chips.length > 0 || (tabs && sorted)) && (

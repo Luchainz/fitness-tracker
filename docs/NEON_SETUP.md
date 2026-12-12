@@ -62,3 +62,11 @@ rows. It does not share a database with the DJ app, and it does not use Supabase
   refuses, the data is still gone and signing in again starts fresh).
 - People who signed up on Lamar's old Supabase backend need new accounts (password hashes can't move). Their phone
   data uploads by itself when they first sign in (HANDOFF_FULL §9.2).
+
+## db/0002_gid_learning.sql (Dec 12)
+
+Run it in the Neon SQL Editor once (safe to run twice). It adds `gid_patterns`, a table of anonymous patterns with no
+user id, email, name or exact date, and the `gid_insights` view of totals of 5 or more, which Gid reads. Only the server
+can read or write either one. People turn it off in Settings → Help Gid learn. Add a line to the Privacy Policy:
+"GIDDIT may use anonymous, aggregated workout patterns (never your name or personal details) to improve Gid's
+suggestions. Turn this off any time in Settings."

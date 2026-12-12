@@ -101,10 +101,10 @@ function Body({ d }: { d: Data }) {
 
       <TogetherCard w={w} />
 
-      {(w.note || w.feeling) && (
+      {(w.note || w.feeling || w.effort) && (
         <section className="card journal">
           <span className="card-title">Workout notes</span>
-          {w.feeling ? <span className="tag" style={{ alignSelf: "flex-start" }}>Felt: {FEELING[w.feeling]}</span> : null}
+          {w.effort ? <span className="tag" style={{ alignSelf: "flex-start" }}>{w.effort === "easy" ? "Felt easy" : w.effort === "tough" ? "Felt tough" : "Just right"}</span> : w.feeling ? <span className="tag" style={{ alignSelf: "flex-start" }}>Felt: {FEELING[w.feeling]}</span> : null}
           {w.note && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{w.note}</p>}
         </section>
       )}

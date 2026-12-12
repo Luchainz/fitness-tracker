@@ -291,7 +291,7 @@ export function ExploreGrid({ d }: { d: Data }) {
   const done = Object.values(d.workouts).filter((w) => w.status === "completed").length;
   const tiles = [
     { href: "/workout", ic: "dumbbell" as GymIcon, name: "Workouts", sub: `${LIBRARY.length} ready-made` },
-    { href: "/learn", ic: "book" as GymIcon, name: "Educate", sub: `${read} of ${LESSONS.length} read` },
+    { href: "/learn", ic: "book" as GymIcon, name: "Learn", sub: `${read} of ${LESSONS.length} read` },
     { href: "/journal", ic: "journal" as GymIcon, name: "Journal", sub: j && (j.notes || j.meals.length || j.mood) ? "Logged today ✓" : "How did today go?" },
     { href: "/goals", ic: "target" as GymIcon, name: "Goals", sub: goals ? `${goals} set` : "Set one" },
     { href: "/progress", ic: "chart" as GymIcon, name: "Progress", sub: `${done} workouts` },

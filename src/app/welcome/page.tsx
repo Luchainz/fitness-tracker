@@ -1,5 +1,7 @@
 "use client";
 
+import { HELP, helpList, type Help } from "@/lib/helpWith";
+import { HelpWithPicker } from "@/components/HelpWith";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -11,10 +13,11 @@ import type { Profile } from "@/lib/types";
 
 // Welcome after sign-up (3.21). Until sign-in exists (backend stage), the email-code step is skipped and the
 // answers are saved on this device.
-const OFTEN: { v: Profile["workoutsAWeek"]; title: string; line: string; level: Profile["level"]; levelName: string }[] = [
-  { v: "0-1", title: "0–1 a week", line: "I'm new, or a little rusty", level: 0, levelName: "Beginner" },
-  { v: "2-4", title: "2–4 a week", line: "I'm a regular", level: 1, levelName: "Intermediate" },
-  { v: "5+", title: "5+ a week", line: "I'm ready for anything", level: 2, levelName: "Advanced" },
+// Same three starting points as Workouts (owner, Dec 12), so nobody is asked twice.
+const OFTEN: { v: Profile["workoutsAWeek"]; t: "new" | "some" | "exp"; title: string; line: string; level: Profile["level"] }[] = [
+  { v: "0-1", t: "new", title: "I'm brand new", line: "Not sure what I'm doing yet. Show me the basics.", level: 0 },
+  { v: "2-4", t: "some", title: "I've got some experience", line: "I know a little. Still learning.", level: 1 },
+  { v: "5+", t: "exp", title: "I know what I'm doing", line: "I got this. Give me real work.", level: 2 },
 ];
 const GOALS = ["Build muscle", "Lose fat", "Get stronger", "Tone up", "Move more", "Learn the basics"];
 const ENJOYS = ["Lifting", "HIIT", "Pilates", "Yoga + stretch", "Boxing", "Cardio", "Not sure yet"];
@@ -36,6 +39,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
   const [often, setOften] = useState<Profile["workoutsAWeek"] | null>(existing?.workoutsAWeek ?? null);
   const [goals, setGoals] = useState<string[]>(existing?.goals ?? []);
   const [enjoys, setEnjoys] = useState<string[]>(existing?.enjoys ?? []);
+  const [help, setHelp] = useState<Help[]>(() => (existing ? helpList(getData()) : HELP.map((h) => h.k)));
   const [body, setBody] = useState<"male" | "female" | null>(() => (existing ? getData().mapBody ?? "male" : null));
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
@@ -49,6 +53,8 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
         goals, enjoys, createdAt: d.profile?.createdAt ?? Date.now(),
       };
       d.mapBody = body ?? "male";
+      d.track = o.t;
+      d.helpWith = help;
     });
     setStep(4);
   };
@@ -73,10 +79,6 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
 
       {step === 1 && (
         <>
-          <button className="card" style={{ textAlign: "left", border: "1px dashed var(--surface-3)", background: "transparent" }} onClick={trySample}>
-            <b>Just looking?</b>
-            <span className="small muted">Fill the app with 3 months of sample workouts, goals and journal entries to try every screen. You can start fresh any time.</span>
-          </button>
           <h1 className="title">A bit about you</h1>
           <p className="muted" style={{ margin: 0 }}>Train, track and look back on every workout. Everything stays on this device for now.</p>
           <label className="field"><span className="label">First name</span>
@@ -88,7 +90,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
                 <button key={b} className={body === b ? "on" : ""} aria-pressed={body === b} onClick={() => setBody(b)}>{b === "male" ? "Man's body" : "Woman's body"}</button>
               ))}
             </div>
-            <span className="small muted">The 3D figures and muscle maps match it. Change it any time in Profile.</span>
+            <span className="small muted">The muscle maps match it. Change it any time in Profile.</span>
           </div>
           <label className="field"><span className="label">Last name · optional</span>
             <input className="input" value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" /></label>
@@ -98,19 +100,20 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
           <label className="row"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} />
             <span>Email me tips and new programs</span></label>
           <label className="row"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>I agree to the Terms and Privacy Policy</span></label>
+            <span>I agree to the Terms and <Link className="link" href="/privacy">Privacy Policy</Link></span></label>
+          <button className="link small" style={{ alignSelf: "flex-start" }} onClick={trySample}>Just looking? Try it with sample data</button>
         </>
       )}
 
       {step === 2 && (
         <>
-          <h1 className="title">How often do you work out?</h1>
+          <h1 className="title">Where are you starting?</h1>
+          <p className="muted" style={{ margin: 0 }}>You can change this any time.</p>
           <div className="stack">
             {OFTEN.map((o) => (
               <button key={o.v} className="card" style={{ border: often === o.v ? "1px solid var(--accent)" : "1px solid transparent", textAlign: "left" }} onClick={() => setOften(o.v)} aria-pressed={often === o.v}>
                 <span className="card-title">{o.title}</span>
                 <span className="muted">{o.line}</span>
-                <span className="tag green" style={{ alignSelf: "flex-start" }}>Starts you at {o.levelName}</span>
               </button>
             ))}
           </div>
@@ -125,6 +128,9 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
               <button key={g} className={`chip ${goals.includes(g) ? "on" : ""}`} aria-pressed={goals.includes(g)} onClick={() => toggle(goals, setGoals, g)}>{g}</button>
             ))}
           </div>
+          <h2 className="h2">What do you want help with?</h2>
+          <p className="small muted" style={{ margin: 0 }}>All optional. Turn off anything you don&apos;t care about. Change it any time in Settings.</p>
+          <HelpWithPicker on={help} onChange={setHelp} />
           <h2 className="h2">What do you enjoy?</h2>
           <div className="chips">
             {ENJOYS.map((g) => (
@@ -136,16 +142,12 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
 
       {step === 4 && (
         <>
-          <h1 className="title">You&apos;re set{first ? `, ${first}` : ""}.</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            Build your first workout in the Workout tab, or look through the 125 starter exercises.
-          </p>
-          <Link className="btn primary block" href="/coach">Help me build my first workout</Link>
-          <span className="small muted" style={{ marginTop: -4 }}>Pick what to work on and how long; we choose the moves.</span>
+          <h1 className="title">You&apos;re all set{first ? `, ${first}` : ""}!</h1>
+          <p className="muted" style={{ margin: 0 }}>I&apos;m Gid, your trainer. Want me to build your first workout, or would you rather look around first?</p>
+          <Link className="btn primary block" href={`/train?ask=${encodeURIComponent("Build my first workout. Ask me what I want to work on and how long I've got.")}`}>Build my first workout with Gid</Link>
+          <Link className="btn block" href="/workout">I&apos;ll pick one myself</Link>
           {goals.includes("Learn the basics") && <Link className="btn block" href="/learn">Start with 7 short lessons</Link>}
-          <Link className="btn block" href="/">Go to Home</Link>
-          <Link className="btn ghost block" href="/workout/new">Build my own from scratch</Link>
-          <Link className="btn ghost block" href="/exercises">Browse exercises</Link>
+          <Link className="btn ghost block" href="/">Go to Home</Link>
           {existing && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setStep(1)}>Change my answers</button>}
           {existing && (erasing ? (
             <div className="confirm">

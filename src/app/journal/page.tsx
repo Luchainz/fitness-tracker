@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { BackButton, Screen } from "@/components/Chrome";
+import { Suspense, useState } from "react";
+import { Screen } from "@/components/Chrome";
+import { AppHeader } from "@/components/Brand";
+import { DailySummary, DateBar, FoodLink, Timeline, VoiceLog } from "@/components/JournalFuel";
 import { DayLog, type LogKind } from "@/components/DayLog";
-import { fromKey, shortDate, todayKey } from "@/lib/dates";
+import { shortDate, todayKey } from "@/lib/dates";
 import { FEELINGS, MOODS, hasContent, workoutLength } from "@/lib/journal";
 import type { Data } from "@/lib/types";
 import { sortedWorkouts } from "@/lib/workouts";
 
-// Journal (3.8): today's entry (or any day's, ?date=) and All entries. Always private.
+// Journal & Fuel (3.8, Master UI Dec 12): date bar, daily summary, voice/text logging, an editable timeline and the
+// food bank for any day (?date=), plus All entries. Always private.
 export default function Journal() {
   return (
     <Suspense>
@@ -27,20 +30,15 @@ function Body({ d }: { d: Data }) {
   const today = todayKey();
   const date = params.get("date") || today;
   const [tab, setTab] = useState<"entry" | "all">(params.get("tab") === "all" ? "all" : "entry");
-  const workoutDays = new Set(sortedWorkouts(d).filter((w) => w.status === "completed" && (w.note.trim() || w.feeling)).map((w) => w.date));
+  const workoutDays = new Set(sortedWorkouts(d).filter((w) => w.status === "completed" && (w.note.trim() || w.feeling || w.effort)).map((w) => w.date));
   const days = [...new Set([...Object.values(d.journal).filter(hasContent).map((e) => e.date), ...workoutDays])].sort().reverse();
 
   return (
     <>
+      <AppHeader d={d} />
       <div className="between">
-        <div className="row" style={{ gap: 12 }}>
-        <BackButton href="/more" label="Back to More" />
-        <div>
-          <span className="label">Journal</span>
-          <h1 className="title">{shortDate(date)}{date === today ? "" : `, ${fromKey(date).getFullYear()}`}</h1>
-        </div>
-        </div>
-        {tab === "entry" && <SaveButton />}
+        <h1 className="title">Journal</h1>
+        <Link href="/progress" className="pill-link">12-Wk Trends ›</Link>
       </div>
       <div className="seg" role="tablist" style={{ alignSelf: "flex-start" }}>
         <button role="tab" aria-selected={tab === "entry"} className={tab === "entry" ? "on" : ""} onClick={() => setTab("entry")}>{date === today ? "Today's entry" : "This day"}</button>
@@ -53,19 +51,17 @@ function Body({ d }: { d: Data }) {
   );
 }
 
-function SaveButton() {
-  const [saved, setSaved] = useState(false);
-  useEffect(() => { if (saved) { const t = setTimeout(() => setSaved(false), 1800); return () => clearTimeout(t); } }, [saved]);
-  // Everything already saves as you type; the button is the reassurance the spec asks for.
-  return <button className="btn small primary" onClick={() => setSaved(true)}>{saved ? "Saved ✓" : "Save"}</button>;
-}
-
 function Entry({ d, date }: { d: Data; date: string }) {
   const params = useSearchParams();
   const start = params.get("open") as LogKind | null;
   const workouts = sortedWorkouts(d).filter((w) => w.date === date && w.status !== "planned");
   return (
     <>
+      <DateBar date={date} />
+      <DailySummary d={d} date={date} />
+      <VoiceLog d={d} date={date} />
+      <FoodLink d={d} date={date} />
+      <Timeline d={d} date={date} />
       {workouts.map((w) => (
         <Link key={w.id} href={`/day/${w.id}`} className="card journal">
           <span className="small muted">From your workout · saved when you finished</span>
@@ -78,7 +74,7 @@ function Entry({ d, date }: { d: Data; date: string }) {
         </Link>
       ))}
 
-      <DayLog d={d} date={date} full start={start} />
+      <DayLog d={d} date={date} full cards={false} start={start} />
     </>
   );
 }

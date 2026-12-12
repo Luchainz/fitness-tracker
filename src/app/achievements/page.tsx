@@ -54,7 +54,7 @@ function Body({ d }: { d: Data }) {
         <h1 className="title grow" style={{ paddingTop: 6 }}>Achievements</h1>
       </div>
 
-      <section className="card" style={{ background: "linear-gradient(150deg, #3A250F, var(--surface) 70%)", border: "1px solid #5a3a17" }}>
+      <section className="card" style={{ background: "linear-gradient(150deg, color-mix(in srgb, #FF9F43 22%, var(--surface)), var(--surface) 70%)", border: "1px solid color-mix(in srgb, #FF9F43 40%, var(--border))" }}>
         <span className="label" style={{ color: "var(--warn)" }}>Streak</span>
         <span className="big-num" style={{ fontSize: 26 }}>{st.now} {st.now === 1 ? "day" : "days"} in a row</span>
         <span className="small muted">Your best is {st.best}. Rest days don&apos;t break it; a missed planned workout does, unless you make it up that week.</span>

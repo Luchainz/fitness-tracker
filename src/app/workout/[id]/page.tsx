@@ -1,13 +1,15 @@
 "use client";
 
+import { wants } from "@/lib/helpWith";
 import { blockTint } from "@/lib/parts";
 import { shareLink, shareUrl, workoutPayload } from "@/lib/share";
-import { blankEntry } from "@/lib/journal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
-import { countSkipped, skippedSummary } from "@/lib/workouts";
+import { FoldChevron, useFolds } from "@/components/Fold";
+import { WARMUPS, countSkipped, skippedSummary } from "@/lib/workouts";
+import { SuggestRow } from "@/components/Suggest";
+import { afterWorkout, forWorkout, hidden, type Suggestion } from "@/lib/suggest";
 import { RepeatTimes } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
 import { DotsIcon, PauseIcon, PlayIcon } from "@/components/Icons";
@@ -15,12 +17,16 @@ import { MicButton } from "@/components/MicButton";
 import { ExerciseCard, type SetRun } from "@/components/workout/ExerciseCard";
 import { ExtrasCard } from "@/components/workout/ExtrasCard";
 import { SwapSheet } from "@/components/workout/SwapSheet";
+import { WaterNudge } from "@/components/workout/FeelCheck";
+import { CameraButton } from "@/components/CameraButton";
+import { CARDIO, COOLDOWNS, addSection, setExtras, moveSection, removeExtras, removeSection, sectionTitle, swapExtras, swapSection } from "@/lib/sections";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import { MusicButton } from "@/components/MusicButton";
 import { doLater, endForSwitch, restoreWorkout, shortenWorkout, skipExercise, swapExercise } from "@/lib/improvise";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
+import { Cockpit } from "@/components/workout/Cockpit";
 import { Celebrate } from "@/components/Celebrate";
 import { streaks } from "@/lib/achievements";
 import { RepeatSheet } from "@/components/RepeatSheet";
@@ -29,7 +35,7 @@ import { defaultFit, libWorkout, placeOf, switchOptions, toWorkout } from "@/lib
 import { suggestWeight } from "@/lib/swap";
 import { JoinBlock, PartnerSets } from "@/components/workout/Together";
 import { newPartner } from "@/lib/together";
-import { buzz, countDown, countUp, nudge, timerMs, toggleTimer, useNow, type Timer } from "@/components/workout/timer";
+import { buzz, countDown, countUp, nudge, timerMs, toggleTimer, useNow, useSharedTimer } from "@/components/workout/timer";
 import { clock, duration, labelDate, shortDate, todayKey } from "@/lib/dates";
 import { countRoutineUse } from "@/lib/routines";
 import { uid, update } from "@/lib/store";
@@ -43,13 +49,11 @@ export default function WorkoutPage() {
   return <Screen>{(d) => <WorkoutView d={d} />}</Screen>;
 }
 
-const FEELINGS = [
-  { v: 1, e: "😫", t: "Rough" },
-  { v: 2, e: "😕", t: "Meh" },
-  { v: 3, e: "🙂", t: "Okay" },
-  { v: 4, e: "💪", t: "Strong" },
-  { v: 5, e: "🔥", t: "On fire" },
-];
+const EFFORT = [
+  { v: "easy", e: "😎", t: "Easy", next: "Nice. Next time, go up a little: 5 lb more or a couple more reps." },
+  { v: "right", e: "💪", t: "Just right", next: "Right where you should be. Keep pushing." },
+  { v: "tough", e: "🔥", t: "Tough", next: "That's how you get better. Same again next time and own it." },
+] as const;
 const PRESETS = [30, 45, 60, 90, 120, 180, 300];
 
 function WorkoutView({ d }: { d: Data }) {
@@ -60,18 +64,19 @@ function WorkoutView({ d }: { d: Data }) {
   const [confirm, setConfirm] = useState<null | "delete" | "incomplete" | "finish">(null);
   const [shared, setShared] = useState("");
   const [wrapOpen, setWrapOpen] = useState(false);
-  const [timer, setTimer] = useState<Timer | null>(null);
+  const [timer, setTimer] = useSharedTimer(id);
   const [timerPanel, setTimerPanel] = useState(false);
   const [panelMode, setPanelMode] = useState<"down" | "up">("down");
   const [preset, setPreset] = useState(90);
   const [run, setRun] = useState<SetRun | null>(null);
   const [swapFor, setSwapFor] = useState<string | null>(null); // exercise uid with the Swap sheet open
   const [undo, setUndo] = useState<{ text: string; before: Workout } | null>(null);
+  const [secMenu, setSecMenu] = useState<string | null>(null);
+  const [addingSec, setAddingSec] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [justDone, setJustDone] = useState(false); // the celebration plays once, right after Finish
   const [repeating, setRepeating] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
-  const [mediaOpen, setMediaOpen] = useState(false); // block uid with the exercise picker open
   // Fold any block (owner, Dec 10): close the warm-up or a section when you're done with it, open it to change it.
   const folds = useFolds(`w:${id}`);
   // When a section's last set (or the warm-up's last item) is checked, fold it so the next one moves up (owner, Dec 10).
@@ -90,6 +95,7 @@ function WorkoutView({ d }: { d: Data }) {
     if (justDone.length) folds.setAll(justDone, false);
   });
   const [more, setMore] = useState(false);
+  const [listView, setListView] = useState(false); // the cockpit (one exercise at a time) or every section as a list
   const deleted = useRef(false);
 
   const running = !!w && (w.status === "in_progress" || !!timer?.running || !!run);
@@ -147,6 +153,14 @@ function WorkoutView({ d }: { d: Data }) {
   const canCheck = w.status === "in_progress" || editing;
   const canEdit = editing || w.status === "planned" || w.status === "in_progress" || w.status === "paused";
   const mutate = (fn: (x: Workout) => void) => update((dd) => { const x = dd.workouts[id]; if (x) fn(x); });
+  const keepUndo = (text: string) => setUndo({ text, before: structuredClone(w) });
+  // Gid's ready suggestion for this workout (Dec 12): one at most, only when it makes sense.
+  const sugg = ((x: Suggestion | null) => (x && wants(d, "tips") && !hidden(d, x.key) ? x : null))(w.status === "completed" ? afterWorkout(d, w) : w.status === "planned" ? ((x) => (x?.op === "warmup" ? null : x))(forWorkout(d, w)) : null); // the empty warm-up card already asks for one here
+  const onSugg = (op: NonNullable<Suggestion["op"]>) => {
+    if (op === "warmup") { keepUndo("Warm-up added"); mutate((x) => setExtras(x, "warmup", [WARMUPS[0]])); }
+    if (op === "cooldown") { keepUndo("Stretch added at the end"); mutate((x) => setExtras(x, "after", [COOLDOWNS[0]])); }
+    if (op === "bump") { keepUndo("Up 5 lb on every weighted set"); mutate((x) => x.blocks.forEach((b) => b.exercises.forEach((e) => e.sets.forEach((st) => { const n = Number(st.weight); if (n > 0 && !st.done) st.weight = String(n + 5); })))); }
+  };
 
   const all = w.blocks.flatMap((b) => b.exercises);
   const total = countSets(w);
@@ -180,7 +194,8 @@ function WorkoutView({ d }: { d: Data }) {
           const next = nextAfter(euid, idx, x);
           // Supersets: rest after the last exercise of the pair, not between them.
           const partnerPending = e.superset && b.exercises.some((o) => o.uid !== e.uid && o.superset === e.superset && o.sets[idx] && !o.sets[idx].done);
-          if (next && e.rest > 0 && !partnerPending) restFor = { secs: e.rest, next };
+          const secs = e.sets[idx].rest ?? e.rest;
+          if (next && secs > 0 && !partnerPending) restFor = { secs, next };
         }
       }
     });
@@ -245,8 +260,6 @@ function WorkoutView({ d }: { d: Data }) {
       x.status = "completed";
       x.finishedAt = Date.now();
       countRoutineUse(dd, x);
-      // "How did it go?" is also today's journal mood, so the journal doesn't ask twice (owner, Dec 9).
-      if (x.feeling) { const j = (dd.journal[x.date] ??= blankEntry(x.date)); j.mood ??= x.feeling; }
     });
     setTimer(null); setRun(null); setConfirm(null); setJustDone(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -269,6 +282,62 @@ function WorkoutView({ d }: { d: Data }) {
   const tLeft = timer ? timerMs(timer, now) : 0;
   const timeUp = timer?.mode === "down" && tLeft <= 0;
 
+  // Active session cockpit (Master UI, Dec 12): one exercise at a time, rest timer on top, Co-Train, End.
+  if ((w.status === "in_progress" || w.status === "paused") && !editing && !listView) {
+    const swapE = swapFor ? all.find((x) => x.uid === swapFor) : null;
+    const keep = (text: string) => setUndo({ text, before: structuredClone(w) });
+    return (
+      <>
+        <Cockpit d={d} w={w} now={now} timer={timer} setTimer={setTimer} mutate={mutate} toggleSet={toggleSet}
+          onSwap={(u) => setSwapFor(u)} onMinimize={() => router.push("/")} onEnd={() => setConfirm("finish")}
+          onPause={pause} onResume={resume} onList={() => setListView(true)} />
+        {confirm === "finish" && (
+          <div className="sheet-back" onClick={() => setConfirm(null)}>
+            <div className="sheet" role="dialog" aria-modal="true" aria-label="End workout" onClick={(ev) => ev.stopPropagation()}>
+              <h2 className="h2" style={{ margin: 0 }}>End workout?</h2>
+              <span className="small muted num">{doneSets} of {total} sets done · {clock(elapsed)}{total - doneSets ? ` · ${total - doneSets} not checked off are saved as skipped` : ""}</span>
+              <button className="btn primary block" onClick={finish}>Finish &amp; save</button>
+              <button className="btn block" onClick={() => { setConfirm(null); setSwitching(true); }}>⇄ Switch workout</button>
+              <button className="btn block" onClick={markIncomplete}>Mark incomplete</button>
+              <button className="btn block ghost" style={{ color: "var(--danger-text)" }} onClick={remove}>Delete workout</button>
+              <button className="btn block ghost" onClick={() => setConfirm(null)}>Keep going</button>
+            </div>
+          </div>
+        )}
+        {swapE && (
+          <SwapSheet
+            d={d} w={w} e={swapE} have={placeOf(d)?.equipment}
+            onClose={() => setSwapFor(null)}
+            onSwap={(x, scope) => { keep(`Swapped ${swapE.name} for ${x.name}${scope === "always" ? " (always)" : ""}`); swapExercise(w.id, swapE.uid, x, scope); setSwapFor(null); }}
+            onLater={() => { keep(`${swapE.name} moved to the end`); doLater(w.id, swapE.uid); setSwapFor(null); }}
+            onSkip={() => { keep(`Skipped ${swapE.name} today`); skipExercise(w.id, swapE.uid); setSwapFor(null); }}
+          />
+        )}
+        {switching && (
+          <SwitchSheet
+            options={switchOptions(d, todayKey(), w.libraryId ? libWorkout(w.libraryId) : undefined)}
+            started={doneSets > 0}
+            onClose={() => setSwitching(false)}
+            onShorter={() => { keep("Shorter version: fewer sets left"); shortenWorkout(w.id); setSwitching(false); }}
+            onPick={(x) => {
+              endForSwitch(w.id);
+              const nw = toWorkout(x, defaultFit(d), todayKey(), "in_progress");
+              update((dd) => { dd.workouts[nw.id] = nw; });
+              setSwitching(false); setTimer(null); setRun(null);
+              router.replace(`/workout/${nw.id}`);
+            }}
+          />
+        )}
+        {undo && (
+          <div className="undo-bar" role="status">
+            <span className="grow">{undo.text}</span>
+            <button className="link" onClick={() => { restoreWorkout(undo.before); setUndo(null); }}>Undo</button>
+          </div>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <div className="head">
@@ -280,8 +349,13 @@ function WorkoutView({ d }: { d: Data }) {
           </span>
           <h1 className="title" style={{ fontSize: 24 }}>{w.name}</h1>
         </div>
+        {/* Music (owner, Dec 12): a small circle up top, always in reach mid-workout. */}
+        {(status === "in_progress" || status === "paused") && <MusicButton d={d} className="music-btn top" />}
       </div>
 
+      {(status === "in_progress" || status === "paused") && listView && (
+        <button className="btn small" style={{ alignSelf: "flex-start" }} onClick={() => setListView(false)}>← Back to one exercise at a time</button>
+      )}
       {(status === "in_progress" || status === "paused") ? (
         <div className={`live-bar ${status}`} role="status">
           {/* One line (owner, Dec 10): clock · sets and time left · ⋯ · pause, all centered on the same row. */}
@@ -318,14 +392,24 @@ function WorkoutView({ d }: { d: Data }) {
           <button className="btn small" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>
         </div>
       )}
+      {!editing && wants(d, "water") && <WaterNudge d={d} w={w} />}
+      {!editing && w.status === "planned" && <SuggestRow s={sugg} onOp={onSugg} />}
+      {/* One clean row (owner, Dec 12): Switch and Share; the rest (open all, delete) sits behind ⋯. */}
       {!editing && !(w.status === "in_progress" || w.status === "paused") && (
-        <div className="row wrap" style={{ gap: 8 }}>
+        <div className="row" style={{ gap: 8, position: "relative" }}>
           {w.status === "planned" && <button className="btn small" onClick={() => setSwitching(true)}>⇄ Switch</button>}
           {w.status === "planned" && <button className="btn small" onClick={async () => setShared(await shareLink(w.name, shareUrl(workoutPayload(w, d.profile?.firstName))))}>↗ Share</button>}
-          <span className="grow" />
-          <FoldAll folds={folds} keys={[...(w.extras.some((x) => x.where === "warmup") ? ["warmup"] : []), ...w.blocks.map((b) => b.uid), ...(w.extras.some((x) => x.where === "after") ? ["after"] : [])]} />
           {w.status === "incomplete" && <button className="btn small primary" onClick={resume}>Pick it back up</button>}
-          <button className="btn small ghost" style={{ color: "var(--danger-text)" }} onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>
+          <span className="grow" />
+          {wants(d, "photos") && <CameraButton owner={{ where: "workout", workoutId: w.id, date: w.date }} />}
+          <button className="icon-btn sm" aria-label="More" aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>
+          {more && (
+            <div className="pop-menu" role="menu">
+              {(() => { const keys = [...(w.extras.some((x) => x.where === "warmup") ? ["warmup"] : []), ...w.blocks.map((b) => b.uid), ...(w.extras.some((x) => x.where === "after") ? ["after"] : [])]; const allOpen = keys.every((k) => folds.isOpen(k));
+                return <button role="menuitem" onClick={() => { folds.setAll(keys, !allOpen); setMore(false); }}>{allOpen ? "Close every section" : "Open every section"}</button>; })()}
+              <button role="menuitem" className="danger" onClick={() => { setMore(false); setConfirm("delete"); }}>Delete…</button>
+            </div>
+          )}
         </div>
       )}
       {confirm === "delete" && (
@@ -395,7 +479,8 @@ function WorkoutView({ d }: { d: Data }) {
         return (
           <>
             <ExtrasCard n={1} canSkip={canCheck} open={isOpen} onToggle={flip} where="warmup" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); if (x.extras.some((e) => e.where === "warmup")) x.noWarmup = false; })}
-              skipped={!!w.noWarmup} onSkip={(skip) => mutate((x) => { x.noWarmup = skip; })} />
+              skipped={!!w.noWarmup} onSkip={(skip) => mutate((x) => { x.noWarmup = skip; })}
+              onSwapAll={() => mutate((x) => swapExtras(x, "warmup"))} onRemoveAll={() => { keepUndo("Warm-up removed"); mutate((x) => removeExtras(x, "warmup")); }} />
           </>
         );
       })()}
@@ -407,12 +492,24 @@ function WorkoutView({ d }: { d: Data }) {
             <button className="row sec-toggle block-fold" style={{ gap: 12, alignItems: "center" }} onClick={() => folds.toggle(b.uid)} aria-expanded={bOpen}>
               <span className="sec-n" style={{ background: blockTint(b), color: "#0b0b0b" }}>{bi + (w.extras.some((x) => x.where === "warmup") ? 2 : 1)}</span>
               <span className="sec-titles">
-                <h3>{b.part}{b.from ? ` · ${b.from}` : ""}</h3>
+                <h3>{sectionTitle(b)}</h3>
                 <small className="num">{b.exercises.length} exercise{b.exercises.length === 1 ? "" : "s"} · {bAll && bDone === bAll ? "✓ all done" : bSkip && bDone + bSkip === bAll ? (bDone ? `${bDone} done · ${bSkip} skipped` : "Skipped") : `${bDone} of ${bAll} sets${bSkip ? ` · ${bSkip} skipped` : ""}`}{bOpen ? "" : " · tap to open"}{b.part === "HIIT" && bOpen ? " · rounds of work, then rest" : ""}</small>
               </span>
               <FoldChevron open={bOpen} />
             </button>
-            {(() => { const m = Math.max(0, ...b.exercises.map((e) => e.sets.length)); return <span className={`repeat-badge ${m > 1 ? "" : "one"}`}><RepeatTimes n={m} size={34} /><span className="repeat-word">{m === 1 ? "set" : "sets"}</span></span>; })()}
+            {canEdit && !bDone ? (
+              <span style={{ position: "relative" }}>
+                <button className="icon-btn sm plain" aria-label={`${sectionTitle(b)} options`} aria-expanded={secMenu === b.uid} onClick={() => setSecMenu(secMenu === b.uid ? null : b.uid)}>⋯</button>
+                {secMenu === b.uid && (
+                  <span className="pop-menu" role="menu">
+                    {b.from !== "Cardio" && b.part !== "HIIT" && <button role="menuitem" onClick={() => { keepUndo(`${sectionTitle(b)} swapped`); mutate((x) => swapSection(d, x, b.uid)); setSecMenu(null); }}>Swap the whole section</button>}
+                    {bi > 0 && <button role="menuitem" onClick={() => { mutate((x) => moveSection(x, b.uid, -1)); setSecMenu(null); }}>Move up</button>}
+                    {bi < w.blocks.length - 1 && <button role="menuitem" onClick={() => { mutate((x) => moveSection(x, b.uid, 1)); setSecMenu(null); }}>Move down</button>}
+                    <button role="menuitem" className="danger" onClick={() => { keepUndo(`${sectionTitle(b)} removed`); mutate((x) => removeSection(x, b.uid)); setSecMenu(null); }}>Remove section</button>
+                  </span>
+                )}
+              </span>
+            ) : (() => { const m = Math.max(0, ...b.exercises.map((e) => e.sets.length)); return <span className={`repeat-badge ${m > 1 ? "" : "one"}`}><RepeatTimes n={m} size={34} /><span className="repeat-word">{m === 1 ? "set" : "sets"}</span></span>; })()}
           </div>
           {bOpen && <div className="sec-body">
           {(b.partner || canEdit) && (
@@ -517,6 +614,19 @@ function WorkoutView({ d }: { d: Data }) {
         </div>
       )}
 
+      {canEdit && (
+        <div className="add-sec-row">
+          <button className="sec-add" onClick={() => setAddingSec(!addingSec)} aria-expanded={addingSec}>+ Add a section</button>
+          {addingSec && (
+            <div className="chips">
+              {(["Chest", "Back", "Shoulders", "Arms", "Legs", "Glutes", "Core", "Full body"] as const).map((p) => (
+                <button key={p} className="chip" onClick={() => { mutate((x) => addSection(d, x, p)); setAddingSec(false); }}>{p}</button>
+              ))}
+              {CARDIO.map((c) => <button key={c.name} className="chip" onClick={() => { mutate((x) => addSection(d, x, "Cardio", { cardio: c.name, at: "start" })); setAddingSec(false); }}>🏃 {c.label}</button>)}
+            </div>
+          )}
+        </div>
+      )}
       {/* Calmer while lifting (owner, Dec 9): the end-of-workout bits fold into one row until every set is done. */}
       {(w.status === "in_progress" || w.status === "paused") && doneSets < total && !wrapOpen ? (
         <button className="card between" style={{ textAlign: "left", color: "inherit" }} onClick={() => setWrapOpen(true)} aria-expanded={false}>
@@ -525,38 +635,34 @@ function WorkoutView({ d }: { d: Data }) {
         </button>
       ) : (
         <>
-        <ExtrasCard canSkip={canCheck} n={w.blocks.length + (w.extras.some((x) => x.where === "warmup") ? 2 : 1)} open={folds.isOpen("after")} onToggle={() => folds.toggle("after")} where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })} />
+        <ExtrasCard canSkip={canCheck} n={w.blocks.length + (w.extras.some((x) => x.where === "warmup") ? 2 : 1)} open={folds.isOpen("after")} onToggle={() => folds.toggle("after")} where="after" extras={w.extras} canCheck={status !== "completed"} canEdit={canEdit} onChange={(fn) => mutate((x) => { x.extras = fn(x.extras); })}
+          onSwapAll={() => mutate((x) => swapExtras(x, "after"))} onRemoveAll={() => { keepUndo("Cool-down removed"); mutate((x) => removeExtras(x, "after")); }} />
 
         {(() => {
-          // Optional (owner, Dec 9): progress pics or videos, the gym, anything. Folded until you want it.
+          // Photos (owner, Dec 12): just the 📷 icon (top row and this card); what you took shows here as small
+          // thumbnails, and in You › Photos with the workout, date and time.
           const mine = mediaWhere(d, (m) => m.where === "workout" && m.workoutId === w.id);
-          return (
-            <section className="card" style={{ gap: 10 }}>
-              <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left" }} onClick={() => setMediaOpen(!mediaOpen)} aria-expanded={mediaOpen || mine.length > 0}>
-                <span><b>📷 Photos &amp; videos</b><span className="small muted" style={{ display: "block" }}>{mine.length ? `${mine.length} saved with this workout` : "Optional: progress pics, the gym, anything. They stay on this phone."}</span></span>
-                {!mine.length && <span className="link">{mediaOpen ? "Hide" : "Add"}</span>}
-              </button>
-              {(mediaOpen || mine.length > 0) && <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={72} />}
-            </section>
-          );
+          if (!mine.length) return null;
+          return <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={56} canAdd={false} />;
         })()}
 
-        <section className="card journal">
-          <span className="card-title">How did it go?</span>
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            {FEELINGS.map((f) => (
-              <button
-                key={f.v}
-                className="stack-sm"
-                style={{ alignItems: "center", gap: 2, background: w.feeling === f.v ? "var(--surface-3)" : "transparent", border: 0, borderRadius: 12, padding: "6px 4px", width: 60 }}
-                aria-pressed={w.feeling === f.v}
-                onClick={() => mutate((x) => { x.feeling = x.feeling === f.v ? undefined : f.v; })}
-              >
-                <span style={{ fontSize: 24 }} aria-hidden>{f.e}</span>
-                <span className="small">{f.t}</span>
+        {w.status !== "planned" && <section className="card journal">
+          {/* After the workout (owner, Dec 12): no mood check. A proud word, and one tap on how hard it was, used
+              only so next time can move you up (Easy → a little more). It never makes a workout easier. */}
+          <div className="between" style={{ gap: 10 }}>
+            <span className="card-title">{w.status === "completed" ? "You showed up. Be proud of that." : "How hard was that?"}</span>
+            {wants(d, "photos") && <CameraButton owner={{ where: "workout", workoutId: w.id, date: w.date }} label="Add a photo: progress, food, anything" />}
+          </div>
+          {w.status === "completed" && <span className="small muted">How hard was that?</span>}
+          <div className="feel-row">
+            {EFFORT.map((f) => (
+              <button key={f.v} className={`feel-btn ${w.effort === f.v ? "on" : ""}`} aria-pressed={w.effort === f.v}
+                onClick={() => mutate((x) => { x.effort = x.effort === f.v ? undefined : f.v; })}>
+                <span aria-hidden>{f.e}</span><small>{f.t}</small>
               </button>
             ))}
           </div>
+          {w.effort && <span className="small">{EFFORT.find((f) => f.v === w.effort)!.next}</span>}
           <textarea className="textarea" placeholder="Notes: what felt good, what to change next time" value={w.note} onChange={(e) => mutate((x) => { x.note = e.target.value; })} aria-label="Workout notes" />
           <MicButton label="Speak a note" onText={(t) => mutate((x) => { x.note = x.note ? `${x.note.trimEnd()} ${t}` : t; })} />
           {w.status === "completed" && (w.note.trim() || w.feeling) ? (
@@ -567,7 +673,8 @@ function WorkoutView({ d }: { d: Data }) {
           ) : (
             <span className="small muted">Saves to your journal when you finish.</span>
           )}
-        </section>
+        </section>}
+        {w.status === "completed" && <SuggestRow s={sugg} />}
         </>
       )}
 
@@ -614,7 +721,6 @@ function WorkoutView({ d }: { d: Data }) {
         ) : w.status === "in_progress" || w.status === "paused" ? (
           <div className="row" style={{ gap: 10 }}>
             <button className="btn primary block grow" onClick={() => (doneSets >= total ? finish() : setConfirm("finish"))}>Finish workout</button>
-            <MusicButton d={d} />
           </div>
         ) : w.status === "completed" ? (
           <div className="row">

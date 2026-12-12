@@ -3,38 +3,27 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useAccount } from "@/lib/account";
+import { shareLearning } from "@/lib/learn";
 import { useData } from "@/lib/store";
 import type { Data, Workout } from "@/lib/types";
 import { elapsedSeconds } from "@/lib/workouts";
-import { ChartIcon, ChevronLeft, DotsIcon, DumbbellIcon, HomeIcon, PlayIcon } from "./Icons";
+import { YouIcon, ActivityIcon, ChevronLeft, DumbbellIcon, HomeIcon, PlayIcon } from "./Icons";
+import { Assistant } from "./Assistant";
+import { MiniPlayer } from "./MiniPlayer";
 import { todayKey } from "@/lib/dates";
 import { GymBag } from "./GymBag";
 
-/** GIDDIT wordmark: "GIDDI" + a T drawn as a racked barbell (section 2). */
-export function Logo() {
-  return (
-    <span role="img" aria-label="GIDDIT" style={{ display: "inline-flex", alignItems: "flex-end" }}>
-      <span aria-hidden style={{ fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 26, letterSpacing: "0.02em", lineHeight: 1 }}>
-        GIDDI
-      </span>
-      <svg aria-hidden width="28" height="24" viewBox="0 0 30 26" style={{ marginLeft: -1, marginBottom: 4 }}>
-        <rect x="13" y="7" width="4" height="19" fill="var(--text)" />
-        <rect x="10" y="6" width="10" height="3" fill="var(--text-muted)" />
-        <rect x="1" y="3.5" width="28" height="2.6" rx="1.3" fill="var(--text)" />
-        <rect x="2" y="0" width="3.4" height="9.6" fill="var(--accent)" />
-        <rect x="24.6" y="0" width="3.4" height="9.6" fill="var(--accent)" />
-        <rect x="5.6" y="1.4" width="2" height="6.8" fill="var(--accent)" />
-        <rect x="22.4" y="1.4" width="2" height="6.8" fill="var(--accent)" />
-      </svg>
-    </span>
-  );
-}
+/** GIDDIT badge + wordmark (Master UI, Dec 12): see Brand.tsx. */
+export { Logo } from "./Brand";
 
-// Tabs (owner, Dec 10): Home · Workouts · Train · Progress · More. Train in the middle always goes to the workout
+// Tabs (Master UI, Dec 12): exactly four, Home · Workouts · Train · Progress. More folded into the avatar's
+// Profile & Account sheet (ProfileSheet.tsx); /more still opens for old links.
+// Before (owner, Dec 10): Home · Workouts · Train · Progress · More. Train in the middle always goes to the workout
 // that matters right now: the one running, else today's planned one, else Train (Build a workout or Programs). Calendar lives inside
-// Progress. More holds Journal, Friends, Educate, Equipment and Settings.
-const MORE = ["/more", "/saved", "/journal", "/friends", "/learn", "/profile", "/theme", "/account", "/send", "/places"];
-const PROGRESS = ["/progress", "/goals", "/achievements", "/report", "/calendar"];
+// You (was Progress, Dec 12): your progress, then More (Journal, Friends, Learn, Equipment, Settings, Account).
+const ACTIVITY = ["/progress", "/goals", "/achievements", "/report", "/calendar"];
+const YOU = ["/you", "/food", "/journal", "/friends", "/learn", "/places", "/profile", "/theme", "/account", "/admin", "/more"];
 
 function trainTarget(d: Data): { href: string; live: boolean; label: string; w?: Workout } {
   const ws = Object.values(d.workouts);
@@ -49,20 +38,20 @@ function trainTarget(d: Data): { href: string; live: boolean; label: string; w?:
 export function TabBar({ d }: { d: Data }) {
   const path = usePathname();
   const t = trainTarget(d);
-  const onTrain = path === t.href || (t.href === "/train" && (path.startsWith("/train") || path.startsWith("/coach") || path.startsWith("/programs") || path.startsWith("/plan"))) || (path.startsWith("/workout/") && !path.startsWith("/workout/browse") && !path.startsWith("/workout/new"));
+  const onTrain = path === t.href || (t.href === "/train" && (path.startsWith("/train") || path.startsWith("/run"))) || (path.startsWith("/workout/") && !path.startsWith("/workout/browse") && !path.startsWith("/workout/new"));
   const tab = (href: string, label: string, Icon: (p: { size?: number }) => ReactNode, on: boolean) => (
     <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><Icon />{label}</Link>
   );
   return (
     <nav className="tabbar" aria-label="Main">
       {tab("/", "Home", HomeIcon, path === "/")}
-      {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/exercises"))}
+      {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/exercises") || path.startsWith("/programs") || path.startsWith("/moves"))}
       <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? "live" : ""}`} aria-label={t.live ? "Back to your workout in progress" : t.label === "Today" ? "Train: today's workout" : "Train: build a workout or follow a program"}>
         <span className="train-ic">{t.w ? <><span className="live-dot" aria-hidden /><LiveClock w={t.w} /></> : <PlayIcon size={22} />}</span>
         <span className="train-label">{t.w ? (t.w.status === "paused" ? "Paused" : "Live") : t.label}</span>
       </Link>
-      {tab("/progress", "Progress", ChartIcon, PROGRESS.some((p) => path.startsWith(p)))}
-      {tab("/more", "More", DotsIcon, MORE.some((m) => path.startsWith(m)))}
+      {tab("/progress", "Activity", ActivityIcon, ACTIVITY.some((p) => path.startsWith(p)))}
+      {tab("/you", "You", YouIcon, YOU.some((p) => path.startsWith(p)))}
     </nav>
   );
 }
@@ -107,11 +96,18 @@ export function Screen({
   useEffect(() => {
     if (missing) router.replace("/welcome");
   }, [missing, router]);
+  // Gid learns from everyone, anonymously (Settings → Help Gid learn). Once per app open, after sign-in is known.
+  const signedIn = !!useAccount().user;
+  useEffect(() => { if (d && signedIn) void shareLearning(d, true); }, [signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!d || missing) return <div className="screen" aria-busy="true" />;
   return (
     <>
       <main className={tabs ? "screen" : "screen no-tabs"}>{children(d)}</main>
       {tabs && <GymBag d={d} />}
+      {tabs && <MiniPlayer d={d} />}
+      {/* Git, Gid: the pill on every tab screen (also mid-workout); on full-screen pages only his
+          drawer, opened by their own Git button (openAssistant). */}
+      <Assistant d={d} fab={!!tabs} />
       {tabs && <TabBar d={d} />}
     </>
   );

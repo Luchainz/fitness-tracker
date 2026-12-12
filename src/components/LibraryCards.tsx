@@ -87,7 +87,7 @@ export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; 
   const saved = isSaved(d, `l:${w.key}`);
   return (
     <div className="list-item">
-      <Link href={`/workout/browse/${w.key}`} className="li-art lg" aria-hidden tabIndex={-1} style={wash(c)}><MinArt w={w} fit={fit} /></Link>
+      <Link href={`/workout/browse/${w.key}`} className="li-art lg" aria-hidden tabIndex={-1} style={wash(c)}><MinArt w={w} /></Link>
       <Link href={`/workout/browse/${w.key}`} className="li-txt">
         <b>{w.name}{saved && <span className="li-saved" aria-label="Saved"> <BookmarkIcon on size={13} /></span>}</b>
         <span className="num">{[showCat ? c.name : null, levelWord(fit), gear, w.impact === "low" ? "Low impact" : null].filter(Boolean).join(" · ")}</span>
@@ -100,7 +100,7 @@ export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; 
 /** Text instead of a figure (owner, Dec 10: "just the text and the nice card backgrounds"): the minutes, big. */
 export function MinArt({ w, fit }: { w: LibWorkout; fit?: Fit }) {
   const m = fit ? plan(w, fit).minutes : null;
-  return <span className="min-art num">{m !== null ? <><b>{m}</b><small>min</small></> : <b className="cat-word">{category(w.cat)?.name}</b>}</span>;
+  return <span className="min-art num">{m !== null ? <><b>{m}</b><small>min</small></> : <b className="cat-word">{({ mobility: "Mobility", cross: "Cross", running: "Running" } as Record<string, string>)[w.cat] ?? category(w.cat)?.name}</b>}</span>;
 }
 
 export { CATEGORIES };

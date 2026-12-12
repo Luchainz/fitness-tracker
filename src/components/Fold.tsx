@@ -4,7 +4,7 @@
 // / "Expand all" does every block on the screen. Done with the warm-up? Close it so it's out of the way, open it
 // again to change something. Blocks start closed (Dec 11). What's opened is remembered for this visit (per screen / workout).
 import { useEffect, useState } from "react";
-import { ChevronDown } from "./Icons";
+import { OpenClose } from "./Icons";
 
 export type Folds = {
   isOpen: (k: string) => boolean;
@@ -42,13 +42,12 @@ export function FoldAll({ folds, keys }: { folds: Folds; keys: string[] }) {
   const anyOpen = keys.some((k) => folds.isOpen(k));
   return (
     <button className="fold-all" onClick={() => folds.setAll(keys, !anyOpen)} aria-label={anyOpen ? "Collapse every block" : "Expand every block"}>
-      <span className="fold-chev" style={{ transform: anyOpen ? "rotate(180deg)" : undefined }}><ChevronDown size={16} /></span>
-      {anyOpen ? "Collapse all" : "Expand all"}
+      <OpenClose open={anyOpen} size={16} /> All
     </button>
   );
 }
 
 /** The chevron that turns when a block opens. */
 export function FoldChevron({ open }: { open: boolean }) {
-  return <span className="fold-chev" aria-hidden style={{ transform: open ? "rotate(180deg)" : undefined }}><ChevronDown size={20} /></span>;
+  return <OpenClose open={open} />;
 }

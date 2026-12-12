@@ -49,7 +49,7 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export type MediaOwner = Pick<MediaMeta, "where" | "workoutId" | "exerciseName" | "date">;
+export type MediaOwner = Pick<MediaMeta, "where" | "workoutId" | "exerciseName" | "date" | "mealUid">;
 
 /** Save files and return how many were too big to keep. */
 export async function addMedia(files: FileList | File[], owner: MediaOwner): Promise<{ added: number; tooBig: number }> {

@@ -47,7 +47,7 @@ export function themeVars(t: Theme, mode: Mode = "light"): Record<string, string
   if (mode === "light") {
     if (brand) {
       return {
-        "--accent": "#4d7c0f", "--accent-fill": "#b7f43c", "--accent-hover": "#a3e635", "--on-accent": "#0c1400",
+        "--accent": "#4d7c0f", "--accent-fill": "#b8f227", "--accent-hover": "#a3dc18", "--on-accent": "#0c1400",
         "--accent-soft-bg": "#ecfccb", "--accent-border": "#bef264", "--accent-done-bg": "#f7fee7",
       };
     }
@@ -64,7 +64,7 @@ export function themeVars(t: Theme, mode: Mode = "light"): Record<string, string
   // The brand green keeps its exact hexes.
   if (brand) {
     return {
-      "--accent": "#b7f43c", "--accent-fill": "#b7f43c", "--accent-hover": "#c9ff66", "--on-accent": "#0c1400",
+      "--accent": "#b8f227", "--accent-fill": "#b8f227", "--accent-hover": "#a3dc18", "--on-accent": "#0c1400",
       "--accent-soft-bg": "#26330f", "--accent-border": "#3a4a1c", "--accent-done-bg": "#141c10",
     };
   }
@@ -93,7 +93,7 @@ export function applyTheme(t: Theme | undefined, el: HTMLElement = document.docu
   for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v);
   if (root) {
     try { localStorage.setItem(THEME_CACHE, JSON.stringify({ mode: m, vars })); } catch {}
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m === "dark" ? "#0A0C0A" : "#E2E8F0");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m === "dark" ? "#0B0D0F" : "#F4F6F8");
   }
 }
 

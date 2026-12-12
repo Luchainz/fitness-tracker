@@ -68,3 +68,25 @@ export function buzz() {
     o.onended = () => ctx.close();
   } catch {}
 }
+
+// ---------- One timer that follows you (owner, Dec 12) ----------
+// The rest timer is saved per workout, so it keeps counting when you switch exercises, minimize the workout or go to
+// another tab, and the mini player shows the same countdown.
+const tKey = (wid: string) => `giddit:timer:${wid}`;
+export function loadTimer(wid: string): Timer | null {
+  try { const s = localStorage.getItem(tKey(wid)); return s ? (JSON.parse(s) as Timer) : null; } catch { return null; }
+}
+export function saveTimer(wid: string, t: Timer | null) {
+  try { if (t) localStorage.setItem(tKey(wid), JSON.stringify(t)); else localStorage.removeItem(tKey(wid)); } catch { /* private mode */ }
+  window.dispatchEvent(new CustomEvent("giddit:timer", { detail: wid }));
+}
+export function useSharedTimer(wid: string): [Timer | null, (t: Timer | null) => void] {
+  const [t, setT] = useState<Timer | null>(null);
+  useEffect(() => {
+    setT(loadTimer(wid));
+    const on = (e: Event) => { if ((e as CustomEvent<string>).detail === wid) setT(loadTimer(wid)); };
+    window.addEventListener("giddit:timer", on);
+    return () => window.removeEventListener("giddit:timer", on);
+  }, [wid]);
+  return [t, (n: Timer | null) => { setT(n); saveTimer(wid, n); }];
+}

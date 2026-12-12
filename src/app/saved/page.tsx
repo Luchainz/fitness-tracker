@@ -1,12 +1,15 @@
 "use client";
 
-// Saved (owner, Dec 10): every workout and exercise you bookmarked, in one place under More. Saving never
+import { TourButton } from "@/components/Tour";
+
+// Saved (owner, Dec 10): every workout and exercise you bookmarked, in one place: the bookmark in the app header (Dec 12). Saving never
 // runs out: using a saved workout or adding a saved exercise to your workout keeps it here until you unsave it.
 // Exercises have + like everywhere else (adds to the workout you're building), plus "Add all" to start a new one.
+import { AppHeader } from "@/components/Brand";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BackButton, Screen } from "@/components/Chrome";
+import { Screen } from "@/components/Chrome";
 import { MoveRow } from "@/components/PartShelf";
 import { QueueTray } from "@/components/QueueTray";
 import { savedWorkoutKeys, savedWorkoutRows } from "@/components/SavedRows";
@@ -32,15 +35,13 @@ function Body({ d }: { d: Data }) {
 
   return (
     <>
-      <div className="row" style={{ gap: 8 }}>
-        <BackButton href="/more" />
-        <h1 className="title">Saved</h1>
-      </div>
-      <span className="small muted" style={{ marginTop: -8 }}>Tap the bookmark on any workout or exercise to keep it here. It stays saved after you use it.</span>
+      <AppHeader d={d} />
+      <h1 className="title page-title">Saved <TourButton page="saved" /></h1>
+      <span className="small muted">Tap the bookmark on any workout or exercise to keep it here. It stays saved after you use it.</span>
 
       <div className="seg search-scope" role="tablist" aria-label="Saved">
-        <button role="tab" className={tab === "w" ? "on" : ""} aria-selected={tab === "w"} onClick={() => setTab("w")}>Workouts <span className="num">{keys.length}</span></button>
-        <button role="tab" className={tab === "ex" ? "on" : ""} aria-selected={tab === "ex"} onClick={() => setTab("ex")}>Exercises <span className="num">{exercises.length}</span></button>
+        <button role="tab" className={tab === "w" ? "on" : ""} aria-selected={tab === "w"} onClick={() => setTab("w")}>Workouts</button>
+        <button role="tab" className={tab === "ex" ? "on" : ""} aria-selected={tab === "ex"} onClick={() => setTab("ex")}>Exercises</button>
       </div>
 
       {tab === "w" ? (
@@ -72,6 +73,13 @@ function Body({ d }: { d: Data }) {
           <Link className="btn small" href="/exercises">Browse exercises</Link>
         </div>
       )}
+
+      {/* Everything that's yours, in one place (restructure, Dec 12). */}
+      <section className="card song-list" aria-label="Also yours" style={{ gap: 0 }}>
+        <Link className="set-row saved-link" href="/workout?tab=mine"><b>Made by me</b><span className="grow" /><span aria-hidden>›</span></Link>
+        <Link className="set-row saved-link" href="/workout?tab=sent"><b>Sent &amp; shared</b><span className="grow" /><span aria-hidden>›</span></Link>
+        <Link className="set-row saved-link" href="/food/plan"><b>Meal plan</b><span className="grow" /><span aria-hidden>›</span></Link>
+      </section>
 
       <QueueTray d={d} />
     </>

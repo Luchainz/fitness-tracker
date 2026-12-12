@@ -1,9 +1,11 @@
 "use client";
 
-import { BackButton, Screen } from "@/components/Chrome";
-import { CalendarView } from "@/components/CalendarView";
+// Calendar lives in You → History (owner, Dec 12: one way to do one thing). Old links land here there.
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-// Calendar / History (3.5). Also at the top of Progress (Dec 10); this page stays for links to it.
-export default function Calendar() {
-  return <Screen>{(d) => <><BackButton href="/progress" label="Progress" /><CalendarView d={d} /></>}</Screen>;
+export default function Moved() {
+  const router = useRouter();
+  useEffect(() => { router.replace("/progress"); }, [router]);
+  return <div className="screen" aria-busy="true" />;
 }

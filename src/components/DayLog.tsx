@@ -45,7 +45,7 @@ export function hm(t?: string): string {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")}${h < 12 ? "a" : "p"}`;
 }
 
-export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data; date?: string; full?: boolean; start?: LogKind | null }) {
+export function DayLog({ d, date = todayKey(), full = false, start, cards = true }: { d: Data; date?: string; full?: boolean; start?: LogKind | null; cards?: boolean }) {
   const e = d.journal[date];
   const [open, setOpen] = useState<LogKind | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -86,7 +86,7 @@ export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data;
       </div>
       <div className="ql-row">{QUICK.map(btn)}</div>
       {full && <div className="ql-row three">{MORE.map(btn)}</div>}
-      {full && (
+      {full && cards && (
         // Under the tiles (owner, Dec 10): everything logged today, one card each, tap to keep going on it.
         <div className="day-secs">
           {([...QUICK, ...MORE] as LogKind[]).map((k) => {
@@ -133,6 +133,25 @@ export function DayLog({ d, date = todayKey(), full = false, start }: { d: Data;
         </div>
       )}
     </section>
+  );
+}
+
+const ICON_OF: Record<LogKind, GymIcon> = { meal: "meal", water: "drop", steps: "steps", weight: "scale", mood: "smile", sleep: "moon", notes: "note", files: "clip" };
+
+/** One log sheet on its own (Master UI, Dec 12): Home's Fuel card opens "Log Next Meal" straight to it. */
+export function LogSheetModal({ d, k, date = todayKey(), onClose }: { d: Data; k: LogKind; date?: string; onClose: () => void }) {
+  const e = d.journal[date];
+  const set = (fn: (x: JournalEntry) => void) => update((x) => { const j = (x.journal[date] ??= blankEntry(date)); fn(j); j.updatedAt = Date.now(); });
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={TITLES[k]} onClick={(ev) => ev.stopPropagation()}>
+        <div className="between">
+          <h2 className="h2 row" style={{ margin: 0, gap: 10 }}><IconTile name={ICON_OF[k]} size={20} box={36} />{TITLES[k]}</h2>
+          <button className="icon-btn sm" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        <LogSheet k={k} d={d} date={date} e={e} set={set} close={onClose} />
+      </div>
+    </div>
   );
 }
 

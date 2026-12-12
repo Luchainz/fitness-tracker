@@ -1,18 +1,15 @@
 "use client";
 
+import { AppHeader } from "@/components/Brand";
 import Link from "next/link";
-import { PickField } from "@/components/FilterSheet";
-import { shareLink, shareUrl } from "@/lib/share";
+import { OpenClose } from "@/components/Icons";
 import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { BackButton, Screen } from "@/components/Chrome";
-import { BODY, KINDS, L, LV, MUSCLE, MUSCLES, PRESETS } from "@/lib/content/programs";
+import { Screen } from "@/components/Chrome";
+import { KINDS, L, LV, MUSCLE, MUSCLES, PRESETS } from "@/lib/content/programs";
 import { shortDate, todayKey } from "@/lib/dates";
-import {
-  schemeFor,
-  countEdits, dayLevels, editDay, endLevel, levelName, moveName, nextMonday, programWeek, programWorkouts, suggestions, weekLevel, weekNote,
-} from "@/lib/programs";
+import { countEdits, editDay, moveName, schemeFor, nextMonday, programWeek, programWorkouts, suggestions } from "@/lib/programs";
 import { uid, update } from "@/lib/store";
 import type { Data, ProgramChoice, ProgramRun } from "@/lib/types";
 
@@ -25,30 +22,20 @@ const preset = (i: number): ProgramChoice => {
   const [name, kind, days, lv, weeks, body] = PRESETS[i];
   return { name, kind, days, lv, weeks, body, ov: {} };
 };
-const lvTag = (l: number | "easy") =>
-  l === "easy" ? { background: "#212721", color: "#C9CDD3" } : { background: LV[l][2], color: LV[l][1] };
 
 function Body({ d }: { d: Data }) {
   const router = useRouter();
   const active = d.programs.find((p) => p.status === "active");
   const params = useSearchParams();
   const [c, setC] = useState<ProgramChoice>(() => preset(Math.min(PRESETS.length - 1, Math.max(0, Number(params.get("p")) || 0))));
-  const [wk, setWk] = useState(0);
   const [editDayIdx, setEditDayIdx] = useState(-1);
-  const [scope, setScope] = useState<"all" | "week">("all");
   const [resetting, setResetting] = useState(false);
   const [msg, setMsg] = useState("");
   const K = KINDS[c.kind];
-  const W = c.weeks, end = endLevel(c);
-  const week = programWeek(c, Math.min(wk, W - 1));
+  const W = c.weeks;
   const edits = countEdits(c);
 
-  // Building your own starts at your level (owner, Dec 9), not the preset's.
-  const choose = (o: Partial<ProgramChoice>) => { setC((x) => ({ ...x, ...(x.name && o.lv === undefined ? { lv: d.profile?.level ?? x.lv } : {}), name: "", ov: {}, ...o })); setWk(0); setEditDayIdx(-1); setMsg(""); };
   const title = c.name || `${K.name} · ${W} weeks`;
-  const first = Object.values(programWeek(c, 0))[0]?.items[0]?.slot;
-  const ladder: { w: number; lv: number }[] = [];
-  for (let w = 0; w < W; w++) { const lv = dayLevels(c, w)[0]; if (!ladder.some((x) => x.lv === lv)) ladder.push({ w, lv }); }
 
   const start = () => {
     const id = uid(), monday = nextMonday();
@@ -66,174 +53,116 @@ function Body({ d }: { d: Data }) {
     setMsg("Saved ✓ It's in Saved on the Workout tab.");
   };
 
+  // Owner, Dec 12: "3 steps max". 1) how often and how long, 2) look over the days (open one to swap or remove a
+  // move), 3) Start. Changes apply to every week. No level tabs, presets grid or build-your-own dropdowns here.
+  const cat = PLAN_STYLE[c.kind] ?? "Plan";
   return (
     <>
-      <div className="head">
-        <BackButton />
-        <div className="grow">
-          <h1 className="title">Programs</h1>
-          <span className="small muted">2–4 week plans that level up: beginner → advanced</span>
-        </div>
+      <AppHeader d={d} />
+      <Link className="link small" href="/workout" style={{ alignSelf: "flex-start" }}>‹ Workouts</Link>
+
+      {active && active.name !== title && <ActiveCard d={d} run={active} />}
+
+      <div className="stack-sm" style={{ gap: 4 }}>
+        <span className="cat-tag" style={{ color: K.color }}>{cat} plan</span>
+        <h1 className="title page-title">{title}</h1>
+        <span className="small muted">{PLAN_ABOUT[c.kind] ?? ""} It gets a little harder each week.</span>
       </div>
 
-      {active && <ActiveCard d={d} run={active} />}
-
-      <section className="stack-sm">
-        <span className="label">Ready to go</span>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          {PRESETS.map(([name, kind, days, lv, weeks], i) => {
-            const on = c.name === name;
-            const k = KINDS[kind];
-            return (
-              <button key={name} onClick={() => { setC(preset(i)); setWk(0); setEditDayIdx(-1); setMsg(""); }} aria-pressed={on}
-                style={{ position: "relative", height: 82, padding: "10px 12px", borderRadius: 14, textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 2,
-                  border: `1px solid ${on ? k.color : "var(--border)"}`, background: `linear-gradient(150deg, ${k.color}33, var(--surface) 70%)` }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={k.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", top: 10, right: 10 }} aria-hidden><path d={k.icon} /></svg>
-                <b style={{ fontSize: 15 }}>{name}</b>
-                <span className="small muted" style={{ fontSize: 12.5 }}>{weeks} wks · {days} days · {LV[lv][0]}</span>
-              </button>
-            );
-          })}
+      <section className="card plan-step">
+        <span className="plan-n">1</span>
+        <b>How often, and for how long?</b>
+        <div className="seg plan-seg" role="group" aria-label="Days a week">
+          {[3, 5, 7].map((n) => <button key={n} className={c.days === n ? "on" : ""} aria-pressed={c.days === n} onClick={() => { setC((x) => ({ ...x, days: n, ov: {} })); setMsg(""); }}>{n} days</button>)}
+        </div>
+        <div className="seg plan-seg" role="group" aria-label="How long">
+          {[1, 2, 3, 4].map((n) => <button key={n} className={c.weeks === n ? "on" : ""} aria-pressed={c.weeks === n} onClick={() => { setC((x) => ({ ...x, weeks: n })); setMsg(""); }}>{n === 1 ? "1 wk" : `${n} wks`}</button>)}
         </div>
       </section>
 
-      <section className="card">
-        <span className="card-title">Or set your own</span>
-        {/* Big picker rows (owner, Dec 9), same look as Filter, instead of five rows of small chips. */}
-        <PickField label="Kind" value={[c.kind]} options={Object.entries(KINDS).map(([k, v]) => [k, v.name])} onChange={(v) => v[0] && choose({ kind: v[0] })} />
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <PickField label="Days a week" value={[String(c.days)]} options={[3, 5, 7].map((n) => [String(n), `${n} days`])} onChange={(v) => v[0] && choose({ days: Number(v[0]) })} />
-          <PickField label="How long" value={[String(c.weeks)]} options={[2, 3, 4].map((n) => [String(n), `${n} weeks`])} onChange={(v) => v[0] && choose({ weeks: Number(v[0]) })} />
-          <PickField label="Start at" value={[String(c.lv)]} options={LV.map((l, i) => [String(i), l[0]])} onChange={(v) => v[0] && choose({ lv: Number(v[0]) })} />
-        </div>
-        <span className="small muted">{["Start at Beginner: new, or back after a break. You learn each move first.", "Start at Intermediate: you train 2–4 times a week and know the basics.", "Start at Advanced: you train often. Heavier weights and harder moves from day one."][c.lv]}</span>
-        <span className="small faint">Programs are built around your goal and level, not body type. <Link className="link" href="/learn?open=types">Why? ›</Link></span>
-      </section>
-
-      <section className="card" style={{ borderTop: `4px solid ${K.color}` }}>
-        <span className="h2">{title}</span>
-        <span className="small muted">{c.days} days a week · {W} weeks · {LV[c.lv][0]}{end > c.lv ? ` → ${LV[end][0]}` : ", heavier each week"}.{BODY[c.body]}</span>
-        <span className="small">Gear: <span className="muted">{K.gear}</span></span>
-        <span className="label">Level each week</span>
-        <div className="row" style={{ gap: 4 }}>
-          {Array.from({ length: W }, (_, w) => {
-            const v = weekLevel(c, w);
-            return <span key={w} style={{ flex: 1, height: 8, borderRadius: 4, background: LV[Math.round(v)][1], opacity: 0.5 + v / 4 }} />;
-          })}
-        </div>
-        <div className="row" style={{ gap: 6 }}>
-          {Array.from({ length: W }, (_, w) => {
-            const v = weekLevel(c, w), col = LV[Math.round(v)];
-            const on = w === wk;
-            return (
-              <button key={w} aria-pressed={on} onClick={() => { setWk(w); setEditDayIdx(-1); }}
-                style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "8px 4px", borderRadius: 12, border: `1px solid ${on ? col[1] : "var(--border)"}`, background: on ? col[2] : "var(--tabbar)" }}>
-                <b style={{ fontSize: 14.5 }}>Week {w + 1}</b>
-                <span style={{ fontSize: 11.5, color: col[1], fontWeight: 700, textAlign: "center" }}>{levelName(v)}</span>
-              </button>
-            );
-          })}
-        </div>
-        <span className="small muted">{weekNote(c, Math.min(wk, W - 1))}</span>
-
-        {week.map((day, i) => (
-          <DayCard key={day.weekday} c={c} setC={setC} day={day} w={Math.min(wk, W - 1)} editing={editDayIdx === i}
-            onEdit={() => setEditDayIdx(i)} onDone={() => setEditDayIdx(-1)} scope={scope} setScope={setScope} />
+      <section className="card plan-step">
+        <span className="plan-n">2</span>
+        <b>Your days</b>
+        <span className="small muted">Tap a day to see its moves. Tap a move to set sets, reps and weight.</span>
+        {programWeek(c, 0).map((day, i) => (
+          <DayCard key={day.weekday} c={c} setC={setC} day={day} w={0} editing={editDayIdx === i}
+            onEdit={() => setEditDayIdx(i)} onDone={() => setEditDayIdx(-1)} />
         ))}
-
-        {edits > 0 && (
-          <div className="panel">
-            <b className="small">Your version · {edits} {edits === 1 ? "change" : "changes"}</b>
-            {resetting ? (
-              <div className="row">
-                <span className="small grow">Undo every change?</span>
-                <button className="btn tiny" onClick={() => setResetting(false)}>Keep</button>
-                <button className="btn tiny danger" onClick={() => { setC((x) => ({ ...x, ov: {} })); setResetting(false); setEditDayIdx(-1); }}>Undo all</button>
-              </div>
-            ) : <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setResetting(true)}>Back to the original…</button>}
+        {edits > 0 && (resetting ? (
+          <div className="row">
+            <span className="small grow">Undo your changes?</span>
+            <button className="btn tiny" onClick={() => setResetting(false)}>Keep</button>
+            <button className="btn tiny danger" onClick={() => { setC((x) => ({ ...x, ov: {} })); setResetting(false); setEditDayIdx(-1); }}>Undo all</button>
           </div>
-        )}
+        ) : <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => setResetting(true)}>Back to the original</button>)}
+      </section>
 
-        {first && ladder.length > 1 && (
-          <div className="stack-sm">
-            <span className="label">How one move levels up</span>
-            {ladder.map(({ w, lv }) => (
-              <div key={w} className="row">
-                <span style={{ width: 36, height: 36, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13.5, fontWeight: 800, background: LV[lv][2], color: LV[lv][1] }}>W{w + 1}</span>
-                <span className="grow"><b>{L[first][lv]}</b><span className="small muted" style={{ display: "block" }}>{LV[lv][0]} · week {w + 1}</span></span>
-              </div>
-            ))}
-            <span className="small faint">Weights are starting points. Finish every set and go up next time.</span>
-          </div>
-        )}
+      <section className="card plan-step">
+        <span className="plan-n">3</span>
+        <b>Start it</b>
+        <span className="small muted">It goes on your calendar from {shortDate(nextMonday())}.</span>
         {msg && <span className="small accent" role="status">{msg}</span>}
         <div className="row">
-          <button className="btn grow" onClick={saveForLater}>Save for later</button>
-          <button className="btn primary grow" disabled={msg.startsWith("Started")} onClick={() => { start(); }}>{msg.startsWith("Started") ? "Started ✓" : edits ? "Start my version" : "Start this program"}</button>
+          <button className="btn icon-only" aria-label="Save for later" onClick={saveForLater}>🔖</button>
+          <button className="btn primary grow" disabled={msg.startsWith("Started")} onClick={() => { start(); }}>{msg.startsWith("Started") ? "Started ✓" : "Start plan"}</button>
         </div>
         {msg.startsWith("Started") && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => router.push("/progress")}>See it on the calendar ›</button>}
-        <button className="btn small ghost" style={{ alignSelf: "flex-start" }} onClick={async () => setMsg(await shareLink(title, shareUrl({ v: 1, t: "p", from: d.profile?.firstName, c: { ...c, name: title } })))}>↗ Share this plan with someone</button>
       </section>
     </>
   );
 }
 
-function DayCard({ c, setC, day, w, editing, onEdit, onDone, scope, setScope }: {
+const PLAN_STYLE: Record<string, string> = { ppl: "Strength", ul: "Strength", full: "Strength", hiit: "HIIT", pilates: "Pilates", yoga: "Yoga", box: "Boxing" };
+const PLAN_ABOUT: Record<string, string> = {
+  ppl: "Push, pull and leg days with dumbbells and bands.", ul: "Upper and lower body days.", full: "Your whole body each day.",
+  hiit: "Short, sweaty interval days.", pilates: "Core, glutes and posture on the mat.", yoga: "Flow, stretch and breathe.", box: "Punches, footwork and cardio.",
+};
+
+function DayCard({ c, setC, day, w, editing, onEdit, onDone }: {
   c: ProgramChoice; setC: (fn: (x: ProgramChoice) => ProgramChoice) => void; day: ReturnType<typeof programWeek>[number]; w: number;
-  editing: boolean; onEdit: () => void; onDone: () => void; scope: "all" | "week"; setScope: (s: "all" | "week") => void;
+  editing: boolean; onEdit: () => void; onDone: () => void;
 }) {
+  const scope = "all" as const;
   const [pick, setPick] = useState<null | { mode: "swap" | "add"; idx: number; muscle: string; lvf: number }>(null);
   const [confirm, setConfirm] = useState(-1);
   const [own, setOwn] = useState("");
   const lv = day.level === "easy" ? 0 : day.level;
-  const def = schemeFor(KINDS[c.kind].type, lv); // the day's sets × reps, shown as the placeholder
+  const def = schemeFor(KINDS[c.kind].type, lv); // the day's sets × reps, shown until you change them
+  const [detail, setDetail] = useState(-1); // tap a move to set its sets, reps (or seconds) and weight
+  const num = (j: number, k: "sets" | "reps" | "wt", v: string, max: number) => { const n = Number(v.replace(/\D/g, "")); setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, (l) => { l[j] = { ...l[j], [k]: n ? Math.min(max, n) : undefined }; return l; }) })); };
   const edit = (fn: Parameters<typeof editDay>[4]) => { setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, fn) })); setPick(null); setConfirm(-1); setOwn(""); };
   const sug = pick ? suggestions(c, day.name, w, lv, pick.mode === "swap" ? pick.idx : null, pick.muscle, pick.lvf) : null;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 12, background: "var(--tabbar)", border: editing ? "1px solid var(--accent)" : "1px solid transparent" }}>
-      <div className="between">
-        <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <b>{day.weekday} · {day.name}</b>
-          <span className="tag" style={lvTag(day.level)}>{day.level === "easy" ? "Easy" : LV[day.level][0]}</span>
-          {day.edited && <span className="tag pink">Edited</span>}
+    <div className="plan-day">
+      <button className="between plan-day-top" aria-expanded={editing} onClick={() => { if (editing) { onDone(); setPick(null); } else onEdit(); }}>
+        <span style={{ textAlign: "left", minWidth: 0 }}>
+          <b>{day.weekday} · {day.name}</b>{day.edited && <span className="small accent"> · changed</span>}
+          {!editing && <span className="small muted" style={{ display: "block" }}>{day.moves.slice(0, 3).join(" · ")}{day.moves.length > 3 ? ` +${day.moves.length - 3}` : ""}</span>}
         </span>
-        <button className={`btn tiny ${editing ? "primary" : "ghost"}`} onClick={() => { if (editing) { onDone(); setPick(null); } else onEdit(); }}>{editing ? "Done" : "Edit"}</button>
-      </div>
-      {!editing && <span className="small" style={{ color: "var(--text-2)" }}>{day.moves.join(" · ")}</span>}
-      <span className="small muted">{day.scheme}</span>
+        <OpenClose open={editing} />
+      </button>
 
       {editing && (
         <>
-          <div className="seg" style={{ alignSelf: "flex-start", background: "var(--surface-2)" }}>
-            <span className="small muted" style={{ alignSelf: "center", padding: "0 8px" }}>Change applies to</span>
-            <button className={scope === "all" ? "on" : ""} onClick={() => setScope("all")}>Every week</button>
-            <button className={scope === "week" ? "on" : ""} onClick={() => setScope("week")}>Week {w + 1} only</button>
-          </div>
           {day.items.map((it, j) => {
-            const shown = it.own ? null : it.lv == null ? lv : it.lv;
             return (
               <div key={j} className="stack-sm" style={{ gap: 4, borderTop: "1px solid var(--divider)", paddingTop: 8 }}>
                 <div className="row">
-                  <span className="grow">
+                  <button className="grow plan-move" aria-expanded={detail === j} onClick={() => setDetail(detail === j ? -1 : j)}>
                     <b style={{ fontSize: 15 }}>{moveName(it, lv)}</b>
-                    <span style={{ display: "block", fontSize: 11.5, fontWeight: 800, letterSpacing: ".04em", textTransform: "uppercase", color: shown === null ? "#C9B8FF" : LV[shown][1] }}>
-                      {it.own ? "Your own" : `${MUSCLE[it.slot!]} · ${LV[shown!][0]}${it.lv != null && it.lv !== lv ? " (changed)" : ""}`}
+                    <span className="small muted" style={{ display: "block" }}>
+                      {it.sets ?? def.sets} × {it.reps ?? def.timed ?? def.reps}{def.timed ? " sec" : ""}{it.wt ? ` · ${it.wt} lb` : ""}{it.own ? "" : ` · ${MUSCLE[it.slot!]}`}
                     </span>
-                  </span>
-                  <button className="btn tiny" disabled={j === 0} aria-label="Move up" onClick={() => edit((l) => { [l[j - 1], l[j]] = [l[j], l[j - 1]]; return l; })}>↑</button>
+                  </button>
                   <button className={`btn tiny ${pick?.mode === "swap" && pick.idx === j ? "primary" : "ghost"}`} onClick={() => setPick(pick?.mode === "swap" && pick.idx === j ? null : { mode: "swap", idx: j, muscle: "same", lvf: -1 })}>Swap</button>
                   <button className="btn tiny ghost" aria-label="Remove" onClick={() => setConfirm(j)}>×</button>
                 </div>
-                {day.name !== "Recovery" && (
-                  <div className="row small" style={{ gap: 6 }}>
-                    <span className="muted">This move:</span>
-                    <input className="input sm" style={{ width: 52 }} inputMode="numeric" aria-label={`Sets for ${moveName(it, lv)}`} placeholder={String(def.sets)} value={it.sets ?? ""}
-                      onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, "")); setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, (l) => { l[j] = { ...l[j], sets: n ? Math.min(10, n) : undefined }; return l; }) })); }} />
-                    <span>sets ×</span>
-                    <input className="input sm" style={{ width: 52 }} inputMode="numeric" aria-label={`${def.timed ? "Seconds" : "Reps"} for ${moveName(it, lv)}`} placeholder={String(def.timed ?? def.reps)} value={it.reps ?? ""}
-                      onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, "")); setC((x) => ({ ...x, ov: editDay(x, day.name, w, scope, (l) => { l[j] = { ...l[j], reps: n ? Math.min(999, n) : undefined }; return l; }) })); }} />
-                    <span>{def.timed ? "sec" : "reps"}</span>
+                {detail === j && day.name !== "Recovery" && (
+                  <div className="plan-nums">
+                    <label><span>Sets</span><input className="input sm" inputMode="numeric" placeholder={String(def.sets)} value={it.sets ?? ""} onChange={(e) => num(j, "sets", e.target.value, 10)} /></label>
+                    <label><span>{def.timed ? "Seconds" : "Reps"}</span><input className="input sm" inputMode="numeric" placeholder={String(def.timed ?? def.reps)} value={it.reps ?? ""} onChange={(e) => num(j, "reps", e.target.value, 999)} /></label>
+                    <label><span>Weight</span><input className="input sm" inputMode="numeric" placeholder="lb" value={it.wt ?? ""} onChange={(e) => num(j, "wt", e.target.value, 999)} /></label>
                   </div>
                 )}
                 {confirm === j && (

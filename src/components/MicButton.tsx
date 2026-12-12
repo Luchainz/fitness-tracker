@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Talk to log (3.27): the browser's own speech-to-text. Free and on-device where the browser supports it;
 // the button hides where it doesn't.
-type Recognition = {
+export type Recognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
@@ -15,7 +15,7 @@ type Recognition = {
   onerror: ((e: { error: string }) => void) | null;
 };
 
-function getRecognition(): (new () => Recognition) | null {
+export function getRecognition(): (new () => Recognition) | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;

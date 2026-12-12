@@ -16,16 +16,16 @@ function split(details: string): { amt: string; note: string } {
 const QUICK: Record<Extra["where"], { name: string; details: string }[]> = {
   warmup: WARMUPS,
   after: [
-    { name: "Stretching", details: "10 min · rope" },
-    { name: "Protein shake", details: "" },
-    { name: "Smoothie", details: "" },
+    { name: "Stretching", details: "5–10 min · legs, hips, chest, shoulders" },
+    { name: "Easy walk", details: "5 min" },
     { name: "Foam roll", details: "5 min" },
+    { name: "Protein shake", details: "" },
   ],
 };
 
 /** Warm-up and After the workout cards (3.10): add anything, check off, edit, move, remove. */
 export function ExtrasCard({
-  where, extras, canCheck, canEdit, onChange, skipped, onSkip, n, open = true, onToggle, canSkip = false,
+  where, extras, canCheck, canEdit, onChange, skipped, onSkip, n, open = true, onToggle, canSkip = false, onSwapAll, onRemoveAll,
 }: {
   where: Extra["where"];
   extras: Extra[];
@@ -39,13 +39,17 @@ export function ExtrasCard({
   canSkip?: boolean;
   open?: boolean;
   onToggle?: () => void;
+  /** The whole section (owner, Dec 12): swap it for another, or take it out. */
+  onSwapAll?: () => void;
+  onRemoveAll?: () => void;
 }) {
   const mine = extras.filter((x) => x.where === where);
   const [text, setText] = useState("");
   const [menu, setMenu] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const title = where === "warmup" ? "Warm-up" : "After the workout";
+  const title = where === "warmup" ? "Warm-up" : "Cool-down";
+  const [secMenu, setSecMenu] = useState(false);
 
   const add = (name: string, details = "") => {
     if (!name.trim()) return;
@@ -58,14 +62,14 @@ export function ExtrasCard({
     return (
       <section className="card between" style={{ padding: "12px 16px" }}>
         <span className="small muted">No warm-up today</span>
-        {canEdit && <button className="link small" onClick={() => onSkip?.(false)}>Add one</button>}
+        {canEdit && <button className="link small" onClick={() => { onSkip?.(false); setAdding(true); }}>+ Add one · recommended</button>}
       </section>
     );
   }
 
   if (n !== undefined && mine.length === 0 && !adding) {
     if (!canEdit) return null;
-    return <button className="sec-add add-warm" onClick={() => setAdding(true)}>+ Add {where === "warmup" ? "a warm-up" : "something after"} <span className="small muted">· optional</span></button>;
+    return <button className="sec-add add-warm" onClick={() => setAdding(true)}>+ {where === "warmup" ? "Warm-up" : "Cool-down"} <span className="small muted">· {where === "warmup" ? "recommended" : "optional"}</span></button>;
   }
   if (n !== undefined) {
     const done = mine.filter((x) => x.done).length;
@@ -80,7 +84,17 @@ export function ExtrasCard({
             <span className="sec-titles"><h3>{title}</h3><small className="num">{allSkipped && !done ? "Skipped" : `${done} of ${mine.length} done${skippedN ? ` · ${skippedN} skipped` : ""}`}{open ? "" : " · tap to open"}</small></span>
             <FoldChevron open={open} />
           </button>
-          <span className="repeat-badge one"><RepeatTimes n={1} size={34} /><span className="repeat-word">once</span></span>
+          {canEdit && mine.length > 0 && (onSwapAll || onRemoveAll) ? (
+            <span style={{ position: "relative" }}>
+              <button className="icon-btn sm plain" aria-label={`${title} options`} aria-expanded={secMenu} onClick={() => setSecMenu(!secMenu)}><DotsIcon size={18} /></button>
+              {secMenu && (
+                <span className="pop-menu" role="menu">
+                  {onSwapAll && <button role="menuitem" onClick={() => { onSwapAll(); setSecMenu(false); }}>Swap the {title.toLowerCase()}</button>}
+                  {onRemoveAll && <button role="menuitem" className="danger" onClick={() => { onRemoveAll(); setSecMenu(false); }}>Remove the {title.toLowerCase()}</button>}
+                </span>
+              )}
+            </span>
+          ) : <span className="repeat-badge one"><RepeatTimes n={1} size={34} /><span className="repeat-word">once</span></span>}
         </div>
         {open && (
           <>

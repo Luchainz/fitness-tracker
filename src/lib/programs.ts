@@ -48,7 +48,7 @@ export function programWeek(c: ProgramChoice, w: number): ProgramDay[] {
     const plus = sameAsLast && lv === 2 ? w - firstWeekAt(c, 2) : 0;
     return {
       weekday, name, level: name === "Recovery" ? "easy" : lv, items,
-      moves: items.map((it) => moveName(it, lv) + (it.sets || it.reps ? ` (${it.sets ?? "·"}×${it.reps ?? "·"})` : "")),
+      moves: items.map((it) => moveName(it, lv) + (it.sets || it.reps ? ` (${it.sets ?? "·"}×${it.reps ?? "·"})` : "") + (it.wt ? ` · ${it.wt} lb` : "")),
       scheme: name === "Recovery" ? "Easy pace, then stretch. Muscles grow while they rest." : SCHEME[K.type][lv] + (plus > 0 ? ` · +${plus * 5} lb from week ${w - plus + 1}` : ""),
       edited: !!(c.ov[`${name}|all`] || c.ov[`${name}|w${w}`]),
     };
@@ -133,6 +133,7 @@ export function programWorkouts(c: ProgramChoice, programId: string, startMonday
         const text = moveName(it, lv);
         // A trainer's own sets × reps for this move win over the day's scheme (owner, Dec 9).
         const ex = toExercise(text, { ...s, sets: it.sets ?? s.sets, reps: it.reps ?? s.reps, timed: s.timed && it.reps ? it.reps : s.timed });
+        if (it.wt) ex.sets = ex.sets.map((x) => ({ ...x, weight: String(it.wt) })); // your own starting weight (owner, Dec 12)
         if (plus && /^\d+$/.test(ex.sets[0]?.weight ?? "")) ex.sets = ex.sets.map((x) => ({ ...x, weight: String(Number(x.weight) + Number(plus[1])) }));
         const part: BlockPart = K.type === "hiit" ? "HIIT" : PART[it.slot ? MUSCLE[it.slot] : "Core"] ?? "Full body";
         const b = blocksByPart.get(part) ?? { uid: uid(), part, exercises: [] };

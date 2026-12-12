@@ -71,7 +71,7 @@ function Body({ d }: { d: Data }) {
       <div className="head">
         <BackButton />
         <div className="grow">
-          <h1 className="title">Educate</h1>
+          <h1 className="title">Learn</h1>
           <span className="small muted">Training, food and recovery in plain words. All free.</span>
         </div>
       </div>

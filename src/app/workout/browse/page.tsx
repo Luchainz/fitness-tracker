@@ -2,13 +2,14 @@
 
 // View all / one category / one body part (3.4, Dec 9): every ready-made workout, fitted to your level, with filters
 // (goal, equipment, time, low impact).
+import { WorkoutsTabs } from "@/components/WorkoutsTabs";
 import Link from "next/link";
 import { CATEGORY_ABOUT, PART_ABOUT, type About } from "@/lib/content/about";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { SearchIcon } from "@/components/Icons";
+import { OpenClose } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
-import { CategoryCard, LibRow, PartCard, levelWord } from "@/components/LibraryCards";
+import { CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
 import { PartExercises } from "@/components/PartShelf";
 import { allExercises } from "@/lib/workouts";
 import { AREA_TO_PART, PARTS, partInfo, workoutsFor } from "@/lib/parts";
@@ -18,7 +19,6 @@ import type { Data } from "@/lib/types";
 import { FilterBar, useSavedPick, type Pick as FPick } from "@/components/FilterSheet";
 import { WORKOUT_SORTS, filterWorkouts, workoutGroups } from "@/lib/browse";
 import { REHAB } from "@/lib/content/library-rehab";
-import { FOCUSES } from "@/lib/coach";
 import { SHELVES, shelfFit, shelfList, type ShelfKey } from "@/lib/shelves";
 
 export default function Browse() {
@@ -48,7 +48,7 @@ function Body({ d }: { d: Data }) {
   const setSaved = shelf ? setShelfPick : setRemembered;
   const pick = goalParam && !saved.sel.goals?.length ? { ...saved, sel: { ...saved.sel, goals: [goalParam] } } : saved;
   // Search inside this category / body part / shelf (owner, Dec 10: open a category, then type to narrow it).
-  const [q, setQ] = useState("");
+  const q = "";
   const qt = q.trim().toLowerCase().replace(/s$/, "");
   const list = filterWorkouts(base, pick, fit, d).filter((w) => !qt || [w.name, w.focus, w.equipment, w.format, category(w.cat)?.name ?? ""].join(" ").toLowerCase().includes(qt));
   // Workouts | Exercises side by side (owner, Dec 11): one tap to switch instead of scrolling to the bottom.
@@ -79,10 +79,7 @@ function Body({ d }: { d: Data }) {
           <span className="small muted">{shelf.line}</span>
         </div>
       ) : (
-        <div className="row" style={{ gap: 8 }}>
-          <BackButton href="/workout" />
-          <h1 className="title">All workouts</h1>
-        </div>
+        <WorkoutsTabs d={d} />
       )}
 
       {cat?.key === "mobility" && (
@@ -105,27 +102,15 @@ function Body({ d }: { d: Data }) {
       ) : (
         <div className="filter-bar"><PartTabs tab={tab} setTab={setTab} workouts={list.length} exercises={nEx} /></div>
       )}
-      {(!pt || tab === "workouts") && <label className="search-field">
-        <SearchIcon size={18} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${where}`} aria-label={`Search ${where}`} enterKeyHint="search" />
-        {q && <button aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
-      </label>}
       {!cat && !pt && !shelf && <QuickPick pick={pick} onChange={setSaved} />}
 
       {(!pt || tab === "workouts") && <>
-      <p className="small muted" style={{ margin: 0 }}>
-        {shelf?.beginner ? "Shown at " : "Fitted to you: "}<b style={{ color: "var(--text)" }}>{levelWord(fit)}</b>{fit.joints ? " · easy on joints" : ""}. Every workout
-        changes its moves, sets and reps to your level. <Link className="link" href="/profile">Change level</Link>
-      </p>
-
-      {pt && (
-        <Link href={`/coach?part=${encodeURIComponent(pt.part)}`} className="card" style={{ borderLeft: `5px solid ${pt.color}`, gap: 2, color: "inherit" }}>
-          <b>Not sure what to pick? Build me a {pt.part.toLowerCase()} workout ›</b>
-          <span className="small muted">Tell me how long and where; I&apos;ll pick balanced moves ({FOCUSES[pt.part].join(", ").toLowerCase()}).</span>
-        </Link>
-      )}
+      {/* A few to start, then Gid (owner, Dec 12): in a body part he builds around it and offers to add more. */}
       <section>
-        {list.map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
+        {(pt ? list.slice(0, 4) : list).map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
+      </section>
+      <section>
+        {pt && list.slice(4).map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
         {list.length === 0 && qt && <p className="muted small">No {where} match “{q.trim()}”.</p>}
         {list.length === 0 && !qt && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
       </section>
@@ -146,8 +131,8 @@ function Body({ d }: { d: Data }) {
 function PartTabs({ tab, setTab, workouts, exercises }: { tab: "workouts" | "exercises"; setTab: (t: "workouts" | "exercises") => void; workouts: number; exercises: number }) {
   return (
     <div className="seg browse-seg view-tabs" role="tablist" aria-label="Show">
-      <button role="tab" className={tab === "workouts" ? "on" : ""} aria-selected={tab === "workouts"} onClick={() => setTab("workouts")}><b className="num">{workouts}</b> Workouts</button>
-      <button role="tab" className={tab === "exercises" ? "on" : ""} aria-selected={tab === "exercises"} onClick={() => setTab("exercises")}><b className="num">{exercises}</b> Exercises</button>
+      <button role="tab" className={tab === "workouts" ? "on" : ""} aria-selected={tab === "workouts"} onClick={() => setTab("workouts")}>Workouts</button>
+      <button role="tab" className={tab === "exercises" ? "on" : ""} aria-selected={tab === "exercises"} onClick={() => setTab("exercises")}>Exercises</button>
     </div>
   );
 }
@@ -185,7 +170,7 @@ function AboutCard({ a, title }: { a?: About; title: string }) {
   return (
     <section className="card about-card" aria-label={`About ${title}`}>
       <button className="between about-head" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <b>What is {title}?</b><span className="link small">{open ? "Hide" : "Show"}</span>
+        <b>What is {title}?</b><OpenClose open={open} />
       </button>
       {open && <p className="about-what">{a.what}</p>}
       {open && (

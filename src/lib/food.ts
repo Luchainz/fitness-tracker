@@ -5,6 +5,7 @@
 import { api } from "./api";
 import { getData, update } from "./store";
 import type { Meal } from "./types";
+import { resolveAll, type Resolved } from "./foodLookup";
 
 export type Food = { name: string; serving: string; kcal: number; protein: number; carbs: number; fat: number };
 export type Macros = { kcal: number; protein: number; carbs: number; fat: number };
@@ -60,33 +61,28 @@ export async function photoToBase64(file: File): Promise<{ image: string; mediaT
   }
 }
 
-// ---------- Automatic numbers (owner, Dec 10: "can we automatically have the calories?") ----------
-// A meal typed without numbers is counted once in the background: its words go to /api/food and the estimate fills
-// calories, protein, carbs and fat (marked ≈). If recognition isn't switched on, or you're signed out, it stops asking
-// for this visit and tries again next time. Numbers you typed yourself are never touched.
-let paused = false;
+// ---------- Automatic numbers (owner, Dec 10; accuracy, Dec 12) ----------
+// A meal typed or said without numbers is counted once in the background, but only from the food databases (built-in
+// USDA foods, USDA FoodData Central, Open Food Facts via lib/foodLookup), never from an AI guess. If every food in it
+// is found, the numbers fill in with their source; if any isn't, nothing is filled in and it shows as not counted, so
+// you can search it or type the numbers. Numbers you typed yourself are never touched.
 const asking = new Set<string>();
-const LABEL: Record<string, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack", beverage: "Drink" };
 export async function autoCount(date: string) {
-  if (paused || typeof window === "undefined") return;
+  if (typeof window === "undefined") return;
   const todo = (getData().journal[date]?.meals ?? []).filter((m) => m.text.trim() && m.kcal === undefined && !m.counted && !asking.has(m.uid)).slice(0, 6);
   for (const m of todo) {
     asking.add(m.uid);
-    const r = await recognize({ text: `${LABEL[m.cat] ?? "Meal"}: ${m.text}` });
+    let res: Resolved[] = [];
+    try { res = await resolveAll(m.text.replace(/\s\+\s/g, ", ")); } catch { /* offline: try again next visit */ asking.delete(m.uid); return; }
     asking.delete(m.uid);
-    if ("error" in r) {
-      // "none": nothing it could read as food, so don't ask about this meal again. Anything else: pause this visit.
-      if (r.code === "none") { update((x) => { const mm = x.journal[date]?.meals.find((y) => y.uid === m.uid); if (mm && mm.kcal === undefined) mm.counted = "none"; }); continue; }
-      paused = true;
-      return;
-    }
-    const t = sumFoods(r.items);
+    const found = res.length > 0 && res.every((r) => r.food);
+    const t = res.reduce((a, r) => (r.food ? { kcal: a.kcal + r.food.kcal * r.servings, protein: a.protein + r.food.protein * r.servings, carbs: a.carbs + r.food.carbs * r.servings, fat: a.fat + r.food.fat * r.servings } : a), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+    const srcs = [...new Set(res.map((r) => (r.food?.src ?? "").split(" · ")[0]).filter(Boolean))];
     update((x) => {
       const mm = x.journal[date]?.meals.find((y) => y.uid === m.uid);
       if (!mm || mm.kcal !== undefined || mm.text !== m.text) return;
-      if (!r.items.length) { mm.counted = "none"; return; }
-      Object.assign(mm, { kcal: Math.round(t.kcal), protein: Math.round(t.protein), carbs: Math.round(t.carbs), fat: Math.round(t.fat), counted: "auto" as const });
-      if (!mm.serving && r.items.length === 1) mm.serving = r.items[0].serving;
+      if (!found) { mm.counted = "none"; return; }
+      Object.assign(mm, { kcal: Math.round(t.kcal), protein: Math.round(t.protein), carbs: Math.round(t.carbs), fat: Math.round(t.fat), counted: "auto" as const, src: srcs.join(" + ") });
     });
   }
 }

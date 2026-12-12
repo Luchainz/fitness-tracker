@@ -148,7 +148,7 @@ export function AddFood({ cat, time, set, onSaved }: { cat: MealCategory; time: 
 }
 
 /** Live barcode scan with the back camera; type the number if the camera isn't available. */
-function BarcodeScan({ onCode, busy }: { onCode: (code: string) => void; busy: boolean }) {
+export function BarcodeScan({ onCode, busy }: { onCode: (code: string) => void; busy: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [err, setErr] = useState("");
   const [typed, setTyped] = useState("");

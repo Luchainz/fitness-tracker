@@ -29,7 +29,7 @@ export function YourWorkoutsGrid({ d, onPick, open }: { d: Data; onPick?: (k: Li
   const n = (k: number) => `${k} workout${k === 1 ? "" : "s"}`;
 
   const tiles = [
-    { k: "saved" as ListTile, href: "/workout?tab=saved", name: "Saved", sub: n(saved), bg: "#4f8a1e", art: <Art d="M6 3.5h12v17l-6-4.2-6 4.2z" fill /> },
+    { k: "saved" as ListTile, href: "/saved", name: "Saved", sub: n(saved), bg: "#4f8a1e", art: <Art d="M6 3.5h12v17l-6-4.2-6 4.2z" fill /> },
     { k: "scheduled" as ListTile, href: "/workout?tab=scheduled", name: "Scheduled", sub: n(scheduled), bg: "#1f7fa8", art: <Art d="M3.5 5h17v15h-17zM3.5 10h17M8 3v4M16 3v4" /> },
     { k: "completed" as ListTile, href: "/workout?tab=completed", name: "Completed", sub: n(completed), bg: "#c2602a", art: <Art d="M5 12.5l4.5 4.5L19 7.5" /> },
     { k: "mine" as ListTile, href: "/workout?tab=mine", name: "Made by me", sub: n(mine), bg: "#9b4fb8", art: <Art d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /> },
