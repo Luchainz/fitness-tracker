@@ -45,7 +45,7 @@ export function BuildOnSheet({ d, w, fit, onClose }: { d: Data; w: LibWorkout; f
               <Link href={`/workout/browse/${partner.key}`} className="between pt-row" onClick={onClose}><span><b>{partner.name}</b><span className="small muted" style={{ display: "block" }}>{partner.focus}</span></span><span className="muted">›</span></Link>
               <p className="small" style={{ margin: 0 }}><b>Why:</b> {whyPartner(w)}</p>
             </>}
-            <p className="small" style={{ margin: 0 }}><b>{span === "next" ? "Why again:" : "Then:"}</b> the same moves again let you add a rep or a little weight. That small step each time is what builds strength.</p>
+            <p className="small" style={{ margin: 0 }}><b>{span === "next" ? "Why again:" : "Then:"}</b> the same exercises again let you add a rep or a little weight. That small step each time is what builds strength.</p>
             <button className="btn primary" onClick={() => setAdded(shortBuild(w, fit, span))}>{span === "next" ? "Add it in 2 days" : "Add both days"}</button>
           </div>
         ))}

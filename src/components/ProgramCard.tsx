@@ -14,6 +14,8 @@ export function ProgramCard({ d, p, startedId, onStarted, onDone }: { d: Data; p
   const active = d.programs.find((r) => r.status === "active");
   // Week chips for plans up to 16 weeks; longer plans pick by phase (a chip per phase).
   const byPhase = weeks > 16;
+  // Extend plans are written one week at a time (owner, Dec 15): "Week 3: First step up", no "1 wk" after each.
+  const weekly = p.phases.every((ph) => Math.round(ph.weeks) === 1 && /^Week \d+/.test(ph.name));
   const ranges: [number, number][] = [];
   { let w = 1; for (const ph of p.phases) { const n = Math.max(1, Math.round(ph.weeks)); ranges.push([w, Math.min(weeks, w + n - 1)]); w += n; } }
   const [off, setOff] = useState<Set<number>>(new Set());
@@ -26,8 +28,9 @@ export function ProgramCard({ d, p, startedId, onStarted, onDone }: { d: Data; p
       {p.expect && <span className="small ai-expect">{p.expect}</span>}
       {p.phases.map((ph, i) => (
         <div key={i} className="ai-phase">
-          <span className="label">{ph.name} · {byPhase || ranges[i][0] === ranges[i][1] ? "" : `weeks ${ranges[i][0]}–${ranges[i][1]} · `}{Math.round(ph.weeks)} wk{Math.round(ph.weeks) === 1 ? "" : "s"}</span>
-          <span className="small">{ph.focus}</span>
+          <span className="label">{ph.name}{weekly ? "" : <> · {byPhase || ranges[i][0] === ranges[i][1] ? "" : `weeks ${ranges[i][0]}–${ranges[i][1]} · `}{Math.round(ph.weeks)} wk{Math.round(ph.weeks) === 1 ? "" : "s"}</>}</span>
+          <span className="small">{ph.why ? <><b>What:</b> {ph.focus}</> : ph.focus}</span>
+          {ph.why && <span className="small"><b>Why:</b> {ph.why}</span>}
           <span className="small muted">{ph.days.map((x) => `${x.weekday} ${x.name}`).join(" · ")}</span>
         </div>
       ))}

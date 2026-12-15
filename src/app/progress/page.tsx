@@ -8,6 +8,8 @@ import { FoodCard } from "@/components/FoodCard";
 
 import { CalendarView } from "@/components/CalendarView";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ActionMenu, MI } from "@/components/ActionMenu";
 import { useState } from "react";
 import { Fold, useSections } from "@/components/FoldSection";
 import { latestLb } from "@/lib/nutrition";
@@ -15,7 +17,12 @@ import { Screen } from "@/components/Chrome";
 import { AppHeader } from "@/components/Brand";
 import { ProgramTimeline, UnifiedMetrics } from "@/components/ProgramTimeline";
 import { WeighStrip } from "@/components/HomeToday";
-import { MuscleHeat, StrengthSnapshot, WeekCard } from "@/components/ProgressCards";
+import { StrengthSnapshot, WeekCard } from "@/components/ProgressCards";
+import { BodyPair } from "@/components/BodyPair";
+import { MoveRow, StatCard, StatGrid } from "@/components/Blocks";
+import { TONES } from "@/components/BodyFigure";
+import { AREA_GROUPS, AREA_LIT, bigOf, mainMoves, setsByArea, weeklyByArea } from "@/lib/activity";
+import { addDays } from "@/lib/dates";
 import { shortDate, todayKey } from "@/lib/dates";
 import { loggedExercises, records, setsPerPart } from "@/lib/progress";
 import type { Data } from "@/lib/types";
@@ -32,6 +39,7 @@ export default function Progress() {
 }
 
 function Body({ d }: { d: Data }) {
+  const router = useRouter();
   const { open, toggle } = useSections("giddit:you-open");
   const today = todayKey();
   const month = today.slice(0, 7);
@@ -47,7 +55,18 @@ function Body({ d }: { d: Data }) {
     <>
       <AppHeader d={d} />
       <div className="stack-sm" style={{ gap: 2 }}>
-        <h1 className="title">Activity <TourButton page="activity" /></h1>
+        <div className="between">
+          <h1 className="title">Activity <TourButton page="activity" /></h1>
+          {/* One ⋯ for the page (owner, Dec 15): calendar, goals, badges, journey and the monthly report. */}
+          <ActionMenu label="Activity" top={[
+            { icon: MI.calendar, label: "Calendar", close: true, onClick: () => router.push("/calendar") },
+            { icon: MI.star(false), label: "Goals", close: true, onClick: () => router.push("/goals") },
+            { icon: MI.history, label: "Badges", close: true, onClick: () => router.push("/achievements") },
+          ]} groups={[[
+            { icon: MI.list, label: "Journey", sub: "Your story so far", href: "/journey" },
+            { icon: MI.list, label: "Monthly report", sub: `${doneThisMonth} workout${doneThisMonth === 1 ? "" : "s"} this month`, href: "/report" },
+          ]]} />
+        </div>
       </div>
       {/* Activity (owner, Dec 12): 1) Giddit's read on how you're doing, 2) your week and plan, 3) the details, folded.
           Then "want more? ask Giddit". */}
@@ -55,18 +74,21 @@ function Body({ d }: { d: Data }) {
       <WeekCard d={d} />
       <ProgramTimeline d={d} />
 
+      {anything && <BodyWeek d={d} />}
+      {anything && <MuscleGroups d={d} />}
+      {anything && <MainMoves d={d} />}
+
       {wants(d, "food") && <FoodCard d={d} open={!!open.food} onToggle={() => toggle("food")} />}
 
-      <Fold id="lifts" icon="💪" title="Lifts & muscles" open={!!open.lifts} onToggle={() => toggle("lifts")}
+      <Fold id="lifts" icon="💪" title="Lifts & records" open={!!open.lifts} onToggle={() => toggle("lifts")}
         summary={anything ? `${logged.length} lift${logged.length === 1 ? "" : "s"} tracked · ${recsThisMonth.length} record${recsThisMonth.length === 1 ? "" : "s"} this month` : "Fills in after your first workout"}>
         {anything ? (
           <>
             <UnifiedMetrics d={d} />
             <StrengthSnapshot d={d} />
-            <MuscleHeat d={d} />
             <section className="card">
               <div className="between"><span className="card-title">New personal records</span><span className="small accent">{recsThisMonth.length} this month</span></div>
-              {recsThisMonth.length === 0 && <span className="small muted">Lift more weight, or do more reps on a bodyweight move, than ever before and it shows here.</span>}
+              {recsThisMonth.length === 0 && <span className="small muted">Lift more weight, or do more reps on a bodyweight exercise, than ever before and it shows here.</span>}
               {recsThisMonth.map((r) => (
                 <Link key={r.workoutId + r.exerciseId} href={`/day/${r.workoutId}`} className="between list-row">
                   <span>{r.name}<span className="small muted" style={{ display: "block" }}>{shortDate(r.date)}</span></span>
@@ -85,13 +107,6 @@ function Body({ d }: { d: Data }) {
         <ProgressPhotos d={d} />
       </Fold>
 
-      <Fold id="history" icon="📅" title="History" open={!!open.history} onToggle={() => toggle("history")} summary={`${doneThisMonth} workout${doneThisMonth === 1 ? "" : "s"} this month`}>
-        <CalendarView d={d} embedded />
-      </Fold>
-
-      <Fold id="goals" icon="🎯" title="Goals, badges & report" open={!!open.goals} onToggle={() => toggle("goals")} summary={[goals ? `${goals} goal${goals === 1 ? "" : "s"}` : "No goals yet", streak ? `${streak}-day streak` : ""].filter(Boolean).join(" · ")}>
-        <Hub d={d} />
-      </Fold>
 
 
     </>
@@ -147,6 +162,71 @@ function GidRead({ d }: { d: Data }) {
       <p className="gid-say">{r.say}</p>
       {r.nudge && <span className="small" style={{ lineHeight: 1.45 }}>{r.nudge}</span>}
       {r.go && <Link className="btn small primary" style={{ alignSelf: "flex-start" }} href={r.go.href}>{r.go.label} ›</Link>}
+    </section>
+  );
+}
+
+/** Last 7 days over a front-and-back body (one layout, Dec 15): more sets = stronger colour. */
+function BodyWeek({ d }: { d: Data }) {
+  const today = todayKey();
+  const from = addDays(today, -6);
+  const m = setsByArea(d, from, today);
+  const max = Math.max(1, ...m.values());
+  const lit: Record<string, number> = {};
+  for (const [a, n] of m) for (const g of AREA_LIT[a] ?? []) lit[g] = Math.max(lit[g] ?? 0, 0.35 + 0.65 * (n / max));
+  const trained = new Set(Object.values(d.workouts).filter((w) => w.status === "completed" && w.date >= from && w.date <= today).map((w) => w.date));
+  const total = [...m.values()].reduce((a, b) => a + b, 0);
+  return (
+    <section className="card act-body" aria-label="Last 7 days">
+      <div className="between" style={{ alignSelf: "stretch" }}><span className="card-title">Last 7 days</span><span className="small muted">{total} sets</span></div>
+      <div className="act-days">
+        {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((k) => (
+          <span key={k}><i className={trained.has(k) ? "on" : ""} />{new Date(`${k}T12:00:00`).toLocaleDateString("en-US", { weekday: "narrow" })}</span>
+        ))}
+      </div>
+      <BodyPair lit={lit} size="md" label={total ? `Worked in the last 7 days: ${[...m.keys()].join(", ")}` : "Nothing worked in the last 7 days yet"} />
+      {!total && <span className="small muted">Nothing in the last 7 days. Your next workout lights it up.</span>}
+    </section>
+  );
+}
+
+/** Muscle groups: each area as a StatCard, sets per week for the last 7 weeks, grouped Upper / Core / Lower. */
+function MuscleGroups({ d }: { d: Data }) {
+  const weeks = weeklyByArea(d, 7);
+  return (
+    <section className="stack" aria-label="Muscle groups">
+      <h2 className="h2">Muscle groups <span className="small muted" style={{ fontWeight: 500 }}>· sets per week</span></h2>
+      {AREA_GROUPS.map((g) => {
+        const areas = g.areas.filter((a) => weeks.some((w) => w.sets.get(a)));
+        if (!areas.length) return null;
+        return (
+          <div key={g.name} className="stack-sm">
+            <span className="grp-h" style={{ color: TONES[g.tone].text }}>{g.name}</span>
+            <StatGrid>
+              {areas.map((a) => (
+                <StatCard key={a} name={a === "Core" ? "Abs & core" : a} color={TONES[g.tone].lo}
+                  bars={weeks.map((w) => w.sets.get(a) ?? 0)} {...bigOf(weeks, a)}
+                  href={`/progress/muscle?a=${encodeURIComponent(a)}`} />
+              ))}
+            </StatGrid>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** Your main exercises, one row each. */
+function MainMoves({ d }: { d: Data }) {
+  const top = mainMoves(d, 5);
+  if (!top.length) return null;
+  return (
+    <section className="card" style={{ gap: 0 }} aria-label="Main exercises">
+      <span className="card-title" style={{ paddingBottom: 4 }}>Main exercises</span>
+      {top.map((m) => (
+        <MoveRow key={m.id} id={m.id} name={m.name} bodyPart={m.ex?.body_part} href={`/exercises/${m.id}`}
+          line={`${m.times} time${m.times === 1 ? "" : "s"} · last ${shortDate(m.last)}`} />
+      ))}
     </section>
   );
 }

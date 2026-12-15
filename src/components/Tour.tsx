@@ -19,11 +19,11 @@ export const TOURS: Record<TourKey, Stop> = {
     ["This week", "Your 7 days. Tap a day to see it, + to add a workout, swipe for other weeks."],
     ["Today's workout", "Start it, or pick another."],
     ["Edit Home", "At the bottom: choose which cards show here."]] },
-  workouts: { title: "Workouts", href: "/workout", intro: "Find a workout at your level, or a move for one body part.", items: [
+  workouts: { title: "Workouts", href: "/workout", intro: "Find a workout at your level, or an exercise for one body part.", items: [
     ["Your level", "Beginner, Intermediate or Advanced. Switch it any time and the workouts change."],
-    ["Workouts at your level", "Tap one to see every move, the time, and Start."],
+    ["Workouts at your level", "Tap one to see every exercise, the time, and Start."],
     ["Want something else?", "Tell me what you want and I'll build it. Or build one yourself."],
-    ["Browse by body part", "Every move for chest, back, arms and more, with how-to videos."]] },
+    ["Browse by body part", "Every exercise for chest, back, arms and more, with how-to videos."]] },
   train: { title: "Train", href: "/train", intro: "Where you start moving.", items: [
     ["Today's workout", "If one's planned, it's here to start."],
     ["Nothing planned?", "Tell me what you feel like and how long you've got, and I'll build it. Or pick one yourself, or go again on a past one."],
@@ -43,7 +43,7 @@ export const TOURS: Record<TourKey, Stop> = {
     ["With Giddit", "What I've built and changed for you."],
     ["More", "Nutrition, Journal, Friends, Learn, Equipment, Settings and Account."]] },
   saved: { title: "Saved", href: "/saved", intro: "Everything you kept, in one place.", items: [
-    ["Workouts and Exercises", "Tap the bookmark on any workout or move to keep it here."],
+    ["Workouts and Exercises", "Tap the bookmark on any workout or exercise to keep it here."],
     ["My workouts & plans, Sent & shared, Meal plan", "Everything you built (use it again, change it, copy it, send it), ones you sent, and your meal plan."]] },
 };
 const ORDER: TourKey[] = ["home", "workouts", "train", "activity", "you", "saved"];

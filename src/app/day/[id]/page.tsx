@@ -4,12 +4,14 @@ import { keepWorkout, keptFrom } from "@/lib/mine";
 import { update } from "@/lib/store";
 import Link from "next/link";
 import { useState } from "react";
-import { RepeatSheet } from "@/components/RepeatSheet";
+import { RepeatIt } from "@/components/RepeatIt";
 import { ExerciseMedia, MediaStrip } from "@/components/MediaStrip";
 import { mediaWhere } from "@/lib/media";
 import { useParams } from "next/navigation";
 import { BackButton, Screen } from "@/components/Chrome";
 import { RepeatIcon } from "@/components/Icons";
+import { ActionMenu, MI } from "@/components/ActionMenu";
+import { useRouter } from "next/navigation";
 import { clock, duration, labelDate, timeOfDay } from "@/lib/dates";
 import { Avatar } from "@/components/NeedAccount";
 import { joinedLine, partnerSets } from "@/lib/together";
@@ -28,6 +30,8 @@ function Body({ d }: { d: Data }) {
   const { id } = useParams<{ id: string }>();
   const w = d.workouts[id];
   const [repeating, setRepeating] = useState(false);
+  const [sure, setSure] = useState(false);
+  const router = useRouter();
   if (!w) {
     return (
       <div className="stack" style={{ paddingTop: 40 }}>
@@ -48,9 +52,27 @@ function Body({ d }: { d: Data }) {
           </span>
           <h1 className="title" style={{ fontSize: 24 }}>{w.name}</h1>
         </div>
-        <button className="btn small" onClick={() => setRepeating(true)}><RepeatIcon size={16} /> Repeat</button>
+        {/* One ⋯ (owner, Dec 15 cleanup): Repeat, Keep, Edit in one small menu instead of three buttons. */}
+        <ActionMenu label={w.name}
+          top={[
+            { icon: <RepeatIcon size={22} />, label: "Repeat", onClick: () => setRepeating(true), close: true },
+            keptFrom(d, w)
+              ? { icon: MI.bookmark(true), label: "Saved", on: true, onClick: () => router.push("/saved?tab=mine"), close: true }
+              : { icon: MI.bookmark(false), label: "Save", onClick: () => { const id = keepWorkout(w); update((x) => { if (x.workouts[w.id]) x.workouts[w.id].routineId = id; }); return "Saved to Made by me ✓"; } },
+            { icon: MI.edit, label: "Edit", onClick: () => router.push(`/workout/${w.id}`), close: true },
+          ]}
+          groups={[[{ icon: MI.remove, label: "Delete workout", onClick: () => setSure(true) }]]} />
       </div>
-      {repeating && <RepeatSheet d={d} w={w} onClose={() => setRepeating(false)} />}
+      {sure && (
+        <div className="confirm">
+          <span className="small">Delete {w.name} from your history? This can&apos;t be undone.</span>
+          <div className="row">
+            <button className="btn small grow" onClick={() => setSure(false)}>Keep</button>
+            <button className="btn small danger grow" onClick={() => { router.replace("/progress"); update((x) => { delete x.workouts[w.id]; }); }}>Delete</button>
+          </div>
+        </div>
+      )}
+      {repeating && <RepeatIt w={w} many onClose={() => setRepeating(false)} />}
 
       <div className="stats">
         <div className="stat"><span className="label">Duration</span><span className="big-num">{duration(elapsedSeconds(w))}</span></div>
@@ -103,21 +125,9 @@ function Body({ d }: { d: Data }) {
 
       <TogetherCard w={w} />
 
-      {(w.note || w.feeling || w.effort) && (
-        <section className="card journal">
-          <span className="card-title">Workout notes</span>
-          {w.effort ? <span className="tag" style={{ alignSelf: "flex-start" }}>{w.effort === "easy" ? "Felt easy" : w.effort === "tough" ? "Felt tough" : "Just right"}</span> : w.feeling ? <span className="tag" style={{ alignSelf: "flex-start" }}>Felt: {FEELING[w.feeling]}</span> : null}
-          {w.note && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{w.note}</p>}
-        </section>
-      )}
-
+      {/* One journal (owner, Dec 15): no workout notes or "how it felt" card. The day's journal shows only if you wrote in it. */}
       <JournalThatDay d={d} date={w.date} />
 
-      {/* Every workout you did can be kept and used again (owner, Dec 12). */}
-      {keptFrom(d, w)
-        ? <Link className="btn block" href="/workout?tab=mine">In My workouts ✓</Link>
-        : <button className="btn block" onClick={() => { const id = keepWorkout(w); update((x) => { if (x.workouts[w.id]) x.workouts[w.id].routineId = id; }); }}>Keep as my workout</button>}
-      <Link className="btn block" href={`/workout/${w.id}`}>Open and edit this workout</Link>
     </>
   );
 }
@@ -132,15 +142,17 @@ function JournalThatDay({ d, date }: { d: Data; date: string }) {
     e.wake ? `Woke up: ${WAKE[e.wake]}` : "",
     e.meals.filter((m) => m.text.trim()).length ? `${e.meals.filter((m) => m.text.trim()).length} meals` : "",
   ].filter(Boolean) : [];
+  if (!pills.length && !e?.notes?.trim()) return null;
   return (
     <section className="card">
       <div className="between">
-        <span className="card-title">Journal that day</span>
+        <span className="card-title">Journal</span>
         <Link className="link" href={`/journal?date=${date}`}>Open</Link>
       </div>
       {pills.length ? (
         <div className="chips" style={{ gap: 6 }}>{pills.map((p) => <span key={p} className="tag">{p}</span>)}</div>
-      ) : <span className="small muted">Nothing written for this day yet.</span>}
+      ) : null}
+      {e?.notes?.trim() && <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{e.notes.trim().slice(0, 240)}</p>}
     </section>
   );
 }

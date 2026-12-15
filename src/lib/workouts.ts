@@ -34,6 +34,9 @@ export const WARMUPS: { name: string; details: string }[] = [
   { name: "Treadmill", details: "5–10 min · brisk walk or easy jog" },
   { name: "Bike", details: "5–10 min · easy pace" },
   { name: "Jump rope", details: "3–5 min" },
+  { name: "Leg swings & squats", details: "5 min · leg swings, hip circles, 15 easy bodyweight squats" },
+  { name: "Band pull-aparts & push-ups", details: "5 min · arm circles, 2 × 15 pull-aparts, 10 easy push-ups" },
+  { name: "Rowing machine", details: "5 min · easy pace" },
 ];
 
 // HIIT moves (3.9). Ones in the starter list link to it; the rest are named moves with no how-to yet.

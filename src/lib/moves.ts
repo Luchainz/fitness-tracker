@@ -80,3 +80,14 @@ export function toExercise(text: string, s: Scheme): WorkoutExercise {
     sets: Array.from({ length: n }, () => ({ done: false, target: timed ? (seconds ?? 40) : s.reps, weight: m.weight })),
   };
 }
+
+/** What kind of move this is, in a word (owner, Dec 15: "Move" told you nothing). Read from the name. */
+export function moveType(name: string): string {
+  const n = name.toLowerCase();
+  if (/stretch|pose|child|pigeon|cobra|fold|twist|butterfly|reach/.test(n)) return "Stretch";
+  if (/breath/.test(n)) return "Breathing";
+  if (/circle|swing|cat-cow|march|jumping jack|pull-apart|walk|jog|bike|row machine|roll/.test(n)) return "Warm-up";
+  if (/plank|hold|wall sit|hollow|bird dog|dead bug|crunch|sit-up|v-up|bug/.test(n)) return "Core";
+  if (/sprint|jump|hop|bound|skip|rope|burpee|climber|high knees|shuffle|slam|throw/.test(n)) return "Power & cardio";
+  return "Strength";
+}

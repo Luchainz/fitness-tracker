@@ -105,7 +105,7 @@ function BlocksSheet({ d, w, secs, minutes, onStart, onClose }: { d: Data; w: Li
           {secs.map((s, i) => { const open = folds.isOpen(String(i)); return (
             <section key={i} className={`qcard ${open ? "" : "closed"}`} style={{ "--c": category(w.cat)?.from } as CSSProperties}>
               <button className="qcard-head" onClick={() => folds.toggle(String(i))} aria-expanded={open}>
-                <span className="qhead-txt"><h3 style={{ fontSize: 24 }}>{s.name}</h3>{!open && <small>{s.lines.length} moves · tap to open</small>}</span>
+                <span className="qhead-txt"><h3 style={{ fontSize: 24 }}>{s.name}</h3>{!open && <small>{s.lines.length} exercises · tap to open</small>}</span>
                 <span className="qrounds num" style={{ fontSize: 22 }}><RepeatIcon size={22} /> {s.rounds}x</span>
                 <FoldChevron open={open} />
               </button>

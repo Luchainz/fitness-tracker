@@ -10,7 +10,7 @@ export function GiddSwitch({ on, onChange, more = true }: { on: boolean; onChang
       <button className={`help-row ${on ? "on" : ""}`} role="switch" aria-checked={on} onClick={() => onChange(!on)} style={{ borderBottom: 0 }}>
         <span className="help-ic gidd-ic" aria-hidden><Sparkle size={18} /></span>
         <span className="grow" style={{ minWidth: 0, textAlign: "left" }}>
-          <b style={{ display: "block" }}>Giddit Trainer</b>
+          <b style={{ display: "block" }}>Giddit, your trainer</b>
           <span className="small muted">{on ? "On. He builds, plans and adjusts for you." : "Off. You find, build and plan it yourself."}</span>
         </span>
         <span className="help-sw" aria-hidden><span /></span>

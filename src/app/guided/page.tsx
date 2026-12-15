@@ -110,7 +110,7 @@ function Body({ d }: { d: Data }) {
 
       {g.x.length > 0 && (
         <section className="card guided-card">
-          <span className="sec-label">{name} · {g.x.length} moves</span>
+          <span className="sec-label">{name} · {g.x.length} exercises</span>
           {g.x.map((mv, i) => (
             <div key={i} className="guided-row">
               <span className="guided-n num">{i + 1}</span>

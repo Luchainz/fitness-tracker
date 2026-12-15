@@ -29,9 +29,10 @@ function Body({ d }: { d: Data }) {
   const [lb, setLb] = useState(String(latestLb(d) ?? ""));
   const w = Number(lb) || 0;
   // Height and sex (optional) let GIDDIT use Mifflin-St Jeor, the standard estimate dietitians use (accuracy, Dec 12).
-  const [ft, setFt] = useState(g.heightIn ? String(Math.floor(g.heightIn / 12)) : "");
-  const [inch, setInch] = useState(g.heightIn ? String(g.heightIn % 12) : "");
-  const [sex, setSex] = useState<"m" | "f" | undefined>(g.sex);
+  const h0 = g.heightIn ?? d.profile?.heightIn;
+  const [ft, setFt] = useState(h0 ? String(Math.floor(h0 / 12)) : "");
+  const [inch, setInch] = useState(h0 ? String(h0 % 12) : "");
+  const [sex, setSex] = useState<"m" | "f" | undefined>(g.sex ?? (d.mapBody === "female" ? "f" : d.mapBody === "male" ? "m" : undefined));
   const heightIn = (Number(ft) || 0) * 12 + (Number(inch) || 0) || undefined;
   const age = ageOf(d.profile);
   const s = w ? suggestTargets(w, aim, rate, { heightIn, sex, age }) : null;
@@ -41,7 +42,7 @@ function Body({ d }: { d: Data }) {
   const save = () => {
     if (!vals) return;
     if (w && w !== latestLb(d)) setWeight(w);
-    update((x) => { x.foodGoal = { ...vals, aim, rate, auto: !custom, heightIn, sex }; });
+    update((x) => { x.foodGoal = { ...vals, aim, rate, auto: !custom, heightIn, sex }; if (x.profile && heightIn) x.profile.heightIn = heightIn; });
     router.push("/food");
   };
   return (
@@ -85,7 +86,7 @@ function Body({ d }: { d: Data }) {
             {aim === "maintain" ? `About ${s.maintain.toLocaleString()} keeps you where you are.` : `You burn about ${s.maintain.toLocaleString()} a day. ${aim === "lose" ? `Eating ${(s.maintain - s.kcal).toLocaleString()} less` : `Eating ${(s.kcal - s.maintain).toLocaleString()} more`} gets you ${aim === "lose" ? "down" : "up"} about ${rate} lb a week.`}
             {" "}Protein keeps your muscle{aim === "gain" ? " growing" : ""}. A starting point: check your weight every week and nudge it.
           </span>
-          <span className="src-tag">Estimate · {s.how === "Mifflin-St Jeor" ? "Mifflin-St Jeor formula, moderately active" : `15 cal per lb rule of thumb${!heightIn || !sex ? " (add height and sex for a closer number)" : !age ? " (add your birthday in your profile for a closer number)" : ""}`} · protein {aim === "maintain" ? "0.8" : "1"} g per lb</span>
+          <span className="src-tag">Estimate · {s.how === "Mifflin-St Jeor" ? "Mifflin-St Jeor formula, moderately active" : `15 cal per lb rule of thumb${!heightIn || !sex ? " (add height and sex for a closer number)" : !age ? " (add your age in Settings for a closer number)" : ""}`} · protein {aim === "maintain" ? "0.8" : "1"} g per lb</span>
           {custom ? (
             <div className="food-grid">
               {(["kcal", "protein", "carbs", "fat"] as const).map((k) => (

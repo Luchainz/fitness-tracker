@@ -1,11 +1,16 @@
 "use client";
 
-// Calendar lives in You → History (owner, Dec 12: one way to do one thing). Old links land here there.
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+// Calendar (owner, Dec 15): its own page, opened from Home's week ⋯ and Activity's ⋯ (one way to each thing).
+import { BackButton, Screen } from "@/components/Chrome";
+import { CalendarView } from "@/components/CalendarView";
 
-export default function Moved() {
-  const router = useRouter();
-  useEffect(() => { router.replace("/progress"); }, [router]);
-  return <div className="screen" aria-busy="true" />;
+export default function CalendarPage() {
+  return (
+    <Screen>{(d) => (
+      <>
+        <div className="head"><BackButton /></div>
+        <CalendarView d={d} />
+      </>
+    )}</Screen>
+  );
 }

@@ -15,7 +15,8 @@ import { DateBar } from "@/components/JournalFuel";
 import { CaloriesLeft, DiaryCards, mealNow } from "@/components/food/FoodBits";
 import { QuickLog } from "@/components/food/QuickLog";
 import { MealPlanCard } from "@/components/HomeToday";
-import { BarcodeIcon, SearchIcon } from "@/components/Icons";
+import { BarcodeIcon, ChevronRight, SearchIcon } from "@/components/Icons";
+import type { CSSProperties } from "react";
 import { waterOz } from "@/components/DayLog";
 import { blankEntry } from "@/lib/journal";
 import { totals } from "@/lib/food";
@@ -59,6 +60,13 @@ function Body({ d }: { d: Data }) {
           <Link className="lh-btn" href={`/food/add?meal=${mealNow()}${q}`}><SearchIcon size={18} /> Search</Link>
         </div>
       </section>
+
+      {/* What to eat & why (owner, Dec 12): the same hub idea as Workouts, from GIDDIT's Learn articles. */}
+      <Link href="/food/find" className="eat-card" style={{ "--c": "#A8E030" } as CSSProperties}>
+        <span className="eat-emoji" aria-hidden>🥗</span>
+        <span className="grow"><b>What to eat &amp; why</b><span className="small muted">Before and after workouts, building muscle, losing fat and more.</span></span>
+        <ChevronRight size={18} />
+      </Link>
 
       <Fold id="cal" icon="🔥" title="Calories & macros" open={!!open.cal} onToggle={() => toggle("cal")}
         summary={<>{Math.max(0, g.kcal - t.kcal).toLocaleString()} cal left · protein {Math.round(t.protein)}/{g.protein} g</>}>

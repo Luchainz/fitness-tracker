@@ -6,6 +6,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookmarkIcon, LibRow } from "@/components/LibraryCards";
 import { libWorkout, type Fit } from "@/lib/library";
+import { curated, subOf } from "@/lib/curated";
+
+/** A saved Curated group ("c:women/glutes"): its category and group, if both still exist. */
+export function curatedSub(k: string) {
+  const [ck, sk] = k.slice(2).split("/");
+  const c = curated(ck);
+  const s = c && subOf(c, sk);
+  return c && s ? { c, s } : null;
+}
 import { shortDate } from "@/lib/dates";
 import { isSaved, routineParts, toggleSaved } from "@/lib/routines";
 import type { Data, Routine, Workout } from "@/lib/types";
@@ -13,7 +22,7 @@ import { countExercises, countSets } from "@/lib/workouts";
 
 /** Saved keys that still point at something: l: ready-made, w: workout, p: program, r: routine. */
 export function savedWorkoutKeys(d: Data): string[] {
-  return d.saved.filter((k) => (k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : k.startsWith("l:") ? libWorkout(k.slice(2)) : k.startsWith("r:") ? d.routines[k.slice(2)] : false));
+  return d.saved.filter((k) => (k.startsWith("c:") ? curatedSub(k) : k.startsWith("w:") ? d.workouts[k.slice(2)] : k.startsWith("p:") ? d.programs.find((p) => p.id === k.slice(2)) : k.startsWith("l:") ? libWorkout(k.slice(2)) : k.startsWith("r:") ? d.routines[k.slice(2)] : false));
 }
 
 export function savedWorkoutRows(d: Data, keys: string[], fit: Fit, today: string, onStart: (routineId: string) => void): ReactNode[] {
@@ -36,7 +45,7 @@ export function Bookmark({ d, k, name }: { d: Data; k: string; name: string }) {
 }
 
 export function WorkoutRow({ d, w, today }: { d: Data; w: Workout; today: string }) {
-  const sub = `${shortDate(w.date)}${w.date === today ? " · Today" : ""} · ${countExercises(w)} ex · ${countSets(w)} sets`;
+  const sub = `${shortDate(w.date)}${w.date === today ? " · Today" : ""} · ${countExercises(w)} exercise${countExercises(w) === 1 ? "" : "s"} · ${countSets(w)} sets`;
   const done = w.status === "completed" || w.status === "incomplete";
   return (
     <div className="list-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
@@ -64,13 +73,13 @@ export function RoutineRow({ d, r, onStart }: { d: Data; r: Routine; onStart: (i
         <div className="grow" style={{ minWidth: 0 }}>
           <b>{r.name}</b>
           <div className="small muted">
-            {routineParts(r)} · {n} ex · {r.timesUsed ? `used ${r.timesUsed}×${r.lastUsed ? `, last ${shortDate(r.lastUsed)}` : ""}` : "not used yet"}
+            {routineParts(r)} · {n} exercise{n === 1 ? "" : "s"} · {r.timesUsed ? `used ${r.timesUsed}×${r.lastUsed ? `, last ${shortDate(r.lastUsed)}` : ""}` : "not used yet"}
           </div>
         </div>
         <Bookmark d={d} k={`r:${r.id}`} name={r.name} />
       </div>
       <div className="row" style={{ gap: 8 }}>
-        <Link className="btn small grow" href={`/workout/new?routine=${r.id}`}>Use as base</Link>
+        <Link className="btn small grow" href={`/workout/new?routine=${r.id}`}>Edit</Link>
         <button className="btn small primary grow" onClick={() => onStart(r.id)}>Start</button>
       </div>
     </div>

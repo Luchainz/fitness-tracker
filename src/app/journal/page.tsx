@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { AppHeader } from "@/components/Brand";
-import { DailySummary, DateBar, FoodLink, Timeline, VoiceLog } from "@/components/JournalFuel";
+import { ActionMenu, MI } from "@/components/ActionMenu";
+import { Notebook, nbRowsFor } from "@/components/Notebook";
+import { update } from "@/lib/store";
 import { DayLog, type LogKind } from "@/components/DayLog";
 import { shortDate, todayKey } from "@/lib/dates";
 import { FEELINGS, MOODS, hasContent, workoutLength } from "@/lib/journal";
@@ -33,48 +35,48 @@ function Body({ d }: { d: Data }) {
   const workoutDays = new Set(sortedWorkouts(d).filter((w) => w.status === "completed" && (w.note.trim() || w.feeling || w.effort)).map((w) => w.date));
   const days = [...new Set([...Object.values(d.journal).filter(hasContent).map((e) => e.date), ...workoutDays])].sort().reverse();
 
+  const [more, setMore] = useState(params.get("open") ? true : false);
+  const [editing, setEditing] = useState(false);
+  const goAll = (on: boolean) => { setTab(on ? "all" : "entry"); };
+  const off = new Set(d.journalRows ?? []);
+  const toggleRow = (k: string) => update((x) => {
+    const s = new Set(x.journalRows ?? []);
+    if (s.has(k)) s.delete(k); else s.add(k);
+    x.journalRows = [...s];
+  });
+
   return (
     <>
       <AppHeader d={d} />
       <div className="between">
-        <h1 className="title">Journal</h1>
-        <Link href="/progress" className="pill-link">12-week trends ›</Link>
+        <h1 className="title">{tab === "all" ? "All entries" : "Journal"}</h1>
+        <ActionMenu label="Journal" top={[
+          { icon: MI.edit, label: "Edit page", onClick: () => { setTab("entry"); setEditing(true); }, close: true },
+          { icon: MI.list, label: tab === "all" ? "This day" : "All entries", onClick: () => goAll(tab !== "all"), close: true },
+          { icon: MI.history, label: "Trends", onClick: () => router.push("/progress"), close: true },
+        ]} groups={[[
+          { icon: MI.add, label: more ? "Hide more logs" : "More logs", sub: "Sleep, weight, steps, mood", onClick: () => { setTab("entry"); setMore(!more); } },
+        ]]} />
       </div>
-      <div className="seg" role="tablist" style={{ alignSelf: "flex-start" }}>
-        <button role="tab" aria-selected={tab === "entry"} className={tab === "entry" ? "on" : ""} onClick={() => setTab("entry")}>{date === today ? "Today's entry" : "This day"}</button>
-        <button role="tab" aria-selected={tab === "all"} className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>All entries ({days.length})</button>
-      </div>
-      {tab === "entry"
-        ? <Entry key={date} d={d} date={date} />
-        : <AllEntries d={d} days={days} open={(k) => { setTab("entry"); router.push(k === today ? "/journal" : `/journal?date=${k}`); }} />}
-    </>
-  );
-}
-
-function Entry({ d, date }: { d: Data; date: string }) {
-  const params = useSearchParams();
-  const start = params.get("open") as LogKind | null;
-  const workouts = sortedWorkouts(d).filter((w) => w.date === date && w.status !== "planned");
-  return (
-    <>
-      <DateBar date={date} />
-      <DailySummary d={d} date={date} />
-      <VoiceLog d={d} date={date} />
-      <FoodLink d={d} date={date} />
-      <Timeline d={d} date={date} />
-      {workouts.map((w) => (
-        <Link key={w.id} href={`/day/${w.id}`} className="card journal">
-          <span className="small muted">From your workout · saved when you finished</span>
-          <span className="row" style={{ gap: 8 }}>
-            {w.feeling ? <span style={{ fontSize: 22 }} aria-hidden>{FEELINGS[w.feeling]}</span> : null}
-            <b>{w.name} · {workoutLength(w)}{w.kind && w.kind !== w.name ? ` · ${w.kind}` : ""}</b>
-          </span>
-          {w.note.trim() ? <span style={{ whiteSpace: "pre-wrap" }}>{w.note}</span> : <span className="small muted">No note written.</span>}
-          <span className="small accent">Linked to this workout · tap to open it</span>
-        </Link>
-      ))}
-
-      <DayLog d={d} date={date} full cards={false} start={start} />
+      {tab === "all" ? (
+        <AllEntries d={d} days={days} open={(k) => { setTab("entry"); router.push(k === today ? "/journal" : `/journal?date=${k}`); }} />
+      ) : (
+        <>
+          {editing && (
+            <section className="card nb-edit">
+              <div className="between"><b>Rows on your page</b><button className="btn small" onClick={() => setEditing(false)}>Done</button></div>
+              <div className="chips">
+                {nbRowsFor(d).map((r) => (
+                  <button key={r.k} className={`chip ${off.has(r.k) ? "" : "on"}`} aria-pressed={!off.has(r.k)} onClick={() => toggleRow(r.k)}>{off.has(r.k) ? "" : "✓ "}{r.t}</button>
+                ))}
+              </div>
+            </section>
+          )}
+          <Notebook key={date} d={d} date={date} />
+          {more && <DayLog d={d} date={date} full cards={false} start={params.get("open") as LogKind | null} />}
+          <span className="small faint" style={{ textAlign: "center" }}>Private, always.</span>
+        </>
+      )}
     </>
   );
 }

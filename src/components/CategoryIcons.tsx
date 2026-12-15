@@ -6,6 +6,22 @@ import type { ReactNode } from "react";
 const S = { fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
 const ICONS: Record<string, ReactNode> = {
+  // Build your own workout (owner, Dec 15): a builder's wrench crossed over a dumbbell.
+  build: (
+    <g {...S}>
+      <path d="M13 35L35 13" />
+      <path d="M11 29l8 8M29 11l8 8M8.5 33.5l6 6M33.5 8.5l6 6" />
+      <path d="M7.5 12.5a6 6 0 1 0 5-5l1 4-2 2z" />
+      <path d="M17.5 17.5L38 38" strokeWidth={4} />
+    </g>
+  ),
+  // Women's focus (owner, Dec 12): the plain female sign.
+  women: (
+    <g {...S}>
+      <circle cx="24" cy="18" r="11" />
+      <path d="M24 29v15M17 37h14" />
+    </g>
+  ),
   hiit: (
     <g {...S}>
       <circle cx="24" cy="27" r="15" />
@@ -181,7 +197,7 @@ const ICONS: Record<string, ReactNode> = {
 
 // New key → drawing (strength takes the barbell, cross the kettlebell, adaptive the chair); old keys still draw.
 const ALIAS: Record<string, string> = { strength: "gym", cross: "strength", adaptive: "seated", running: "cardio", plyo: "athletic", rehab: "lowimpact" };
-const NEW_DRAWN = new Set(["hiit", "cardio", "athletic", "yoga", "pilates", "mobility", "lowimpact"]);
+const NEW_DRAWN = new Set(["build", "hiit", "cardio", "athletic", "yoga", "pilates", "mobility", "lowimpact"]);
 
 export function CategoryIcon({ k, size = 64 }: { k: string; size?: number }) {
   const icon = NEW_DRAWN.has(k) || k.startsWith("part:") ? ICONS[k] : ICONS[ALIAS[k] ?? k] ?? ICONS[k];

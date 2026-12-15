@@ -141,5 +141,57 @@ select pg_temp.check(pg_temp.fails($$select * from public.gid_patterns$$), 'sign
 select pg_temp.check(pg_temp.fails($$select * from public.gid_insights$$), 'signed-in people cannot read the totals');
 reset role;
 delete from public.gid_patterns;
+-- People like you (0004): bands only, groups of 5 or more, server-only
+insert into public.gid_patterns (kind, level, h_band, w_band, item) select 'workout_kept', 0, 3, 2, 'quick-upper' from generate_series(1, 5);
+insert into public.gid_patterns (kind, level, h_band, w_band, item) values ('workout_kept', 0, 3, 2, 'booty-builder');
+select pg_temp.check((select count(*) from public.gid_similar) = 1, 'people-like-you groups under 5 are left out');
+select pg_temp.check(pg_temp.fails($$insert into public.gid_patterns (kind, level, h_band) values ('workout_kept', 0, 9)$$), 'bands only, never a real height');
+set role authenticated;
+select pg_temp.check(pg_temp.fails($$select * from public.gid_similar$$), 'signed-in people cannot read people-like-you totals');
+reset role;
+delete from public.gid_patterns;
+
+-- Made by members (0003): opt-in, waits for approval, a report hides it, only admins review ---------------------------
+insert into neon_auth."user" (id, email, name) values
+  ('00000000-0000-0000-0000-0000000000e1', 'eve@example.com', 'Eve'), ('00000000-0000-0000-0000-0000000000e2', 'fay@example.com', 'Fay'),
+  ('00000000-0000-0000-0000-0000000000e3', 'gus@example.com', 'Gus');
+insert into public.profiles (id, email, first_name, status, role) values
+  ('00000000-0000-0000-0000-0000000000e1', 'eve@example.com', 'Eve', 'active', 'member'),
+  ('00000000-0000-0000-0000-0000000000e2', 'fay@example.com', 'Fay', 'active', 'member'),
+  ('00000000-0000-0000-0000-0000000000e3', 'gus@example.com', 'Gus', 'active', 'admin');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e1', false);
+set role authenticated;
+insert into public.member_items (id, author_id, from_name, title, kind, item)
+  values ('00000000-0000-0000-0000-0000000000a1', public.uid(), 'Eve', 'Leg day', 'w', '{"v":1,"t":"w"}');
+select pg_temp.check((select status from public.member_items) = 'pending', 'a shared item starts waiting for approval');
+select pg_temp.check(pg_temp.fails($$insert into public.member_items (author_id, from_name, title, kind, item, status) values (public.uid(), 'Eve', 'x', 'w', '{}', 'approved')$$), 'nobody can skip approval');
+select pg_temp.check(pg_temp.fails($$insert into public.member_items (author_id, from_name, title, kind, item) values ('00000000-0000-0000-0000-0000000000e2', 'Fay', 'x', 'w', '{}')$$), 'nobody can share as someone else');
+update public.member_items set status = 'approved';
+select pg_temp.check((select status from public.member_items) = 'pending', 'makers cannot approve their own');
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e2', false);
+set role authenticated;
+select pg_temp.check((select count(*) from public.member_items) = 0, 'others cannot see an item before it is approved');
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e3', false);
+set role authenticated;
+update public.member_items set status = 'approved', reviewed_at = now();
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e2', false);
+set role authenticated;
+select pg_temp.check((select count(*) from public.member_items) = 1, 'members see it once an admin approves it');
+select public.count_member_save('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.check((select saves from public.member_items) = 1, 'saving it counts once');
+select pg_temp.check(pg_temp.fails($$select email from public.profiles$$), 'the shelf never exposes emails');
+insert into public.member_reports (item_id, user_id, reason) values ('00000000-0000-0000-0000-0000000000a1', public.uid(), 'spam');
+select pg_temp.check((select count(*) from public.member_items) = 0, 'a report hides it at once');
+select pg_temp.check((select count(*) from public.member_reports) = 0, 'members cannot read reports');
+reset role;
+set role anonymous;
+select pg_temp.check(pg_temp.fails($$select * from public.member_items$$), 'signed-out requests cannot read the shelf');
+reset role;
+delete from public.profiles where id = '00000000-0000-0000-0000-0000000000e1';
+select pg_temp.check((select count(*) from public.member_items) = 0, 'deleting an account takes their shared items down');
+select set_config('request.jwt.claim.sub', '', false);
 
 \echo 'All giddit database checks passed.'

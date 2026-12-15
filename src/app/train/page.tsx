@@ -1,107 +1,96 @@
 "use client";
 
 
-import { giddOn } from "@/lib/helpWith";
-import { wants } from "@/lib/helpWith";
 import { TourButton } from "@/components/Tour";
 
-// Train (owner, Dec 12): today's workout if one's planned. If not, Giddit greets you like the trainer you walked up to
-// at the gym ("what are we working on?") with a few one-tap starters, and the do-it-yourself picks sit right under
-// him, just as easy. Giddit folds away for people who'd rather not talk to him. Runs moved to Workouts > Running.
 import { AppHeader } from "@/components/Brand";
 import Link from "next/link";
 import { Suspense } from "react";
 import { TodayCard } from "@/components/TodayCard";
 import { Screen } from "@/components/Chrome";
-import { GidTop, useGidFold } from "@/components/GidCoach";
-import { openAssistant } from "@/components/Assistant";
-import { todayKey } from "@/lib/dates";
-import { sortedWorkouts } from "@/lib/workouts";
+import { useRouter } from "next/navigation";
+import { PlayIcon } from "@/components/Icons";
+import { addDays, duration, todayKey } from "@/lib/dates";
+import { countExercises, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
+import { materialize, occurrences, type Occurrence } from "@/lib/routines";
+import { lookOf } from "@/lib/weekLook";
+import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
-import { SuggestRow } from "@/components/Suggest";
-import { hidden, nextUp } from "@/lib/suggest";
 
 export default function Train() {
   return <Suspense><Screen>{(d) => <Body d={d} />}</Screen></Suspense>;
 }
 
+// The Train tab while nothing is running (owner, Dec 15): "that page is just waiting and it's highlighting what's
+// to come." Once a workout starts, the tab goes straight to the live workout. So here: the next workout with one big
+// Start, one small line for a plan you're following, or "No workout to preview yet" with two ways in. Nothing else.
 function Body({ d }: { d: Data }) {
-  const active = d.programs.find((p) => p.status === "active");
+  const router = useRouter();
   const today = todayKey();
   const all = sortedWorkouts(d);
-  const anyToday = all.some((w) => w.date === today && w.status !== "incomplete");
+  const live = all.find((w) => w.status === "in_progress" || w.status === "paused");
+  const next = live ? null : nextWorkout(d, today);
+  const plan = planLine(d, today);
+  const start = () => {
+    if (!next) return;
+    const id = next.w ? next.w.id : materialize(next.occ!);
+    update((x) => { const w = x.workouts[id]; if (w) { w.date = today; w.status = "in_progress"; w.startedAt ??= Date.now(); w.runningSince = Date.now(); } });
+    router.push(`/workout/${id}`);
+  };
   return (
     <>
       <AppHeader d={d} />
-      <div className="stack-sm" style={{ gap: 2 }}>
-        <h1 className="title">Train <TourButton page="train" /></h1>
-        {anyToday && <span className="small muted">Today&apos;s workout is ready.</span>}
-      </div>
-      {anyToday ? <TodayCard d={d} all={all} today={today} /> : <>
-        {giddOn(d) && <GidFloor d={d} />}
-        <NextUp d={d} />
-        <div className="train-own" aria-label="Do it yourself">
-          <Link href="/workout"><b>Pick a workout</b><span className="small muted">By level or body part</span></Link>
-          <Link href="/workout/new"><b>Build my own</b><span className="small muted">Choose the moves</span></Link>
-        </div>
-        <GoAgain d={d} />
-      </>}
-      {active && <Link className="link small" href="/progress">Following {active.name} ›</Link>}
+      <h1 className="title">Train <TourButton page="train" /></h1>
+      {live ? <TodayCard d={d} all={all} today={today} /> : next ? (
+        <section className="train-next" style={{ ["--c" as string]: next.look.color }}>
+          <span className="label">{next.date === today ? "Up next · Today" : `Up next · ${dayName(next.date)}`}</span>
+          <h2>{next.name}</h2>
+          <span className="muted">{next.sub}</span>
+          {next.moves.length > 0 && <ul className="tn-moves">{next.moves.slice(0, 4).map((m, i) => <li key={i}>{m}</li>)}{next.moves.length > 4 && <li className="muted">+{next.moves.length - 4} more</li>}</ul>}
+          <button className="btn primary block big" onClick={start}><PlayIcon size={18} /> Start</button>
+          {next.href && <Link className="link small" href={next.href} style={{ alignSelf: "center" }}>See the workout ›</Link>}
+        </section>
+      ) : (
+        <section className="train-empty">
+          <span className="te-ic" aria-hidden><PlayIcon size={26} /></span>
+          <h2>No workout to preview yet</h2>
+          <p className="muted">Want to start something? Pick a ready-made workout or build one from the exercises you like.</p>
+          <div className="row" style={{ gap: 10, alignSelf: "stretch" }}>
+            <Link className="btn primary grow" href="/workout">Find a workout</Link>
+            <Link className="btn grow" href="/workout/new">Build my own</Link>
+          </div>
+        </section>
+      )}
+      {!live && plan && <Link className="train-plan" href={plan.href}><span className="grow">{plan.text}</span><span aria-hidden>›</span></Link>}
     </>
   );
 }
 
-/** What to train next from your own pattern (only when it makes sense). */
-function NextUp({ d }: { d: Data }) {
-  const s = nextUp(d);
-  return s && wants(d, "tips") && !hidden(d, s.key) ? <SuggestRow s={s} /> : null;
+const dayName = (k: string) => new Date(`${k}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+
+/** The next planned workout or scheduled one of yours, in the next two weeks. */
+function nextWorkout(d: Data, today: string) {
+  const to = addDays(today, 14);
+  const ws = Object.values(d.workouts).filter((w) => w.status === "planned" && w.date >= today && w.date <= to)
+    .map((w) => ({ date: w.date, name: w.name || "Workout", look: lookOf(w.blocks, w.kind, w.name), sub: `${countExercises(w)} exercises · about ${duration(estimateSeconds(w.blocks, w.extras))}`, href: `/workout/${w.id}` as string | null, w, occ: null as Occurrence | null, moves: w.blocks.flatMap((b) => b.exercises.map((e) => e.name)) }));
+  const os = occurrences(d, today, to).map((o) => ({ date: o.date, name: o.routine.name, look: lookOf(o.routine.blocks, o.routine.kind, o.routine.name), sub: `${o.routine.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercises · ${o.routine.planDay ? "from your plan" : "one of yours"}`, href: null, w: null, occ: o, moves: o.routine.blocks.flatMap((b) => b.exercises.map((e) => e.name)) }));
+  return [...ws, ...os].sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
 }
 
-/** Giddit on the gym floor (owner, Dec 12): a short hello, then starters for people who'd rather tap than talk. Each one
- *  opens the chat and asks him; he follows up (today or the week, how long, reps, timed, equipment). */
-const STARTERS: [string, string][] = [
-  ["Build today's workout", "Build me a workout for today. Ask me what I feel like and how long I've got."],
-  ["Quick, 20 minutes", "I only have 20 minutes today. Build me something good."],
-  ["Plan my week", "Help me plan workouts for this week."],
-  ["Missing equipment", "The gym's busy or I don't have some equipment. Help me swap moves for what I have."],
-];
-
-function GidFloor({ d }: { d: Data }) {
-  const [folded, toggle] = useGidFold("train");
-  const first = d.profile?.firstName?.trim();
-  const say = `Hey${first ? ` ${first}` : ""}! What are we working on today?`;
-  return (
-    <section className={`card gid-card ${folded ? "folded" : ""}`} aria-label="Giddit, your trainer">
-      <GidTop folded={folded} onToggle={toggle} line={say} />
-      {!folded && <>
-        <p className="gid-say">{say} Tell me how long you&apos;ve got and what you feel like, and I&apos;ll set it up.</p>
-        <div className="gid-starts">
-          {STARTERS.map(([label, ask]) => <button key={label} className="chip" onClick={() => openAssistant(ask, false, true)}>{label}</button>)}
-        </div>
-        <button className="gid-talk" onClick={() => openAssistant()}>
-          <span className="grow">Talk to Giddit…</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" /></svg>
-        </button>
-      </>}
-    </section>
-  );
+/** One small line for a plan you're following: "Day 3 of 12 · Upper body" (owner, Dec 15: highlight it without getting in the way). */
+function planLine(d: Data, today: string): { text: string; href: string } | null {
+  const run = d.programs.find((p) => p.status === "active");
+  if (run) {
+    const ws = Object.values(d.workouts).filter((w) => w.programId === run.id).sort((a, b) => a.date.localeCompare(b.date));
+    const done = ws.filter((w) => w.status === "completed").length;
+    const nx = ws.find((w) => w.status === "planned" && w.date >= today);
+    if (ws.length) return { text: `Day ${Math.min(done + 1, ws.length)} of ${ws.length} · ${run.name}${nx?.name ? ` · next: ${nx.name}` : ""}`, href: "/progress" };
+  }
+  const mp = (d.myPlans ?? []).find((p) => p.startDate && p.startDate <= today);
+  if (mp?.startDate) {
+    const wk = Math.floor((Date.parse(today) - Date.parse(mp.startDate)) / (7 * 864e5)) + 1;
+    if (!mp.weeks || wk <= mp.weeks) return { text: `Week ${wk}${mp.weeks ? ` of ${mp.weeks}` : ""} · ${mp.name}`, href: "/programs/mine" };
+  }
+  return null;
 }
 
-/** Nothing planned today (owner, Dec 12, instead of a "today's pick"): your last few workouts, one tap to go again. */
-function GoAgain({ d }: { d: Data }) {
-  const seen = new Set<string>();
-  const last = sortedWorkouts(d).filter((w) => w.status === "completed").reverse()
-    .filter((w) => { const k = (w.name || "").toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3);
-  if (!last.length) return null;
-  return (
-    <section className="card" style={{ gap: 0 }} aria-label="Go again">
-      <span className="sec-label" style={{ paddingBottom: 6 }}>Go again</span>
-      {last.map((w) => (
-        <Link key={w.id} href={`/workout/${w.id}`} className="set-row saved-link">
-          <span className="grow"><b style={{ display: "block" }}>{w.name || "Workout"}</b><span className="small muted">{[...new Set(w.blocks.map((b) => b.part))].join(" · ")} · last {new Date(`${w.date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span></span>
-          <span aria-hidden>›</span>
-        </Link>
-      ))}
-    </section>
-  );
-}

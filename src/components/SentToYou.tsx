@@ -19,9 +19,9 @@ export function SentToYou() {
   // Nothing sent yet: say nothing (Dec 12 clean-up). Sending lives on each workout's Share button.
   if (!open.length) return null;
   return (
-    <section className="stack-sm" aria-label="Sent to you">
+    <section className="stack-sm" aria-label="Sent to me">
       <div className="between">
-        <span className="label">Sent to you</span>
+        <span className="label">Sent to me</span>
         <span className="small"><Link className="link" href="/send">Send a workout</Link> <span className="muted">·</span> <Link className="link" href="/friends">Friends</Link></span>
       </div>
       {open.map((x) => {
@@ -53,7 +53,7 @@ export function AccountLink({ initial }: { initial: string }) {
   return (
     <span className="row" style={{ gap: 8 }}>
       {a.user && <Link href="/send" className="pill-btn">Send</Link>}
-      <Link href="/theme" className="ring-btn" aria-label="Theme colour"><i /></Link>
+      <Link href="/theme" className="ring-btn" aria-label="App colour"><i /></Link>
       <Link href="/profile" className="avatar-wrap" aria-label="Profile and settings">
         <span className="avatar" style={a.user ? { boxShadow: "0 0 0 2px var(--bg), 0 0 0 3px var(--accent)" } : undefined}>{initial}</span>
         {admin && <span className="badge">ADMIN</span>}

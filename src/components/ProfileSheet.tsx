@@ -55,13 +55,12 @@ export function ProfileSheet({ d, onClose }: { d: Data; onClose: () => void }) {
     } catch { /* closed the share sheet */ }
   };
   const rows = [
-    { href: "/saved", title: "Saved", sub: `${d.saved.length} workout${d.saved.length === 1 ? "" : "s"} · ${d.favourites.length} exercise${d.favourites.length === 1 ? "" : "s"}` },
     { href: "/journal", title: "Journal", sub: d.journal[todayKey()] ? "Today's entry started" : "How did today go?" },
     { href: "/friends", title: "Friends", sub: a.user ? "Train together, send workouts" : "Sign in to add friends" },
     { href: "/learn", title: "Educate", sub: `${d.learn.read.length} of ${LESSONS.length} lessons read` },
-    { href: "/places", title: "Equipment & preferences", sub: "Full gym or bodyweight, and what you have" },
-    { href: "/profile", title: "Profile & settings", sub: "Name, training, notifications, privacy" },
-    { href: "/theme", title: "App colour", sub: "The colour the whole app uses" },
+    { href: "/places", title: "Equipment & preferences", sub: "" },
+    { href: "/profile", title: "Profile & settings", sub: "" },
+    { href: "/theme", title: "App colour", sub: "" },
     { href: "/account", title: "Account", sub: a.user ? "Signed in · sync and sign out" : "Sign in to sync and add friends" },
     ...(admin ? [{ href: "/admin", title: "Admin", sub: "People and requests" }] : []),
   ];
@@ -100,7 +99,7 @@ export function ProfileSheet({ d, onClose }: { d: Data; onClose: () => void }) {
         <div className="card" style={{ gap: 0, padding: "2px 14px" }}>
           {rows.map((s) => (
             <Link key={s.href} href={s.href} className="set-link" onClick={onClose}>
-              <span className="grow"><b style={{ display: "block" }}>{s.title}</b><span className="small muted">{s.sub}</span></span>
+              <span className="grow"><b style={{ display: "block" }}>{s.title}</b>{s.sub && <span className="small muted">{s.sub}</span>}</span>
               <ChevronRight />
             </Link>
           ))}

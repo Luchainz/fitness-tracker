@@ -5,6 +5,8 @@
 // plan, things to log, or a plan for someone else. Workouts are built here from GIDDIT's own exercise list (lib/coach),
 // so every move has Swap <part> (same muscle), Change exercise (another movement) and Remove. Without the server
 // (no key, signed out, offline) the simple asks still work: workouts by body part and quick logs.
+import { ageOf } from "./library";
+import { brainAnswer, brainQuick } from "./brain";
 import { nextUp, usualFoods } from "./suggest";
 import { helpList, wants } from "./helpWith";
 import { addSection, cardioBlock, removeExtras, removeSection, setExtras, swapExtras, swapSection } from "./sections";
@@ -33,7 +35,7 @@ export type Weekday = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
 export type DayStyle = "lift" | Exclude<CategoryKey, "strength"> | "running" | "plyo" | "seated" | "rehab";
 /** lib / lv: a day that is one of GIDDIT's ready-made workouts at a set level ("Build on this", Dec 12). */
 export type AiDay = { weekday: Weekday; name: string; style: DayStyle; parts: BodyPart[]; minutes: number; lib?: string; lv?: 0 | 1 | 2 };
-export type AiPhase = { name: string; weeks: number; goal: CoachGoal; focus: string; days: AiDay[] };
+export type AiPhase = { name: string; weeks: number; goal: CoachGoal; focus: string; days: AiDay[]; why?: string /* Extend plans: why this week (owner, Dec 15) */ };
 export type AiProgram = { name: string; expect: string; phases: AiPhase[] };
 export type AiEdit = { action: "swap" | "replace" | "remove" | "add" | "sets" | "timer" | "warmup" | "cooldown" | "section_remove" | "section_swap" | "section_add"; move: string; part: BodyPart; sets: number; reps: number; weight: string;
   to?: string; weights?: string[]; rest?: number; rests?: number[]; seconds?: number; warmup?: { name: string; details: string }[] };
@@ -48,6 +50,7 @@ export const PLACES: Record<string, { name: string; href: string; words: RegExp 
   saved: { name: "Saved", href: "/saved", words: /\bsaved|bookmark/ },
   train: { name: "Train", href: "/train", words: /\btrain\b/ },
   run: { name: "Runs", href: "/run", words: /\bruns?\b|running|treadmill/ },
+  eat: { name: "What to eat & why", href: "/food/find", words: /what (should|to|do|can) i eat|what to eat|eat (before|after)|foods? for|pre.?workout (food|meal|snack)|post.?workout (food|meal)/ },
   nutrition: { name: "Nutrition", href: "/food", words: /\bnutrition|\bfood\b|calories|macros/ },
   mealplan: { name: "Meal plan", href: "/food/plan", words: /meal ?plan|meal prep/ },
   foodgoals: { name: "Food goals", href: "/food/goals", words: /food goal|calorie goal|macro goal/ },
@@ -63,6 +66,7 @@ export const PLACES: Record<string, { name: string; href: string; words: RegExp 
   weight: { name: "Weight goal", href: "/goals/weight", words: /weigh-?ins?|weight goal|my weight/ },
   badges: { name: "Badges", href: "/achievements", words: /badges?|achievements?|streaks?/ },
   report: { name: "Monthly report", href: "/report", words: /report/ },
+  tour: { name: "the tour", href: "/tour", words: /\btour\b/ },
 };
 export type PlaceKey = keyof typeof PLACES;
 /** "take me to my journal", "where's settings", "open my calendar" → that place (works offline too). */
@@ -70,11 +74,11 @@ export function placeFor(text: string): PlaceKey | null {
   const t = text.toLowerCase();
   if (!/\b(take me|go to|open|where('?s| is| are| do i| can i)|show me|find|navigate|how do i get)\b/.test(t)) return null;
   const hit = (Object.keys(PLACES) as PlaceKey[]).filter((k) => PLACES[k].words.test(t));
-  const order: PlaceKey[] = ["mealplan", "foodgoals", "weight", "calendar", "browse", "programs", "build", "saved", "journal", "settings", "account", "equipment", "friends", "learn", "badges", "report", "goals", "run", "nutrition", "you", "workouts", "train", "home"];
+  const order: PlaceKey[] = ["tour", "eat", "mealplan", "foodgoals", "weight", "calendar", "browse", "programs", "build", "saved", "journal", "settings", "account", "equipment", "friends", "learn", "badges", "report", "goals", "run", "nutrition", "you", "workouts", "train", "home"];
   return order.find((k) => hit.includes(k)) ?? null;
 }
 
-export type AiAnswer = { reply: string; go?: string | null; find?: string | null; workout: AiWorkout | null; meals: AiMeals | null; log: AiLog | null; person: AiPerson | null; remember?: string[]; program?: AiProgram | null; edits?: AiEdit[] | null; settings?: AiSettings | null; undo?: boolean };
+export type AiAnswer = { reply: string; go?: string | null; find?: string | null; workout: AiWorkout | null; meals: AiMeals | null; log: AiLog | null; person: AiPerson | null; remember?: string[]; program?: AiProgram | null; edits?: AiEdit[] | null; settings?: AiSettings | null; undo?: boolean; name?: string; free?: boolean /* from the free brain (lib/brain) */; choices?: { label: string; say?: string; href?: string }[] /* one-tap next steps or "Which one?" */; learn?: string /* their words, learned when they pick a choice */; avoid?: string[] /* foods to leave out */; limits?: string[] /* areas to work around */ };
 
 /** A built workout in the chat: the moves, editable in place. */
 export type ChatPlan = { name: string; parts: BodyPart[]; goal: CoachGoal; items: Item[]; seed: number; supersets?: boolean; level?: 0 | 1 | 2 /* who it's for, when not you */ };
@@ -93,6 +97,8 @@ export type ChatMsg = {
   go?: string; // a place in the app (PLACES) Git offers to open
   find?: string; // keywords: the top matching workouts / plans / moves show as cards to tap (Dec 12)
   sharedId?: string; // a plan for someone else, saved under Workouts → Sent & Shared
+  choices?: { label: string; say?: string; href?: string }[]; // one-tap next steps (Dec 15), or "Which one?"
+  learn?: string; // the words to learn from the pick (Dec 15)
 };
 
 export const CAPABILITIES = [
@@ -260,6 +266,9 @@ export function localAnswer(text: string): AiAnswer {
     const level = /beginner|brand new|never (lifted|trained|worked out)|first time|just starting/.test(t) ? "beginner" : /intermediate|some experience/.test(t) ? "intermediate" : /advanced|experienced|athlete/.test(t) ? "advanced" : "";
     return { ...none, reply: `Here's a ${level ? `${level} ` : ""}${uniq.join(" & ").toLowerCase()} workout. Tap a move to swap or remove it.`, workout: { name: dayName(uniq), parts: uniq, minutes: mins ? Number(mins[1]) : 45, goal, level } };
   }
+  // What to eat & why (owner, Dec 12): food questions land on the Nutrition hub, built from GIDDIT's Learn articles.
+  if (/\b(eat|eating|food|foods|meal|meals|snack|protein|carbs?|diet)\b/.test(t) && !/\blog|\bate\b|\bhad\b/.test(t))
+    return { ...none, reply: "Here are foods that help, and why. Tap one to see its real numbers.", find: t };
   const topic = /stretch|mobility|yoga|pilates|hiit|cardio|boxing|warm[- ]?up|recovery|injur|plan|program|running|run\b/.exec(t);
   if (topic) return { ...none, reply: "Here are a few that fit. Tap one to open it.", find: topic[0] };
   return { ...none, reply: "I can build workouts and log water or weight on this phone. Meal prep and plans for other people need Giddit online, which needs you signed in." };
@@ -291,6 +300,11 @@ export function whereAmI(loc: { pathname: string; search: string } | null = type
 }
 
 export async function ask(d: Data, history: ChatMsg[]): Promise<AiAnswer> {
+  // Quick things never wait for the AI (owner, Dec 15): "eggs and toast for breakfast", "swap squats", "call me Sam",
+  // "take me to my journal" are done on the phone, free and instant.
+  const lastText = [...history].reverse().find((m) => m.role === "user")?.text ?? "";
+  const quick = brainQuick(d, lastText);
+  if (quick) return quick;
   const today = todayKey();
   const e = d.journal[today];
   const food = totals(e?.meals ?? []);
@@ -303,6 +317,8 @@ export async function ask(d: Data, history: ChatMsg[]): Promise<AiAnswer> {
     // What they told Giddit before (round 24): he remembers and says so once, so they can trust him.
     remembered: (d.giddFacts ?? []).map((f) => f.text),
     name: d.profile?.firstName ?? "", level: ["beginner", "intermediate", "advanced"][d.profile?.level ?? 0], goals: d.profile?.goals ?? [],
+    // Height and age (Dec 15, optional): for starting weights, meal sizes and picks. What they'd like more of, too.
+    heightIn: d.profile?.heightIn ?? d.foodGoal?.heightIn ?? null, age: ageOf(d.profile), prefer: d.prefer ?? [],
     weightLb: lastW ?? null, foodGoal: d.foodGoal ?? null, today: { kcal: food.kcal, protein: food.protein, waterOz: e?.waterOz ?? 0 },
     liveWorkout: targetOf(d) ? { ...workoutBrief(targetOf(d)!), sections: sectionsOf(targetOf(d)!) } : null,
     // What a trainer who knows you remembers (owner, Dec 12): your last sessions and the weights you used.
@@ -324,13 +340,10 @@ export async function ask(d: Data, history: ChatMsg[]): Promise<AiAnswer> {
   const res = await api<Partial<AiAnswer> & { message?: string }>("/api/assistant", {
     context, messages: history.slice(-12).map((m) => ({ role: m.role, text: m.text })),
   });
+  // No key, a spend limit reached, offline or any error: the free brain answers, quietly (owner, Dec 15).
   if (res.error || typeof res.reply !== "string") {
     const last = [...history].reverse().find((m) => m.role === "user")?.text ?? "";
-    const sec = targetOf(d) ? localSectionEdits(last) : null;
-    if (sec) return sec;
-    const local = localAnswer(last);
-    if (res.error === "signin" || res.error === "setup" || res.error?.startsWith("Couldn't reach")) return local;
-    return { ...local, reply: local.workout || local.log ? local.reply : (res.message ?? local.reply) };
+    return brainAnswer(d, last);
   }
   return { reply: res.reply, settings: (res as { settings?: AiSettings }).settings ?? null, undo: !!(res as { undo?: boolean }).undo, workout: res.workout ?? null, meals: res.meals ?? null, log: res.log ?? null, person: res.person ?? null, remember: (res as { remember?: string[] }).remember ?? [], program: res.program ?? null, edits: res.edits ?? null, go: res.go ?? null, find: (res as { find?: string | null }).find ?? null };
 }

@@ -20,6 +20,17 @@ import { TOUR_SLIDES } from "../src/lib/content/tour";
 import { copyPlan, copyWorkout, deletePlan, editPlan, keepReadyMade, keepWorkout, myRoutines, newPlan, saveWorkoutChanges, savePlanFrom, startPlan, stopPlan } from "../src/lib/mine";
 import { myPlanPayload } from "../src/lib/share";
 import { occurrences } from "../src/lib/routines";
+import { movesIn, otherMovesIn, WHO } from "../src/lib/book";
+import { EAT_BOOKS, foodsIn, lesson, withoutAvoided } from "../src/lib/content/eat";
+import { READ } from "../src/lib/content/about";
+import { LESSONS } from "../src/lib/content/learn";
+import { findHits } from "../src/lib/search";
+import { localAnswer } from "../src/lib/assistant";
+import { brainAnswer, brainQuick, knowledge, plain, phraseKey } from "../src/lib/brain";
+import { heightBand, weightBand } from "../src/lib/body";
+import { POCKET } from "../src/lib/content/pocket";
+import { tally, shouldAsk } from "../src/components/Suggest";
+import { inCategory } from "../src/lib/library";
 import { usualFoods, eatPicks, forWorkout, hidden, dismiss, nextUp } from "../src/lib/suggest";
 
 let fails = 0, passes = 0;
@@ -259,6 +270,110 @@ ok(maintenance(180).how === "rule of thumb", "falls back to the rule of thumb wi
   ok(occurrences(getData(), "2030-01-07", "2030-03-31").length === 0, "stopping a plan takes its days off");
   deletePlan(plan); deletePlan(variant); deletePlan(got);
   ok(!(getData().myPlans ?? []).length && !!getData().routines[push], "deleting a plan keeps your workouts");
+}
+
+// The hub (owner, Dec 12): every style and Women's focus opens a book with workouts and real moves; food books come
+// from the Learn articles with no numbers; Giddit lands food questions on them.
+{
+  for (const c of CATEGORIES.filter((x) => x.key !== "adaptive" /* paused, owner Dec 15 */)) ok(movesIn(inCategory(c.key), null).length + otherMovesIn(inCategory(c.key)).length >= 10, `${c.name} book has moves`);
+  ok(CATEGORIES.every((c) => otherMovesIn(inCategory(c.key)).every((m) => !m.name.startsWith("@"))), "shared moves show by name");
+  ok(WHO.women.list().length >= 4 && movesIn(WHO.women.list(), null).length >= 5, "Women's focus has workouts and moves");
+  for (const b of EAT_BOOKS) {
+    ok(!!lesson(b.lesson), `${b.title}: its Learn article exists`);
+    ok(foodsIn(b).length >= 4 && foodsIn(b).every((f) => f.name && f.why && !/\d+\s*(g|cal|kcal)\b/i.test(f.why)), `${b.title}: foods with a why, no numbers`);
+    for (const m of b.more ?? []) ok(!!lesson(m), `${b.title}: read-more ${m} exists`);
+  }
+  ok(withoutAvoided(foodsIn(EAT_BOOKS[1]), ["eggs"]).every((f) => !/egg/i.test(f.name)), "foods I avoid stay out");
+  for (const [k, ids] of Object.entries(READ)) for (const id of ids) ok(LESSONS.some((l) => l.id === id), `Why it matters for ${k}: article ${id} exists`);
+  for (const k of [...CATEGORIES.map((c) => c.key), "women"]) ok(!!WHY[k] && !!READ[k], `${k} has a why and articles`);
+  const d0 = sampleData("Alex");
+  ok(findHits(d0, "what should I eat before a workout")[0]?.href === "/food/find?b=before", "food question lands on Before a workout");
+  ok(findHits(d0, "protein food")[0]?.href === "/food/find?b=protein", "protein lands on Build muscle");
+  ok(placeFor("take me to what to eat") === "eat", "Giddit can open What to eat & why");
+  const la = localAnswer("what should I eat after training");
+  ok(!!la.find && findHits(d0, la.find)[0]?.href === "/food/find?b=after", "offline Giddit answers food questions with the right page");
+  ok(findHits(d0, "arms workout")[0]?.group === "Workouts", "workout questions still land on workouts");
+}
+
+
+// Giddit's free brain (owner, Dec 15): does the quick things, answers from the app's own articles, offers the closest.
+{
+  const d0 = sampleData("Alex");
+  const eggs = brainQuick(d0, "Put eggs and toast for breakfast");
+  ok(eggs?.log?.meals[0]?.text === "eggs and toast" && eggs.log.meals[0].cat === "breakfast", "meal goes in as words");
+  ok(eggs?.log?.meals[0]?.kcal === 0, "never his own numbers");
+  ok(brainQuick(d0, "eggs and toast for breakfast")?.log?.meals[0]?.text === "eggs and toast", "no verb needed");
+  ok(brainQuick(d0, "a leg workout for monday") === null, "not every 'for' is a meal");
+  ok(brainQuick(d0, "lunch was chicken and rice")?.log?.meals[0]?.cat === "lunch", "lunch was …");
+  ok(brainQuick(d0, "what should I eat for breakfast") === null, "a question is not a log");
+  ok(brainQuick(d0, "call me sam")?.name === "Sam", "name");
+  ok(brainQuick(d0, "set my level to advanced")?.settings?.level === "advanced", "level");
+  ok(brainQuick(d0, "take me to my journal")?.go === "journal", "go");
+  ok(brainQuick(d0, "find me a chest workout") === null, "a build ask isn't hijacked by navigation");
+  ok(brainQuick(d0, "undo")?.undo === true, "undo");
+  const k = knowledge("why do I need rest days?");
+  ok(!!k && k.reply.length > 20, "why questions answer from Learn");
+  ok(brainAnswer(d0, "build me a leg workout").workout?.parts.includes("Legs") === true, "workouts still build");
+  const lw = Object.values(d0.workouts).find((w) => w.blocks.some((b) => b.exercises.some((e) => /squat/i.test(e.name))))!;
+  lw.status = "in_progress";
+  const sw = brainQuick(d0, "swap squats, my knee hurts");
+  ok(sw?.edits?.[0]?.action === "swap" && /squat/i.test(sw.edits[0].move), "swap one exercise, not the section");
+  ok(brainQuick(d0, "drop the warm-up")?.edits?.[0]?.action === "section_remove", "sections still work");
+  lw.status = "completed";
+  const odd = brainAnswer(d0, "qwerty zzz");
+  ok(!!odd.reply && odd.free === true, "nothing fits: still answers, free");
+}
+
+// Round Dec 15b: plain words, "Which one?", learned phrases, several asks, the pocket, people like you.
+{
+  const d0 = sampleData("Alex");
+  ok(plain("Um can you like pull up my journal real quick") === "open my journal", "filler and synonyms");
+  ok(brainQuick(d0, "um can you pull up my journal please")?.go === "journal", "plain words still go");
+  const which = brainQuick(d0, "workout");
+  ok(which?.reply === "Which one?" && which.choices?.length === 3 && which.learn === "workout", "bare 'workout' asks once");
+  ok(brainQuick(d0, "let's start my workout")?.go === "train", "start goes live");
+  ok(brainQuick(d0, "build me a chest workout") === null, "build isn't a 'Which one?'");
+  d0.gidPhrases = { [phraseKey("workout time")]: "take me to workouts" };
+  ok(brainQuick(d0, "Workout time!")?.go === "workouts", "learned phrase goes straight there");
+  delete d0.gidPhrases;
+  const two = brainQuick(d0, "eggs for breakfast, then set my water goal to 100");
+  ok(two?.log?.meals[0]?.text === "eggs" && two.settings?.waterGoalOz === 100, "two asks at once");
+  ok(brainQuick(d0, "chicken and rice for lunch")?.log?.meals[0]?.text === "chicken and rice", "'and' inside a meal isn't split");
+  ok(brainQuick(d0, "leave out meat")?.avoid?.includes("chicken") === true, "leave out meat covers chicken");
+  ok(brainQuick(d0, "I'm vegan")?.avoid?.includes("egg") === true, "vegan");
+  ok(brainQuick(d0, "I don't eat meat, what should I eat this week?") === null, "a question isn't an instant change");
+  ok(brainQuick(d0, "work around my knees")?.limits?.[0] === "knees", "limits");
+  // The pocket: every case answers kindly, and names numbers only as estimates.
+  const veg = brainAnswer(d0, "I don't eat meat, what should I eat this week?");
+  ok(/protein/i.test(veg.reply) && !!veg.choices?.length, "no-meat week has a real answer");
+  const lose = brainAnswer(d0, "I want to lose weight");
+  ok(/journey/.test(lose.reply) && !/fat (person|people)|lazy/i.test(lose.reply), "weight loss is kind");
+  d0.profile!.heightIn = 70; d0.profile!.age = 30;
+  const eat = brainAnswer(d0, "how many calories should I eat?");
+  ok(/\d{4} calories/.test(eat.reply) && /estimate/.test(eat.reply), "calories for them, called an estimate");
+  ok(/doctor|dietitian/.test(brainAnswer(d0, "should I take creatine?").reply), "supplements: honest edge");
+  ok(/not sure/.test(brainAnswer(d0, "who won the game last night").reply) || !!brainAnswer(d0, "who won the game last night").find, "outside fitness: honest");
+  ok(brainAnswer(d0, "what's the capital of France").reply.startsWith("I'm sorry, I'm not sure"), "never makes things up");
+  ok(POCKET.length >= 12 && POCKET.every((p) => !/\b(damn|hell|crap|fat ass|stupid)\b/i.test(p.reply({ lb: 180, heightIn: 70, age: 30, level: 0, kcal: 2500, kcalHow: "", live: false }))), "12 cases, no rough words");
+  // Bands, never real numbers.
+  ok(heightBand(69) === 3 && weightBand(185) === 3 && heightBand(null) === 0, "bands");
+  const kept = sampleData("Alex"); kept.profile!.heightIn = 69;
+  const lib = Object.values(kept.workouts).find((w) => w.status === "completed")!;
+  for (let i = 0; i < 3; i++) { const c = { ...lib, id: `k${i}`, libraryId: "q-gym-upper" }; kept.workouts[c.id] = c; }
+  const pat = patternsOf(kept, []).find((x) => x.p.kind === "workout_kept");
+  ok(pat?.p.item === "q-gym-upper" && pat.p.hBand === 3 && !("heightIn" in pat.p), "kept workout goes as bands only");
+  // People like you, when nothing of their own fits.
+  const fresh = sampleData("Alex"); fresh.workouts = {};
+  ok(nextUp(fresh, "2026-12-15", ["q-gym-upper"])?.text === "Works well for people starting where you are", "people-like-you suggestion");
+  ok(nextUp(fresh, "2026-12-15", []) === null, "nothing when there's no group yet");
+  // Pick/skip: ask once after 3 Not nows.
+  const t0 = sampleData("Alex");
+  tally(t0, "habit:Legs:1", "skip"); tally(t0, "habit:Chest:2", "skip");
+  ok(!shouldAsk(t0, "habit:x"), "not after 2");
+  tally(t0, "habit:Back:3", "skip");
+  ok(shouldAsk(t0, "habit:x"), "asks after 3 of a kind");
+  tally(t0, "habit:Back:4", "pick");
+  ok(!shouldAsk(t0, "habit:x"), "a pick resets it");
 }
 
 console.log(`${passes} passed, ${fails} failed`);

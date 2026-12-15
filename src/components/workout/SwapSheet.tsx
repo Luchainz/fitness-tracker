@@ -3,7 +3,9 @@
 // Swap sheet (3.10 Improvise, Dec 9): why (optional), Do it later / Skip it, the best 5 swaps with why each fits,
 // search for anything else, then This time only / Always in this workout.
 import { useState } from "react";
-import { REASONS, swapOptions, type SwapReason } from "@/lib/swap";
+import { REASONS, baseExercise, swapOptions, type SwapReason } from "@/lib/swap";
+import { recsFor } from "@/lib/pairs";
+import { GiddRecs } from "../GiddRecs";
 import type { Data, Equipment, Exercise, Workout, WorkoutExercise } from "@/lib/types";
 import { allExercises } from "@/lib/workouts";
 import { ExerciseThumb } from "../ExerciseFigure";
@@ -31,6 +33,10 @@ export function SwapSheet({
   const list = text
     ? allExercises(d).filter((x) => x.name.toLowerCase().includes(text) && (!have || have.includes(x.equipment))).slice(0, 8).map((ex) => ({ ex, why: ex.equipment }))
     : swapOptions(d, e, reason, inWorkout, have);
+  // Giddit recommends 2 (owner, Dec 15), from the rest of this workout.
+  const base = baseExercise(d, e);
+  const moves = w.blocks.flatMap((b) => b.exercises).filter((x) => x.uid !== e.uid).map((x) => baseExercise(d, x)).filter((x): x is Exercise => !!x);
+  const recs = base && !text ? recsFor(d, { swap: base, moves, have }) : [];
   const canAlways = !!(w.libraryId || w.routineId);
   const choose = (x: Exercise) => (canAlways ? setPicked(x) : onSwap(x, "once"));
 
@@ -67,9 +73,11 @@ export function SwapSheet({
               </div>
             )}
 
+            <GiddRecs d={d} recs={recs} onPick={choose} verb="Swap" />
+
             <div className="stack-sm" style={{ gap: 0 }}>
-              <span className="label" style={{ paddingBottom: 4 }}>{text ? "Results" : "Best swaps"}</span>
-              {list.map(({ ex, why }) => (
+              <span className="label" style={{ paddingBottom: 4 }}>{text ? "Results" : "More swaps"}</span>
+              {list.filter((o) => !recs.some((r) => r.ex.id === o.ex.id)).map(({ ex, why }) => (
                 <button key={ex.id} className="swap-row" onClick={() => choose(ex)}>
                   <ExerciseThumb id={ex.id} size={52} equipment={ex.equipment} />
                   <span className="grow" style={{ textAlign: "left" }}>

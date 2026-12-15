@@ -10,7 +10,8 @@ export type Pop = "all" | "youth" | "aging" | "adaptive" | "natal" | "athlete" |
 export type Focus = "full" | "upper" | "lower" | "core" | "push" | "pull";
 
 export const ENVS: [Env, string][] = [["gym", "Full gym"], ["minimal", "Some gear"], ["none", "No equipment"]];
-export const POPS: [Pop, string][] = [["all", "All levels"], ["youth", "Teens"], ["aging", "Active aging"], ["adaptive", "Seated & adaptive"], ["natal", "Pre & postnatal"], ["women", "Women's focus"], ["athlete", "Athletes"]];
+// "Seated & adaptive" is paused for now (owner, Dec 15).
+export const POPS: [Pop, string][] = [["all", "All levels"], ["youth", "Teens"], ["aging", "Active aging"], ["natal", "Pre & postnatal"], ["women", "Women's focus"], ["athlete", "Athletes"]];
 export const FOCUSES: [Focus, string][] = [["full", "Full body"], ["upper", "Upper body"], ["lower", "Lower body"], ["core", "Core"], ["push", "Push"], ["pull", "Pull"]];
 
 const cats = (w: LibWorkout): CategoryKey[] => [w.cat, ...(w.also ?? [])];

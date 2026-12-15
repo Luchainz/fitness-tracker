@@ -2,9 +2,10 @@
 
 import { ENVS, POPS, envOf, popsOf } from "@/lib/tags";
 import { clashLine, clashes, insteadFor } from "@/lib/limits";
+import { inQueue, toggleNamedMove } from "@/lib/queue";
 
 // A ready-made workout (3.4, Dec 9): title, time / focus / equipment / format, what it's for, then every section
-// (Prep, the circuits with their rounds, Cooldown). Three chips fit it to you: Level (+ easy on joints), Time, Place.
+// (Prep, the circuits with their rounds, Cooldown). Chips fit it to you: Load, Time, Place.
 // Any move can be swapped before you start (⇄).
 import Link from "next/link";
 import { CategoryIcon } from "@/components/CategoryIcons";
@@ -14,21 +15,27 @@ import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { SaveButton } from "@/components/LibraryCards";
 import { shortDate, todayKey } from "@/lib/dates";
-import { addWholeToDraft, timeOptions, switchOptions, sided, sectionInDraft, toggleSection, LEVEL_NAMES, ageOf, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
+import { planMove, addWholeToDraft, timeOptions, switchOptions, sided, sectionInDraft, toggleSection, LEVEL_NAMES, TRAIN_AT, withTrainAt, category, defaultFit, libWorkout, libraryHistory, placesOf, plan, swappedCount, toWorkout, type Fit, type Level, type Line } from "@/lib/library";
 import { update } from "@/lib/store";
+import { copyToDays } from "@/lib/repeat";
 import { getPlanFor, setPlanFor } from "@/lib/planFor";
 import { howtoHref, matchExercise } from "@/lib/moves";
 import { STARTER_BY_ID } from "@/lib/workouts";
 import { CATEGORY_ABOUT } from "@/lib/content/about";
-import { BuildOnSheet } from "@/components/BuildOnSheet";
-import { sideCue } from "@/lib/workouts";
+import { ExtendSheet } from "@/components/ExtendSheet";
+import { TrainAtSwitch } from "@/components/TrainAt";
+import { recommendFor } from "@/lib/recommend";
 import type { Data } from "@/lib/types";
 import { SwapSheet } from "@/components/workout/SwapSheet";
 import { SwitchSheet } from "@/components/workout/SwitchSheet";
 import { WatchMoves } from "@/components/WatchMoves";
+import { MoveMenu, SectionMenu, scheduleLib } from "@/components/RowMenus";
+import { ScheduleSheet } from "@/components/ScheduleSheet";
+import { MI } from "@/components/ActionMenu";
+import { keepReadyMade } from "@/lib/mine";
 import { MusicButton } from "@/components/MusicButton";
-import { FoldAll, FoldChevron, useFolds } from "@/components/Fold";
-import { ChevronDown, PlayIcon, RepeatTimes, XIcon } from "@/components/Icons";
+import { FoldChevron } from "@/components/Fold";
+import { ChevronDown, PlayIcon, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
   return <Screen>{(d) => <Body d={d} />}</Screen>;
@@ -42,8 +49,12 @@ const FORMAT = <svg {...ic}><path d="M8 6h12M8 12h12M8 18h12" /><circle cx="4" c
 function Body({ d }: { d: Data }) {
   const { key } = useParams<{ key: string }>();
   const router = useRouter();
+  // Changes to a curated workout open your own copy in the builder (owner, Dec 15: curated stays as it is).
+  const editCopy = () => { if (!w) return; const id = keepReadyMade(w.key); if (id) router.push(`/workout/new?routine=${id}&edit=1`); };
   const w = libWorkout(key);
-  const [fit, setFit] = useState<Fit>(() => ({ ...defaultFit(d), swaps: d.libSwaps?.[key] }));
+  const [fit0, setFit] = useState<Fit>(() => ({ ...defaultFit(d), swaps: d.libSwaps?.[key] }));
+  // The Workouts switch (Gym / Home gear / No equipment) applies live (owner, Dec 15).
+  const fit = withTrainAt(d, fit0);
   const [sheet, setSheet] = useState<null | "level" | "time" | "place" | "switch">(null);
   const [swapAt, setSwapAt] = useState<[number, number] | null>(null); // block, line
   const [watch, setWatch] = useState<{ title: string; lines: Line[] } | null>(null);
@@ -51,18 +62,28 @@ function Body({ d }: { d: Data }) {
   useEffect(() => { const pf = getPlanFor(); if (pf) setPf(pf); }, []);
   useEffect(() => { if (new URLSearchParams(window.location.search).get("plan")) setTimeout(() => document.getElementById("lib-actions")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); }, []);
   const [info, setInfo] = useState(false);
+  const [sched, setSched] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 4000); return () => clearTimeout(t); }, [flash]);
+  const [openParts, setOpenParts] = useState<Record<number, boolean>>({});
   const [build, setBuild] = useState(false);
-  const [detail, setDetailS] = useState(false);
-  useEffect(() => { setDetailS(localStorage.getItem("giddit:lib-detail") === "1"); }, []);
-  const setDetail = (on: boolean) => { setDetailS(on); localStorage.setItem("giddit:lib-detail", on ? "1" : "0"); };
-  const folds = useFolds(`lib:${key}`);
+  // Opened from the ⋯ menu (owner, Dec 15: one menu for every option): ?extend=1 opens Extend.
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("extend")) setBuild(true); }, []);
 
   if (!w) return <p className="muted">That workout isn't here any more. <Link className="link" href="/workout">Back to Workouts</Link></p>;
   const c = category(w.cat)!;
+  const rec = recommendFor(w, fit);
+  const added = !!(rec && fit0.adds?.[rec.block]);
+  // Giddit recommends (owner, Dec 15): one pick, small, inside the part it belongs to, so they add it right there.
+  const tip = rec ? (
+    <div className="gr-tip" role="note">
+      <span className="grow"><span className="gr-tag">Giddit recommends</span> Superset with {rec.what}. <span className="muted">{rec.why}</span></span>
+      <button className={`gr-add ${added ? "on" : ""}`} onClick={() => setFit({ ...fit0, adds: added ? undefined : { [rec.block]: rec.add } })}>{added ? "✓ Undo" : "+ Add"}</button>
+    </div>
+  ) : null;
+  const tipAt = (i: number) => (rec && i - (p.prep.length ? 1 : 0) === rec.block ? tip : null);
   const p = plan(w, fit);
   const hist = libraryHistory(d, w.key);
-  const age = ageOf(d.profile);
-  const setJoints = (on: boolean) => { setFit({ ...fit, joints: on }); update((x) => { x.fit = { ...x.fit, joints: on }; }); };
   const places = placesOf(d);
   const place = places.find((pl) => pl.id === d.place);
   const setPlace = (id: string | null) => {
@@ -92,8 +113,8 @@ function Body({ d }: { d: Data }) {
 
   return (
     <>
-      <div className="cat-card cat-hero cat-look" style={{ "--from": c.from, "--to": c.to, "--c": c.color, height: 150 } as React.CSSProperties}>
-        <span className="cat-emblem mid" aria-hidden><CategoryIcon k={w.cat} size={48} /></span>
+      <div className="cat-card cat-hero cat-look" style={{ "--from": c.from, "--to": c.to, "--c": c.color, height: 92 } as React.CSSProperties}>
+        <span className="cat-emblem mid" aria-hidden><CategoryIcon k={w.cat} size={36} /></span>
       </div>
       <div className="float-top" style={{ right: 14, display: "flex", justifyContent: "space-between" }}>
         <BackButton />
@@ -117,104 +138,100 @@ function Body({ d }: { d: Data }) {
       )}
 
       <div className="stat-strip">
-        <div className="stat"><span className="v">{p.minutes} min</span><span className="k">{fit.mins ? "Fitted time" : "Time"}</span></div>
-        <div className="stat"><span className="v">{LEVEL_NAMES[fit.level]}</span><span className="k">{fit.joints ? "Easy on joints" : "Level"}</span></div>
-        <div className="stat"><span className="v">{place ? "What I have" : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">Equipment</span></div>
+        <button className="stat" style={{ background: "none", border: 0, color: "inherit", font: "inherit" }} onClick={() => setSheet("time")}><span className="v">{p.minutes} min</span><span className="k">Time ›</span></button>
+        <div className="stat"><span className="v">{LOAD[fit.level]}</span><span className="k">Load</span></div>
+        <button className="stat" style={{ background: "none", border: 0, color: "inherit", font: "inherit" }} onClick={() => setSheet("place")}><span className="v">{d.trainAt ? TRAIN_AT.find((t) => t.key === d.trainAt)!.short : place ? "What I have" : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">Equipment ›</span></button>
       </div>
+
+      {/* Light, moderate or heavy (owner, Dec 15): same workout, the weights, versions and reps change. */}
+      <div className="seg full" role="radiogroup" aria-label="How heavy?">
+        {LOAD.map((l, i) => <button key={l} role="radio" aria-checked={fit.level === i} className={fit.level === i ? "on" : ""} onClick={() => setFit({ ...fit0, level: i as Level })}>{l}</button>)}
+      </div>
+      {/* No extra chips (owner, Dec 15: "are they taking up space?"): time is the tappable stat above, Switch sits
+          by Start and the calendar. */}
 
       {/* Dec 12 cleanup (owner): exercises first, in plain words; the details, description and options fold away. */}
       <div className="between">
         <h2 className="title" style={{ fontSize: 22 }}>What you&apos;ll do</h2>
-        <button className="link small" onClick={() => setDetail(!detail)} aria-pressed={detail}>{detail ? "Simple view" : "Show details"}</button>
       </div>
       {changed > 0 && (
         <span className="small" style={{ color: "var(--accent)" }}>
-          {changed} move{changed === 1 ? "" : "s"} changed to fit {place ? "what you have" : "your swaps"}.
+          {changed} exercise{changed === 1 ? "" : "s"} changed to fit {d.trainAt === "home" ? "what you have at home" : d.trainAt === "none" ? "no equipment" : place ? "what you have" : "your swaps"}.
         </span>
       )}
-      {!detail ? (
+      {/* One view (owner, Dec 15 cleanup): the plain list, with a ⋯ on each part and each move. */}
+      {(
         <div className="plain-plan">
           {planSecs.map((b, i) => (
             <div key={i} className="pp-group">
-              <div className="pp-head">
-                <b>{b.name}</b>
-                <span className="small muted">{b.rounds > 1 ? `Do these ${b.rounds} times${b.rest ? ` · rest ${clock(b.rest)} between` : ""}` : "Once through"}</span>
+              <div className={`pp-head ${openParts[i] ? "" : "shut"}`}>
+                {/* Every part starts folded (owner, Dec 15: "start with a compressed menu"): one line, tap to open. */}
+                <button className="grow pp-toggle row" style={{ minWidth: 0, gap: 12, alignItems: "center" }} onClick={() => setOpenParts((o) => ({ ...o, [i]: !o[i] }))} aria-expanded={!!openParts[i]}>
+                  <span className="grow" style={{ minWidth: 0 }}><b>{b.name}</b>
+                  <span className="small muted" style={{ display: "block" }}>{b.lines.length} exercise{b.lines.length === 1 ? "" : "s"}{b.rounds > 1 ? ` · ${b.rounds} rounds${b.rest ? `, rest ${clock(b.rest)}` : ""}` : ""}</span></span>
+                  <FoldChevron open={!!openParts[i]} />
+                </button>
+                {(() => { const bi = i - (p.prep.length ? 1 : 0); const ok = bi >= 0 && bi < p.blocks.length; return (
+                  <SectionMenu label={b.name} rounds={b.rounds} viaCopy onAddMove={editCopy} onWatch={() => setWatch({ title: b.name, lines: b.lines })}
+                    onEdit={editCopy} onRounds={editCopy} onSuperset={editCopy} onRemove={editCopy}
+                    onAddToMine={ok ? () => toggleSection(w, fit, bi) : undefined} inMine={ok ? sectionInDraft(d, w, b.name) : undefined} />
+                ); })()}
               </div>
-              {b.lines.map((l, j) => (
-                <Link key={j} className="pp-line" href={howtoHref(l.name)}>
-                  <span className="grow">{l.name}{l.was && <span className="small faint"> · instead of {l.was}</span>}{worksOf(l.name) && <span className="pp-works">{worksOf(l.name)}</span>}</span>
-                  <span className="pp-amt">{plainAmt(l)}</span><span className="pp-go" aria-hidden>›</span>
-                </Link>
-              ))}
+              {openParts[i] && b.lines.map((l, j) => {
+                const bi = i - (p.prep.length ? 1 : 0);
+                const ok = bi >= 0 && bi < p.blocks.length;
+                return (
+                  <div key={j} className="pp-line">
+                    <Link className="grow" href={howtoHref(l.name)} style={{ color: "inherit", minWidth: 0 }}>{l.name}{l.was && <span className="small faint"> · instead of {l.was}</span>}</Link>
+                    <span className="pp-amt">{plainAmt(l)}</span>
+                    <MoveMenu d={d} name={l.name} onSwap={ok ? () => setSwapAt([bi, j]) : undefined} onHowto={() => router.push(howtoHref(l.name))} onEdit={editCopy} edit={l.secs ? "Edit sets & time" : undefined}
+                      {...(() => { const m = ok ? planMove(w, fit, bi, l.name, j) : null; return m ? { onAddToMine: () => toggleNamedMove(m.e.exerciseId, m.e.name, m.part), inMine: inQueue(d, m.e.exerciseId) } : {}; })()} />
+                  </div>
+                );
+              })}
+              {openParts[i] && tipAt(i)}
             </div>
           ))}
-          <button className="watch-btn" onClick={() => setWatch({ title: w.name, lines: planSecs.flatMap((b) => b.lines) })}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the moves</button>
+          <button className="watch-btn" onClick={() => setWatch({ title: w.name, lines: planSecs.flatMap((b) => b.lines) })}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the exercises</button>
         </div>
-      ) : (
-        <>
-          <div className="between"><span className="small muted">Tap ⇄ to swap a move</span><FoldAll folds={folds} keys={planSecs.map((_, i) => String(i))} /></div>
-          {planSecs.map((b, i) => {
-            const bi = i - (p.prep.length ? 1 : 0);
-            const swappable = bi >= 0 && bi < p.blocks.length;
-            return <Section key={i} n={i + 1} name={b.name} rounds={b.rounds} rest={b.rest} lines={b.lines} open={folds.isOpen(String(i))} onToggle={() => folds.toggle(String(i))} onSwap={swappable ? (li) => setSwapAt([bi, li]) : undefined} onWatch={() => setWatch({ title: b.name, lines: b.lines })}
-              added={swappable ? sectionInDraft(d, w, b.name) : undefined} onAdd={swappable ? () => toggleSection(w, fit, bi) : undefined} />;
-          })}
-        </>
       )}
+
 
       {/* In the page, not pinned over it (owner, Dec 11); now right under the moves so it's never far away. */}
       <div className="lib-actions" id="lib-actions">
-        <button className="btn grow" onClick={toQueue}>{planFor ? `Plan for ${shortDate(planFor).replace(/^\w+, /, "")}` : "Plan"}</button>
+        {/* Plan button removed (owner, Dec 15): curated workouts are used as they are; it only shows when you came here from a calendar day. */}
+        {planFor && <button className="btn grow" onClick={toQueue}>{`Plan for ${shortDate(planFor).replace(/^\w+, /, "")}`}</button>}
         <button className="btn primary grow" onClick={start}>{`Start · ${p.minutes} min`}</button>
+        {/* When? (owner, Dec 15): Start now, Calendar = one day, Save = the bookmark up top. */}
+        <button className="icon-btn cal-btn" aria-label="Add to calendar" onClick={() => setSched(true)}>{MI.calendar}</button>
+        <button className="icon-btn cal-btn" aria-label="Switch to another workout" onClick={() => setSheet("switch")}>{MI.swap}</button>
         <MusicButton d={d} />
       </div>
+      {sched && <ScheduleSheet name={w.name} onClose={() => setSched(false)} onPick={(day, more) => { const id = scheduleLib(w, day); setSched(false); if (more.length) { update((x) => { copyToDays(x, id, more); }); setFlash(`On your calendar: ${more.length + 1} days ✓`); } else router.push(`/workout/${id}?repeat=1`); }} />}
+      {flash && <div className="undo-bar" role="status"><span className="grow">{flash}</span><Link className="link" href="/">See it</Link></div>}
       {/* Runs live in Workouts now (owner, Dec 12); the GPS / treadmill tracker launches from here. */}
       {(key.startsWith("run-") || key.startsWith("track-")) && (
         <Link href="/run" className="saved-link card" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <span aria-hidden>🏃</span><span className="grow"><b>Track your run</b><span className="small muted" style={{ display: "block" }}>Outdoor GPS miles and pace, or treadmill</span></span><span aria-hidden>›</span>
         </Link>
       )}
-      <button className="build-on" onClick={() => setBuild(true)}>
-        <b>＋ Build on this</b><span className="small muted">Next time, this week, or a 4–8 week plan</span>
-      </button>
-      {build && <BuildOnSheet d={d} w={w} fit={fit} onClose={() => setBuild(false)} />}
 
       <section className={`card more-fold ${info ? "" : "closed"}`} style={{ gap: 12 }}>
         <button className="between" style={{ background: "none", border: 0, padding: 0, color: "inherit" }} onClick={() => setInfo(!info)} aria-expanded={info}>
-          <span style={{ textAlign: "left" }}><b>More info &amp; customize</b><span className="small muted" style={{ display: "block" }}>Level, time, equipment, tips</span></span><FoldChevron open={info} />
+          <span style={{ textAlign: "left" }}><b>About this workout</b></span><FoldChevron open={info} />
         </button>
         {info && <>
           <p style={{ margin: 0, lineHeight: 1.5 }}>{w.desc}</p>
-          <div className="stack" style={{ gap: 10 }}>
-            <div className="info-row">{FOCUS}<span>{w.focus}</span></div>
-            {!["Full Gym", "None"].includes(w.equipment) && <div className="info-row">{GEAR}<span>{w.equipment}</span></div>}
-            <div className="info-row">{FORMAT}<span>{w.format}{w.impact === "low" ? " · Low impact" : ""}</span></div>
-          </div>
-          {/* Master Taxonomy (owner, Dec 12): written once, found in every category it fits. Tap one to see more like it. */}
-          <div className="fnd-cats" aria-label="Also in">
-            {[w.cat, ...(w.also ?? [])].map((k) => category(k)!).filter(Boolean).map((x) => (
-              <Link key={x.key} href={`/workout/browse?c=${x.key}`} className="fnd-chip" style={{ "--c": x.color } as React.CSSProperties}><CategoryIcon k={x.key} size={22} />{x.name}</Link>
-            ))}
-          </div>
-          <dl className="fnd-meta">
-            <dt>Where</dt><dd>{ENVS.find(([k]) => k === envOf(w))?.[1]}</dd>
-            <dt>Good for</dt><dd>{POPS.filter(([k]) => popsOf(w).includes(k)).map(([, l]) => l).join(", ")}</dd>
-          </dl>
-          <div className="fit-chips" role="group" aria-label="Fit this workout">
-            <button className="fit-chip" onClick={() => setSheet("level")}>{LEVEL_NAMES[fit.level]}{fit.joints ? " · joints" : ""} <ChevronDown size={14} /></button>
-            <button className="fit-chip" onClick={() => setSheet("time")}>{p.minutes} min <ChevronDown size={14} /></button>
-            <button className="fit-chip" onClick={() => setSheet("place")}>{place ? "Only what I have" : "Any equipment"} <ChevronDown size={14} /></button>
-            <button className="fit-chip" style={{ borderColor: "var(--border)" }} onClick={() => setSheet("switch")}>⇄ Switch</button>
-          </div>
-          <b className="small">Coach tips</b>
+          <div className="info-row">{FOCUS}<span>{w.focus}</span></div>
+          <b className="small">Tips</b>
           <ul className="small" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-            <li>Pick a weight you could lift 2 more times at the end of each set. When the last set feels easy, go up next time.</li>
-            <li>&ldquo;Do these 3 times&rdquo; means: do each move once, back to back, rest, then go again.</li>
-            <li>Sharp pain means stop. Burning muscles are fine; hurting joints are not. Turn on <b>Easy on joints</b> under Level.</li>
-            <li>New to a move? Tap it for the how-to steps and a YouTube video.</li>
+            <li>Pick a weight you could lift 2 more times. When the last set feels easy, go up next time.</li>
+            <li>Sharp pain means stop. Burning muscles are fine; sore joints are not.</li>
           </ul>
         </>}
       </section>
+      {/* Extend is a follow-up (owner, Dec 15): after a day is picked ("Repeat it?"), after finishing, or from ⋯ (?extend=1). */}
+      {build && <ExtendSheet d={d} w={w} fit={fit} onClose={() => setBuild(false)} />}
       {sheet === "switch" && (
         <SwitchSheet
           options={switchOptions(d, todayKey(), w)} started={false}
@@ -235,11 +252,7 @@ function Body({ d }: { d: Data }) {
                 <div className="seg full">
                   {LEVEL_NAMES.map((l, i) => <button key={l} className={fit.level === i ? "on" : ""} aria-pressed={fit.level === i} onClick={() => setFit({ ...fit, level: i as Level })}>{l}</button>)}
                 </div>
-                <span className="small muted">Changes the version of each move, the reps and the rounds. Your usual level is in Profile.</span>
-                <div className="switch-row">
-                  <span><b>Easy on joints</b><span className="small muted" style={{ display: "block" }}>No jumping or running: low-impact swaps{age !== null && age >= 65 ? " (on for 65+)" : ""}</span></span>
-                  <button role="switch" aria-checked={fit.joints} aria-label="Easy on joints" className={`switch ${fit.joints ? "on" : ""}`} onClick={() => setJoints(!fit.joints)}><i /></button>
-                </div>
+                <span className="small muted">Changes the version of each exercise, the reps and the rounds. Your usual level is in Profile.</span>
               </>
             )}
             {sheet === "time" && (
@@ -255,10 +268,18 @@ function Body({ d }: { d: Data }) {
                 <span className="small muted">More or fewer rounds, and a shorter warm-up and cooldown when time is tight. The minutes on the right are what you get.</span>
               </div>
             )}
-            {sheet === "place" && (
+            {sheet === "place" && d.trainAt && (
               <div className="stack">
+                <TrainAtSwitch d={d} compact />
+                <span className="small muted">Moves that need something you don&apos;t have are swapped for ones you can do.</span>
+                <button className="btn primary" onClick={() => setSheet(null)}>Done</button>
+              </div>
+            )}
+            {sheet === "place" && !d.trainAt && (
+              <div className="stack">
+                <TrainAtSwitch d={d} compact />
                 <div className="stack-sm">
-                  <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Any equipment</b><span className="muted">Moves as written</span></button>
+                  <button className={`pick-row ${!place ? "on" : ""}`} onClick={() => setPlace(null)}><b>Any equipment</b><span className="muted">Exercises as written</span></button>
                   <button className={`pick-row ${place ? "on" : ""}`} onClick={() => setPlace("mine")}>
                     <b>Only what I have</b><span className="muted small">{placeSummary(places[0])}</span>
                   </button>
@@ -295,51 +316,13 @@ function Body({ d }: { d: Data }) {
   );
 }
 
-function Section({ n, name, rounds, rest, lines, open, onToggle, onSwap, onWatch, added, onAdd }: { n: number; name: string; rounds: number; rest?: number; lines: Line[]; open: boolean; onToggle: () => void; onSwap?: (i: number) => void; onWatch: () => void; added?: boolean; onAdd?: () => void }) {
-  return (
-    <section className={`sec-card ${open ? "" : "closed"}`}>
-      <div className="sec-head">
-        <button className="row sec-toggle" style={{ gap: 12, alignItems: "center" }} onClick={onToggle} aria-expanded={open}>
-          <span className="sec-n">{n}</span>
-          <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}><h3>{name}</h3>{!open && <small className="muted">{lines.length} moves · tap to open</small>}</span>
-          <FoldChevron open={open} />
-        </button>
-        <span className={`repeat-badge ${rounds > 1 ? "" : "one"}`} role="img" aria-label={rounds > 1 ? `Repeat ${rounds} times` : "Once through"} title={rounds > 1 ? `Repeat ${rounds} times` : "Once through"}><RepeatTimes n={rounds} size={34} /><span className="repeat-word">{rounds > 1 ? "times" : "once"}</span></span>
-      </div>
-      {open && <>
-      {lines.map((l, i) => (
-        <div key={i} className="sec-line">
-          <span className="grow">
-            <Link className="mv" href={howtoHref(l.name)} style={{ display: "block", color: "inherit" }}>{l.name} <span className="small faint">ⓘ</span></Link>
-            {(() => { const sc = sideCue(l.name, sided(l.name, l.note)); return sc ? <span className="side-cue"><b>L</b><b>R</b>{sc === "each" ? "Each side" : "Alternate sides"}</span> : null; })()}
-            {(l.extra || (l.note && !/^each side$/i.test(l.note)) || l.was) && <div className="nt">{[l.was && `instead of ${l.was}`, l.extra, l.note && !/^each side$/i.test(l.note) ? l.note : ""].filter(Boolean).join(" · ")}</div>}
-          </span>
-          <span className="amt-pill">{pill(l)}</span>
-          {onSwap && <button className="icon-btn sm plain" style={{ color: "var(--text-muted)" }} aria-label={`Swap ${l.name}`} onClick={() => onSwap(i)}>⇄</button>}
-        </div>
-      ))}
-      {!!rest && rounds > 1 && (
-        <div className="sec-line rest"><span className="grow">Rest, then go again</span><span className="amt-pill">{clock(rest)}</span></div>
-      )}
-      <button className="watch-btn" onClick={onWatch}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the moves <span className="muted">· {lines.length}</span></button>
-      {onAdd && (
-        <div className="sec-add-row">
-          <button className={`sec-add ${added ? "on" : ""}`} aria-pressed={!!added} onClick={onAdd}>{added ? "✓ In my workout" : "+ Add just this part to my workout"}</button>
-          {added && <Link className="link small" href="/workout/new">Review ›</Link>}
-        </div>
-      )}
-      </>}
-    </section>
-  );
-}
 
+const LOAD = ["Light", "Moderate", "Heavy"] as const;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const firstSentence = (t: string) => (t.match(/^[^.]*\./)?.[0] ?? t);
 /** What a move works, from GIDDIT's exercise list ("Legs", "Back"…); warm-up stretches have none. */
-const worksOf = (name: string) => STARTER_BY_ID.get(matchExercise(name).id)?.body_part;
 // Plain words for beginners: "10 reps", "30 sec", "10 each side".
 const plainAmt = (l: Line) => {
   if (l.secs !== null) return l.secs >= 60 ? `${clock(l.secs)} min` : `${l.secs} sec`;
   return `${l.reps}${sided(l.name, l.note) ? " each side" : " reps"}`;
 };
-const pill = (l: Line) => (l.secs !== null ? clock(l.secs) : `×${l.reps}`);

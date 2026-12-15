@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "esbuild tests/logic.test.ts --bundle --platform=node --outfile=.test-out/logic.cjs --log-level=warning && node .test-out/logic.cjs && esbuild tests/git.test.ts --bundle --platform=node --outfile=.test-out/git.cjs --log-level=warning && node .test-out/git.cjs"
+    "test": "esbuild tests/logic.test.ts --bundle --platform=node --outfile=.test-out/logic.cjs --log-level=warning && node .test-out/logic.cjs && esbuild tests/git.test.ts --bundle --platform=node --outfile=.test-out/git.cjs --log-level=warning && node .test-out/git.cjs && esbuild tests/curated.test.ts --bundle --platform=node --outfile=.test-out/curated.cjs --log-level=warning && node .test-out/curated.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

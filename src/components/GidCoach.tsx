@@ -32,7 +32,7 @@ export function GidTop({ folded, onToggle, line }: { folded: boolean; onToggle: 
   return (
     <button className="gid-top" onClick={onToggle} aria-expanded={!folded} aria-label={folded ? "Open Giddit's card" : "Fold Giddit's card away"}>
       <span className="gid-av" aria-hidden>✦</span>
-      <span className="grow" style={{ minWidth: 0, textAlign: "left" }}><b>Giddit Trainer</b>{folded && line && <small className="gid-fold-line">{line}</small>}</span>
+      <span className="grow" style={{ minWidth: 0, textAlign: "left" }}><b>Giddit</b>{folded && line && <small className="gid-fold-line">{line}</small>}</span>
       <OpenClose open={!folded} />
     </button>
   );
@@ -140,7 +140,7 @@ export function GidCoachCard({ d }: { d: Data }) {
       {/* New here (owner, Dec 12): Giddit introduces himself and what he can do. Once they tap Got it, he just talks. */}
       {newcomer && hello ? (
         <div className="gid-hello" role="note">
-          <span><b>Hey, I&apos;m Giddit, your personal trainer and guide!</b> New here? I can build today&apos;s workout, plan your week, swap moves for what you have, and show you around. Tap Giddit up top any time to type or talk. Rather do it yourself? All good.</span>
+          <span><b>Hey, I&apos;m Giddit, your personal trainer and guide!</b> New here? I can build today&apos;s workout, plan your week, swap exercises for what you have, and show you around. Tap Giddit up top any time to type or talk. Rather do it yourself? All good.</span>
           <button className="link small" onClick={gotIt}>Got it</button>
         </div>
       ) : <p className="gid-say">{g.say}</p>}

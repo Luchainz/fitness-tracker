@@ -26,16 +26,16 @@ function Body({ d }: { d: Data }) {
   useEffect(() => { if (a.user) void myProfile().then((p) => setAdmin(p?.role === "admin")).catch(() => {}); }, [a.user]);
   const name = d.profile?.firstName?.trim() || "You";
   const more = [
-    { href: "/gidd", title: "Giddit Trainer", sub: giddOn(d) ? "On · what he does for you" : "Off · what he can do", ic: "✦" },
-    ...(!wants(d, "food") && !wants(d, "water") ? [] : [{ href: "/food", title: "Nutrition", sub: "Log food and water, scan, meal plans, your targets", ic: "🍽" }]),
-    { href: "/journal", title: "Journal", sub: d.journal[todayKey()] ? "Today's entry started" : "How did today go?", ic: "📓" },
-    ...(wants(d, "photos") ? [{ href: "/photos", title: "Photos", sub: "Progress pics, food, anything you took", ic: "📷" }] : []),
-    { href: "/friends", title: "Friends", sub: a.user ? "Train together, send workouts" : "Sign in to add friends", ic: "👥" },
-    { href: "/learn", title: "Learn", sub: "Short lessons on training, food and recovery", ic: "🎓" },
-    { href: "/places", title: "Equipment", sub: "Full gym or bodyweight, and what you have", ic: "🏋️" },
-    { href: "/profile", title: "Settings", sub: "Level, light or dark, colour, tour, notifications", ic: "⚙️" },
-    { href: "/account", title: "Account", sub: a.user ? "Signed in · sync and sign out" : "Sign in to sync and add friends", ic: "🔐" },
-    ...(admin ? [{ href: "/admin", title: "Admin", sub: "People and requests", ic: "🛡️" }] : []),
+    { href: "/gidd", title: "Giddit", sub: giddOn(d) ? "On" : "Off", ic: "✦" },
+    ...(!wants(d, "food") && !wants(d, "water") ? [] : [{ href: "/food", title: "Nutrition", sub: "", ic: "🍽" }]),
+    { href: "/journal", title: "Journal", sub: "", ic: "📓" },
+    ...(wants(d, "photos") ? [{ href: "/photos", title: "Photos", sub: "", ic: "📷" }] : []),
+    { href: "/friends", title: "Friends", sub: "", ic: "👥" },
+    { href: "/learn", title: "Learn", sub: "", ic: "🎓" },
+    { href: "/places", title: "Equipment", sub: "", ic: "🏋️" },
+    { href: "/profile", title: "Settings", sub: "", ic: "⚙️" },
+    { href: "/account", title: "Account", sub: a.user ? "Signed in" : "", ic: "🔐" },
+    ...(admin ? [{ href: "/admin", title: "Admin", sub: "", ic: "🛡️" }] : []),
   ];
   return (
     <>
@@ -51,7 +51,7 @@ function Body({ d }: { d: Data }) {
           {more.map((s) => (
             <Link key={s.href} href={s.href} className="set-link">
               <span className="more-ic" aria-hidden>{s.ic}</span>
-              <span className="grow"><b style={{ display: "block" }}>{s.title}</b><span className="small muted">{s.sub}</span></span>
+              <span className="grow"><b style={{ display: "block" }}>{s.title}</b>{s.sub && <span className="small muted">{s.sub}</span>}</span>
               <ChevronRight />
             </Link>
           ))}

@@ -365,7 +365,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log("FAIL", m); 
   await p.getByRole("button", { name: /^Start/ }).click(); await p.waitForURL(/\/workout\/[^/]+$/); await p.waitForTimeout(800);
   await p.locator(".ex-card .check").first().click(); await p.waitForTimeout(150);
   ok(await p.locator(".check.on.just").count() === 1, "Tick a set: the plate drop plays on that one");
-  await p.getByRole("button", { name: "Finish workout" }).click(); await p.waitForTimeout(300);
+  await p.getByRole("button", { name: "End workout" }).click(); await p.waitForTimeout(300);
   const fin = p.getByRole("button", { name: /^Finish/ }).last(); if (await fin.isVisible().catch(() => false)) { await fin.click(); await p.waitForTimeout(300); }
   ok(await p.locator(".celebrate").count() === 1, "Finished: the celebration shows (ring, numbers, Back to Home)");
 

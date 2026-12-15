@@ -7,6 +7,7 @@ import { Avatar, NeedAccount } from "@/components/NeedAccount";
 import type { AdminUser } from "@/app/api/admin/route";
 import { sendReset } from "@/lib/account";
 import { api } from "@/lib/api";
+import { KIND_WORD, loadReview, openHref, review, takeDown } from "@/lib/members";
 
 // Admin (3.16; admins only). The server checks the role on every call; this screen only shows what it returns.
 export default function AdminPage() {
@@ -90,6 +91,8 @@ function Admin() {
         <div className="stat"><span className="big-num">{r.stats.activeWeek}</span><span className="label">Active this week</span></div>
         <div className="stat"><span className="big-num">{r.stats.sent}</span><span className="label">Workouts sent</span></div>
       </div>
+
+      <MembersReview />
 
       <section className="card">
         <span className="label">Invite by email</span>
@@ -182,5 +185,29 @@ function UserDetail({ u, self, act, say }: { u: AdminUser; self: boolean; act: (
         <button className="link" style={{ alignSelf: "flex-start", color: "var(--danger-text)" }} onClick={() => setConfirm(true)}>Delete…</button>
       ))}
     </div>
+  );
+}
+
+/** Made by members (owner, Dec 15): approve new items before members see them; reported ones come back here hidden. */
+function MembersReview() {
+  const [items, setItems] = useState<Awaited<ReturnType<typeof loadReview>>>([]);
+  const load = useCallback(() => { void loadReview().then(setItems).catch(() => setItems([])); }, []);
+  useEffect(() => { load(); }, [load]);
+  return (
+    <section className="card">
+      <span className="label">Made by members · {items.length} to check</span>
+      {!items.length && <span className="small muted">Nothing waiting.</span>}
+      {items.map((x) => (
+        <div key={x.id} className="stack-sm" style={{ borderTop: "1px solid var(--divider)", paddingTop: 8 }}>
+          <a className="link" href={openHref(x)} target="_blank" rel="noreferrer"><b>{x.title}</b></a>
+          <span className="small muted">{KIND_WORD[x.kind]} · by {x.from_name} · {x.status === "hidden" ? `hidden${x.reports ? ` · ${x.reports} report${x.reports === 1 ? "" : "s"}` : ""}` : "waiting"}</span>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn small primary grow" onClick={async () => { await review(x.id, "approved"); load(); }}>Approve</button>
+            {x.status !== "hidden" && <button className="btn small grow" onClick={async () => { await review(x.id, "hidden"); load(); }}>Hide</button>}
+            <button className="btn small danger grow" onClick={async () => { await takeDown(x.id); load(); }}>Delete</button>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }

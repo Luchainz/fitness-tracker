@@ -6,11 +6,10 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Screen } from "@/components/Chrome";
-import { matchExercise } from "@/lib/moves";
-import { inQueue, toggleNamedMove } from "@/lib/queue";
-import { BODY_PARTS, type BodyPart, type Data } from "@/lib/types";
+import type { Data } from "@/lib/types";
 import { ExerciseDetail } from "@/components/ExerciseDetail";
 import { howtoFor, videoUrl } from "@/lib/content/howto";
+import { moveType } from "@/lib/moves";
 
 export default function MovePage() {
   return (
@@ -24,17 +23,11 @@ function Body({ d }: { d: Data }) {
   const name = useSearchParams().get("name") ?? "";
   const h = howtoFor(name);
   const part = h?.part ?? "Full body";
-  // Every move can join the workout you're building, whichever section you found it in (round 24).
-  const id = matchExercise(name).id;
-  const bp: BodyPart = (BODY_PARTS as readonly string[]).includes(part) ? (part as BodyPart) : "Full body";
-  const queued = inQueue(d, id);
   return (
     <ExerciseDetail
       name={name || "Move"} part={part} video={videoUrl(name, h)}
-      facts={[{ v: part, k: "Body part" }, { v: "None", k: "Equipment" }, { v: h && h.name.toLowerCase() !== name.toLowerCase() ? h.name : "Move", k: h && h.name.toLowerCase() !== name.toLowerCase() ? "A version of" : "Type" }]}
+      facts={[{ v: part, k: "Body part" }, { v: "None", k: "Equipment" }, { v: h && h.name.toLowerCase() !== name.toLowerCase() ? h.name : moveType(name), k: h && h.name.toLowerCase() !== name.toLowerCase() ? "A version of" : "Type" }]}
       steps={h?.steps ?? []} feel={h?.feel} avoid={h?.avoid}
-      similarHref={`/workout/browse?part=${encodeURIComponent(part)}#part-exercises`}
-      primary={name ? { label: queued ? "✓ In my workout" : "+ Add to my workout", on: queued, onClick: () => toggleNamedMove(id, name, bp) } : undefined}
     />
   );
 }

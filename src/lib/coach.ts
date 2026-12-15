@@ -227,13 +227,13 @@ export function tips(items: Item[], parts: BodyPart[], a: CoachAnswers): Tip[] {
       const e = options(np, null, a).find((o) => !inList(o.id));
       if (e) adds.push({ label: `${np}: ${e.name}`, id: e.id });
     }
-    const what = n === mine.length ? `These ${n} ${lower(part)} moves all work ${lower(top)}.` : `${n} of your ${mine.length} ${lower(part)} moves work ${lower(top)}; nothing works ${listing(missing.map(lower))} yet.`;
+    const what = n === mine.length ? `These ${n} ${lower(part)} exercises all work ${lower(top)}.` : `${n} of your ${mine.length} ${lower(part)} exercises work ${lower(top)}; nothing works ${listing(missing.map(lower))} yet.`;
     const areas = [...missing, ...nearParts(part).filter((np) => !parts.includes(np))].map(lower);
     out.push({ text: `${what} That's fine if it's the plan.${adds.length ? ` To work more of the ${part === "Arms" ? "arm" : lower(part)}, you could add ${listing(areas)}:` : ""}`, adds });
   }
   if (a.span === "day" && parts.length === 1 && parts[0] !== "Core" && items.length >= 5 && !items.some((it) => ex(it.exId).body_part === "Core")) {
     const core = options("Core", "Bracing", a)[0];
-    if (core) out.push({ text: "Got a few minutes left? A core move at the end helps every lift.", adds: [{ label: core.name, id: core.id }] });
+    if (core) out.push({ text: "Got a few minutes left? A core exercise at the end helps every lift.", adds: [{ label: core.name, id: core.id }] });
   }
   return out;
 }

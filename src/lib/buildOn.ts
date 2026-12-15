@@ -8,7 +8,7 @@ import type { Workout } from "./types";
 
 export type Span = "next" | "week" | "month" | "2months";
 export const SPANS: { key: Span; title: string; line: string }[] = [
-  { key: "next", title: "Next time", line: "Do it again in 2 days. Same moves, so you can add a rep or a little weight." },
+  { key: "next", title: "Next time", line: "Do it again in 2 days. Same exercises, so you can add a rep or a little weight." },
   { key: "week", title: "This week", line: "Two more days: a partner workout that balances this one, then this one again." },
   { key: "month", title: "4 weeks", line: "3 days a week. Weeks 1–2 learn it, weeks 3–4 a step harder." },
   { key: "2months", title: "8 weeks", line: "Two 4-week blocks: build the habit, then push it. Pick only the weeks you want." },
@@ -61,8 +61,8 @@ export function longBuild(w: LibWorkout, fit: Fit, span: "month" | "2months"): A
     weekday, name: x.name, style: (x.cat === "strength" ? "lift" : x.cat) as DayStyle, parts: [], minutes: 0, lib: x.key, lv: level,
   });
   const phases: AiProgram["phases"] = [
-    { name: "Learn it", weeks: 2, goal: "tone", focus: `Get the moves right in ${w.name}. Stop each set with 2 reps left.`, days: [day("Mon", w, lv), day("Wed", p1, lv), day("Fri", w, lv)] },
-    { name: "Step it up", weeks: 2, goal: "tone", focus: up > lv ? "Harder versions of the same moves." : "Same moves: add a rep or a little weight each week.", days: [day("Mon", w, up), day("Wed", p1, lv), day("Fri", w, up)] },
+    { name: "Learn it", weeks: 2, goal: "tone", focus: `Get the exercises right in ${w.name}. Stop each set with 2 reps left.`, days: [day("Mon", w, lv), day("Wed", p1, lv), day("Fri", w, lv)] },
+    { name: "Step it up", weeks: 2, goal: "tone", focus: up > lv ? "Harder versions of the same exercises." : "Same exercises: add a rep or a little weight each week.", days: [day("Mon", w, up), day("Wed", p1, lv), day("Fri", w, up)] },
   ];
   if (span === "2months") phases.push(
     { name: "Build", weeks: 2, goal: "tone", focus: `A second partner day (${p2.name}) for more variety.`, days: [day("Mon", w, up), day("Wed", p2, up), day("Fri", w, up)] },

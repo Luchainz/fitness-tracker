@@ -2,7 +2,7 @@
 
 // A row of photos, videos and files with an Add button, and a full-screen viewer (owner, Dec 9).
 // Used on an exercise (the machine you used), on a workout (progress pics), in the Journal and on Progress.
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { shortDate } from "@/lib/dates";
 import { addMedia, mediaWhere, removeMedia, sizeText, useBlobUrl, type MediaOwner } from "@/lib/media";
 import type { Data, MediaMeta, Workout } from "@/lib/types";
@@ -54,12 +54,15 @@ export function Viewer({ m, onClose }: { m: MediaMeta; onClose: () => void }) {
  * Thumbnails plus an Add button. `items` are this place's files; `before` are older ones shown for reference
  * (e.g. your photo of the same machine from another workout). `accept` limits the picker.
  */
-export function MediaStrip({ items, before = [], owner, accept = "image/*,video/*", addLabel = "📷 Photo or video", canAdd = true, size = 64, small = false, tools }: {
+export function MediaStrip({ items, before = [], owner, accept = "image/*,video/*", addLabel = "📷 Photo or video", canAdd = true, size = 64, small = false, tools, shoot = 0 }: {
   items: MediaMeta[]; before?: MediaMeta[]; owner: MediaOwner; accept?: string; addLabel?: string; canAdd?: boolean; size?: number; small?: boolean;
   /** Cards to sit beside the Photo card in one even row (an exercise's Swap and Timer). */
   tools?: ReactNode[];
+  /** Bump to open the camera / photo picker from outside (the exercise's ⋯ "Photo"). */
+  shoot?: number;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (shoot) input.current?.click(); }, [shoot]);
   const [open, setOpen] = useState<MediaMeta | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -80,7 +83,7 @@ export function MediaStrip({ items, before = [], owner, accept = "image/*,video/
     // Photo joins the exercise's ⋯ cards (before Remove) only while that menu is open.
     const photo = <button key="photo" className="ex-tool" onClick={() => input.current?.click()} disabled={busy} aria-label="Add a photo of this exercise"><span aria-hidden>📷</span>{busy ? "Saving…" : "Photo"}</button>;
     const cards = tools.length && canAdd ? [...tools.slice(0, -1), photo, ...tools.slice(-1)] : tools;
-    if (!cards.length && !items.length && !before.length) return null;
+    if (!cards.length && !items.length && !before.length) return canAdd ? <input ref={input} type="file" accept={accept} multiple hidden onChange={(e) => void pick(e.target.files)} /> : null;
     return (
       <div className="stack-sm" style={{ gap: 8 }}>
         {cards.length > 0 && <div className="ex-tools two">{cards}</div>}
@@ -124,8 +127,8 @@ export function MediaStrip({ items, before = [], owner, accept = "image/*,video/
 }
 
 /** Photos for one exercise in a workout (e.g. the machine you used at a new gym), plus your older photos of it. */
-export function ExerciseMedia({ d, w, name, canAdd = true, tools }: { d: Data; w: Pick<Workout, "id" | "date">; name: string; canAdd?: boolean; tools?: ReactNode[] }) {
+export function ExerciseMedia({ d, w, name, canAdd = true, tools, shoot }: { d: Data; w: Pick<Workout, "id" | "date">; name: string; canAdd?: boolean; tools?: ReactNode[]; shoot?: number }) {
   const items = mediaWhere(d, (m) => m.where === "exercise" && m.workoutId === w.id && m.exerciseName === name);
   const before = mediaWhere(d, (m) => m.where === "exercise" && m.exerciseName === name && m.workoutId !== w.id);
-  return <MediaStrip items={items} before={before} owner={{ where: "exercise", workoutId: w.id, exerciseName: name, date: w.date }} addLabel="📷 Photo" size={56} canAdd={canAdd} small tools={tools} />;
+  return <MediaStrip items={items} before={before} owner={{ where: "exercise", workoutId: w.id, exerciseName: name, date: w.date }} addLabel="📷 Photo" size={56} canAdd={canAdd} small tools={tools} shoot={shoot} />;
 }

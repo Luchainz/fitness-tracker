@@ -8,23 +8,25 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Screen } from "@/components/Chrome";
 import { AppHeader } from "@/components/Brand";
-import { DayReceipt, FuelCard, FutureDay, MealPlanCard, TodayHero, WeighStrip } from "@/components/HomeToday";
+import { DayReceipt, FuelCard, FutureDay, MealPlanCard, QuickRow, TodayHero, WeighStrip } from "@/components/HomeToday";
 import { GoalsCard, HomeEditSheet, JournalCard, LearnCard, RecordsCard, RunsCard, SavedCard, TryPlanCard, homeCards } from "@/components/HomeEdit";
 import { GidCoachCard, isNewcomer } from "@/components/GidCoach";
-import { RepeatLast, WeekRecapCard } from "@/components/Alive";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
 import { CalendarIcon, ChevronRight } from "@/components/Icons";
 import { WeekStrip, weekDays } from "@/components/MonthGrid";
 import { AddToDay } from "@/components/AddToDay";
+import { WeekGoal } from "@/components/WeekGoal";
 import { Gym } from "@/components/GymIcons";
 import { streaks } from "@/lib/achievements";
 import { todaysPick } from "@/lib/library";
-import { inkOn, lookOf } from "@/lib/weekLook";
+import { dayLooks, inkOn, lookOf } from "@/lib/weekLook";
 import { addDays, duration, shortDate, todayKey } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
-import type { Data } from "@/lib/types";
+import type { Data, Workout } from "@/lib/types";
+import { DoneMenu } from "@/components/DoneMenu";
+import { ActionMenu, MI } from "@/components/ActionMenu";
 import { update } from "@/lib/store";
-import { countExercises, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
+import { countExercises, elapsedSeconds, estimateSeconds, sortedWorkouts } from "@/lib/workouts";
 
 // Home (3.1, changed Dec 10 by the owner): the week's 7 days at the top (tap to drop down what's coming up, or tap a
 // day to see it), then the one focal card, "what am I doing today?", then Your workouts as a tile grid. A workout in progress → Continue. One planned
@@ -48,6 +50,8 @@ function HomeBody({ d }: { d: Data }) {
 
   const [day, setDay] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [goalEdit, setGoalEdit] = useState(0);
+  const router = useRouter();
   // Swipe the week (owner, Dec 10): left for next week, right for last week, as far as you like. ‹ › do the same.
   const [wk, setWk] = useState(0);
   const [slide, setSlide] = useState<"" | "next" | "prev">("");
@@ -63,14 +67,16 @@ function HomeBody({ d }: { d: Data }) {
     ...all.filter((w) => w.status === "planned" && w.date > today).map((w) => ({ key: w.id, date: w.date, name: w.name || "Workout", look: lookOf(w.blocks, w.kind, w.name), sub: `${countExercises(w)} exercises · about ${duration(estimateSeconds(w.blocks, w.extras))}`, href: `/workout/${w.id}` as string | null, occ: null as null | ReturnType<typeof occurrences>[number] })),
     ...occurrences(d, addDays(today, 1), addDays(today, 7)).map((o) => ({ key: `${o.schedule.id}-${o.date}`, date: o.date, name: o.routine.name, look: lookOf(o.routine.blocks, o.routine.kind, o.routine.name), sub: o.routine.planDay ? "From my plan" : "One of yours", href: null, occ: o })),
   ].filter((c) => c.date <= addDays(today, 7)).sort((a, b) => a.date.localeCompare(b.date));
+  const doneWeek = all.filter((w) => w.status === "completed" && w.date >= days[0] && w.date < today).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const view = !day || day === today ? "today" : day < today ? "past" : "future";
+  const ahead = days.filter((k) => k >= today);
+  const emptyAhead = wk === 0 ? coming.length === 0 : ahead.length > 0 && ahead.every((k) => dayLooks(d, k).length === 0);
   const cards = homeCards(d);
   const newcomer = isNewcomer(d);
   // Home never looks empty (owner, Dec 12): with no plan yet, the goals card and a plan to try show even if you
   // switched everything off.
   const hasPlan = d.programs.some((r) => r.status === "active");
-  const bare = !cards.some((k) => ["week", "today", "fuel", "meals", "program", "weight", "runs", "journal", "records", "saved", "learn"].includes(k));
-  const show = (k: string) => (k === "goals" ? !hasPlan && (cards.includes(k) || bare) : cards.includes(k));
+  const show = (k: string) => (k === "goals" ? !hasPlan && cards.includes(k) : cards.includes(k));
   return (
     <>
       <AppHeader d={d} />
@@ -95,8 +101,12 @@ function HomeBody({ d }: { d: Data }) {
           <button className="week-arrow" aria-label="Last week" onClick={() => go(-1)}>‹</button>
           <span className="week-name" aria-live="polite">{weekName}{wk !== 0 && Math.abs(wk) === 1 ? <span className="muted"> · {range}</span> : null}</span>
           {wk !== 0 && <button className="week-today" onClick={() => go(0)}>Today</button>}
-          <Link className="wk-btn icon" href="/progress#calendar" aria-label="Full calendar"><CalendarIcon size={18} /></Link>
-          <button className="wk-btn icon add" onClick={() => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today)} aria-label={day ? `Add a workout on ${shortDate(day)}` : "Add a workout"}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg></button>
+          {/* One ⋯ for the week (owner, Dec 15): calendar, add a workout, set a goal, edit Home. */}
+          <ActionMenu label="Your week" top={[
+            { icon: MI.calendar, label: "Calendar", close: true, onClick: () => router.push("/calendar") },
+            { icon: MI.add, label: "Add workout", close: true, onClick: () => setAdding(day && day >= today ? day : days[0] > today ? days[0] : today) },
+            { icon: MI.star(!!d.weekGoal), label: "Goal", close: true, onClick: () => { setWk(0); setDay(null); setGoalEdit((n) => n + 1); } },
+          ]} groups={[[{ icon: MI.edit, label: "Edit Home", sub: "Pick what shows here", onClick: () => setEditing(true) }]]} />
           <button className="week-arrow" aria-label="Next week" onClick={() => go(1)}>›</button>
         </div>
         <div
@@ -112,20 +122,38 @@ function HomeBody({ d }: { d: Data }) {
         >
           <WeekStrip d={d} offset={wk} selected={day ?? (wk === 0 ? today : null)} onSelect={(k) => setDay(k === today ? null : day === k ? null : k)} />
         </div>
-        {view === "today" && coming.length > 0 && (
+        {/* Done this week (owner, Dec 15): each finished workout with a ✓ in its colour; tap = summary, ⋯ = Do again / Repeat. */}
+        {view === "today" && wk === 0 && doneWeek.length > 0 && (
+          <div className="ds-rows">
+            {doneWeek.map((w) => <DoneRow key={w.id} w={w} />)}
+          </div>
+        )}
+        {view === "today" && wk === 0 && coming.length > 0 && (
           <div className="ds-rows">
             {coming.slice(0, 3).map((c) => <ComingRow key={c.key} c={c} />)}
           </div>
         )}
+        {/* Empty week (owner, Dec 15): a clear way to put something on the calendar, this week or any week ahead. */}
+        {view === "today" && emptyAhead && (
+          <button className="week-empty" onClick={() => setAdding(days[0] > today ? days[0] : today)}>
+            <span className="we-plus" aria-hidden>+</span>
+            <span><b>Add something to your calendar</b></span>
+          </button>
+        )}
+        {/* Nothing on the calendar: get a goal (owner, Dec 15). Once set, its progress stays here every week. */}
+        {view === "today" && wk === 0 && (emptyAhead || d.weekGoal || goalEdit > 0) && <WeekGoal key={goalEdit} d={d} weekStart={days[0]} editing={goalEdit > 0} />}
       </section>}
-      {wk === 0 && !day && !newcomer && <WeekRecapCard d={d} />}
-      {wk === 0 && !day && !newcomer && <GidCoachCard d={d} />}
-      {wk === 0 && !day && !newcomer && <RepeatLast d={d} />}
+      {/* Calm Home (owner, Dec 15): no recap, Giddit card or goals card here any more. Home is what's going on,
+          what's coming up (or that nothing is), and one way in: find a workout or build your own. */}
       {adding && <AddToDay date={adding} onClose={() => setAdding(null)} />}
 
       {view === "today" && (
         <>
           {show("today") && <TodayHero d={d} />}
+          {/* Shortcuts (owner, Dec 15): their own card, 3 at most; hold it to edit. Journal, Water, Build to start. */}
+          {!newcomer && <QuickRow d={d} />}
+          {/* No big Find / Build buttons (owner, Dec 15): the Build icon goes straight to the builder, and Workouts
+              has Find a workout and Build your own. */}
           {show("goals") && (giddOn(d) ? <GoalsCard /> : <TryPlanCard d={d} />)}
           {show("try") && <TryPlanCard d={d} />}
           {show("program") && <ProgramTimeline d={d} />}
@@ -141,7 +169,6 @@ function HomeBody({ d }: { d: Data }) {
       )}
       {view === "past" && day && <DayReceipt d={d} date={day} onToday={() => go(0)} />}
       {view === "future" && day && <FutureDay d={d} date={day} onToday={() => go(0)} />}
-      <button className="btn ghost small edit-home" onClick={() => setEditing(true)}>✎ Edit Home</button>
       {editing && <HomeEditSheet d={d} onClose={() => setEditing(false)} />}
     </>
   );
@@ -181,6 +208,21 @@ function FirstPick({ d }: { d: Data }) {
 }
 
 type Coming = { key: string; date: string; name: string; look: ReturnType<typeof lookOf>; sub: string; href: string | null; occ: null | ReturnType<typeof occurrences>[number] };
+function DoneRow({ w }: { w: Workout }) {
+  const day = new Date(`${w.date}T12:00:00`);
+  const look = lookOf(w.blocks, w.kind, w.name);
+  return (
+    <div className="wk-row done-row">
+      <Link href={`/workout/${w.id}`} className="dr-link">
+        <span className="wk-date"><b className="num">{day.getDate()}</b><small>{WEEKDAY[day.getDay()].slice(0, 3)}</small></span>
+        <span className="wk-badge" style={{ background: look.color, color: inkOn(look.color) }}>✓</span>
+        <span className="ds-text"><b>{w.name || "Workout"}</b><small>Done · {duration(elapsedSeconds(w))}</small></span>
+      </Link>
+      <DoneMenu w={w} />
+    </div>
+  );
+}
+
 function ComingRow({ c }: { c: Coming }) {
   const router = useRouter();
   const day = new Date(`${c.date}T12:00:00`);

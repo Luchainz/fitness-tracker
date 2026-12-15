@@ -40,7 +40,7 @@ export function RoutineSongRow({ d, r, onShared }: { d: Data; r: Routine; onShar
       <span className="song-thumb tinted" aria-hidden style={{ "--c": partColor(r.blocks[0]?.part ?? "Full body") } as CSSProperties}>{r.name[0]?.toUpperCase()}</span>
       <span className="grow" style={{ minWidth: 0 }}>
         <b className="song-title">{r.name}</b>
-        <span className="small muted song-sub">{routineParts(r) || r.kind} · {n} moves</span>
+        <span className="small muted song-sub">{routineParts(r) || r.kind} · {n} exercises</span>
       </span>
       {sure ? (
         <span className="row" style={{ gap: 6 }}>
@@ -69,7 +69,7 @@ export function SentPlanRow({ p, d, onShared }: { p: SentPlan; d: Data; onShared
       <span className="song-thumb shared" aria-hidden>{p.name[0]?.toUpperCase()}</span>
       <span className="grow" style={{ minWidth: 0 }}>
         <b className="song-title">{p.name}&apos;s {p.summary.split(" ").slice(0, 4).join(" ")}</b>
-        <span className="small muted song-sub">{[p.workout ? `${p.workout.blocks.reduce((t, b) => t + b.exercises.length, 0)} moves` : "", p.meals?.length ? `${p.meals.length} meals` : ""].filter(Boolean).join(" · ") || p.summary}</span>
+        <span className="small muted song-sub">{[p.workout ? `${p.workout.blocks.reduce((t, b) => t + b.exercises.length, 0)} exercises` : "", p.meals?.length ? `${p.meals.length} meals` : ""].filter(Boolean).join(" · ") || p.summary}</span>
       </span>
       <a className="start-pill ghost" href={guidedUrl(p, d.profile?.firstName)} target="_blank" rel="noreferrer">Preview</a>
       <RowMenu items={[

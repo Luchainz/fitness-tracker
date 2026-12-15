@@ -5,6 +5,9 @@ import { todaysPick } from "@/lib/library";
 import { todayKey } from "@/lib/dates";
 import { HelpWithPicker } from "@/components/HelpWith";
 import { LimitsPicker } from "@/components/LimitsPicker";
+import { BodyFields, bodyEmpty, bodyVals, readBody } from "@/components/BodyFields";
+import { setWeight } from "@/components/ProfileSheet";
+import { latestLb } from "@/lib/nutrition";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -23,8 +26,8 @@ const OFTEN: { v: Profile["workoutsAWeek"]; t: "new" | "some" | "exp"; title: st
   { v: "5+", t: "exp", title: "I know what I'm doing", line: "I got this. Give me real work.", level: 2 },
 ];
 const GOALS = ["Build muscle", "Lose fat", "Get stronger", "Tone up", "Move more", "Learn the basics"];
-const STEPS = 3;
-const DONE = 4;
+const STEPS = 4;
+const DONE = 5;
 const ENJOYS = ["Lifting", "HIIT", "Pilates", "Yoga + stretch", "Boxing", "Cardio", "Plyometrics", "Seated", "Not sure yet"];
 
 export default function Welcome() {
@@ -45,16 +48,20 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [limits, setLimits] = useState<string[]>(() => (existing ? getData().limits ?? [] : []));
   const [body, setBody] = useState<"male" | "female" | null>(() => (existing ? getData().mapBody ?? "male" : null));
+  const [bv, setBv] = useState(() => bodyVals(existing?.heightIn, existing ? latestLb(getData()) : null, existing?.age));
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const finish = () => {
     const o = OFTEN.find((x) => x.v === often) ?? OFTEN[0];
+    const b = readBody(bv);
+    if (b.lb && b.lb !== latestLb(getData())) setWeight(b.lb);
     update((d) => {
       d.profile = {
         firstName: first.trim(), lastName: "", birthday: existing?.birthday ?? "", tips: existing?.tips ?? false,
         workoutsAWeek: o.v, level: o.level, goals, enjoys, createdAt: d.profile?.createdAt ?? Date.now(),
+        ...(b.heightIn ? { heightIn: b.heightIn } : {}), ...(b.age ? { age: b.age } : {}),
       };
       d.mapBody = body ?? "male";
       d.track = o.t;
@@ -64,7 +71,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
     setStep(DONE);
   };
 
-  const ready = step === 1 ? first.trim().length > 0 && agreed && !!body : step === 2 ? !!often : true;
+  const ready = step === 1 ? first.trim().length > 0 && agreed && !!body : step === 3 ? !!often : true;
   const pick = step === DONE ? todaysPick(getData(), todayKey()) : null;
 
   return (
@@ -104,7 +111,16 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
         </>
       )}
 
+      {/* Step 2 (owner, Dec 15): height, weight and age, all optional, so Giddit can tailor things to you. */}
       {step === 2 && (
+        <>
+          <h1 className="title">A little about you</h1>
+          <p className="muted" style={{ margin: 0 }}>Optional. Helps Giddit pick starting weights, meal sizes and workouts that fit. Only you see it.</p>
+          <BodyFields v={bv} onChange={setBv} />
+        </>
+      )}
+
+      {step === 3 && (
         <>
           <h1 className="title">Where are you starting{first.trim() ? `, ${first.trim()}` : ""}?</h1>
           <p className="muted" style={{ margin: 0 }}>No wrong answer. Change it any time.</p>
@@ -120,7 +136,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
       )}
 
       {/* Step 3: two quick tap questions, so Home has a real pick for you right away. What shows up stays folded. */}
-      {step === 3 && (
+      {step === 4 && (
         <>
           <h1 className="title">What are you after?</h1>
           <p className="muted" style={{ margin: 0 }}>Tap all that fit. We&apos;ll pick your first workout from this.</p>
@@ -159,7 +175,12 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
           )}
           {giddOn(getData()) && <Link className="btn block" href={`/train?ask=${encodeURIComponent("Build my first workout. Ask me what I want to work on and how long I've got.")}`}>Have Giddit build a different one</Link>}
           <Link className="btn ghost block" href="/">Go to Home</Link>
-          <Link className="link" style={{ alignSelf: "center" }} href="/tour">New to apps like this? Take the 1-minute picture tour</Link>
+          {/* The tour (owner, Dec 15): offered right here, so everyone knows what the app can do. Always in Settings too. */}
+          <Link className="card tour-offer" href="/tour">
+            <span className="sec-label">Quick tour · 15 pictures, about a minute</span>
+            <b>See everything GIDDIT can do</b>
+            <span className="small muted">Your quick icons, curated workouts, building your own, extending it, the warm-up, your journal and more. Swipe through, or skip it. It's always in Settings.</span>
+          </Link>
           {existing && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setStep(1)}>Change my answers</button>}
           {existing && (erasing ? (
             <div className="confirm">
@@ -182,7 +203,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
             disabled={!ready}
             onClick={() => (step === STEPS ? finish() : setStep(step + 1))}
           >
-            {step === STEPS ? "Finish" : step === 3 && !goals.length && !enjoys.length ? "Skip" : "Continue"}
+            {step === STEPS ? "Finish" : (step === 4 && !goals.length && !enjoys.length) || (step === 2 && bodyEmpty(bv)) ? "Skip" : "Continue"}
           </button>
         </div>
       )}

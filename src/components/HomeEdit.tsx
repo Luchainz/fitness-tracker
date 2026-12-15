@@ -15,25 +15,18 @@ import { openAssistant } from "./Assistant";
 import { records } from "@/lib/progress";
 import { PRESETS } from "@/lib/content/programs";
 
+// Cards are for bigger things you glance at; one-tap shortcuts are quick icons (owner, Dec 15: nothing in both
+// places). This week is always on (owner: mandatory). The old cards that became icons (water, weight, runs,
+// journal, saved, learn, records) or duplicated them (goals, try a plan) are gone.
 export const HOME_CARDS: { k: string; name: string; sub: string; on: boolean }[] = [
-  { k: "week", name: "This week", sub: "Your 7 days and what's coming up", on: true },
   { k: "today", name: "Today's workout", sub: "Start, continue or see what you did", on: true },
-  { k: "fuel", name: "Fuel & water", sub: "Calories and protein left, water (Giddit covers this up top)", on: false },
-  { k: "meals", name: "Meal plan", sub: "Today's meals, when you have a plan", on: true },
-  { k: "goals", name: "Plan my goals", sub: "Tick your goals; Giddit builds the plan (hides once you have one)", on: true },
-  { k: "try", name: "Try a plan", sub: "A ready-made plan picked for you (hides once you have one)", on: false },
-  { k: "program", name: "Program progress", sub: "Where you are in your plan", on: false },
-  { k: "weight", name: "Weight goal", sub: "Your weigh-ins and goal", on: false },
-  { k: "runs", name: "Runs", sub: "Miles this week and your last run", on: false },
-  { k: "journal", name: "Journal", sub: "A quick \"how did today go?\"", on: false },
-  { k: "records", name: "Best lifts", sub: "Your newest personal record", on: false },
-  { k: "saved", name: "Saved", sub: "Workouts and moves you bookmarked", on: false },
-  { k: "learn", name: "Learn", sub: "Short lessons: form, food, recovery", on: false },
+  { k: "program", name: "Plan progress", sub: "Where you are in your plan", on: false },
+  { k: "meals", name: "Today's meals", sub: "From your meal plan, when you have one", on: true },
 ];
 
 // Cards about something you switched off (Settings → What do you want help with?) stay hidden.
-const OFF: Record<string, (d: Data) => boolean> = { fuel: (d) => !wants(d, "food") && !wants(d, "water"), meals: (d) => !wants(d, "food") };
-export const homeCards = (d: Data) => (d.homeCards ?? HOME_CARDS.filter((c) => c.on).map((c) => c.k)).filter((k) => !OFF[k]?.(d));
+const OFF: Record<string, (d: Data) => boolean> = { meals: (d) => !wants(d, "food") };
+export const homeCards = (d: Data) => ["week", ...(d.homeCards ?? HOME_CARDS.filter((c) => c.on).map((c) => c.k)).filter((k) => HOME_CARDS.some((c) => c.k === k) && !OFF[k]?.(d))];
 
 export function HomeEditSheet({ d, onClose }: { d: Data; onClose: () => void }) {
   const on = homeCards(d);
@@ -48,11 +41,8 @@ export function HomeEditSheet({ d, onClose }: { d: Data; onClose: () => void }) 
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Edit Home" onClick={(e) => e.stopPropagation()}>
         <div className="between"><h2 className="h2" style={{ margin: 0 }}>Edit Home</h2><button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button></div>
-        <span className="small muted">Show only what you use. Everything else is still in the app.</span>
-        <span className="sec-label">On your Home</span>
-        {HOME_CARDS.filter((c) => on.includes(c.k)).map(row)}
-        {HOME_CARDS.some((c) => !on.includes(c.k)) && <span className="sec-label">+ Add a card</span>}
-        {HOME_CARDS.filter((c) => !on.includes(c.k)).map(row)}
+        <span className="small muted">Your week is always on top. Pick the cards under it. Hold Shortcuts on Home to change them.</span>
+        {HOME_CARDS.filter((c) => !OFF[c.k]?.(d)).map(row)}
         <button className="btn primary block" onClick={onClose}>Done</button>
       </div>
     </div>
@@ -149,7 +139,7 @@ export function SavedCard({ d }: { d: Data }) {
   return (
     <Link href="/saved" className="card home-mini">
       <span className="hm-ic" aria-hidden>🔖</span>
-      <span className="grow"><b>Saved · {d.saved.length}</b><span className="small muted">{d.saved.length ? "Your bookmarked workouts and moves" : "Tap the bookmark on any workout to keep it here"}</span></span>
+      <span className="grow"><b>Saved · {d.saved.length}</b><span className="small muted">{d.saved.length ? "Your bookmarked workouts and exercises" : "Tap the bookmark on any workout to keep it here"}</span></span>
       <span aria-hidden>›</span>
     </Link>
   );

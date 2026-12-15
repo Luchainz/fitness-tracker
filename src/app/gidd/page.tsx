@@ -17,16 +17,16 @@ export default function MeetGidd() {
 const DOES: [string, string, string][] = [
   ["🧠", "He learns you", "Your goals, your level, what you like and what hurts. The more you train, the better his picks."],
   ["🏋️", "He builds it for you", "Say \"30 minutes, arms, at home\" and your workout is ready. Same for a full week or a 6-month plan."],
-  ["🔁", "He changes it on the spot", "Swap a move, add a warm-up, make a set heavier. Mid-workout too. Undo any time."],
-  ["🍽", "He helps you eat right", "Meal ideas that fit your day, from foods you already eat. Real numbers only."],
+  ["🔁", "He changes it on the spot", "Swap an exercise, add a warm-up, make a set heavier. Mid-workout too. Undo any time."],
+  ["🍽", "He helps you eat right", "What to eat for your goal and your workouts, from foods you already eat. Real numbers only."],
   ["💬", "He keeps you going", "One quick nudge a day, never naggy. He remembers what you did and what's next."],
 ];
 
 const BOTH: [string, string, string][] = [
-  ["Find a workout", "Pick from Workouts by level, body part or style", "Tells you what to do today"],
-  ["Make a workout", "Build my own in 3 steps", "Builds it from one sentence"],
+  ["Find a workout", "Pick a curated workout, at the gym or at home", "Tells you what to do today"],
+  ["Make a workout", "Build my own: pick an area, tap + on exercises", "Builds it from one sentence"],
   ["Plan ahead", "Repeat a workout for days, weeks or up to 6 months", "Plans weeks around your goal"],
-  ["Food", "Log, scan and make your own meal plans", "Suggests meals that fit what's left"],
+  ["Food", "Log, scan and make your own meal plans", "Suggests what to eat for your goal and workout"],
   ["Progress", "Charts, bests, streaks and badges", "Explains it and moves you forward"],
 ];
 

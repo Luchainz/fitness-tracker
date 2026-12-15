@@ -62,17 +62,22 @@ export function applyPlan(dd: Data, w: Workout, plan: Record<string, DayChoice>,
 const LEGS = /squat|deadlift|leg press|hip thrust/i;
 const lb = (s: string) => (/^\d+(\.\d+)?$/.test(s.trim()) ? Number(s) : null);
 
-/** Lifts that would go up with "a little more weight": weighted rep sets, and, after a workout, only if every set was done. */
-export function heavierPlan(w: Workout): { name: string; from: number; to: number }[] {
-  const out: { name: string; from: number; to: number }[] = [];
+/** The next step up for each exercise (owner, Dec 15: every repeat suggests the next variation): a little more weight
+ *  on weighted lifts, +1 rep on bodyweight reps, +5 s on timed holds. After a workout, only where every set was done. */
+export type StepUp = { name: string; from: number; to: number; unit: "lb" | "reps" | "s" };
+export function heavierPlan(w: Workout): StepUp[] {
+  const out: StepUp[] = [];
   const doneDay = w.status === "completed" || w.status === "incomplete";
   for (const b of w.blocks) for (const e of b.exercises) {
-    if (e.kind !== "reps") continue;
-    const top = Math.max(0, ...e.sets.map((s) => lb(s.weight) ?? 0));
-    if (!top) continue;
+    if (!e.sets.length) continue;
     if (doneDay && !e.sets.every((s) => s.done)) continue;
-    const inc = LEGS.test(e.name) && ["Barbell", "Machine"].includes(e.equipment) ? 10 : 5;
-    out.push({ name: e.name, from: top, to: top + inc });
+    const top = Math.max(0, ...e.sets.map((s) => lb(s.weight) ?? 0));
+    const most = Math.max(0, ...e.sets.map((s) => s.target || 0));
+    if (e.kind === "reps" && top) {
+      const inc = LEGS.test(e.name) && ["Barbell", "Machine"].includes(e.equipment) ? 10 : 5;
+      out.push({ name: e.name, from: top, to: top + inc, unit: "lb" });
+    } else if (e.kind === "reps" && most) out.push({ name: e.name, from: most, to: most + 1, unit: "reps" });
+    else if (e.kind !== "reps" && most) out.push({ name: e.name, from: most, to: most + 5, unit: "s" });
   }
   return out;
 }
@@ -99,7 +104,8 @@ export function repeatWorkout(dd: Data, w: Workout, picked: string[], how: Repea
       exercises: b.exercises.map((e) => {
         const u = up.get(e.name);
         if (!u) return e;
-        return { ...e, sets: e.sets.map((s) => (lb(s.weight) === u.from ? { ...s, weight: String(u.to) } : s)) };
+        if (u.unit === "lb") return { ...e, sets: e.sets.map((s) => (lb(s.weight) === u.from ? { ...s, weight: String(u.to) } : s)) };
+        return { ...e, sets: e.sets.map((s) => ({ ...s, target: (s.target || 0) + (u.to - u.from) })) };
       }),
     }));
     dd.workouts[id] = {
@@ -110,4 +116,10 @@ export function repeatWorkout(dd: Data, w: Workout, picked: string[], how: Repea
     ids.push(id);
   }
   return ids;
+}
+
+/** The same workout on more days (Add to calendar › Several days, owner Dec 15): planned copies, nothing else changes. */
+export function copyToDays(dd: Data, id: string, days: string[]): string[] {
+  const w = dd.workouts[id];
+  return w && days.length ? repeatWorkout(dd, w, days, "same") : [];
 }

@@ -78,6 +78,7 @@ export function deleteWorkout(id: string) {
     d.schedules = d.schedules.filter((s) => s.routineId !== id);
     d.saved = d.saved.filter((k) => k !== `r:${id}`);
     for (const p of d.myPlans ?? []) p.days = p.days.map((day) => day.filter((x) => x !== id));
+    for (const c of d.collections ?? []) c.routineIds = c.routineIds.filter((x) => x !== id);
   });
 }
 

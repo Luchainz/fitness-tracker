@@ -27,6 +27,32 @@ export function baseExercise(d: Data | null, e: { exerciseId: string; name: stri
 
 export type SwapOption = { ex: Exercise; why: string; score: number };
 
+// Same move, other gear (owner, Dec 15): a kettlebell can stand in for dumbbells, and a band for weights that feel
+// uncomfortable, but only where it makes sense. Hand-picked pairs, both ways; never guessed from names.
+const PAIRS: [string, string][] = [
+  ["one-arm dumbbell row", "kettlebell one arm row"], ["one-arm dumbbell row", "band one arm standing low row"],
+  ["dumbbell seated shoulder press", "kettlebell overhead press"], ["dumbbell standing overhead press", "kettlebell overhead press"],
+  ["dumbbell seated shoulder press", "band shoulder press"], ["dumbbell standing overhead press", "band shoulder press"],
+  ["kettlebell arnold press", "dumbbell seated shoulder press"],
+  ["dumbbell goblet squat", "kettlebell goblet squat"], ["dumbbell goblet squat", "band squat"],
+  ["dumbbell lunge", "kettlebell goblet reverse lunge"], ["dumbbell romanian deadlift", "kettlebell romanian deadlift"],
+  ["dumbbell bench press", "band bench press"], ["dumbbell rear delt raise", "band reverse fly"],
+  ["dumbbell biceps curl", "band alternating biceps curl"], ["dumbbell hammer curl", "band alternating biceps curl"],
+  ["barbell curl", "band alternating biceps curl"], ["dumbbell seated triceps extension", "band side triceps extension"],
+  ["triceps pushdown (cable rope)", "band triceps pushdown"], ["cable face pull", "band face pull"],
+  ["barbell hip thrust", "band hip thrust (kneeling)"], ["barbell glute bridge", "band hip thrust (kneeling)"],
+];
+const TWINS = new Map<string, string[]>();
+for (const [a, b] of PAIRS) { TWINS.set(a, [...(TWINS.get(a) ?? []), b]); TWINS.set(b, [...(TWINS.get(b) ?? []), a]); }
+/** The same move done with other gear (a kettlebell or band version), only where it makes sense. */
+export const twinsOf = (name: string): string[] => TWINS.get(name.toLowerCase()) ?? [];
+/** "Kettlebell" / "Band" for the one-line "Also works with" note on a move's page. */
+export function alsoWorksWith(d: Data | null, e: Exercise): string[] {
+  const names = new Set(twinsOf(e.name));
+  const eq = allExercises(d).filter((x) => names.has(x.name.toLowerCase())).map((x) => (x.equipment === "Bands" ? "band" : x.equipment === "Dumbbells" ? "dumbbells" : x.equipment.toLowerCase()));
+  return [...new Set(eq)];
+}
+
 /**
  * The best swaps, a trainer's way: same main muscle first, then same body part; the reason re-sorts them
  * (machine taken → free weights, don't have it → other equipment, hurts → easier and no jumping).
@@ -37,13 +63,15 @@ export function swapOptions(d: Data | null, e: WorkoutExercise, reason: SwapReas
   const curEq = cur?.equipment ?? (e.equipment as Equipment);
   const curTier = cur ? tierOf(cur) : TIER[curEq] ?? 1;
   const curMuscle = cur ? mainMuscle(cur) : null;
+  const twins = new Set(twinsOf(cur?.name ?? e.name));
   const out: SwapOption[] = [];
   for (const x of allExercises(d)) {
     if (x.id === cur?.id || x.id === e.exerciseId || inWorkout.includes(x.id)) continue;
     if (have && !have.includes(x.equipment)) continue;
+    const twin = twins.has(x.name.toLowerCase());
     const same = !!curMuscle && mainMuscle(x) === curMuscle;
     const part = cur && x.body_part === cur.body_part;
-    if (!same && !part) continue;
+    if (!same && !part && !twin) continue;
     let score = same ? 6 : 3;
     if (cur && x.secondary.some((m) => cur.secondary.includes(m))) score += 1;
     const tier = tierOf(x);
@@ -51,7 +79,8 @@ export function swapOptions(d: Data | null, e: WorkoutExercise, reason: SwapReas
     if (reason === "none") { if (x.equipment === curEq) continue; if (x.equipment === "Bodyweight" || x.equipment === "Bands") score += 2; }
     if (reason === "hurts") { if (JUMPY.test(x.name)) continue; score += (curTier - tier) * 2; if (tier > curTier) score -= 3; }
     if (reason === "change" && x.equipment === curEq) score += 1;
-    const level = tier < curTier ? "Easier" : tier > curTier ? "Harder" : same ? "Same muscles" : "Same area";
+    if (twin && !(reason === "hurts" && tier > curTier)) score += 20;
+    const level = twin ? "Same exercise" : tier < curTier ? "Easier" : tier > curTier ? "Harder" : same ? "Same muscles" : "Same area";
     out.push({ ex: x, why: `${level} · ${x.equipment}`, score });
   }
   return out.sort((a, b) => b.score - a.score || a.ex.name.localeCompare(b.ex.name)).slice(0, 5);

@@ -37,14 +37,14 @@ export function SaveRoutine({ name, kind, blocks, onClose, editId }: { name: str
         <span className="small">{saved}</span>
         <div className="row">
           <button className="btn small grow" onClick={onClose}>Keep building</button>
-          <Link className="btn small primary grow" href="/workout?tab=mine">See my workouts</Link>
+          <Link className="btn small primary grow" href="/saved?tab=mine">See it in Made by me</Link>
         </div>
       </div>
     );
   }
   return (
     <div className="card featured">
-      <span className="card-title">{editId ? "Save your changes" : "Keep as my workout"}</span>
+      <span className="card-title">{editId ? "Save your changes" : "Save as my workout"}</span>
       {editId && (
         <div className="seg" style={{ alignSelf: "flex-start", background: "var(--surface-2)" }}>
           <button className={!asNew ? "on" : ""} onClick={() => setAsNew(false)}>Update it</button>

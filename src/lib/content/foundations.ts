@@ -29,7 +29,7 @@ export const FOUNDATIONS: Foundation[] = [
     note: "A seated cable or anchored band press gives you full pressing from a chair." },
   // Upper body pull
   { key: "row", name: "Seated or bent-over row", match: /\brow\b|rows\b|row machine|inverted row|table row|trx row/i, cats: ["strength", "adaptive", "lowimpact", "cross"], env: ["gym", "minimal", "none"], focus: "Upper body pull (lats, mid-back, rear shoulders, biceps)", pops: ["all", "adaptive", "aging", "natal"],
-    note: "A seated band or cable row is one of the best posture moves there is, for wheelchair users and desk workers alike." },
+    note: "A seated band or cable row is one of the best posture exercises there is, for wheelchair users and desk workers alike." },
   { key: "pulldown", name: "Lat pulldown / band pulldown / pull-up", match: /pulldown|pull-down|pull-up|pull up|chin-up/i, cats: ["strength", "adaptive", "cross"], env: ["gym", "minimal"], focus: "Upper body pull (lats, upper back, biceps)", pops: ["all", "adaptive", "youth", "athlete"],
     note: "A band anchored up high works just like the gym pulldown, at home or sitting down." },
   { key: "pull-apart", name: "Band pull-apart / face pull", match: /pull-apart|face pull/i, cats: ["mobility", "adaptive", "lowimpact", "strength"], env: ["minimal", "gym"], focus: "Upper body pull (rear shoulders, rotator cuff, mid-back)", pops: ["all", "aging", "adaptive", "athlete"],

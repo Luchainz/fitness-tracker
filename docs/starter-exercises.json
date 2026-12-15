@@ -12,10 +12,9 @@
    "core"
   ],
   "steps": [
-   "Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.",
-   "Engage your core and lower your body towards the ground by bending your elbows, keeping your body in a straight line.",
-   "Pause for a moment when your chest is just above the ground, then push yourself back up to the starting position by straightening your arms.",
-   "Repeat for the desired number of repetitions."
+   "Hands a bit wider than your shoulders, body in one straight line.",
+   "Lower your chest until it's just above the floor.",
+   "Push back up until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -31,11 +30,9 @@
    "shoulders"
   ],
   "steps": [
-   "Place your hands on an elevated surface, such as a bench or step, slightly wider than shoulder-width apart.",
-   "Extend your legs behind you, resting on the balls of your feet, creating a straight line from your head to your heels.",
-   "Lower your chest towards the elevated surface by bending your elbows, keeping your body in a straight line.",
-   "Pause for a moment at the bottom, then push yourself back up to the starting position by straightening your arms.",
-   "Repeat for the desired number of repetitions."
+   "Hands on a bench or step, a bit wider than your shoulders, body straight.",
+   "Lower your chest to the edge.",
+   "Push back up."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -51,11 +48,9 @@
    "shoulders"
   ],
   "steps": [
-   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
-   "Hold a dumbbell in each hand, with your palms facing forward and your arms extended above your chest.",
-   "Lower the dumbbells slowly to the sides of your chest, keeping your elbows at a 90-degree angle.",
-   "Pause for a moment, then push the dumbbells back up to the starting position, fully extending your arms.",
-   "Repeat for the desired number of repetitions."
+   "Lie on the bench, a dumbbell in each hand above your chest.",
+   "Lower them to the sides of your chest.",
+   "Press back up until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -71,12 +66,9 @@
    "triceps"
   ],
   "steps": [
-   "Set up an incline bench at a 45-degree angle.",
-   "Sit on the bench with your feet flat on the ground and your back pressed firmly against the bench.",
-   "Hold a dumbbell in each hand, palms facing forward, and lift them to shoulder height.",
-   "Slowly lower the dumbbells to the sides of your chest, keeping your elbows at a 90-degree angle.",
-   "Push the dumbbells back up to the starting position, fully extending your arms.",
-   "Repeat for the desired number of repetitions."
+   "Set the bench to about 45 degrees and sit back with a dumbbell at each shoulder.",
+   "Press them up until your arms are straight.",
+   "Lower slowly to the sides of your chest."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -91,11 +83,9 @@
    "shoulders"
   ],
   "steps": [
-   "Lie flat on a bench with a dumbbell in each hand, palms facing each other.",
-   "Extend your arms straight up over your chest, with a slight bend in your elbows.",
-   "Keeping a slight bend in your elbows, lower your arms out to the sides in a wide arc until you feel a stretch in your chest.",
-   "Pause for a moment, then reverse the movement and bring the dumbbells back up to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Lie on the bench, dumbbells over your chest, palms facing, elbows soft.",
+   "Open your arms wide until you feel a stretch in your chest.",
+   "Bring them back together over your chest."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -111,13 +101,9 @@
    "shoulders"
   ],
   "steps": [
-   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
-   "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
-   "Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.",
-   "Lower the barbell slowly towards your chest, keeping your elbows tucked in.",
-   "Pause for a moment when the barbell touches your chest.",
-   "Push the barbell back up to the starting position by extending your arms.",
-   "Repeat for the desired number of repetitions."
+   "Lie on the bench, hands a bit wider than your shoulders, unrack the bar over your chest.",
+   "Lower it slowly to your chest, elbows tucked in a little.",
+   "Press it back up until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -133,11 +119,9 @@
    "shoulders"
   ],
   "steps": [
-   "Adjust the seat height and position yourself on the machine with your back flat against the pad.",
-   "Grasp the handles with an overhand grip and position your elbows at a 90-degree angle.",
-   "Push the handles forward until your arms are fully extended, exhaling during the movement.",
-   "Pause briefly at the end of the movement, then slowly return to the starting position, inhaling as you do so.",
-   "Repeat for the desired number of repetitions."
+   "Set the seat so the handles are at chest height, back flat on the pad.",
+   "Push the handles out until your arms are straight.",
+   "Bring them back slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -153,13 +137,9 @@
    "triceps"
   ],
   "steps": [
-   "Attach cables to both sides of a cable machine at chest height.",
-   "Stand in the center of the machine with one foot slightly in front of the other.",
-   "Grasp the handles with an overhand grip and extend your arms out to the sides.",
-   "Keep a slight bend in your elbows and maintain a slight forward lean.",
-   "Engage your chest muscles and bring your arms forward in a sweeping motion.",
-   "Pause for a moment at the center, then slowly return your arms back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Set both cables at chest height and stand in the middle, one foot forward.",
+   "With soft elbows, bring the handles together in front of your chest.",
+   "Open back out slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -175,11 +155,9 @@
    "shoulders"
   ],
   "steps": [
-   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
-   "Grasp the band handles with an overhand grip, slightly wider than shoulder-width apart.",
-   "Extend your arms fully, pushing the bands away from your chest.",
-   "Slowly lower the bands back down to your chest, keeping your elbows at a 90-degree angle.",
-   "Repeat for the desired number of repetitions."
+   "Lie on the bench with the band behind your back, a handle in each hand.",
+   "Press the handles up until your arms are straight.",
+   "Lower slowly back to your chest."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -195,11 +173,9 @@
    "forearms"
   ],
   "steps": [
-   "Hang from a pull-up bar with your palms facing away from you and your arms fully extended.",
-   "Engage your core and squeeze your shoulder blades together.",
-   "Pull your body up towards the bar by bending your elbows and bringing your chest towards the bar.",
-   "Pause at the top of the movement, then slowly lower your body back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hang from the bar, palms facing away, arms straight.",
+   "Pull your chest up toward the bar.",
+   "Lower slowly until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -215,11 +191,9 @@
    "forearms"
   ],
   "steps": [
-   "Hang from a pull-up bar with your palms facing towards you and your hands shoulder-width apart.",
-   "Engage your core and pull your body up towards the bar, leading with your chest.",
-   "Continue pulling until your chin is above the bar.",
-   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hang from the bar, palms facing you, hands shoulder-width apart.",
+   "Pull up until your chin is over the bar.",
+   "Lower slowly until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -235,12 +209,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing your body.",
-   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and your core engaged.",
-   "Let the dumbbell hang straight down towards the floor, with your arm fully extended.",
-   "Pull the dumbbell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.",
-   "Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.",
-   "Repeat for the desired number of repetitions, then switch sides."
+   "Hinge forward with a flat back, the dumbbell hanging in one hand (other hand on a bench if you like).",
+   "Pull it to your hip, elbow close to your side.",
+   "Lower it slowly. Switch arms after your set."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -256,12 +227,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and knees slightly bent.",
-   "Bend forward at the hips while keeping your back straight and chest up.",
-   "Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
-   "Pull the barbell towards your lower chest by retracting your shoulder blades and squeezing your back muscles.",
-   "Pause for a moment at the top, then slowly lower the barbell back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Knees soft, hinge forward with a flat back, bar hanging at your knees.",
+   "Pull the bar to your lower chest, squeezing your shoulder blades.",
+   "Lower it slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -277,11 +245,9 @@
    "forearms"
   ],
   "steps": [
-   "Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.",
-   "Grasp the handles with an overhand grip, keeping your back straight and your shoulders relaxed.",
-   "Pull the handles towards your body, squeezing your shoulder blades together.",
-   "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Sit tall, feet on the plates, knees slightly bent, handle in both hands.",
+   "Pull it to your belly, squeezing your shoulder blades together.",
+   "Let it go back slowly without rounding your back."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -298,13 +264,9 @@
    "rear deltoids"
   ],
   "steps": [
-   "Adjust the cable pulley to a high position and attach a straight bar.",
-   "Sit facing the cable machine with your feet flat on the ground and your knees slightly bent.",
-   "Grasp the bar with an overhand grip, slightly wider than shoulder-width apart.",
-   "Lean back slightly and keep your chest up, maintaining a slight arch in your lower back.",
-   "Pull the bar down towards your chest, leading with your elbows and squeezing your shoulder blades together.",
-   "Pause for a moment at the bottom of the movement, then slowly return the bar to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Sit with your knees under the pad and grab the bar a bit wider than your shoulders.",
+   "Lean back a little and pull the bar to your upper chest.",
+   "Let it rise slowly until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -320,13 +282,9 @@
    "forearms"
   ],
   "steps": [
-   "Set up a bar at waist height or use a suspension trainer.",
-   "Stand facing the bar or suspension trainer, with your feet shoulder-width apart.",
-   "Grab the bar or handles with an overhand grip, slightly wider than shoulder-width apart.",
-   "Lean back, keeping your body straight and your heels on the ground.",
-   "Pull your chest towards the bar or handles, squeezing your shoulder blades together.",
-   "Pause for a moment at the top, then slowly lower yourself back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Lie under a bar at waist height and grab it a bit wider than your shoulders, body straight, heels down.",
+   "Pull your chest up to the bar.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -342,11 +300,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a kettlebell in one hand with an overhand grip.",
-   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and your core engaged.",
-   "Pull the kettlebell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.",
-   "Pause for a moment at the top, then slowly lower the kettlebell back down to the starting position.",
-   "Repeat for the desired number of repetitions, then switch sides and repeat with the other arm."
+   "Hinge forward with a flat back, the kettlebell hanging in one hand.",
+   "Pull it to your hip, elbow close to your side.",
+   "Lower it slowly. Switch arms after your set."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -362,13 +318,9 @@
    "shoulders"
   ],
   "steps": [
-   "Attach the band to a stable anchor point at waist height.",
-   "Stand facing the anchor point with your feet shoulder-width apart.",
-   "Hold the band with one hand, palm facing inward, and step back to create tension in the band.",
-   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
-   "Pull the band towards your waist, squeezing your shoulder blades together.",
-   "Pause for a moment at the top of the movement, then slowly release the band back to the starting position.",
-   "Repeat for the desired number of repetitions, then switch sides."
+   "Anchor the band at waist height and step back until it's tight.",
+   "Hinge forward a little and pull the band to your waist with one hand.",
+   "Let it back slowly. Switch arms after your set."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -384,12 +336,9 @@
    "forearms"
   ],
   "steps": [
-   "Attach the band to a high anchor point, such as a pull-up bar or sturdy beam.",
-   "Stand facing the anchor point and grab the band with an underhand grip, hands shoulder-width apart.",
-   "Step back to create tension in the band, keeping your feet hip-width apart.",
-   "Engage your core and keep your back straight as you pull the band down towards your chest, squeezing your shoulder blades together.",
-   "Pause for a moment at the bottom of the movement, then slowly release the band back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Anchor the band up high and grab it with palms facing you.",
+   "Pull it down to your chest, squeezing your shoulder blades.",
+   "Let it back up slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -405,11 +354,9 @@
    "upper back"
   ],
   "steps": [
-   "Sit on a bench with a dumbbell in each hand, resting on your thighs.",
-   "Raise the dumbbells to shoulder height, palms facing forward.",
-   "Press the dumbbells upward until your arms are fully extended overhead.",
-   "Pause for a moment at the top, then slowly lower the dumbbells back to shoulder height.",
-   "Repeat for the desired number of repetitions."
+   "Sit tall with a dumbbell at each shoulder, palms forward.",
+   "Press them overhead until your arms are straight.",
+   "Lower slowly back to your shoulders."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -425,10 +372,9 @@
    "upper back"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing forward.",
-   "Press the dumbbells upward until your arms are fully extended overhead.",
-   "Pause for a moment at the top, then slowly lower the dumbbells back down to shoulder level.",
-   "Repeat for the desired number of repetitions."
+   "Stand with a dumbbell at each shoulder, palms forward.",
+   "Press them overhead until your arms are straight.",
+   "Lower slowly back to your shoulders."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -443,11 +389,9 @@
    "traps"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
-   "Keep your back straight and engage your core.",
-   "Raise your arms out to the sides until they are parallel to the floor, keeping a slight bend in your elbows.",
-   "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall, a dumbbell in each hand at your sides.",
+   "Raise your arms out to the sides to shoulder height, elbows soft.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -463,10 +407,9 @@
    "trapezius"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your thighs.",
-   "Keeping your arms straight, exhale and lift the dumbbells in front of you until they are at shoulder level.",
-   "Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall, dumbbells in front of your thighs.",
+   "Lift them straight out in front to shoulder height.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -482,11 +425,9 @@
    "rhomboids"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
-   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
-   "Raise your arms out to the sides, keeping a slight bend in your elbows, until they are parallel to the floor.",
-   "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hinge forward with a flat back, dumbbells hanging under your chest.",
+   "Raise your arms out to the sides, elbows soft.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -502,12 +443,9 @@
    "upper back"
   ],
   "steps": [
-   "Sit on a bench with your back straight and feet flat on the ground.",
-   "Hold the barbell with an overhand grip, slightly wider than shoulder-width apart.",
-   "Lift the barbell off the rack and bring it to shoulder level, with your elbows bent and palms facing forward.",
-   "Press the barbell overhead by extending your arms fully.",
-   "Pause for a moment at the top, then slowly lower the barbell back to shoulder level.",
-   "Repeat for the desired number of repetitions."
+   "Sit tall with the bar at your shoulders, hands a bit wider than shoulder-width.",
+   "Press it overhead until your arms are straight.",
+   "Lower slowly to your shoulders."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -523,11 +461,9 @@
    "chest"
   ],
   "steps": [
-   "Adjust the seat height and position yourself on the machine with your back against the backrest.",
-   "Grasp the handles with an overhand grip and position your hands at shoulder level.",
-   "Push the handles upward until your arms are fully extended, but do not lock your elbows.",
-   "Pause for a moment at the top, then slowly lower the handles back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Set the seat so the handles start at shoulder height, back on the pad.",
+   "Press up until your arms are almost straight.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -543,10 +479,9 @@
    "upper back"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a kettlebell in each hand at shoulder height with your palms facing towards you.",
-   "Engage your core and press the kettlebells overhead, rotating your palms to face forward as you extend your arms.",
-   "Pause at the top of the movement, then slowly lower the kettlebells back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hold the kettlebells at your shoulders, palms facing you.",
+   "Press overhead, turning your palms forward as you go.",
+   "Lower slowly, turning them back."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -562,11 +497,9 @@
    "upper back"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and place the band under your feet.",
-   "Hold the band with your palms facing forward and raise your hands to shoulder height, elbows bent.",
-   "Press the band overhead, fully extending your arms.",
-   "Pause for a moment at the top, then slowly lower the band back to shoulder height.",
-   "Repeat for the desired number of repetitions."
+   "Stand on the band and hold it at your shoulders, palms forward.",
+   "Press overhead until your arms are straight.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -582,12 +515,9 @@
    "trapezius"
   ],
   "steps": [
-   "Attach the band to a stationary object at chest height.",
-   "Stand with your feet shoulder-width apart and hold the band with both hands in front of you.",
-   "Keep your arms straight and lift them out to the sides until they are parallel to the ground.",
-   "Squeeze your shoulder blades together at the top of the movement.",
-   "Slowly lower your arms back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hold the band in front of your chest, arms straight.",
+   "Pull your arms out to the sides, squeezing your shoulder blades.",
+   "Come back slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -602,11 +532,9 @@
    "shoulders"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand with your palms facing your body.",
-   "Keep your arms straight and let the dumbbells hang by your sides.",
-   "Raise your shoulders as high as possible, as if you are trying to touch your ears with your shoulders.",
-   "Hold the contraction for a second, then slowly lower your shoulders back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall, dumbbells at your sides.",
+   "Lift your shoulders straight up toward your ears and hold a second.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -621,12 +549,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.",
-   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
-   "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
-   "Hold the contracted position for a brief pause as you squeeze your biceps.",
-   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall, dumbbells at your sides, palms forward.",
+   "Curl them up to your shoulders, elbows still.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -641,14 +566,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand up straight with a dumbbell in each hand, palms facing your torso.",
-   "Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.",
-   "This will be your starting position.",
-   "Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps.",
-   "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
-   "Hold the contracted position for a brief pause as you squeeze your biceps.",
-   "Then, inhale and slowly begin to lower the dumbbells back to the starting position.",
-   "Repeat for the recommended amount of repetitions."
+   "Stand tall, dumbbells at your sides, palms facing in.",
+   "Curl them up to your shoulders, palms still facing in.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -663,12 +583,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.",
-   "Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.",
-   "Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.",
-   "Hold the contracted position for a brief pause as you squeeze your biceps.",
-   "Inhale as you slowly begin to lower the bar back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall, bar in front of your thighs, palms up.",
+   "Curl it to your shoulders, elbows still at your sides.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -683,11 +600,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.",
-   "Keep your elbows close to your torso and your upper arms stationary throughout the movement.",
-   "Exhale as you curl the barbell up towards your shoulders, contracting your biceps.",
-   "Pause for a moment at the top, then inhale as you slowly lower the barbell back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall, EZ-bar in front of your thighs, palms up.",
+   "Curl it to your shoulders, elbows still at your sides.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -702,13 +617,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand facing the cable machine with your feet shoulder-width apart.",
-   "Grasp the cable attachment with an underhand grip, palms facing up.",
-   "Keep your elbows close to your sides and your upper arms stationary.",
-   "Exhale and curl the cable attachment towards your shoulders, contracting your biceps.",
-   "Pause for a moment at the top of the movement, squeezing your biceps.",
-   "Inhale and slowly lower the cable attachment back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Face a low cable, handle in both hands, palms up.",
+   "Curl it to your shoulders, elbows still at your sides.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -723,10 +634,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and hold the band with an underhand grip, palms facing up.",
-   "Keep your elbows close to your sides and slowly curl one arm up towards your shoulder, squeezing your biceps at the top.",
-   "Lower the arm back down to the starting position and repeat with the other arm.",
-   "Continue alternating arms for the desired number of repetitions."
+   "Stand on the band, a handle in each hand, palms up.",
+   "Curl one arm to your shoulder, then lower it slowly.",
+   "Switch arms each rep."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -741,13 +651,9 @@
    "forearms"
   ],
   "steps": [
-   "Attach a rope attachment to a high pulley on a cable machine.",
-   "Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.",
-   "Grasp the rope with an overhand grip, palms facing each other.",
-   "Keep your elbows close to your sides and your upper arms stationary throughout the exercise.",
-   "Exhale and push the rope downward by extending your elbows until your arms are fully extended.",
-   "Pause for a moment, then inhale and slowly return to the starting position by allowing your elbows to flex.",
-   "Repeat for the desired number of repetitions."
+   "Face a high cable with a rope, elbows tucked at your sides.",
+   "Push the rope down until your arms are straight, splitting the ends.",
+   "Let it rise slowly until your forearms are level."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -762,11 +668,9 @@
    "shoulders"
   ],
   "steps": [
-   "Sit on a bench with your back straight and feet flat on the ground.",
-   "Hold a dumbbell with both hands and extend your arms straight up overhead.",
-   "Bend your elbows and lower the dumbbell behind your head, keeping your upper arms close to your ears.",
-   "Pause for a moment, then straighten your arms and return to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Sit tall and hold one dumbbell overhead with both hands.",
+   "Lower it behind your head, elbows pointing up.",
+   "Straighten your arms to lift it back up."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -782,11 +686,9 @@
    "shoulders"
   ],
   "steps": [
-   "Sit on the edge of a bench or chair with your hands gripping the edge, fingers pointing forward.",
-   "Slide your butt off the bench, supporting your weight with your hands.",
-   "Bend your elbows and lower your body towards the ground, keeping your back close to the bench.",
-   "Pause for a moment at the bottom, then push yourself back up to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hands on the edge of a bench behind you, hips just off it.",
+   "Bend your elbows to lower your hips toward the floor.",
+   "Push back up until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -802,11 +704,9 @@
    "shoulders"
   ],
   "steps": [
-   "Sit on the edge of a bench or chair with your hands gripping the edge, fingers pointing forward.",
-   "Slide your butt off the bench, supporting your weight with your hands.",
-   "Lower your body by bending your elbows until your upper arms are parallel to the floor.",
-   "Push yourself back up to the starting position by straightening your arms.",
-   "Repeat for the desired number of repetitions."
+   "Hands on the edge of a bench behind you, hips just off it.",
+   "Bend your elbows until your upper arms are level with the floor.",
+   "Push back up until your arms are straight."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -821,11 +721,9 @@
    "shoulders"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and hold the band with both hands, palms facing down.",
-   "Extend your arms straight out to the sides, keeping them parallel to the ground.",
-   "Slowly bend your elbows and bring your hands towards your shoulders, keeping your upper arms still.",
-   "Pause for a moment, then slowly extend your arms back out to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hold the band in front of you with both hands.",
+   "Push your hands apart until your arms are straight, upper arms still.",
+   "Come back slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -841,10 +739,9 @@
    "shoulders"
   ],
   "steps": [
-   "Start in a high plank position with your hands placed close together, directly under your shoulders.",
-   "Engage your core and lower your body towards the ground, keeping your elbows close to your sides.",
-   "Push through your palms to extend your arms and return to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Plank with your hands close together under your chest.",
+   "Lower your chest, elbows brushing your sides.",
+   "Push back up."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -862,14 +759,9 @@
    "core"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, toes slightly turned out.",
-   "Hold the barbell across your upper back, resting it on your traps or rear delts.",
-   "Engage your core and keep your chest up as you begin to lower your body down.",
-   "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.",
-   "Lower yourself until your thighs are parallel to the ground or slightly below.",
-   "Keep your knees in line with your toes and your weight in your heels.",
-   "Drive through your heels to stand back up, extending your hips and knees.",
-   "Repeat for the desired number of repetitions."
+   "Bar on your upper back, feet shoulder-width, toes turned out a little.",
+   "Sit your hips back and down until your thighs are level with the floor, chest up.",
+   "Drive through your heels to stand up."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -886,11 +778,9 @@
    "calves"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a dumbbell vertically against your chest with both hands.",
-   "Keeping your chest up and core engaged, lower your body down into a squat position by pushing your hips back and bending your knees.",
-   "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
-   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hold a dumbbell upright against your chest, feet shoulder-width.",
+   "Sit your hips back and down as low as you comfortably can, chest up.",
+   "Push through your heels to stand up."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -907,11 +797,9 @@
    "calves"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a kettlebell close to your chest with both hands.",
-   "Keeping your chest up and core engaged, lower your body down into a squat position by bending at the knees and hips.",
-   "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
-   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hold a kettlebell against your chest, feet shoulder-width.",
+   "Sit your hips back and down as low as you comfortably can, chest up.",
+   "Push through your heels to stand up."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -928,12 +816,9 @@
    "calves"
   ],
   "steps": [
-   "Adjust the seat of the sled machine so that your knees are at a 90-degree angle when your feet are on the footplate.",
-   "Sit on the sled machine with your back flat against the backrest and your feet shoulder-width apart on the footplate.",
-   "Grip the handles on the sides of the seat for stability.",
-   "Push against the footplate to extend your legs, straightening them completely.",
-   "Pause for a moment at the top, then slowly bend your knees to lower the footplate back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Sit back on the pad, feet shoulder-width on the plate.",
+   "Push the plate away until your legs are almost straight.",
+   "Bend your knees slowly to bring it back."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -948,12 +833,9 @@
    "hamstrings"
   ],
   "steps": [
-   "Adjust the seat height and backrest of the machine to fit your body.",
-   "Sit on the machine with your back against the backrest and your feet on the footpad.",
-   "Grasp the handles or sidebars for stability.",
-   "Extend your legs forward by straightening your knees, lifting the weight.",
-   "Pause for a moment at the top, then slowly lower the weight back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Set the seat so your knees line up with the machine's pivot, shins behind the pad.",
+   "Straighten your legs to lift the pad.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -968,13 +850,9 @@
    "calves"
   ],
   "steps": [
-   "Adjust the machine to fit your body and select the desired weight.",
-   "Lie face down on the machine with your legs straight and your heels against the padded lever.",
-   "Grasp the handles or the sides of the machine for stability.",
-   "Keeping your upper body stationary, exhale and curl your legs up as far as possible without lifting your hips off the pad.",
-   "Hold the contracted position for a brief pause as you squeeze your hamstrings.",
-   "Inhale and slowly lower the lever back to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Lie face down with the pad just above your heels.",
+   "Curl your heels up toward your glutes.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -991,12 +869,9 @@
    "calves"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand.",
-   "Take a step forward with your right foot, lowering your body into a lunge position.",
-   "Keep your back straight and your chest up as you lower your body.",
-   "Push through your right heel to return to the starting position.",
-   "Repeat with your left leg.",
-   "Alternate legs for the desired number of repetitions."
+   "Stand tall, a dumbbell in each hand.",
+   "Step forward and lower until both knees are bent about 90 degrees.",
+   "Push off the front foot to step back. Switch legs each rep."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1013,12 +888,9 @@
    "calves"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart.",
-   "Take a step forward with your right leg, lowering your body into a lunge position.",
-   "Keep your torso upright and your front knee aligned with your ankle.",
-   "Push off with your right foot and bring your left foot forward, stepping into a lunge position with your left leg.",
-   "Continue alternating legs and walking forward, maintaining a controlled and steady pace.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall and step forward into a lunge, front knee over your ankle.",
+   "Lower until your back knee nearly touches the floor.",
+   "Push up and step straight into the next lunge on the other leg."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1035,12 +907,9 @@
    "calves"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart.",
-   "Take a step forward with one foot and place it about two feet in front of the other foot.",
-   "Lower your body by bending your knees and hips, keeping your back straight.",
-   "Continue lowering until your front thigh is parallel to the ground, and your back knee is hovering just above the ground.",
-   "Pause for a moment, then push through your front heel to return to the starting position.",
-   "Repeat for the desired number of repetitions, then switch legs and repeat."
+   "Stand in a long stride, one foot about two feet ahead of the other.",
+   "Lower straight down until your back knee nearly touches the floor.",
+   "Push through your front heel to come up. Switch legs after your set."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1056,14 +925,9 @@
    "lower back"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and your toes pointing forward.",
-   "Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
-   "Bend at the hips, keeping your back straight and your knees slightly bent.",
-   "Lower the barbell towards the ground, keeping it close to your body.",
-   "Feel the stretch in your hamstrings as you lower the barbell.",
-   "Once you feel a stretch in your hamstrings, push your hips forward and stand up straight.",
-   "Squeeze your glutes at the top of the movement.",
-   "Lower the barbell back down to the starting position and repeat for the desired number of repetitions."
+   "Hold the bar at your thighs, knees soft.",
+   "Push your hips back and slide the bar down your legs until you feel your hamstrings stretch, back flat.",
+   "Drive your hips forward to stand tall and squeeze your glutes."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1079,10 +943,9 @@
    "lower back"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.",
-   "Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing your knees to bend slightly.",
-   "Lower the dumbbells until you feel a stretch in your hamstrings, then push through your heels and engage your glutes to return to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hold the dumbbells at your thighs, knees soft.",
+   "Push your hips back and lower them down your legs until you feel your hamstrings stretch, back flat.",
+   "Drive your hips forward to stand tall."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1098,12 +961,9 @@
    "lower back"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and the barbell on the ground in front of you.",
-   "Bend your knees and hinge at the hips to lower your torso and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
-   "Keep your back straight and chest lifted as you drive through your heels to lift the barbell off the ground, extending your hips and knees.",
-   "As you stand up straight, squeeze your glutes and keep your core engaged.",
-   "Lower the barbell back down to the ground by bending at the hips and knees, keeping your back straight.",
-   "Repeat for the desired number of repetitions."
+   "Stand with the bar over the middle of your feet and grip it just outside your legs.",
+   "With a flat back and chest up, push through your heels to stand tall.",
+   "Hinge back down the same way to put it on the floor."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1120,11 +980,9 @@
    "calves"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, with the band placed just above your knees.",
-   "Keeping your chest up and core engaged, push your hips back and bend your knees to lower into a squat position.",
-   "Make sure your knees are tracking over your toes and your weight is in your heels.",
-   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Band just above your knees, feet shoulder-width.",
+   "Sit your hips back and down, pushing your knees out against the band.",
+   "Push through your heels to stand up."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1140,12 +998,9 @@
    "ankle stabilizers"
   ],
   "steps": [
-   "Adjust the seat height so that your knees are slightly bent and your feet are flat on the footplate.",
-   "Place your toes on the footplate with your heels hanging off the edge.",
-   "Grasp the handles or the sides of the seat for stability.",
-   "Push through the balls of your feet to raise your heels as high as possible.",
-   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Sit with the pad on your thighs and the balls of your feet on the plate.",
+   "Push up onto your toes as high as you can.",
+   "Lower your heels slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1160,10 +1015,9 @@
    "ankles"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand.",
-   "Raise your heels off the ground as high as possible, using your calves.",
-   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Stand tall with a dumbbell in each hand.",
+   "Rise up onto your toes as high as you can.",
+   "Lower your heels slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1179,12 +1033,9 @@
    "lower back"
   ],
   "steps": [
-   "Start by lying flat on your back on the ground with your knees bent and feet flat on the floor.",
-   "Place a barbell across your hips, holding it securely with both hands.",
-   "Engage your glutes and core muscles, then lift your hips off the ground until your body forms a straight line from your knees to your shoulders.",
-   "Pause for a moment at the top, squeezing your glutes.",
-   "Slowly lower your hips back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Lie on your back, knees bent, the bar across your hips.",
+   "Push through your heels to lift your hips until your body is straight from shoulders to knees.",
+   "Squeeze your glutes, then lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1200,12 +1051,9 @@
    "core"
   ],
   "steps": [
-   "Lie flat on your back with your knees bent and feet flat on the ground.",
-   "Place your arms by your sides, palms facing down.",
-   "Engage your glutes and core, then lift your hips off the ground until your body forms a straight line from your knees to your shoulders.",
-   "Pause for a moment at the top, squeezing your glutes.",
-   "Slowly lower your hips back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Lie on your back, knees bent, feet flat, arms at your sides.",
+   "Push through your heels to lift your hips into a straight line.",
+   "Squeeze your glutes, then lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1215,18 +1063,14 @@
   "source_name": "cable kickback",
   "body_part": "Glutes",
   "equipment": "Cable",
-  "target": "triceps",
+  "target": "glutes",
   "secondary": [
-   "shoulders"
+   "hamstrings"
   ],
   "steps": [
-   "Stand facing a cable machine with your feet shoulder-width apart.",
-   "Hold the cable handle with your right hand and step back to create tension in the cable.",
-   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
-   "Keep your upper arm close to your body and your elbow bent at a 90-degree angle.",
-   "Extend your forearm backward, straightening your arm fully.",
-   "Pause for a moment, then slowly return to the starting position.",
-   "Repeat for the desired number of repetitions, then switch sides."
+   "Hold a low cable handle in one hand and hinge forward, elbow bent at your side.",
+   "Straighten your arm back until it's in line with your body.",
+   "Bend back slowly. Switch arms after your set."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1242,12 +1086,9 @@
    "core"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart, toes pointed slightly outward.",
-   "Hold the kettlebell with both hands in front of your body, arms extended.",
-   "Bend your knees slightly and hinge at the hips, pushing your butt back.",
-   "Swing the kettlebell back between your legs, keeping your arms straight and maintaining a flat back.",
-   "Drive your hips forward and swing the kettlebell up to shoulder height, using the momentum generated by your hips.",
-   "Allow the kettlebell to swing back down between your legs and repeat the movement for the desired number of repetitions."
+   "Feet a bit wider than your hips, kettlebell in both hands.",
+   "Hinge and swing it back between your legs, back flat.",
+   "Snap your hips forward to swing it to chest height, then let it fall back into the next rep."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1263,12 +1104,9 @@
    "hamstrings"
   ],
   "steps": [
-   "Adjust the seat height so that your knees are at a 90-degree angle.",
-   "Sit on the machine with your back against the backrest and your feet on the footrests.",
-   "Place your hands on the side handles for stability.",
-   "Engage your abductors and slowly push your legs apart, away from the midline of your body.",
-   "Pause for a moment at the end of the movement, then slowly bring your legs back together to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Sit with the pads on the outside of your knees.",
+   "Push your legs apart as far as is comfortable.",
+   "Bring them back together slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1284,13 +1122,9 @@
    "quadriceps"
   ],
   "steps": [
-   "Start by kneeling on the ground with your knees hip-width apart and your feet flexed.",
-   "Wrap the resistance band around your thighs, just above your knees.",
-   "Place your hands on your hips or extend them out in front of you for balance.",
-   "Engage your glutes and core muscles.",
-   "Push your hips forward and squeeze your glutes as you lift your knees off the ground, extending your hips until your thighs are parallel to the ground.",
-   "Hold the position for a moment, then slowly lower your knees back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Kneel with a band just above your knees.",
+   "Sit your hips back toward your heels.",
+   "Drive your hips forward and squeeze your glutes."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1306,11 +1140,9 @@
    "lower back"
   ],
   "steps": [
-   "Stand facing away from the cable machine with your feet shoulder-width apart.",
-   "Grab the rope attachment with both hands and step forward, creating tension in the cable.",
-   "Bend at the hips and lower your upper body until it is parallel to the ground, keeping your back straight.",
-   "Engage your glutes and hamstrings to pull your body back up to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Face away from a low cable with the rope between your legs.",
+   "Hinge your hips back, letting the rope pull through, back flat.",
+   "Drive your hips forward to stand tall and squeeze your glutes."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1325,11 +1157,9 @@
    "hip flexors"
   ],
   "steps": [
-   "Lie flat on your back with your knees bent and feet flat on the ground.",
-   "Place your hands behind your head with your elbows pointing outwards.",
-   "Engage your abs and lift your shoulders off the ground, curling forward towards your knees.",
-   "Pause for a moment at the top, then slowly lower your shoulders back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Lie on your back, knees bent, hands lightly behind your head.",
+   "Curl your shoulders up off the floor using your abs.",
+   "Lower slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1345,13 +1175,9 @@
    "lower back"
   ],
   "steps": [
-   "Lie flat on your back with your arms extended towards the ceiling.",
-   "Bend your knees and lift your legs off the ground, creating a 90-degree angle at your hips and knees.",
-   "Engage your core and lower back to press your lower back into the ground.",
-   "Slowly lower your right arm and left leg towards the ground, keeping them straight and hovering just above the floor.",
-   "Pause for a moment, then return to the starting position.",
-   "Repeat the movement with your left arm and right leg.",
-   "Continue alternating sides for the desired number of repetitions."
+   "Lie on your back, arms up, knees bent over your hips, lower back pressed down.",
+   "Lower one arm and the opposite leg toward the floor.",
+   "Bring them back and switch sides."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1366,11 +1192,9 @@
    "hip flexors"
   ],
   "steps": [
-   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
-   "Engage your core and lift your legs up in front of you, keeping them straight.",
-   "Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.",
-   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Hang from the bar, arms straight.",
+   "Lift your legs in front of you as high as you comfortably can.",
+   "Lower slowly without swinging."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1385,13 +1209,9 @@
    "obliques"
   ],
   "steps": [
-   "Sit on the ground with your knees bent and feet flat on the floor.",
-   "Lean back slightly while keeping your back straight and your core engaged.",
-   "Hold your hands together in front of your chest or hold a weight if desired.",
-   "Lift your feet off the ground, balancing on your sit bones.",
-   "Twist your torso to the right, bringing your hands or weight towards the right side of your body.",
-   "Pause for a moment, then twist your torso to the left, bringing your hands or weight towards the left side of your body.",
-   "Continue alternating sides for the desired number of repetitions."
+   "Sit, lean back a little and lift your feet if you can.",
+   "Turn your chest and hands to one side.",
+   "Turn to the other side. That's one rep each way."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1407,11 +1227,9 @@
    "obliques"
   ],
   "steps": [
-   "Lie flat on your back with your hands behind your head and your knees bent.",
-   "Lift your feet off the ground and bring your right knee towards your chest while simultaneously twisting your torso to bring your left elbow towards your right knee.",
-   "Straighten your right leg while bringing your left knee towards your chest and twisting your torso to bring your right elbow towards your left knee.",
-   "Continue alternating the twisting motion, as if you are pedaling a bicycle, while keeping your core engaged throughout the movement.",
-   "Repeat for the desired number of repetitions."
+   "Lie on your back, hands behind your head, feet off the floor.",
+   "Bring one knee in as you turn the opposite elbow toward it.",
+   "Switch sides in a steady pedalling motion."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1426,11 +1244,9 @@
    "obliques"
   ],
   "steps": [
-   "Attach a rope handle to a high pulley and kneel down facing away from the machine.",
-   "Hold the rope handle with both hands and place it behind your head, keeping your elbows out to the sides.",
-   "Keeping your hips stationary, flex your waist and crunch your torso down towards your thighs.",
-   "Pause for a moment at the bottom, then slowly return to the starting position.",
-   "Repeat for the desired number of repetitions."
+   "Kneel facing a high cable, holding the rope beside your head.",
+   "Crunch down, bringing your elbows toward your thighs, hips still.",
+   "Rise back up slowly."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1447,11 +1263,9 @@
    "triceps"
   ],
   "steps": [
-   "Start in a high plank position with your hands directly under your shoulders and your body in a straight line.",
-   "Engage your core and bring your right knee towards your chest, then quickly switch and bring your left knee towards your chest.",
-   "Continue alternating legs in a running motion, keeping your hips low and your core engaged.",
-   "Maintain a steady pace and breathe evenly throughout the exercise.",
-   "Repeat for the desired number of repetitions."
+   "Start in a high plank, hands under your shoulders.",
+   "Drive one knee toward your chest, then switch legs fast.",
+   "Keep your hips low and keep going."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1467,11 +1281,9 @@
    "shoulders"
   ],
   "steps": [
-   "Start by lying on your side with your legs extended and stacked on top of each other.",
-   "Place your forearm on the ground directly below your shoulder, with your elbow bent at a 90-degree angle.",
-   "Engage your core and lift your hips off the ground, creating a straight line from your head to your feet.",
-   "Hold this position for the desired amount of time.",
-   "Lower your hips back down to the ground and repeat on the other side."
+   "Lie on your side, forearm under your shoulder, legs stacked.",
+   "Lift your hips so your body is straight from head to feet.",
+   "Hold, then switch sides."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1486,12 +1298,9 @@
    "lower back"
   ],
   "steps": [
-   "Kneel on the floor and place the wheel roller in front of you.",
-   "Place your hands on the handles of the wheel roller and extend your arms straight out in front of you.",
-   "Engage your core muscles and slowly roll the wheel forward, keeping your back straight and your abs tight.",
-   "Continue rolling forward until your body is fully extended and your arms are overhead.",
-   "Pause for a moment, then slowly roll the wheel back towards your knees, maintaining control and keeping your abs engaged.",
-   "Repeat for the desired number of repetitions."
+   "Kneel with your hands on the wheel under your shoulders.",
+   "Roll forward slowly as far as you can keep your back flat.",
+   "Pull the wheel back to your knees using your abs."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1507,15 +1316,9 @@
    "glutes"
   ],
   "steps": [
-   "Attach the band to a sturdy anchor point at waist height.",
-   "Stand perpendicular to the anchor point with your feet shoulder-width apart.",
-   "Grasp the band handle with both hands and step away from the anchor point to create tension in the band.",
-   "Bring your hands to your chest, keeping your elbows bent and close to your body.",
-   "Engage your core and maintain a stable stance.",
-   "Extend your arms straight out in front of you, pushing the band away from your body.",
-   "Hold the extended position for a few seconds, focusing on maintaining tension in your core.",
-   "Slowly bring your hands back to your chest, resisting the pull of the band.",
-   "Repeat for the desired number of repetitions."
+   "Stand side-on to a band anchored at chest height, hands at your chest.",
+   "Press your hands straight out and hold, not letting the band turn you.",
+   "Bring them back. Switch sides after your set."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1534,13 +1337,9 @@
    "chest"
   ],
   "steps": [
-   "Start in a standing position with your feet shoulder-width apart.",
-   "Lower your body into a squat position by bending your knees and placing your hands on the floor in front of you.",
-   "Kick your feet back into a push-up position.",
-   "Perform a push-up, keeping your body in a straight line.",
-   "Jump your feet back into the squat position.",
-   "Jump up explosively, reaching your arms overhead.",
-   "Land softly and immediately lower back into a squat position to begin the next repetition."
+   "Squat down and put your hands on the floor.",
+   "Jump your feet back to a plank, then jump them back in.",
+   "Jump up and reach overhead. Land softly into the next one."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1558,11 +1357,9 @@
    "glutes"
   ],
   "steps": [
-   "Hold the handles of the jump rope with your hands, palms facing inward.",
-   "Stand with your feet shoulder-width apart and knees slightly bent.",
-   "Swing the rope over your head and jump over it as it comes towards your feet.",
-   "Land softly on the balls of your feet and repeat the jump as the rope comes around again.",
-   "Continue jumping for the desired duration or number of repetitions."
+   "Hold the handles at your hips, elbows close to your sides.",
+   "Turn the rope with your wrists and hop just high enough to clear it.",
+   "Land softly on the balls of your feet and keep a steady rhythm."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1579,12 +1376,9 @@
    "core"
   ],
   "steps": [
-   "Start by standing with your feet shoulder-width apart, holding a kettlebell in front of your chest with both hands, palms facing each other.",
-   "Lower into a squat position by bending your knees and pushing your hips back, keeping your chest up and your back straight.",
-   "As you reach the bottom of the squat, explosively drive through your heels to stand up, simultaneously pressing the kettlebell overhead.",
-   "Lock out your arms at the top of the movement, fully extending your elbows.",
-   "Lower the kettlebell back to the starting position by reversing the movement, bending your elbows and lowering the weight back to your chest.",
-   "Repeat for the desired number of repetitions."
+   "Hold the kettlebell at your chest, feet shoulder-width.",
+   "Squat down.",
+   "Drive up and press it overhead in one move, then lower it back to your chest."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1602,11 +1396,9 @@
    "core"
   ],
   "steps": [
-   "Start by standing with your feet shoulder-width apart, holding a barbell at shoulder height with an overhand grip.",
-   "Lower into a squat position by bending your knees and pushing your hips back.",
-   "As you reach the bottom of the squat, explosively drive through your heels to stand up, simultaneously pressing the barbell overhead.",
-   "Lower the barbell back to shoulder height as you lower back into the squat position.",
-   "Repeat for the desired number of repetitions."
+   "Hold the bar at your shoulders, feet shoulder-width.",
+   "Squat down.",
+   "Drive up and press it overhead in one move, then lower it to your shoulders."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1623,11 +1415,9 @@
    "calves"
   ],
   "steps": [
-   "Start by standing upright with your feet hip-width apart.",
-   "Engage your core and keep your upper body relaxed.",
-   "Begin jogging in place, lifting your knees up towards your chest and landing softly on the balls of your feet.",
-   "Maintain a steady pace and continue jogging for the desired duration or distance.",
-   "Remember to breathe deeply and maintain good posture throughout the exercise."
+   "Start the treadmill at a walk, then speed up to an easy run.",
+   "Run tall with relaxed shoulders and land under your hips.",
+   "Slow to a walk for the last couple of minutes."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1644,13 +1434,9 @@
    "calves"
   ],
   "steps": [
-   "Adjust the seat height and position on the stationary bike to ensure proper alignment.",
-   "Place your feet on the pedals and secure them with the straps if available.",
-   "Start pedaling at a comfortable pace, keeping your back straight and core engaged.",
-   "Maintain a steady rhythm and increase the resistance level if desired.",
-   "Continue pedaling for the desired duration of your cardio workout.",
-   "Cool down by gradually reducing your pace and resistance level.",
-   "Stretch your leg muscles after the workout to prevent tightness and promote recovery."
+   "Set the seat so your knee is slightly bent at the bottom of the pedal.",
+   "Pedal at an easy pace to warm up, then add resistance if you want.",
+   "Ease off for the last few minutes."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1666,11 +1452,9 @@
    "core"
   ],
   "steps": [
-   "Stand with your feet shoulder-width apart and knees slightly bent.",
-   "Hold one end of the rope in each hand, with your palms facing each other.",
-   "Raise your arms to shoulder height, keeping your elbows slightly bent.",
-   "Begin making alternating waves with the ropes by rapidly raising and lowering each arm.",
-   "Continue for the desired duration or number of repetitions."
+   "Hold one rope end in each hand, knees soft, chest up.",
+   "Whip your arms up and down fast to make waves.",
+   "Keep going for the time set."
   ],
   "source": "exercises-dataset (owner file)"
  },
@@ -1725,10 +1509,9 @@
    "biceps"
   ],
   "steps": [
-   "Stand tall with a light dumbbell in each hand, palms facing back toward your thighs.",
-   "Keep your elbows pinned to your sides and your wrists straight.",
-   "Curl the dumbbells up toward your shoulders without turning your palms.",
-   "Lower slowly over 2 to 3 seconds until your arms are straight."
+   "Stand tall with light dumbbells, palms facing back.",
+   "Curl them up toward your shoulders, elbows at your sides, wrists straight.",
+   "Lower slowly."
   ],
   "source": "GIDDIT (owner, Dec 9)"
  },
@@ -1743,10 +1526,9 @@
    "biceps"
   ],
   "steps": [
-   "Hold a barbell (an EZ-bar is easier on the wrists) with an overhand grip, hands shoulder-width apart.",
-   "Keep your elbows at your sides and your wrists in line with your forearms.",
-   "Curl the bar up toward your shoulders, knuckles leading.",
-   "Lower it slowly until your arms are straight."
+   "Hold the bar (an EZ-bar is easier on wrists) with palms facing down.",
+   "Curl it up toward your shoulders, elbows at your sides.",
+   "Lower slowly."
   ],
   "source": "GIDDIT (owner, Dec 9)"
  },
@@ -1761,10 +1543,9 @@
    "biceps"
   ],
   "steps": [
-   "Attach a straight bar to a low cable and hold it with an overhand grip, hands shoulder-width apart.",
-   "Stand tall a step back from the stack with your elbows at your sides.",
-   "Curl the bar up toward your shoulders, keeping your wrists straight.",
-   "Lower slowly, keeping tension on the cable the whole way."
+   "Hold a straight bar on a low cable, palms facing down.",
+   "Curl it toward your shoulders, elbows at your sides, wrists straight.",
+   "Lower slowly."
   ],
   "source": "GIDDIT (owner, Dec 9)"
  },
@@ -1799,10 +1580,9 @@
    "calves"
   ],
   "steps": [
-   "Lie face down on a flat bench with your knees just past the end and a dumbbell held between your feet.",
-   "Squeeze your glutes and keep your hips pressed into the bench.",
-   "Curl your heels toward your glutes, slow and controlled.",
-   "Lower the dumbbell back down over 2 to 3 seconds until your legs are almost straight."
+   "Lie face down on a bench, knees just past the end, a dumbbell between your feet.",
+   "Curl your heels toward your glutes, hips down.",
+   "Lower slowly over 2 to 3 seconds."
   ],
   "source": "GIDDIT (owner, Dec 9)"
  },
@@ -1818,10 +1598,9 @@
    "core"
   ],
   "steps": [
-   "Lie on your back with your heels on a stability ball and your arms on the floor at your sides.",
-   "Lift your hips into a straight line from shoulders to heels.",
-   "Keeping your hips up, pull the ball toward you by bending your knees.",
-   "Roll the ball back out slowly until your legs are straight, hips still up."
+   "Lie on your back, heels on the ball, hips lifted in a straight line.",
+   "Pull the ball in by bending your knees, hips staying up.",
+   "Roll it back out slowly."
   ],
   "source": "GIDDIT (owner, Dec 9)"
  },
@@ -1837,10 +1616,9 @@
    "core"
   ],
   "steps": [
-   "Lie on your back with your heels on towels or sliders on a smooth floor, knees bent.",
-   "Lift your hips so your body makes a line from shoulders to knees.",
-   "Slide your heels away until your legs are almost straight, keeping your hips up.",
-   "Pull your heels back toward you to return. Lower your hips between sets only."
+   "Lie on your back, heels on towels or sliders, hips lifted.",
+   "Slide your heels out until your legs are almost straight, hips up.",
+   "Pull your heels back in."
   ],
   "source": "GIDDIT (owner, Dec 9)"
  },
@@ -1856,10 +1634,9 @@
    "calves"
   ],
   "steps": [
-   "Kneel on a pad with your ankles held down by a partner, a heavy bench or a strap.",
-   "Keep a straight line from knees to head and cross your arms or keep hands ready.",
-   "Lower your body toward the floor as slowly as you can, fighting it with your hamstrings.",
-   "Catch yourself with your hands, push back up a little and pull yourself back to kneeling."
+   "Kneel with your ankles held down, body straight from knees to head.",
+   "Lower yourself toward the floor as slowly as you can.",
+   "Catch yourself with your hands and push back up to kneeling."
   ],
   "source": "GIDDIT (owner, Dec 9)"
  },
@@ -1875,10 +1652,9 @@
    "deltoids"
   ],
   "steps": [
-   "Set both cable handles at chest height and sit or stand tall with your back supported.",
-   "Hold the handles beside your chest, palms down, elbows a little below the shoulders.",
-   "Press straight out until your arms are nearly straight, without locking the elbows.",
-   "Return slowly until your hands are back beside your chest."
+   "Set the handles at chest height and hold them beside your chest.",
+   "Press straight out until your arms are nearly straight.",
+   "Come back slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -1894,10 +1670,9 @@
    "deltoids"
   ],
   "steps": [
-   "Sit with your back flat on the pad and the handles level with the middle of your chest.",
-   "Grip the handles and keep your shoulders down and back.",
-   "Press forward and in so your hands meet in front of your chest.",
-   "Let the handles come back slowly to a comfortable stretch."
+   "Sit back with the handles level with the middle of your chest.",
+   "Press forward and in until your hands meet.",
+   "Let them come back slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -1913,10 +1688,9 @@
    "triceps"
   ],
   "steps": [
-   "Set the seat back to an incline and line the handles up with your upper chest.",
-   "Sit back so the pad leans you slightly back and plant your feet.",
+   "Set the seat so the handles line up with your upper chest.",
    "Press up and away until your arms are nearly straight.",
-   "Lower slowly back to a comfortable stretch, not past it."
+   "Lower slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -1932,10 +1706,9 @@
    "triceps"
   ],
   "steps": [
-   "Set the cable handles at chest height and sit tall facing away from the stack.",
-   "Start with your hands beside your chest, elbows slightly below shoulder level.",
-   "Press out and up at about 45 degrees until your arms are nearly straight.",
-   "Lower slowly back to the start."
+   "Handles at chest height, sit tall facing away from the stack.",
+   "Press out and up at about 45 degrees.",
+   "Lower slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -1951,10 +1724,9 @@
    "deltoids"
   ],
   "steps": [
-   "Set the machine so the handles line up with your lower chest.",
-   "Sit tall with your back on the pad and grip the handles.",
+   "Set the handles level with your lower chest and sit tall.",
    "Press forward and slightly down until your arms are nearly straight.",
-   "Return slowly to the start."
+   "Come back slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -1970,10 +1742,9 @@
    "deltoids"
   ],
   "steps": [
-   "Set the cable handles at shoulder height or a little above, facing away from the stack.",
-   "Hold the handles beside your chest.",
-   "Press forward and down until your hands are level with your lower chest.",
-   "Return slowly, keeping your shoulders down."
+   "Handles set a little above your shoulders, facing away from the stack.",
+   "Press forward and down toward your lower chest.",
+   "Come back slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -1990,10 +1761,9 @@
    "core"
   ],
   "steps": [
-   "Stand in a split stance facing away from the stack, handles at chest height.",
-   "Brace your core so your body stays still; this is the balance part.",
-   "Press both handles forward until your arms are nearly straight.",
-   "Return slowly without letting the weight pull you backward."
+   "Split stance facing away from the stack, handles at chest height, core braced.",
+   "Press forward until your arms are nearly straight.",
+   "Come back slowly without leaning back."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2008,10 +1778,9 @@
    "deltoids"
   ],
   "steps": [
-   "Set the cables low and lean back on an incline bench, or stand with the handles low.",
-   "Start with your arms open wide, elbows slightly bent and fixed.",
+   "Cables low, arms open wide, elbows soft.",
    "Sweep your hands up and together in front of your upper chest.",
-   "Open slowly back to a comfortable stretch."
+   "Open slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2026,10 +1795,9 @@
    "deltoids"
   ],
   "steps": [
-   "Set both cables at the lowest point and stand in the middle with a handle in each hand.",
-   "Start with your arms down and out, palms forward, elbows soft.",
+   "Cables at the bottom, arms down and out, palms forward.",
    "Sweep your hands up and together to chest height.",
-   "Lower slowly along the same arc."
+   "Lower slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2045,10 +1813,9 @@
    "upper back"
   ],
   "steps": [
-   "Set the cable handles at shoulder height and sit tall with your back supported.",
-   "Start with your hands beside your shoulders, palms forward.",
-   "Press up until your arms are nearly straight overhead.",
-   "Lower slowly back to shoulder height."
+   "Handles at shoulder height, sit tall.",
+   "Press up until your arms are nearly straight.",
+   "Lower slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2064,10 +1831,9 @@
    "upper back"
   ],
   "steps": [
-   "Sit with your back on the pad and the handles at shoulder height.",
-   "Grip the handles with your elbows under your wrists.",
-   "Press up and in until your hands nearly meet overhead.",
-   "Lower slowly to shoulder height."
+   "Sit back with the handles at shoulder height.",
+   "Press up and in until your hands nearly meet.",
+   "Lower slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2082,10 +1848,9 @@
    "traps"
   ],
   "steps": [
-   "Stand side-on to a low cable and hold the handle with your far hand.",
-   "Keep a slight bend in the elbow and your shoulders down.",
-   "Raise your arm out to the side to shoulder height.",
-   "Lower slowly; do all reps, then switch sides."
+   "Stand side-on to a low cable, handle in your far hand.",
+   "Raise your arm out to the side to shoulder height, elbow soft.",
+   "Lower slowly. Switch sides after your set."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2100,10 +1865,9 @@
    "chest"
   ],
   "steps": [
-   "Stand facing away from a low cable with the handle (or a bar) in front of your thighs.",
-   "Keep your arms almost straight and your core braced.",
-   "Raise your hands forward to shoulder height.",
-   "Lower slowly back to your thighs."
+   "Face away from a low cable, handle in front of your thighs.",
+   "Raise it forward to shoulder height, arms almost straight.",
+   "Lower slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2118,10 +1882,9 @@
    "traps"
   ],
   "steps": [
-   "Stand close to a low cable holding a bar with your hands shoulder-width apart.",
-   "Pull the bar straight up along your body, elbows leading and going out to the sides.",
-   "Stop when your elbows reach shoulder height; don't go higher if your shoulders pinch.",
-   "Lower slowly."
+   "Stand close to a low cable, bar in both hands.",
+   "Pull it up along your body until your elbows reach shoulder height.",
+   "Lower slowly. Stop lower if your shoulders pinch."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2136,10 +1899,9 @@
    "shoulders"
   ],
   "steps": [
-   "Stand tall holding a bar or both handles from a low cable, arms straight.",
-   "Lift your shoulders straight up toward your ears.",
-   "Hold for a second at the top.",
-   "Lower slowly all the way down."
+   "Stand tall holding a low cable bar, arms straight.",
+   "Lift your shoulders toward your ears and hold a second.",
+   "Lower slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2154,10 +1916,9 @@
    "upper back"
   ],
   "steps": [
-   "Set a cable at elbow height and stand side-on with the far hand on the handle.",
-   "Tuck your elbow to your side, bent to 90 degrees; a rolled towel under the arm helps.",
-   "Rotate your forearm out, away from your belly, keeping the elbow pinned.",
-   "Return slowly. Use a light weight: this works the small rotator cuff muscles."
+   "Cable at elbow height, stand side-on, elbow tucked and bent 90 degrees.",
+   "Turn your forearm out, away from your belly.",
+   "Come back slowly. Keep it light."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2172,10 +1933,9 @@
    "chest"
   ],
   "steps": [
-   "Set a cable at elbow height and stand side-on with the near hand on the handle.",
-   "Tuck your elbow to your side, bent to 90 degrees.",
-   "Rotate your forearm in across your belly, keeping the elbow pinned.",
-   "Return slowly. Keep it light and smooth."
+   "Cable at elbow height, stand side-on, elbow tucked and bent 90 degrees.",
+   "Turn your forearm in across your belly.",
+   "Come back slowly. Keep it light."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2192,10 +1952,9 @@
    "rear deltoids"
   ],
   "steps": [
-   "Set the cable at chest height and sit or stand tall facing the stack.",
-   "Hold the handles with your arms straight and shoulders down.",
-   "Pull your elbows back past your body, squeezing your shoulder blades together.",
-   "Let your arms straighten slowly."
+   "Cable at chest height, arms straight, sit or stand tall.",
+   "Pull your elbows back, squeezing your shoulder blades.",
+   "Straighten your arms slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2211,10 +1970,9 @@
    "biceps"
   ],
   "steps": [
-   "Stand in a split stance facing a cable at waist height, holding the handle in one hand.",
-   "Brace your core and keep your hips square.",
-   "Row your elbow back past your ribs.",
-   "Return slowly; do all reps, then switch sides."
+   "Split stance, handle at waist height in one hand.",
+   "Row your elbow back past your ribs, hips square.",
+   "Return slowly. Switch sides after your set."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2230,10 +1988,9 @@
    "core"
   ],
   "steps": [
-   "Stand facing a high cable holding a straight bar or rope, arms nearly straight.",
-   "Hinge forward slightly and brace your core.",
-   "Sweep the bar down in an arc to your thighs, keeping your arms long.",
-   "Let it rise slowly back to the start."
+   "Face a high cable, arms nearly straight, hinge forward a little.",
+   "Sweep the bar down to your thighs, arms long.",
+   "Let it rise slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2250,10 +2007,9 @@
    "core"
   ],
   "steps": [
-   "Stand facing a cable at chest height in a split stance, both handles in your hands.",
-   "Brace so your body doesn't lean back.",
-   "Row both elbows back, squeezing your shoulder blades.",
-   "Return slowly with control."
+   "Split stance facing a chest-height cable, handles in both hands.",
+   "Row your elbows back, squeezing your shoulder blades.",
+   "Return slowly without leaning."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2268,10 +2024,9 @@
    "forearms"
   ],
   "steps": [
-   "Stand between two high cables with a handle in each hand, arms out to the sides at shoulder height.",
-   "Keep your upper arms still.",
-   "Curl the handles toward your ears.",
-   "Straighten your arms slowly."
+   "Stand between two high cables, arms out at shoulder height.",
+   "Curl the handles toward your ears, upper arms still.",
+   "Straighten slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2286,10 +2041,9 @@
    "shoulders"
   ],
   "steps": [
-   "Face away from a high cable holding a rope behind your head, elbows pointing forward.",
-   "Step forward into a split stance and brace.",
-   "Straighten your arms forward and up until they're overhead.",
-   "Bend your elbows slowly to return."
+   "Face away from a high cable, rope behind your head, elbows forward.",
+   "Straighten your arms up and forward.",
+   "Bend back slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2304,10 +2058,9 @@
    "shoulders"
   ],
   "steps": [
-   "Hold a low cable handle and hinge forward with a flat back.",
-   "Pin your upper arm to your side, elbow bent.",
+   "Hinge forward holding a low cable, upper arm pinned to your side.",
    "Straighten your arm back until it's in line with your body.",
-   "Bend back slowly; switch sides after your reps."
+   "Bend back slowly. Switch sides after your set."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2323,10 +2076,9 @@
    "shoulders"
   ],
   "steps": [
-   "Set a cable high and stand side-on, holding the handle with both hands.",
-   "Pull it down and across your body toward the opposite hip, turning through your trunk and pivoting the back foot.",
-   "Keep your arms long; the turn comes from your middle.",
-   "Return slowly. Do all reps, then switch sides. This is the golf-swing pattern."
+   "Stand side-on to a high cable, handle in both hands.",
+   "Pull it down and across to the opposite hip, turning through your middle.",
+   "Return slowly. Switch sides after your set."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2341,10 +2093,9 @@
    "abs"
   ],
   "steps": [
-   "Set a cable at chest height and stand side-on, holding the handle with both hands, arms straight out.",
-   "Brace and rotate your chest away from the stack, keeping your hips facing forward.",
-   "Pause, then turn back slowly.",
-   "Do all reps, then switch sides."
+   "Stand side-on, cable at chest height, arms straight out.",
+   "Turn your chest away from the stack, hips facing forward.",
+   "Turn back slowly. Switch sides after your set."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2359,10 +2110,9 @@
    "abs"
   ],
   "steps": [
-   "Stand side-on to a low cable holding the handle with your near hand.",
-   "Stand tall with your hips still.",
-   "Bend sideways away from the stack, then let the cable pull you slowly back.",
-   "Do all reps, then switch sides."
+   "Stand side-on, low cable in your near hand.",
+   "Bend sideways away from the stack.",
+   "Come back up slowly. Switch sides after your set."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2377,10 +2127,9 @@
    "hip flexors"
   ],
   "steps": [
-   "Sit on the edge of a bench, hands holding the sides behind you.",
-   "Lean back slightly with your legs out straight.",
-   "Pull your knees in toward your chest.",
-   "Extend your legs back out slowly without letting your feet touch down."
+   "Sit on the edge of a bench, lean back a little, legs out.",
+   "Pull your knees in to your chest.",
+   "Push them back out without your feet touching down."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2395,10 +2144,9 @@
    "calves"
   ],
   "steps": [
-   "Strap a low cable to one ankle and face the stack, holding on for balance.",
-   "Keep your thighs side by side.",
+   "Strap a low cable to one ankle and face the stack.",
    "Curl your heel up toward your glutes.",
-   "Lower slowly; switch legs after your reps."
+   "Lower slowly. Switch legs after your set."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2413,8 +2161,7 @@
    "calves"
   ],
   "steps": [
-   "Sit with the pad on the back of your lower legs and the thigh pad snug.",
-   "Hold the handles and sit tall.",
+   "Sit with the pad on the back of your lower legs, thigh pad snug.",
    "Curl your heels down and back under the seat.",
    "Let the pad rise slowly."
   ],
@@ -2431,10 +2178,9 @@
    "glutes"
   ],
   "steps": [
-   "Sit with the pads against the inside of your knees, legs open.",
-   "Sit tall and hold the handles.",
+   "Sit with the pads on the inside of your knees.",
    "Squeeze your legs together.",
-   "Open slowly back to a comfortable stretch."
+   "Open slowly."
   ],
   "source": "Bodycraft Exercise Guide, own words (owner, Dec 9)"
  },
@@ -2449,10 +2195,9 @@
    "front delts"
   ],
   "steps": [
-   "Grip the dip bars, arms straight, and lift your feet off the floor.",
-   "Lean your chest forward a little and let your elbows flare slightly.",
-   "Lower until your upper arms are about level with the bars (or a little higher if your shoulders complain).",
-   "Press back up to straight arms without locking hard."
+   "Hold yourself up on the dip bars, arms straight, chest leaning forward a little.",
+   "Lower until your upper arms are about level with the bars.",
+   "Press back up."
   ],
   "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
  },
@@ -2536,10 +2281,9 @@
    "biceps"
   ],
   "steps": [
-   "Lie under the dip bars (only if they're sturdy and low enough), one hand on each bar.",
-   "Keep your body straight from heels to head, heels on the floor.",
-   "Pull your chest up toward the bars, squeezing your shoulder blades together.",
-   "Lower slowly until your arms are straight."
+   "Lie under sturdy, low dip bars, a hand on each, body straight.",
+   "Pull your chest up toward the bars.",
+   "Lower slowly."
   ],
   "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
  },
@@ -2571,10 +2315,9 @@
    "front delts"
   ],
   "steps": [
-   "Loop a resistance band across the dip bars and kneel or stand on it.",
-   "Grip the bars with straight arms; the band takes some of your weight.",
-   "Lower until your upper arms are level with the bars, then press back up.",
-   "Use a thinner band as you get stronger."
+   "Loop a band across the dip bars and kneel or stand on it.",
+   "Lower until your upper arms are level with the bars.",
+   "Press back up. Use a thinner band as you get stronger."
   ],
   "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
  },
@@ -2657,11 +2400,110 @@
    "front delts"
   ],
   "steps": [
-   "Set your hands very wide.",
-   "Lower toward your left hand (L) while your right arm stays nearly straight.",
-   "Push back up, then do the next one toward your right hand (R).",
-   "Alternate sides, or do all reps on one side, then switch."
+   "Set your hands very wide in a plank.",
+   "Lower toward one hand while the other arm stays nearly straight.",
+   "Push back up and go to the other side next."
   ],
   "source": "GIDDIT, own words (owner, Dec 10: home dip bars, push-ups, bands)"
+ },
+ {
+  "id": "g-calf-raise",
+  "name": "Calf raise",
+  "body_part": "Legs",
+  "equipment": "Bodyweight",
+  "target": "calves",
+  "secondary": [
+   "ankles"
+  ],
+  "steps": [
+   "Stand tall, a hand on a wall if you like.",
+   "Rise up onto your toes as high as you can.",
+   "Lower your heels slowly."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 15: calves get their own card)"
+ },
+ {
+  "id": "g-single-leg-calf-raise",
+  "name": "Single-leg calf raise",
+  "body_part": "Legs",
+  "equipment": "Bodyweight",
+  "target": "calves",
+  "secondary": [
+   "ankles"
+  ],
+  "steps": [
+   "Stand on one foot on a step, heel hanging off, a hand on the wall.",
+   "Rise up onto your toes, then lower your heel below the step.",
+   "Do all your reps, then switch feet."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 15: calves get their own card)"
+ },
+ {
+  "id": "g-leg-press-calf-raise",
+  "name": "Leg press calf raise",
+  "body_part": "Legs",
+  "equipment": "Machine",
+  "target": "calves",
+  "secondary": [
+   "ankles"
+  ],
+  "steps": [
+   "Sit in the leg press, balls of your feet on the bottom edge of the plate.",
+   "Push the plate away with your toes, legs nearly straight.",
+   "Let your heels come back slowly."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 15: calves get their own card)"
+ },
+ {
+  "id": "g-kb-romanian-deadlift",
+  "name": "Kettlebell romanian deadlift",
+  "body_part": "Legs",
+  "equipment": "Kettlebell",
+  "target": "glutes",
+  "secondary": [
+   "hamstrings",
+   "lower back"
+  ],
+  "steps": [
+   "Hold the kettlebell with both hands, feet hip-width, knees soft.",
+   "Push your hips back and slide the bell down your legs, back flat.",
+   "Squeeze your glutes to stand tall."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 15: a kettlebell can stand in for dumbbells where it makes sense)"
+ },
+ {
+  "id": "g-kb-goblet-reverse-lunge",
+  "name": "Kettlebell goblet reverse lunge",
+  "body_part": "Legs",
+  "equipment": "Kettlebell",
+  "target": "glutes",
+  "secondary": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "steps": [
+   "Hold the kettlebell by the horns at your chest.",
+   "Step one foot back and lower until both knees bend about 90 degrees.",
+   "Push through your front foot to stand, then switch legs."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 15: a kettlebell can stand in for dumbbells where it makes sense)"
+ },
+ {
+  "id": "g-kb-overhead-press",
+  "name": "Kettlebell overhead press",
+  "body_part": "Shoulders",
+  "equipment": "Kettlebell",
+  "target": "delts",
+  "secondary": [
+   "triceps",
+   "core"
+  ],
+  "steps": [
+   "Hold the bell at your shoulder, handle in your palm, bell resting on your forearm.",
+   "Press it straight up until your arm is locked out, ribs down.",
+   "Lower it back to your shoulder with control."
+  ],
+  "source": "GIDDIT, own words (owner, Dec 15: a kettlebell can stand in for dumbbells where it makes sense)"
  }
 ]

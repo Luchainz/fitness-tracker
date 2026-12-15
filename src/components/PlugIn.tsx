@@ -52,7 +52,7 @@ export function PlugIn({ d, onPlug }: { d: Data; onPlug: (blocks: Block[]) => vo
           ))}
         {tab === "routines" && (
           routines.length === 0
-            ? <span className="small muted" style={{ padding: "8px 0" }}>None yet. Build a workout, then press Keep as my workout.</span>
+            ? <span className="small muted" style={{ padding: "8px 0" }}>None yet. Build a workout, then tap Save.</span>
             : routines.map((r) => (
               <Row key={r.id} k={`m:${r.id}`} name={r.name} badge={["Routine", "blue"]}
                 what={`${routineParts(r)} · ${r.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercises`}

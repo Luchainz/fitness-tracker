@@ -8,6 +8,8 @@ import { tagText } from "./tags";
 import { PRESETS } from "./content/programs";
 import { allExercises } from "./workouts";
 import { shortDate } from "./dates";
+import { EAT_BOOKS } from "./content/eat";
+import { LESSONS } from "./content/learn";
 import type { Data } from "./types";
 
 export type Hit = { title: string; sub: string; href: string; color?: string }; // color: its style or body part (colour-coded, Dec 12)
@@ -69,9 +71,35 @@ export function searchAll(d: Data, q: string): Group[] {
   return groups;
 }
 
-/** The top few things in the app for some words, workouts and plans first: what Giddit's replies land on. */
+// Food words people use for the What to eat & why books (Giddit only; the Search page stays workouts-only).
+const EAT_WORDS: [RegExp, string][] = [
+  [/before|pre.?workout|energy before/, "before"], [/after|post.?workout|recover/, "after"], [/protein|muscle|bulk/, "protein"],
+  [/carb|fat(s)?\b(?! loss)|fuel|energy/, "fuel"], [/lose|cut|fat loss|lean|weight loss/, "lose"], [/gain|put on|skinny|bigger/, "gain"], [/water|hydrat|drink/, "water"],
+];
+const FOODY = /\b(eat|eating|food|foods|meal|meals|snack|snacks|diet|nutrition|protein|carbs?)\b/;
+/** Food books and Learn articles for some words (Giddit's tour-guide cards). */
+export function learnHits(q: string): (Hit & { group: string })[] {
+  const t = q.toLowerCase();
+  const out: (Hit & { group: string })[] = [];
+  if (FOODY.test(t) || EAT_WORDS.some(([re]) => re.test(t) && /eat|food|meal|snack|drink|protein|carb/.test(t))) {
+    const keys = [...new Set(EAT_WORDS.filter(([re]) => re.test(t)).map(([, k]) => k))];
+    for (const k of keys.length ? keys : ["before", "after", "protein"]) {
+      const b = EAT_BOOKS.find((x) => x.key === k)!;
+      out.push({ title: `${b.emoji} ${b.title}`, sub: b.line, href: `/food/find?b=${k}`, color: b.color, group: "What to eat" });
+    }
+  }
+  for (const l of LESSONS) if (matches(`${l.title} ${l.short}`, q)) out.push({ title: `${l.emoji} ${l.title}`, sub: l.short, href: `/learn?open=${l.id}`, group: "Learn" });
+  return out;
+}
+
+/** The top few things in the app for some words, workouts and plans first: what Giddit's replies land on.
+ *  Food questions land on What to eat & why first; a Learn article fills in when it fits. */
 export function findHits(d: Data, q: string, n = 3): (Hit & { group: string })[] {
   const order = ["workouts", "plans", "saved", "exercises", "past"];
-  return searchAll(d, q).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
-    .flatMap((g) => g.hits.map((h) => ({ ...h, group: g.label }))).slice(0, n);
+  const app = searchAll(d, q).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
+    .flatMap((g) => g.hits.map((h) => ({ ...h, group: g.label })));
+  const learn = learnHits(q);
+  const food = learn.filter((h) => h.group === "What to eat");
+  const lessons = learn.filter((h) => h.group === "Learn");
+  return (food.length ? [...food, ...app, ...lessons] : [...app, ...lessons]).slice(0, n);
 }

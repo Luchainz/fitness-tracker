@@ -78,7 +78,7 @@ export const KINDS: Record<string, { name: string; cyc: string[]; gear: string; 
   box: { name: 'Boxing', cyc: ['Boxing', 'Kickboxing'], gear: 'gloves, wraps, a rope; a bag or pads', color: '#FF5A4E', type: 'box', icon: 'M7 10V7a4 4 0 0 1 8 0v1h1a3 3 0 0 1 3 3v3a6 6 0 0 1-6 6h-3a3 3 0 0 1-3-3zM7 13h6' },
 };
 export const SCHEME: Record<"lift" | "hiit" | "mat" | "box", [string, string, string]> = {
-  lift: ['3 sets × 10–12 · rest 90 s · learn the move', '4 sets × 8–10 · rest 75 s', '5 sets × 5–8 · rest 2 min · heavy'],
+  lift: ['3 sets × 10–12 · rest 90 s · learn the exercise', '4 sets × 8–10 · rest 75 s', '5 sets × 5–8 · rest 2 min · heavy'],
   hiit: ['30 s on / 30 s off · 3 rounds', '40 s on / 20 s off · 4 rounds', '45 s on / 15 s off · 5 rounds'],
   mat: ['6–8 slow reps each · hold 20 s', '10 reps each · hold 30 s', '12 reps each · hold 45 s, add a band'],
   box: ['3 rounds × 2 min · 1 min rest', '5 rounds × 2 min · 1 min rest', '6 rounds × 3 min · 45 s rest'],
@@ -92,5 +92,5 @@ export const PRESETS: [string, string, number, number, number, string][] = [
   ['7-Day Strong', 'ppl', 7, 1, 4, 'meso'], ['Boxing Basics', 'box', 3, 0, 3, 'any'], ['Lean Gainer', 'ul', 5, 0, 4, 'ecto'],
   // Round 24 (owner: show a few, then View all): three more, added at the end so old links keep their number.
   ['Full-Body Basics', 'full', 3, 0, 4, 'any'], ['Yoga Flow Weeks', 'yoga', 3, 0, 3, 'any'], ['Upper/Lower Power', 'ul', 5, 2, 6, 'meso'],
-  ['Glute & Legs Builder', 'glute', 3, 0, 6, 'any'], ['Booty & Tone 5-Day', 'glute', 5, 1, 8, 'any'],
+  ['Glute & Legs Builder', 'glute', 3, 0, 6, 'any'], ['Glutes & Tone 5-Day', 'glute', 5, 1, 8, 'any'],
 ];

@@ -4,6 +4,7 @@
 // scroll sideways. It opens a sheet of large checkboxes in groups (each with Select all / Clear), an optional Sort,
 // Clear all, and a live "Show N" button. Ticks in a group mean any of them; different groups must all match.
 // The choice is remembered per page (Data.filters), so it's there next time.
+import { XIcon } from "./Icons";
 import { useState, type ReactNode } from "react";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
@@ -76,7 +77,7 @@ function CheckSheet({ pick, groups, sorts, noun, count, onApply, onClose }: {
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Filter" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 0 }}>
         <div className="between sheet-top">
           <h2 className="title" style={{ fontSize: 22, margin: 0 }}>Filter{sorts ? " & sort" : ""}</h2>
-          <button className="link" onClick={() => setP({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear all</button>
+          <span className="row" style={{ gap: 12 }}><button className="link" onClick={() => setP({ sel: {}, sort: sorts?.[0] ?? "" })}>Clear all</button><button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button></span>
         </div>
 
         {sorts && (
@@ -174,9 +175,10 @@ function PickSheet({ title, value, options, multi, own, onClose, onDone }: {
             <span className="row" style={{ gap: 14 }}>
               <button className="link small" onClick={() => setCur(options.map((o) => o[0]))}>Select all</button>
               <button className="link small" style={{ color: "var(--text-muted)" }} onClick={() => setCur([])}>Clear</button>
+              <button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button>
             </span>
           )}
-          {!multi && <button className="link" onClick={onClose}>Close</button>}
+          {!multi && <button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button>}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {all.map(([v, l]) => {

@@ -10,11 +10,11 @@ export type ShelfDef = { key: ShelfKey; title: string; line: string; beginner?: 
 export const SHELVES: Record<ShelfKey, ShelfDef> = {
   quick: { key: "quick", title: "Quick hits · 20 min or less", line: "Every workout here takes 20 minutes or less at your level." },
   calm: { key: "calm", title: "Pilates, yoga & stretch", line: "Pilates, yoga, mobility and recovery." },
-  start: { key: "start", title: "New to training? Start here", line: "Beginner versions, 25 minutes or less, easy on joints first.", beginner: true },
+  start: { key: "start", title: "New to training? Start here", line: "Beginner versions, 25 minutes or less.", beginner: true },
   athlete: { key: "athlete", title: "Track & speed", line: "Sprints, track laps, plyometrics, agility and the strength work that goes with them." },
   running: { key: "running", title: "Running", line: "A mile, two or more, fartlek, strides, runner drills and the strength that goes with them. Track any run with GPS or the treadmill." },
   level: { key: "level", title: "Workouts at your level", line: "Nine workouts picked for your level. Change the level any time." },
-  basics: { key: "basics", title: "Learn to move · never worked out", line: "Stretching first, then easy moves with lots of reps so you learn good form without getting hurt.", beginner: true },
+  basics: { key: "basics", title: "Learn to move · never worked out", line: "Stretching first, then easy exercises with lots of reps so you learn good form without getting hurt.", beginner: true },
   again: { key: "again", title: "Jump back in", line: "Ready-made workouts you've done, newest first." },
 };
 

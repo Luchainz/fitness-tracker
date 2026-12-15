@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BODY_PARTS, EQUIPMENT, type Block, type BlockPart, type Data, type Equipment } from "@/lib/types";
+import { BODY_PARTS, EQUIPMENT, type Block, type BlockPart, type Data, type Equipment, type Exercise } from "@/lib/types";
+import { recsFor } from "@/lib/pairs";
+import { GiddRecs } from "./GiddRecs";
 import { mainMuscle } from "@/lib/muscles";
-import { HIIT_MOVES, allExercises, hiitExerciseId } from "@/lib/workouts";
+import { HIIT_MOVES, allExercises, findExercise, hiitExerciseId } from "@/lib/workouts";
 import { ExerciseThumb } from "./ExerciseFigure";
 import { PlugIn } from "./PlugIn";
 
@@ -45,6 +47,9 @@ export function ExerciseChecklist({ d, have, onAdd, onCopy, onClose, start }: {
   }
   const muscleOf = (id: string) => { const e = allExercises(d).find((x) => x.id === id); return e ? mainMuscle(e) : null; };
 
+  // Giddit recommends 2 (owner, Dec 15): pair with what's ticked last, or what's already in the workout.
+  const moves = [...have, ...sel.map((x) => x.id)].map((id) => findExercise(d, id)).filter((e): e is Exercise => !!e);
+  const recs = part === "HIIT" || text ? [] : recsFor(d, { moves: moves.filter((m) => m.body_part === part).length ? moves.filter((m) => m.body_part === part) : moves.slice(-1), part });
   const isOn = (id: string) => sel.some((s) => s.id === id);
   const toggle = (r: Checked) => setSel((s) => (s.some((x) => x.id === r.id) ? s.filter((x) => x.id !== r.id) : [...s, r]));
   const countFor = (p: BlockPart) => sel.filter((s) => s.part === p).length;
@@ -94,6 +99,7 @@ export function ExerciseChecklist({ d, have, onAdd, onCopy, onClose, start }: {
           )}
 
           <div className="picker-list">
+            <GiddRecs d={d} recs={recs} on={isOn} onPick={(e) => toggle({ id: e.id, name: e.name, equipment: e.equipment, part: e.body_part })} />
             {rows.length === 0 && <span className="small muted" style={{ padding: "12px 0" }}>{text ? `Nothing called “${q.trim()}”.` : "Nothing with that equipment. Try Any equipment."}</span>}
             {rows.map((r) => {
               const already = have.includes(r.id);

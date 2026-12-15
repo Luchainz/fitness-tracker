@@ -1,4 +1,5 @@
 // Logic checks (owner, Dec 10): "if something says 20 minutes, it's 20 minutes or less". Run: npm test
+import { LIBRARY_ALL } from "../src/lib/content/library";
 import { LIBRARY, plan, timeOptions, toWorkout, type Fit, type Level } from "../src/lib/library";
 import { SHELVES, shelfList, type ShelfKey } from "../src/lib/shelves";
 import { filterWorkouts } from "../src/lib/browse";
@@ -106,11 +107,12 @@ ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).sli
   const { CATEGORIES } = require("../src/lib/content/library") as typeof import("../src/lib/content/library");
   const { inCategory, todaysPick } = require("../src/lib/library") as typeof import("../src/lib/library");
   const { workoutLoads, fitsMe } = require("../src/lib/limits") as typeof import("../src/lib/limits");
-  for (const c of CATEGORIES) ok(inCategory(c.key).length >= 5, `category ${c.key} has ${inCategory(c.key).length} workouts`);
-  for (const w of LIBRARY.filter((x) => x.cat === "adaptive")) ok(!workoutLoads(w).includes("seated") && w.seated === true, `seated workout ${w.key} is done sitting`);
-  for (const w of LIBRARY.filter((x) => !x.seated)) ok(workoutLoads(w).includes("seated"), `${w.key} is flagged as standing`);
+  // Adaptive & Seated is paused for now (owner, Dec 15): its workouts stay written but nobody is shown them.
+  for (const c of CATEGORIES.filter((x) => x.key !== "adaptive")) ok(inCategory(c.key).length >= 5, `category ${c.key} has ${inCategory(c.key).length} workouts`);
+  for (const w of LIBRARY_ALL.filter((x) => x.cat === "adaptive")) ok(!workoutLoads(w).includes("seated") && w.seated === true, `seated workout ${w.key} is done sitting`);
+  for (const w of LIBRARY_ALL.filter((x) => !x.seated)) ok(workoutLoads(w).includes("seated"), `${w.key} is flagged as standing`);
   const seatedUser = { ...d, limits: ["seated"] } as Data;
-  for (let i = 0; i < 20; i++) { const day = `2026-12-${String(i + 1).padStart(2, "0")}`; const w = todaysPick(seatedUser, day); ok(fitsMe(seatedUser, w), `seated pick ${w.key} on ${day}`); }
+  if (LIBRARY.some((x) => x.seated)) for (let i = 0; i < 20; i++) { const day = `2026-12-${String(i + 1).padStart(2, "0")}`; const w = todaysPick(seatedUser, day); ok(fitsMe(seatedUser, w), `seated pick ${w.key} on ${day}`); }
   const kneeUser = { ...d, limits: ["knees", "impact"] } as Data;
   for (let i = 0; i < 20; i++) { const day = `2026-11-${String(i + 1).padStart(2, "0")}`; const w = todaysPick(kneeUser, day); ok(fitsMe(kneeUser, w), `knee pick ${w.key} on ${day}`); }
   ok(workoutLoads(LIBRARY.find((x) => x.key === "plyo-basics")!).includes("impact"), "plyo basics has jumping");
@@ -125,7 +127,7 @@ ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).sli
   const { GOAL_FILTERS } = require("../src/lib/library") as typeof import("../src/lib/library");
   ok(CATEGORIES.length === 10, "10 master categories");
   ok(new Set(CATEGORIES.map((c) => c.color)).size === 10, "every category has its own colour");
-  for (const c of CATEGORIES) ok(inCategory(c.key).length >= 6, `category ${c.key} has ${inCategory(c.key).length} workouts`);
+  for (const c of CATEGORIES.filter((x) => x.key !== "adaptive")) ok(inCategory(c.key).length >= 6, `category ${c.key} has ${inCategory(c.key).length} workouts`);
   for (const [old, now] of [["gym", "strength"], ["running", "cardio"], ["plyo", "athletic"], ["seated", "adaptive"], ["rehab", "lowimpact"]]) ok(category(old)?.key === now && normCat(old) === now, `old ${old} opens ${now}`);
   for (const w of LIBRARY.filter((x) => x.cat === "lowimpact" || x.also?.includes("lowimpact"))) ok(w.impact === "low", `low-impact ${w.key} has no jumping`);
   for (const w of LIBRARY) {
@@ -141,8 +143,8 @@ ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).sli
   ok(FOUNDATIONS.length === 20, "20 foundational moves");
   for (const f of FOUNDATIONS) ok(f.cats.length >= 3 && f.cats.every((c) => CATEGORIES.some((x) => x.key === c)), `${f.key} hits 3+ real categories`);
   for (const [m, k] of [["Dumbbell goblet squat · 20 lb", "goblet-squat"], ["Sit-to-stand from a chair", "goblet-squat"], ["Bird dog", "bird-dog"], ["Seated band row", "row"], ["Band pull-apart", "pull-apart"], ["World's greatest stretch", "wgs"], ["Incline push-up", "push-up"], ["Seated band anti-rotation press", "pallof"]]) ok(foundationFor(m)?.key === k, `${m} → ${k}`);
-  for (const k of ["tmpl-universal-20", "tmpl-seated-power", "tmpl-gym-athletic"]) ok(!!LIBRARY.find((w) => w.key === k), `template ${k}`);
-  ok(LIBRARY.find((w) => w.key === "tmpl-seated-power")!.seated === true, "seated template is seated");
+  for (const k of ["tmpl-universal-20", "tmpl-seated-power", "tmpl-gym-athletic"]) ok(!!LIBRARY_ALL.find((w) => w.key === k), `template ${k}`);
+  ok(LIBRARY_ALL.find((w) => w.key === "tmpl-seated-power")!.seated === true, "seated template is seated");
 }
 
 console.log(`${passes} passed, ${fails} failed`);

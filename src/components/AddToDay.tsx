@@ -19,10 +19,10 @@ export function AddToDay({ date, onClose }: { date: string; onClose: () => void 
   const [day, setDay] = useState(date >= today ? date : today);
   const ready = () => { setPlanFor(day); router.push("/workout"); };
   const all: { ic: GymIcon; title: string; sub: string; go: () => void }[] = [
-    { ic: "dumbbell", title: "Ask Giddit", sub: "Tap the body part and time; Giddit picks the moves.", go: () => { onClose(); openAssistant(`Build me a workout for ${day}: `); } },
-    { ic: "kettlebell", title: "Ready-made", sub: "Finished workouts: pick one and plan it for this day.", go: ready },
-    { ic: "barbell", title: "Build my own", sub: "Pick every move, set and rep.", go: () => router.push(`/workout/new?date=${day}`) },
-    { ic: "chart", title: "Program", sub: "2–4 weeks of workouts that level up.", go: () => router.push("/programs") },
+    { ic: "dumbbell", title: "Ask Giddit", sub: "Giddit picks the exercises", go: () => { onClose(); openAssistant(`Build me a workout for ${day}: `); } },
+    { ic: "kettlebell", title: "Ready-made", sub: "Pick one for this day", go: ready },
+    { ic: "barbell", title: "Build my own", sub: "Pick every exercise", go: () => router.push(`/workout/new?date=${day}`) },
+    { ic: "chart", title: "Program", sub: "2–4 weeks", go: () => router.push("/programs") },
   ];
   const opts = all.filter((o) => o.title !== "Ask Giddit" || giddOn(getData()));
   return (

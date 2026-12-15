@@ -1,8 +1,8 @@
 // Ready-made workouts that fit the person (Workout tab 3.4, changed Dec 9): level picks the version of each move,
 // sets and reps; "Easy on joints" swaps jumping and running for low-impact moves; "Short on time" drops a round.
 import { L } from "./content/programs";
-import { placesFrom, type Place, myGear } from "./places";
-import { CATEGORIES, LIBRARY, normCat, type Amount, type CategoryKey, type LibItem, type LibWorkout, type Three } from "./content/library";
+import { barFor, gearPlace, placesFrom, type Place, myGear } from "./places";
+import { CATEGORIES, LIBRARY, LIBRARY_ALL, SHOWN_CATEGORIES, normCat, type Amount, type CategoryKey, type LibItem, type LibWorkout, type Three } from "./content/library";
 import { matchExercise, parseMove, toExercise } from "./moves";
 import { swapOptions } from "./swap";
 import { uid, update } from "./store";
@@ -11,7 +11,7 @@ import { todayKey } from "./dates";
 import { fitsMe } from "./limits";
 import type { Block, BodyPart, Data, Equipment, Extra, Profile, Workout } from "./types";
 
-export { CATEGORIES, LIBRARY, normCat };
+export { CATEGORIES, LIBRARY, SHOWN_CATEGORIES, normCat };
 export type { CategoryKey, LibWorkout };
 
 export type Level = 0 | 1 | 2;
@@ -20,14 +20,14 @@ export const LEVEL_NAMES = ["Beginner", "Intermediate", "Advanced"] as const;
  * How a ready-made workout is fitted to the person: level, easy on joints, a time to aim for (null = as written),
  * the equipment where they are (moves needing anything else are swapped), and swaps they chose "Always".
  */
-export type Fit = { level: Level; joints: boolean; mins: number | null; have?: Equipment[]; swaps?: Record<string, string> };
+export type Fit = { level: Level; joints: boolean; mins: number | null; have?: Equipment[]; swaps?: Record<string, string>; items?: string[] /* GEAR ids, for bars (dips, pull-ups) */; adds?: Record<number, LibItem> /* a "Giddit recommends" move added to a part (superset) */ };
 
 export function category(key: string) {
   const k = normCat(key);
   return CATEGORIES.find((c) => c.key === k);
 }
 export function libWorkout(key: string) {
-  return LIBRARY.find((w) => w.key === key);
+  return LIBRARY_ALL.find((w) => w.key === key);
 }
 /** A category's workouts: its own first, then ones from other categories that also fit it (owner, Dec 12). */
 export function inCategory(c: CategoryKey | string) {
@@ -38,6 +38,7 @@ export function inCategory(c: CategoryKey | string) {
 export const fitsCategory = (w: LibWorkout, c: string) => { const cat = normCat(c); return !!cat && (w.cat === cat || !!w.also?.includes(cat)); };
 
 export function ageOf(p: Profile | null): number | null {
+  if (p?.age && p.age > 0) return p.age; // asked as a plain number (Dec 15)
   if (!p?.birthday) return null;
   const b = new Date(`${p.birthday}T12:00:00`);
   if (Number.isNaN(b.getTime())) return null;
@@ -47,10 +48,31 @@ export function ageOf(p: Profile | null): number | null {
   return a;
 }
 
-/** What a workout starts fitted to: the person's level, and easy on joints if they turned it on (or are 65+). */
+/** What a workout starts fitted to: the person's level. "Easy on joints" was removed (owner, Dec 15); injuries and
+ *  "No jumping" in Settings > Injuries & limits cover it. */
 export function defaultFit(d: Data): Fit {
-  const age = ageOf(d.profile);
-  return { level: (d.profile?.level ?? 0) as Level, joints: d.fit?.joints ?? (age !== null && age >= 65), mins: null, have: placeOf(d)?.equipment };
+  const base: Fit = { level: (d.profile?.level ?? 0) as Level, joints: false, mins: null, have: placeOf(d)?.equipment };
+  return withTrainAt(d, base);
+}
+
+// Where you train (owner, Dec 15): one switch on Workouts. Gym = every move as written; Home with some equipment =
+// only what you ticked; Home, no equipment = bodyweight. Every workout swaps what you can't do there.
+export const TRAIN_AT: { key: "gym" | "home" | "none"; name: string; short: string }[] = [
+  { key: "gym", name: "Gym", short: "Gym" },
+  { key: "home", name: "Home, I have some equipment", short: "Home gear" },
+  { key: "none", name: "Home, no equipment", short: "No equipment" },
+];
+export const HOME_GEAR_START = ["dumbbells", "bands", "mat"];
+export function trainAtPlace(d: Data): Place | undefined {
+  if (d.trainAt === "home") return gearPlace(d.homeGear ?? HOME_GEAR_START);
+  if (d.trainAt === "none") return gearPlace([]);
+  return undefined;
+}
+/** The fit with the Workouts switch applied (it wins over the older "Only what I have"). */
+export function withTrainAt(d: Data, f: Fit): Fit {
+  if (!d.trainAt) return f;
+  const p = trainAtPlace(d);
+  return { ...f, have: p?.equipment, items: p?.items };
 }
 
 const pick = <T,>(v: Three<T>, lv: Level): T => (Array.isArray(v) ? (v as [T, T, T])[lv] : v);
@@ -102,18 +124,85 @@ export function timeText(s: number) {
 
 export type Line = { name: string; extra: string; amount: string; note?: string; reps: number; secs: number | null; text: string; was?: string };
 
+// A trainer's swap for each kind of move when the gear isn't there (owner, Dec 15: home with some equipment, or
+// none at all). First choice whose gear you have wins; null = needs nothing. Used before the generic swap finder.
+const SMART: [RegExp, [string, string | null][]][] = [
+  [/hip thrust/i, [["Dumbbell hip thrust", "dumbbells"], ["Band hip thrust (kneeling)", "bands"], ["Glute bridge, feet raised", null]]],
+  [/romanian deadlift|\bdeadlift|pull through|good morning/i, [["Dumbbell romanian deadlift", "dumbbells"], ["Kettlebell deadlift", "kettlebells"], ["Single-leg romanian deadlift", null]]],
+  [/clean|snatch/i, [["Dumbbell hang clean", "dumbbells"], ["Kettlebell swing", "kettlebells"], ["Squat jump", null]]],
+  [/swing/i, [["Kettlebell swing", "kettlebells"], ["Dumbbell romanian deadlift", "dumbbells"], ["Glute bridge", null]]],
+  [/leg press|hack squat|back squat|front squat|goblet squat|smith|thruster/i, [["Dumbbell goblet squat", "dumbbells"], ["Kettlebell goblet squat", "kettlebells"], ["Bodyweight squat", null]]],
+  [/leg extension/i, [["Split squat", null]]],
+  [/leg curl/i, [["Stability ball leg curl", "ball"], ["Sliding leg curl", null]]],
+  [/abduction/i, [["Mini band side walk", "minibands"], ["Side-lying leg raise", null]]],
+  [/adduction/i, [["Side-lying inner thigh raise", null]]],
+  [/(cable|glute) kickback/i, [["Donkey kick", null]]],
+  [/calf raise/i, [["Dumbbell standing calf raise", "dumbbells"], ["Single-leg calf raise", null]]],
+  [/(?<!leg |nordic )curl/i, [["Dumbbell biceps curl", "dumbbells"], ["Band alternating biceps curl", "bands"], ["Chin-up", "pullupbar"], ["Towel curl", null]]],
+  [/triceps|pushdown|skull/i, [["Dumbbell seated triceps extension", "dumbbells"], ["Band triceps pushdown", "bands"], ["Triceps dip", "dipbars"], ["Bench dip on floor", null]]],
+  [/chest dip|\bdips?\b/i, [["Chest dip (lean forward)", "dipbars"], ["Decline push-up", null]]],
+  [/lateral raise|front raise/i, [["Dumbbell lateral raise", "dumbbells"], ["Band lateral raise", "bands"], ["Lying Y-T raise", null]]],
+  [/shoulder press|overhead press|arnold|landmine press/i, [["Dumbbell seated shoulder press", "dumbbells"], ["Band shoulder press", "bands"], ["Pike push-up", null]]],
+  [/rear delt|face pull|reverse fly|pull-apart/i, [["Dumbbell rear delt raise", "dumbbells"], ["Band face pull", "bands"], ["Lying Y-T raise", null]]],
+  [/bench press|chest press|fly|pec deck|crossover/i, [["Dumbbell bench press", "dumbbells"], ["Band bench press", "bands"], ["Push-up", null]]],
+  [/pulldown|pull-up|chin-up|dead hang/i, [["Pull-up", "pullupbar"], ["Band close-grip pulldown", "bands"], ["Superman pull", null]]],
+  [/\brow\b/i, [["One-arm dumbbell row", "dumbbells"], ["Band one arm standing low row", "bands"], ["Inverted row under a sturdy table", null]]],
+  [/halo|kettlebell/i, [["Dumbbell goblet squat", "dumbbells"], ["Bodyweight squat", null]]],
+  [/crunch|pallof|woodchop|oblique twist/i, [["Russian twist", null]]],
+  [/lunge|split squat/i, [["Dumbbell lunge", "dumbbells"], ["Reverse lunge", null]]],
+];
+/** The gear a move's name asks for: each entry is "any one of these" (GEAR ids). */
+function gearIn(name: string): string[][] {
+  const out: string[][] = [];
+  if (/dumbbell/i.test(name)) out.push(["dumbbells"]);
+  if (/kettlebell/i.test(name)) out.push(["kettlebells"]);
+  if (/barbell|ez-bar|smith/i.test(name)) out.push(["barbell"]);
+  if (/cable/i.test(name)) out.push(["cable"]);
+  if (/machine|leg press|pec deck|hack squat/i.test(name)) out.push(["m-legs", "m-chest", "m-back", "m-arms"]);
+  if (/\bband|mini band/i.test(name)) out.push(["bands", "minibands"]);
+  if (/medicine ball|med ball/i.test(name)) out.push(["medball", "ball"]);
+  return out;
+}
+function smartSwap(name: string, items: string[]): string | null {
+  const hit = SMART.find(([re]) => re.test(name));
+  if (!hit) return null;
+  const opt = hit[1].find(([to, need]) => (need === null || items.includes(need)) && to.toLowerCase() !== name.toLowerCase() && gearIn(to).every((g) => g.some((id) => items.includes(id))));
+  return opt ? opt[0] : null;
+}
+
 /** The move to do: your "Always" swap first, then a swap if your place doesn't have the equipment. */
 function fitted(text: string, fit: Fit): { text: string; was?: string } {
   const name = parseMove(text).name;
   const mine = fit.swaps?.[name];
   if (mine) return { text: mine, was: name };
+  // Dips need dip bars, pull-ups need a bar (owner, Dec 15: some homes have dip bars, most don't).
+  const bar = fit.items ? barFor(name) : null;
+  if (bar && !fit.items!.includes(bar)) {
+    const smart = smartSwap(name, fit.items!);
+    if (smart && !barFor(smart)) return { text: smart, was: name };
+    const m = matchExercise(name);
+    const opt = swapOptions(null, { exerciseId: m.id, name, equipment: m.equipment } as never, "none", [], fit.have).find((o) => !barFor(o.ex.name));
+    if (opt) return { text: opt.ex.name, was: name };
+  }
+  // Where you train is known (owner, Dec 15): any move whose name says gear you don't have gets a trainer's swap.
+  if (fit.items) {
+    const need = gearIn(name);
+    if (need.some((g) => !g.some((id) => fit.items!.includes(id)))) {
+      const smart = smartSwap(name, fit.items);
+      if (smart && gearIn(smart).every((g) => g.some((id) => fit.items!.includes(id))) && !(barFor(smart) && !fit.items.includes(barFor(smart)!))) return { text: smart, was: name };
+    }
+  }
+  // The name says gear you have (a dumbbell hip thrust at home with dumbbells): do it as written.
+  if (fit.items && gearIn(name).length && gearIn(name).every((g) => g.some((id) => fit.items!.includes(id))) && !barFor(name)) return { text };
   if (fit.have) {
     const m = matchExercise(name);
     // Only moves that clearly need equipment: an exact library name, or the name says what it's done with.
     const exact = STARTER_BY_NAME.has(name.toLowerCase());
     const says = /dumbbell|barbell|kettlebell|cable|machine|band|leg press|pulldown|ez-bar/i.test(name);
     if (!m.id.startsWith("move:") && (exact || says) && !fit.have.includes(m.equipment as Equipment)) {
-      const opt = swapOptions(null, { exerciseId: m.id, name, equipment: m.equipment } as never, "none", [], fit.have)[0];
+      const smart = fit.items ? smartSwap(name, fit.items) : null;
+      if (smart && !(barFor(smart) && !fit.items!.includes(barFor(smart)!))) return { text: smart, was: name };
+      const opt = swapOptions(null, { exerciseId: m.id, name, equipment: m.equipment } as never, "none", [], fit.have).find((o) => !fit.items || !barFor(o.ex.name) || fit.items.includes(barFor(o.ex.name)!));
       if (opt) return { text: opt.ex.name, was: name };
     }
   }
@@ -148,11 +237,12 @@ export function timeOptions(w: LibWorkout, fit: Fit): { mins: number | null; min
 export function plan(w: LibWorkout, fit: Fit): Plan {
   const make = (f: number): Plan => {
     const trim = f < 0.8;
-    const blocks = w.blocks.map((b) => {
+    const blocks = w.blocks.map((b, bi) => {
       const full = pick(b.rounds, fit.level);
+      const items = fit.adds?.[bi] ? [...b.items, fit.adds[bi]] : b.items;
       return {
         name: b.name, rounds: Math.max(1, Math.round(full * f)), rest: b.rest,
-        lines: b.items.map((it) => line(it, fit)), items: b.items, part: b.part ?? (w.cat === "hiit" ? "HIIT" : "Full body"),
+        lines: items.map((it) => line(it, fit)), items, part: b.part ?? (w.cat === "hiit" ? "HIIT" : "Full body"),
       };
     });
     const prep = (trim ? w.prep.slice(0, 2) : w.prep).map((it) => line(it, fit));
@@ -427,3 +517,14 @@ export const GOAL_FILTERS: { key: string; label: string; cats: CategoryKey[] }[]
 export const OLD_GOAL: Record<string, string> = { strong: "muscle", tone: "muscle", move: "mobility" };
 /** Physio-style comeback plans (Rebuild: Knee…), not everyday workouts. */
 export const isRebuild = (w: LibWorkout) => w.key.startsWith("rehab-");
+
+/** One move of a ready-made workout, as it would land in your workout (owner, Dec 15: "Add to my workout" on any move). */
+export function planMove(w: LibWorkout, fit: Fit, bi: number, name: string, j: number): { e: Block["exercises"][number]; part: Block["part"] } | null {
+  const p = plan(w, fit);
+  const sec = p.blocks[bi];
+  if (!sec) return null;
+  const b = buildBlocks({ ...p, blocks: [sec] })[0];
+  if (!b) return null;
+  const e = b.exercises.find((x) => x.name === name) ?? b.exercises[j];
+  return e ? { e, part: b.part } : null;
+}

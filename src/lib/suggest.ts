@@ -6,6 +6,8 @@ import type { Data, Workout } from "./types";
 import { addDays, todayKey } from "./dates";
 import { totals } from "./food";
 import { gidWeek } from "./gid";
+import { LIBRARY } from "./content/library";
+import { similarItems } from "./learn";
 
 export type Suggestion = {
   key: string; // stable id, for "not now"
@@ -29,9 +31,9 @@ export const dismiss = (d: Data, key: string, today = todayKey()) => { (d.hints 
 
 /** What to train next, from your own pattern: rest after a long streak, your usual for this weekday, or the body
  *  part that balances your week (push without pull, upper without legs). Null when nothing makes sense yet. */
-export function nextUp(d: Data, today = todayKey()): Suggestion | null {
+export function nextUp(d: Data, today = todayKey(), similar: string[] = typeof window === "undefined" ? [] : similarItems()): Suggestion | null {
   const all = done(d).filter((w) => w.date <= today);
-  if (all.length < 2) return null;
+  if (all.length < 2) return likeYou(d, all, similar);
   const days = new Set(all.map((w) => w.date));
   let streak = 0;
   for (let k = days.has(today) ? today : addDays(today, -1); days.has(k); k = addDays(k, -1)) streak++;
@@ -54,7 +56,15 @@ export function nextUp(d: Data, today = todayKey()): Suggestion | null {
   const pair: [string, string][] = [["Chest", "Back"], ["Back", "Chest"], ["Arms", "Legs"], ["Chest", "Legs"], ["Back", "Legs"]];
   const gap = pair.find(([a, b]) => hit.has(a) && !hit.has(b) && !soon.has(b));
   if (gap) return { key: `balance:${gap[1]}:${today}`, icon: "⚖️", text: `${gap[1]} hasn't had a turn this week.`, sub: `Balances out your ${gap[0].toLowerCase()} work`, href: `/workout/browse?part=${gap[1]}`, label: `${gap[1]} workouts` };
-  return null;
+  return likeYou(d, all, similar);
+}
+
+/** What works for people starting where you are (owner, Dec 15): a ready-made workout that 5+ similar people kept
+ *  doing. Never says who or how it was worked out. Skips ones you've done in the last 2 weeks. */
+function likeYou(d: Data, all: Workout[], similar: string[]): Suggestion | null {
+  const recent = new Set(all.slice(-10).map((w) => w.libraryId));
+  const pick = similar.map((k) => LIBRARY.find((w) => w.key === k)).find((w) => w && !recent.has(w.key) && !(d.limits ?? []).length);
+  return pick ? { key: `like:${pick.key}`, icon: "✨", text: "Works well for people starting where you are", sub: pick.name, href: `/workout/browse/${pick.key}`, label: "Try it" } : null;
 }
 
 /** On a workout you haven't started: a warm-up if there isn't one, next-step weight if last time felt easy, a

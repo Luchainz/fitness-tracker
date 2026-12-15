@@ -36,7 +36,7 @@ rows. It does not share a database with the DJ app, and it does not use Supabase
    | `NEON_AUTH_COOKIE_SECRET` | 32+ random characters (`openssl rand -base64 32`) | **yes** |
    | `DATABASE_URL` | added by step 2 | **yes** |
    | `CRON_SECRET` | any long random text (daily reminder) | yes |
-   | `ANTHROPIC_API_KEY` | your key, for food photos (optional) | yes |
+   | `ANTHROPIC_API_KEY` | your key, for food photos and Giddit's smarter answers (optional). Without it Giddit runs on his free brain. If you add one, set a monthly spend limit in the Anthropic Console (Settings → Limits); when it's reached Giddit drops back to free on his own. `GIDDIT_AI=off` forces free mode. | yes |
    | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | from `npx web-push generate-vapid-keys` (optional) | private key yes |
 6. **Merge the pull request** and let Vercel deploy. Open the site, sign up, then make yourself admin in the SQL Editor:
    `update public.profiles set role = 'admin' where lower(email) = lower('<your email>');`

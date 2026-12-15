@@ -7,7 +7,7 @@ export const KINDS: [string, string, string][] = [
 export const TIPS: Record<string, string> = {
   ppl: 'Push day: chest, shoulders and triceps, the muscles that push things away. Pull day: back and biceps, the muscles that pull things in. Legs day: quads, hamstrings, glutes and calves. Each group rests while you train the others.',
   ul: 'Upper day trains chest, back, shoulders and arms. Lower day trains legs, glutes and core. Simple, and each half gets trained twice in 4 days.',
-  full: 'Every workout hits your whole body with a few big moves. Best for beginners and for 2–3 days a week.',
+  full: 'Every workout hits your whole body with a few big exercises. Best for beginners and for 2–3 days a week.',
   hiit: 'Short bursts of hard work with short rests (like 40 s on, 20 s off). Great for fitness and burning energy in less time. Keep a rest day between hard sessions.',
   cardio: 'Steady and interval cardio: running, biking, rowing, rope. Builds your heart and lungs and helps with fat loss.',
   cross: 'Mixes boxing or kickboxing for conditioning, Pilates for core control, stretching for mobility, and one strength day.',

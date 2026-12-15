@@ -3,7 +3,7 @@
 // Legs always blue, and so on, so the same thing looks the same wherever you meet it.
 import { STARTER } from "./workouts";
 import { LIBRARY, areaScore, partScore, type AreaKey, type Fit, type LibWorkout } from "./library";
-import type { Block, BodyPart } from "./types";
+import type { Block, BodyPart, Exercise } from "./types";
 
 /** Muscle groups (owner, Dec 12, round 24: "by body and muscle groups"): upper, lower, full, then single parts. */
 export const MUSCLE_GROUPS = { "Upper body": ["Chest", "Back", "Shoulders", "Arms"], "Lower body": ["Legs", "Glutes"] } as const satisfies Record<string, readonly BodyPart[]>;
@@ -28,8 +28,6 @@ export const GROUP_INFO: PartInfo[] = [
   { part: "Upper body", color: "#FF7A59", to: "#4a1606", fig: "", line: "Everything above the waist." },
   { part: "Lower body", color: "#2EC4B6", to: "#06302c", fig: "", line: "Legs and glutes." },
 ];
-/** The "By muscle group & body part" row: big groups first, then the parts people pick most. The rest are in View all. */
-export const BODY_ROW: PartName[] = ["Upper body", "Lower body", "Full body", "Arms", "Legs", "Shoulders"];
 const HIIT_COLOR = "#F2F4F0";
 const RUN_COLOR = "#2BD9FF";
 
@@ -39,8 +37,16 @@ export const partInfo = (p: string) => [...PARTS, ...GROUP_INFO].find((x) => x.p
 export function partColor(part: string, from?: string): string {
   if (from === "Run") return RUN_COLOR;
   if (part === "HIIT") return HIIT_COLOR;
-  return partInfo(part)?.color ?? "#B7F43C";
+  // Colours mean groups everywhere (owner, Dec 15): upper body red-orange, abs & core gold, lower body blue, full
+  // body lime (same as BodyFigure TONES), so section stripes match the body figures and move tiles.
+  const g = GROUP_COLOR[part];
+  return g ?? partInfo(part)?.color ?? "#B7F43C";
 }
+const UPPER_C = "#FF8A5C", CORE_C = "#FFD84D", LOWER_C = "#7FB2FF", FULL_C = "#B8F227";
+const GROUP_COLOR: Record<string, string> = {
+  Chest: UPPER_C, Back: UPPER_C, Shoulders: UPPER_C, Arms: UPPER_C, Biceps: UPPER_C, Triceps: UPPER_C, Forearms: UPPER_C, "Upper body": UPPER_C,
+  Core: CORE_C, Legs: LOWER_C, Glutes: LOWER_C, Quads: LOWER_C, Hamstrings: LOWER_C, Calves: LOWER_C, "Lower body": LOWER_C, "Full body": FULL_C,
+};
 export const blockTint = (b: Pick<Block, "part" | "from">) => partColor(b.part, b.from);
 
 /** Ready-made workouts for this part, best first: ones tagged for it (`parts`), then by how many moves work it.
@@ -77,3 +83,21 @@ export function muscleNote(bodyPart: string, target?: string | null): string {
   if (!t || (SAME[bodyPart] ?? []).includes(t) || t === bodyPart.toLowerCase()) return "";
   return MUSCLE_WORD[t] ?? t;
 }
+
+// The 12 areas (owner, Dec 15): chest, back, shoulders and arms up top (arms = biceps, triceps, forearms), abs & deep
+// core in the middle, quads, hamstrings, glutes and calves below. Body parts stay the same everywhere else; these
+// are the finer cards in Build my own. A move belongs to an area by its main muscle, and squats, lunges and
+// deadlifts also count for the muscle they lean on next (quads or hamstrings), the way a trainer would file them.
+export type MuscleArea = { name: string; part: BodyPart; line: string; has: (e: Exercise) => boolean };
+const next = (e: Exercise) => (e.secondary?.[0] ?? "").toLowerCase();
+const t = (e: Exercise) => (e.target ?? "").toLowerCase();
+export const MUSCLES: MuscleArea[] = [
+  { name: "Biceps", part: "Arms", line: "Front of the upper arm: curls and pulls.", has: (e) => e.body_part === "Arms" && t(e) === "biceps" },
+  { name: "Triceps", part: "Arms", line: "Back of the upper arm: presses and extensions.", has: (e) => e.body_part === "Arms" && (t(e) === "triceps" || (!t(e) && /tricep|dip|pushdown/i.test(e.name))) },
+  { name: "Forearms", part: "Arms", line: "Grip and wrist control.", has: (e) => e.body_part === "Arms" && t(e) === "forearms" },
+  { name: "Quads", part: "Legs", line: "Front of the thighs: squats, lunges and jumps.", has: (e) => e.body_part === "Legs" && (t(e) === "quads" || (t(e) === "glutes" && ["quadriceps", "quads"].includes(next(e)))) },
+  { name: "Hamstrings", part: "Legs", line: "Back of the thighs: curls and hinges.", has: (e) => e.body_part === "Legs" && (t(e) === "hamstrings" || (t(e) === "glutes" && next(e) === "hamstrings")) },
+  { name: "Glutes", part: "Glutes", line: "Your biggest muscles: hips, sprints and balance.", has: (e) => e.body_part === "Glutes" || (e.body_part === "Legs" && t(e) === "glutes") },
+  { name: "Calves", part: "Legs", line: "Lower legs: walking, running and jumping.", has: (e) => e.body_part === "Legs" && t(e) === "calves" },
+];
+export const muscle = (name: string) => MUSCLES.find((m) => m.name.toLowerCase() === name.toLowerCase());

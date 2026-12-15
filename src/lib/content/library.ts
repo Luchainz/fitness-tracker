@@ -61,9 +61,9 @@ export const CATEGORIES: Category[] = [
   { key: "cross", name: "Cross-Training", full: "Cross-Training & Functional", line: "Kettlebells, ropes, sleds, carries and boxing.", fig: "2612", color: "#F2545B", from: "#e04a52", to: "#4a0a10" },
   { key: "athletic", name: "Athletic", full: "Athletic & Power", line: "Jumps, sprints, agility and fast feet.", fig: "0685", color: "#B07CFF", from: "#9a68ee", to: "#260d4f" },
   { key: "yoga", name: "Yoga", full: "Yoga & Mind-Body", line: "Flows for balance, breath and calm.", fig: "2368", color: "#2CC9B0", from: "#22b39c", to: "#03362f" },
-  { key: "pilates", name: "Pilates & Core", full: "Pilates & Core", line: "Core control, posture and steady moves on the mat.", fig: "3544", color: "#F472B6", from: "#e062a4", to: "#481036" },
+  { key: "pilates", name: "Pilates & Core", full: "Pilates & Core", line: "Core control, posture and steady exercises on the mat.", fig: "3544", color: "#F472B6", from: "#e062a4", to: "#481036" },
   { key: "mobility", name: "Mobility", full: "Mobility & Recovery", line: "Warm-ups, stretching, foam rolling and rest days.", fig: "3013", color: "#F5B83D", from: "#e3a52e", to: "#4a3002" },
-  { key: "lowimpact", name: "Low-Impact", full: "Low-Impact & Joint-Friendly", line: "No jumping. Kind to knees, backs and every age.", fig: "3013", color: "#D9BC8C", from: "#c4a677", to: "#3a2c18" },
+  { key: "lowimpact", name: "Low-Impact", full: "Low-Impact & Joint-Friendly", line: "No jumping. Kind to joints, with rehab comeback plans.", fig: "3013", color: "#D9BC8C", from: "#c4a677", to: "#3a2c18" },
   { key: "adaptive", name: "Adaptive", full: "Adaptive & Seated", line: "Seated, wheelchair and one-side training.", fig: "1760", color: "#7B93FF", from: "#6a80f0", to: "#141f5c" },
 ];
 
@@ -101,13 +101,15 @@ import { MORE } from "./library-more";
 import { GLUTES } from "./library-glutes";
 import { ADAPTIVE } from "./library-adaptive";
 import { TEMPLATES } from "./library-templates";
+import { CURATED_WORKOUTS, QUICK_WORKOUTS } from "./library-curated";
 
-export const LIBRARY: LibWorkout[] = [
+/** Every ready-made workout, paused ones included (saved links and plans still open them). */
+export const LIBRARY_ALL: LibWorkout[] = [
   // ---------- HIIT: big effort, short time (zone 3) ----------
   {
     key: "hiit-20-sweat", cat: "hiit", name: "Bodyweight HIIT", focus: "Conditioning, Full Body", equipment: "None", gear: "none", impact: "high",
     format: "Work / rest intervals", fig: "1160",
-    desc: "Five moves back to back, then repeat. Beginners work 30 s and rest 30 s; advanced go 45 on, 15 off. No equipment, a little floor space.",
+    desc: "Five exercises back to back, then repeat. Beginners work 30 s and rest 30 s; advanced go 45 on, 15 off. No equipment, a little floor space.",
     prep: [["March in place", "60s"], ["Arm circles", "30s"], ["Bodyweight squat", 10, "Slow and deep"], ["Inchworm", 4]],
     blocks: [{ name: "The Circuit", rounds: [2, 3, 4], rest: 60, part: "HIIT", items: [
       [["Bodyweight squat", "Jump squat", "Jump squat"], ["30s", "40s", "45s"], "Beginner: squat and stand tall, no jump"],
@@ -135,7 +137,7 @@ export const LIBRARY: LibWorkout[] = [
   {
     key: "hiit-kettlebell", cat: "hiit", also: ["cross"], name: "Kettlebell or Dumbbell HIIT", focus: "Power, Posterior Chain, Conditioning", equipment: "One kettlebell or dumbbell", gear: "home", impact: "low",
     format: "Work / rest intervals", fig: "0549",
-    desc: "One weight, five moves, no jumping. Hinge, squat, press and row in hard intervals. Advanced adds swings for power.",
+    desc: "One weight, five exercises, no jumping. Hinge, squat, press and row in hard intervals. Advanced adds swings for power.",
     prep: [["Hip hinge with a broomstick", 10], ["Goblet squat hold", "20s"], ["Halo", 5, "Each way"]],
     blocks: [{ name: "Weight Circuit", rounds: [2, 3, 4], rest: 60, part: "HIIT", items: [
       [["Kettlebell deadlift", "Kettlebell deadlift", "Kettlebell swing"], ["30s", "40s", "40s"], "Snap the hips, arms just guide"],
@@ -151,7 +153,7 @@ export const LIBRARY: LibWorkout[] = [
   {
     key: "str-full-body-db", cat: "strength", name: "Full Body Foundations", focus: "Total Body Strength", equipment: "Dumbbells", gear: "home", impact: "low",
     format: "Supersets", fig: "1760",
-    desc: "The first workout a trainer gives a new client: squat, hinge, push, pull and core. Beginners go slow and light; intermediate pairs moves; advanced goes heavier.",
+    desc: "The first workout a trainer gives a new client: squat, hinge, push, pull and core. Beginners go slow and light; intermediate pairs exercises; advanced goes heavier.",
     prep: DYNAMIC,
     blocks: [
       { name: "Legs + Push", rounds: [2, 3, 4], rest: 60, part: "Legs", items: [[D.squat, [15, 10, 6], SLOW], [D.press, [12, 10, 8]]] },
@@ -268,7 +270,7 @@ export const LIBRARY: LibWorkout[] = [
   {
     key: "cross-athletic", cat: "cross", also: ["athletic"], name: "Athletic Conditioning", focus: "Power, Agility, Balance", equipment: "Box or step, Medicine ball (optional)", gear: "home", impact: "high",
     format: "Strength + power pairs", fig: "1160",
-    desc: "Train like an athlete: balance and landing control first (beginner), repeated jumps next, then strength paired with fast power moves (advanced).",
+    desc: "Train like an athlete: balance and landing control first (beginner), repeated jumps next, then strength paired with fast power exercises (advanced).",
     prep: [["Jumping jacks", "45s"], ["Walking lunge", 8, "Each side"], ["A-skips", "30s"], ["Inchworm", 4]],
     blocks: [
       { name: "Lower Power", rounds: [2, 3, 4], rest: 75, part: "Legs", items: [[D.squat, [12, 10, 5]], [["Squat jump, stick the landing", "Jump squat", "Box jump"], [5, 8, 6], "Beginner: land soft and hold 3 s"]] },
@@ -299,7 +301,7 @@ export const LIBRARY: LibWorkout[] = [
     prep: [["Seated breathing", "60s"], ["Neck rolls", "30s"]],
     blocks: [
       { name: "Wake-Up", rounds: 1, rest: 0, part: "Full body", items: [["@y1", ["60s", "60s", "90s"]], ["@y3", "45s"], ["@y2", "30s", "Each side"]] },
-      { name: "Sun Flow", rounds: [2, 3, 5], rest: 0, part: "Full body", items: [[["Sun salutation, half", "Sun salutation A", "Sun salutation B"], "60s", "One breath per move"]] },
+      { name: "Sun Flow", rounds: [2, 3, 5], rest: 0, part: "Full body", items: [[["Sun salutation, half", "Sun salutation A", "Sun salutation B"], "60s", "One breath per exercise"]] },
     ],
     cool: [["@y4", "45s", "Each side"], ["Corpse pose", "2min"]],
   },
@@ -327,7 +329,7 @@ export const LIBRARY: LibWorkout[] = [
   {
     key: "pil-core-foundations", cat: "pilates", name: "Mat Foundations", focus: "Deep Core, Posture", equipment: "Mat", gear: "none", impact: "low",
     format: "Mat sequence", fig: "0276",
-    desc: "The classic mat moves, slow and controlled. Builds the deep core that protects your back in everything else.",
+    desc: "The classic mat exercises, slow and controlled. Builds the deep core that protects your back in everything else.",
     prep: [["Pelvic tilts", 10], ["Cat-cow", 8], ["Dead bug", 8, "Slow, back flat on the mat"]],
     blocks: [{ name: "Classical Series", rounds: [1, 2, 2], rest: 30, part: "Core", items: [["@p1", ["60s", "100s", "100s"], "Pump the arms, breathe in for 5, out for 5"], ["@p2", [6, 8, 6]], ["@p3", [8, 10, 12], "Each side"], ["@p5", ["30s", "45s", "45s"]]] }],
     cool: [["Spine stretch forward", 5], ["Child's pose", "45s"], BREATHE],
@@ -367,7 +369,7 @@ export const LIBRARY: LibWorkout[] = [
   {
     key: "mob-hips-back", cat: "mobility", name: "Hips & Back Reset", focus: "Low Back, Hips", equipment: "Mat", gear: "none", impact: "low",
     format: "Follow along", fig: "3013",
-    desc: "Gentle moves for a stiff or achy lower back: stretch the tight hip flexors, wake up the glutes and deep core, move the spine. Stop if anything hurts.",
+    desc: "Gentle exercises for a stiff or achy lower back: stretch the tight hip flexors, wake up the glutes and deep core, move the spine. Stop if anything hurts.",
     prep: [BREATHE],
     blocks: [{ name: "Reset", rounds: [1, 2, 2], rest: 0, part: "Glutes", items: [["Pelvic tilts", 10], ["Knee to chest", "30s", "Each side"], ["Glute bridge", 10], ["Supine twist", "45s", "Each side"], ["Bird dog", 8, "Each side"], ["Hip flexor stretch", "30s", "Each side"]] }],
     cool: [["Child's pose", "60s"]],
@@ -389,4 +391,14 @@ export const LIBRARY: LibWorkout[] = [
   ...REHAB,
   ...ADAPTIVE,
   ...TEMPLATES,
+  ...CURATED_WORKOUTS,
+  ...QUICK_WORKOUTS,
 ];
+
+// Paused for now (owner, Dec 15): wheelchair, seated and chair workouts are off the app (no browse, no search, Giddit
+// doesn't pick them) until the owner adds them back. They stay written here; flip PAUSED to bring them back.
+export const PAUSED = (w: LibWorkout) => w.cat === "adaptive" || !!w.seated || w.key === "yoga-chair";
+/** What people can find: every workout that isn't paused. */
+export const LIBRARY: LibWorkout[] = LIBRARY_ALL.filter((w) => !PAUSED(w));
+/** The categories people see (Adaptive & Seated is paused, but its key still opens for old links). */
+export const SHOWN_CATEGORIES = () => CATEGORIES.filter((c) => c.key !== "adaptive");

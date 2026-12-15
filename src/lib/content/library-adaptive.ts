@@ -51,7 +51,7 @@ export const ADAPTIVE: LibWorkout[] = [
   {
     key: "plyo-contrast", cat: "athletic", name: "Strength + Jumps", focus: "Strength, Power", equipment: "Dumbbell or kettlebell", gear: "home", impact: "high",
     format: "Pairs", fig: "1760", parts: ["Legs", "Glutes"],
-    desc: "A strength move, then a jump that uses the same muscles. Your legs fire faster after the heavy set. Rest fully between pairs.",
+    desc: "A strength exercise, then a jump that uses the same muscles. Your legs fire faster after the heavy set. Rest fully between pairs.",
     prep: PLYO_PREP,
     blocks: [
       { name: "Squat + Jump", rounds: [2, 3, 4], rest: 90, part: "Legs", items: [[["Goblet squat · 20 lb", "Goblet squat · 35 lb", "Goblet squat · 50 lb"], [8, 6, 5]], [["Squat jump, land soft", "Squat jump", "Box jump, step down"], [4, 5, 5], LAND]] },
@@ -104,7 +104,7 @@ export const ADAPTIVE: LibWorkout[] = [
   {
     key: "seated-full", cat: "adaptive", also: ["strength"], seated: true, name: "Chair Strength", focus: "Total Body Strength", equipment: "Chair, Band or light dumbbells", gear: "home", impact: "low",
     format: "Circuit", fig: "1760", parts: ["Full body"],
-    desc: "A full workout from a chair. Stand up between moves only if you want to. Every move works sitting down.",
+    desc: "A full workout from a chair. Stand up between exercises only if you want to. Every exercise works sitting down.",
     prep: SEATED_PREP,
     blocks: [{ name: "Circuit", rounds: [2, 3, 3], rest: 60, part: "Full body", items: [["Seated band pull-apart", [12, 15, 15]], [["Seated lateral raise · 3 lb", "Seated lateral raise · 5 lb", "Seated lateral raise · 10 lb"], [10, 12, 12]], [["Seated band chest press", "Seated dumbbell chest press", "Seated dumbbell chest press, slow down"], [12, 10, 10]], ["Seated leg extension, if you can", [10, 12, 15], "Each side. Or seated band row"], [["Sit to stand, if you can", "Sit to stand", "Sit to stand, slow down"], [6, 10, 12], "Or seated forward lean and back"]] }],
     cool: SEATED_COOL,

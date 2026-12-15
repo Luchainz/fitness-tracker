@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RepeatIcon } from "@/components/Icons";
-import { RepeatSheet } from "@/components/RepeatSheet";
+import { RepeatIt } from "@/components/RepeatIt";
 import { duration } from "@/lib/dates";
 import { materialize, occurrences } from "@/lib/routines";
 import { update } from "@/lib/store";
@@ -89,9 +89,9 @@ export function TodayCard({ d, all, today }: { d: Data; all: Workout[]; today: s
         <span className="muted">{countSets(w, true)} sets · {duration(elapsedSeconds(w))}. Nice work. Rest up or stretch.</span>
         <div className="row" style={{ gap: 10 }}>
           <Link href={`/day/${w.id}`} className="btn grow">Summary</Link>
-          <button className="btn primary grow" onClick={() => setRepeating(w)}><RepeatIcon size={16} /> Do this again</button>
+          <button className="btn primary grow" onClick={() => setRepeating(w)}><RepeatIcon size={16} /> Repeat</button>
         </div>
-        {repeating && <RepeatSheet d={d} w={repeating} onClose={() => setRepeating(null)} />}
+        {repeating && <RepeatIt w={repeating} many onClose={() => setRepeating(null)} />}
       </section>
     );
   }

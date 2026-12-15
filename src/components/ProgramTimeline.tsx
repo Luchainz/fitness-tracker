@@ -14,12 +14,12 @@ import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
 
 const PHASES = [
-  { name: "Foundation", weeks: [1, 4], what: "Learn the moves, find your weights, 3 days a week.",
-    why: "Your muscles, tendons and nerves need a few weeks to learn each move. Good form now is what lets you add weight safely later. Leave 2–3 reps in the tank every set.",
+  { name: "Foundation", weeks: [1, 4], what: "Learn the exercises, find your weights, 3 days a week.",
+    why: "Your muscles, tendons and nerves need a few weeks to learn each exercise. Good form now is what lets you add weight safely later. Leave 2–3 reps in the tank every set.",
     how: ["3 workouts a week, a rest day between", "Pick weights you could lift 2–3 more times", "Write down what you used: next month starts from there"] },
   { name: "Overload", weeks: [5, 8], what: "Add 5 lb or a rep each week. Push the last set.",
     why: "Muscle and strength grow when you ask for a little more than last time. Small, steady jumps (5 lb or one rep) add up without getting hurt.",
-    how: ["Same moves as month 1, so progress is easy to see", "Add 5 lb or 1 rep when every set felt solid", "The last set should be hard, with clean form"] },
+    how: ["Same exercises as month 1, so progress is easy to see", "Add 5 lb or 1 rep when every set felt solid", "The last set should be hard, with clean form"] },
   { name: "Peak", weeks: [9, 12], what: "Heavier, fewer reps. Test your best lifts in week 12.",
     why: "Heavier sets with fewer reps teach your body to use the muscle you built. Week 12 shows you how far you came since week 1.",
     how: ["Fewer reps (4–6), heavier weight, longer rests", "Keep 1 rep in the tank until week 12", "Week 12: test your best and compare with week 1"] },

@@ -145,7 +145,7 @@ export const MORE: LibWorkout[] = [
   {
     key: "gym-home-total", cat: "strength", name: "Home Gym Total Body", focus: "Total Body, Every Station", equipment: "Multi-station home gym or machines", gear: "gym", impact: "low",
     format: "Circuit", fig: "0603", parts: ["Full body", "Chest", "Back"],
-    desc: "One trip around a multi-station home gym: press, pull, legs, shoulders, row and abs. Six moves, every major muscle, about 40 minutes.",
+    desc: "One trip around a multi-station home gym: press, pull, legs, shoulders, row and abs. Six exercises, every major muscle, about 40 minutes.",
     prep: [["Brisk walk or bike", "5min"], ["Arm circles", "30s"], ["Bodyweight squat", 10]],
     blocks: [{ name: "Station Circuit", rounds: [2, 3, 3], rest: 60, part: "Full body", items: [
       ["Chest press (machine)", REPS, SLOW],
@@ -274,7 +274,7 @@ export const MORE: LibWorkout[] = [
   {
     key: "str-db-total", cat: "strength", name: "Dumbbell Total Body Circuit", focus: "Total Body, Legs", equipment: "Dumbbells", gear: "home", impact: "low",
     format: "Circuit", fig: "0550", parts: ["Full body", "Legs"],
-    desc: "Six dumbbell moves, one after another: squat, press, row, lunge, thruster and core. The whole body in about 35 minutes.",
+    desc: "Six dumbbell exercises, one after another: squat, press, row, lunge, thruster and core. The whole body in about 35 minutes.",
     prep: HOME_PREP,
     blocks: [{ name: "Dumbbell Circuit", rounds: [2, 3, 4], rest: 75, part: "Full body", items: [
       ["Dumbbell goblet squat", REPS, SLOW],
@@ -337,7 +337,7 @@ export const MORE: LibWorkout[] = [
   {
     key: "hiit-legs-glutes", cat: "hiit", name: "Legs & Glutes HIIT", focus: "Legs, Glutes, Conditioning", equipment: "None", gear: "none", impact: "high",
     format: "Work / rest intervals", fig: "1460", parts: ["Legs", "Glutes"],
-    desc: "Squats, lunges and bridges in hard intervals, with jumps for intermediate and advanced. Beginners keep every move on the ground.",
+    desc: "Squats, lunges and bridges in hard intervals, with jumps for intermediate and advanced. Beginners keep every exercise on the ground.",
     prep: [["March in place", "60s"], ["Leg swings", 10, "Each side"], ["Bodyweight squat", 10]],
     blocks: [{ name: "Lower Circuit", rounds: [2, 3, 4], rest: 60, part: "HIIT", items: [
       [["Bodyweight squat", "Jump squat", "Jump squat"], ["30s", "40s", "45s"], "Beginner: no jump"],

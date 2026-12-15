@@ -50,7 +50,7 @@ export const latestLb = (d: Data) => { const w = weighIns(d); return w.length ? 
 export function targets(d: Data): { kcal: number; protein: number; carbs: number; fat: number; set: boolean } {
   const g = d.foodGoal ?? {};
   const lb = latestLb(d);
-  const s = lb ? suggestTargets(lb, g.aim ?? "maintain", g.rate, { heightIn: g.heightIn, sex: g.sex, age: ageOf(d.profile) }) : null;
+  const s = lb ? suggestTargets(lb, g.aim ?? "maintain", g.rate, { heightIn: g.heightIn ?? d.profile?.heightIn, sex: g.sex ?? (d.mapBody === "female" ? "f" : d.mapBody === "male" ? "m" : undefined), age: ageOf(d.profile) }) : null;
   return {
     kcal: g.kcal ?? s?.kcal ?? 2000, protein: g.protein ?? s?.protein ?? 120,
     carbs: g.carbs ?? s?.carbs ?? 230, fat: g.fat ?? s?.fat ?? 65, set: !!g.kcal,

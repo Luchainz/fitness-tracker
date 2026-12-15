@@ -5,12 +5,11 @@
 import Link from "next/link";
 import { PRESETS } from "@/lib/content/programs";
 import type { CSSProperties, ReactNode } from "react";
-import { CATEGORIES, LIBRARY, category, isRebuild, type Fit, type LibWorkout } from "@/lib/library";
+import { CATEGORIES, LIBRARY, SHOWN_CATEGORIES, category, isRebuild, type Fit, type LibWorkout } from "@/lib/library";
 import { fitsFirst, fitsMe, myLimits } from "@/lib/limits";
 import { todayKey } from "@/lib/dates";
 import { ChevronRight } from "./Icons";
-import { BodyFigure } from "./BodyFigure";
-import { BODY_ROW, PARTS, partInfo } from "@/lib/parts";
+import { WHO, type WhoKey } from "@/lib/book";
 import { CategoryIcon } from "./CategoryIcons";
 import { SHELVES, shelfFit, shelfList, type ShelfKey } from "@/lib/shelves";
 import type { Data } from "@/lib/types";
@@ -106,7 +105,7 @@ export function CategoryShelf({ limit = 4 }: { limit?: number }) {
 export function CategoryRow() {
   return (
     <Shelf title="Categories" href="/workout/categories">
-      {CATEGORIES.map((c) => <CategoryCard key={c.key} c={c} />)}
+      {SHOWN_CATEGORIES().map((c) => <CategoryCard key={c.key} c={c} />)}
     </Shelf>
   );
 }
@@ -120,7 +119,7 @@ export function PlanShelf({ level = 0 }: { level?: number }) {
   // Round 24 (owner): a few that fit your level, a couple more if you scroll, then View all.
   const fits = PRESETS.map((p, i) => ({ p, i })).sort((a, b) => Math.abs(a.p[3] - Math.min(1, level)) - Math.abs(b.p[3] - Math.min(1, level))).slice(0, 5);
   return (
-    <Shelf title="Complete plans" href="/programs/all" line="Complete and ready to go. Tailor any day or move to fit you, if you like.">
+    <Shelf title="Complete plans" href="/programs/all" line="Complete and ready to go. Tailor any day or exercise to fit you, if you like.">
       {fits.map(({ p, i }) => <PlanCard key={p[0]} i={i} />)}
       <ShowAllCard href="/programs/all" n={PRESETS.length} />
     </Shelf>
@@ -148,31 +147,31 @@ export const planGroups = () => {
   return [...by.entries()].map(([k, ids]) => ({ c: category(k)!, ids }));
 };
 
-/** Which part of the body the "zoom" look frames (round 24 card redesign). */
-const ZOOM: Record<string, string> = { Chest: "upper", Back: "upper", Shoulders: "upper", Arms: "upper", "Upper body": "upper", Core: "mid", Glutes: "lower", Legs: "whole", "Lower body": "lower", "Full body": "whole" };
+/** Workout styles (owner, Dec 12): the hub keeps every kind of person in reach, women's focus, adaptive and rehab
+ *  included. 8 here, the rest in View all. */
+const STYLE_ROW = ["strength", "hiit", "cardio", "yoga", "pilates", "women", "lowimpact"];
 
-/** One body part card (owner, Dec 10): the standing body with that part lit up. */
-export function PartCard({ part, female, color, to }: { part: string; female: boolean; color: string; to: string }) {
+export function StyleRow() {
+  const all = CATEGORIES.length + 1;
   return (
-    <Link href={`/workout/browse?part=${encodeURIComponent(part)}`} className="shelf-card sm cat-look part-look" aria-label={part}>
-      <span className="shelf-art part-art" style={{ "--from": color, "--to": to, "--c": color } as CSSProperties}>
-        <span className="part-fig" data-zoom={ZOOM[part] ?? "full"}><BodyFigure part={part} female={female} height={104} color="#FF5A1F" /></span>
-        <span className="shelf-word sm part-word">{part}</span>
-      </span>
-      {/* The name is on the card already (owner, Dec 12: no saying the same thing twice). */}
-    </Link>
+    <Shelf title="Browse by workout style" href="/workout/categories#styles" line="Strength, HIIT, yoga, women's focus, rehab, seated and more.">
+      {STYLE_ROW.map((k) => (k === "women" ? <WhoCard key={k} k="women" /> : <CategoryCard key={k} c={CATEGORIES.find((c) => c.key === k)!} />))}
+      {all > STYLE_ROW.length && <ShowAllCard href="/workout/categories#styles" n={all} />}
+    </Shelf>
   );
 }
 
-/** Browse by body part row: the old cards, 4 then Show all. */
-export function PartShelfRow({ d }: { d: Data }) {
-  // Owner, Dec 12, round 24: "by body and muscle groups": upper, lower, full, then arms, legs, shoulders; the rest
-  // (chest, back, glutes, core and every style) are one tap away in View all.
+/** A collection that isn't one category (Women's focus), drawn like a category card. */
+export function WhoCard({ k }: { k: WhoKey }) {
+  const c = WHO[k];
   return (
-    <Shelf title="By muscle group & body part" href="/workout/categories" line="Upper, lower or full body, or one body part like chest or legs. Each has workouts and moves.">
-      {BODY_ROW.map((k) => partInfo(k)!).map((p) => <PartCard key={p.part} part={p.part} female={d.mapBody === "female"} color={p.color} to={p.to} />)}
-      <ShowAllCard href="/workout/categories" n={PARTS.length + 2} sm />
-    </Shelf>
+    <Link href={`/workout/browse?who=${k}`} className="shelf-card cat-look">
+      <span className="shelf-art" style={{ "--from": c.from, "--to": c.to, "--c": c.color } as CSSProperties}>
+        <span className="shelf-icon"><CategoryIcon k={k} size={72} /></span>
+      </span>
+      <span className="shelf-name">{c.name}</span>
+      <span className="shelf-sub">{c.line}</span>
+    </Link>
   );
 }
 

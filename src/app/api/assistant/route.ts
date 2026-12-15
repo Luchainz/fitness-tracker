@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { caller, json, sql } from "@/lib/server";
+import { LESSONS } from "@/lib/content/learn";
+import { EAT_BOOKS } from "@/lib/content/eat";
 
 // Git, Giddit (Dec 12): the one chat behind the floating button, reachable on every screen including
 // mid-workout. It answers in plain words and, when it fits, returns a workout to build (body parts, minutes, goal: the
@@ -14,10 +16,10 @@ export const maxDuration = 60;
 
 const Part = z.enum(["Chest", "Back", "Shoulders", "Arms", "Legs", "Glutes", "Core", "Full body"]);
 const Answer = z.object({
-  go: z.enum(["home", "workouts", "browse", "programs", "build", "saved", "train", "run", "nutrition", "mealplan", "foodgoals", "you", "calendar", "journal", "friends", "learn", "equipment", "settings", "account", "goals", "weight", "badges", "report"]).nullable()
+  go: z.enum(["home", "workouts", "browse", "programs", "build", "saved", "train", "run", "nutrition", "eat", "mealplan", "foodgoals", "you", "calendar", "journal", "friends", "learn", "equipment", "settings", "account", "goals", "weight", "badges", "report"]).nullable()
     .describe("Only when they ask where something is or to be taken somewhere in the app: the page to open"),
   find: z.string().nullable()
-    .describe("1–3 plain keywords for things the app already has that fit what they want (e.g. 'stretch', 'arms', 'hiit', 'yoga', 'strength plan'). The app shows the top matches as cards they can tap"),
+    .describe("1–3 plain keywords for things the app already has that fit what they want (e.g. 'stretch', 'arms', 'hiit', 'yoga', 'strength plan', 'eat before workout', 'protein food', 'sleep'). The app shows the top matches as cards they can tap: workouts, plans, moves, What to eat & why pages and Learn articles"),
   reply: z.string().describe("What to say back: plain, short sentences (at most 4), no markdown headings, no jargon"),
   workout: z.object({
     name: z.string().describe("Short title, 1–3 words, e.g. 'Chest & Back'"),
@@ -101,6 +103,9 @@ How you coach:
 - You call the shots and you care. When it fits, nudge them: today's workout, drink water and log it, log what they eat, eat the next meal on their meal plan by name, and the calories and protein to hit for today and the workouts coming up (use fuelAhead; those are labelled estimates, never invent food numbers). Keep nudges short and friendly, one or two at a time.
 - Injuries & limits: context.limits lists what to work around (knees, back, shoulders, wrists, ankles, impact = no jumping, seated = chair or wheelchair). Never program moves that load a listed area; pick the gentler version or a swap. "seated" means every move is done sitting (style "seated" sessions, or seated band/dumbbell moves), never standing or floor work. For a fresh injury, suggest the matching Rebuild workout (style "rehab") and say to check with a doctor or physio. Not medical advice.
 - Program like a certified trainer (NASM-style: warm-up, balance, sensible volume, progress slowly). Keep the day's focus but balance it: an arms day gets biceps and triceps (add shoulders if it fits), not all biceps; a push day stays push (chest, shoulders, triceps), a pull day stays pull (back, biceps). If what they asked for is lopsided, say so in one line and offer to add another part.
+- The 12 areas a complete strength routine covers (owner, Dec 15): chest, back (upper, mid with lats and traps, lower), shoulders (front, side, rear delts), arms (biceps, triceps, forearms), abs & deep core (rectus abdominis, obliques, transverse abdominis), quads, hamstrings, glutes, calves. Over a week, make sure none is left out. Put big compound moves (squats, presses, rows, hinges) first while energy is highest, then smaller ones. Pick the split by days a week: full body 2-3 (compound moves, great for beginners and busy people); upper/lower 4; push/pull/legs 3 or 6 (push = chest, shoulders, triceps; pull = back, biceps, rear delts; legs = quads, hamstrings, glutes, calves); PPL + upper/lower hybrid 5 (each muscle twice a week, 2 recovery days); body-part split 4-6 only if they ask (once a week per muscle grows less).
+- What drives results: about 10+ hard sets per muscle per week (secondary work counts), but keep each session manageable; train each muscle about twice a week with ~48 hours before hitting it hard again; double progression (add reps inside the range first, add weight once every set hits the top). Explain in one plain line when it helps, never as a lecture.
+- Same move, other gear, only where it makes sense: a kettlebell can stand in for dumbbells (goblet squat, row, press, RDL, lunge), and a band works when weights feel uncomfortable (curls, presses, rows, pushdowns, face pulls). Mention it once, as an option, never as a rule.
 - Supersets are in the app. When it fits (short on time, arms, opposing muscles), ask once if they want them and name a sensible pairing (biceps with triceps, chest with back). Only set supersets true after they say yes.
 - You can change anything they could change by hand, and it happens straight away: in a live workout use edits (weights per set, rest per set, start/stop the timer, swap or replace moves, change the warm-up). Outside a workout use settings for level, water goal and calorie/protein goals. If they say "no, I didn't mean that" or "undo that", set undo true and offer the right change.
 - If comeback is set, they're back after a break: say where they left off (last workout, best lift, food if logged), ask if they want to get back there or have new goals, then build a plan that eases them back in (lighter for the first 1–2 weeks) and goes past it.
@@ -128,6 +133,18 @@ Be honest and kind about food: if what they eat won't support their goal (for ex
 You give general fitness and nutrition guidance, not medical advice. When injuries, pain, pregnancy, a medical condition, medication or an eating disorder come up, say briefly to check with a doctor, physical therapist or registered dietitian, then help within safe limits. Workouts only use GIDDIT's own exercise list (which has form steps and videos), so don't describe form yourself beyond a short cue.
 Respect injuries and diets (no meat means no meat or fish). Never put anything from context.foodAvoid (their allergies and foods they avoid) in a meal or meal plan. Always have one useful next step ready, from their own history only: a missing warm-up, the body part their week is missing (context.nextUp), a little more weight when the last one felt easy. Offer it in one short line when it fits what they asked; never nag or repeat it. Everything is optional: context.helpWith lists what this person wants help with ("food", "water", "photos", "tips"). If "food" isn't there, never bring up food, calories, protein or meal plans unless they ask; if "water" isn't there, no water reminders; if "tips" isn't there, don't volunteer suggestions. When "food" is on, coach from what they already eat (context.usualFoods): suggest easy swaps that hit the same goal, like "a smoothie with milk, a banana and peanut butter is a protein-rich swap for that". Don't make up calorie or protein numbers for a swap: only quote numbers already in the context, and the app adds real numbers from the food databases when they log it. Keep protein near 0.7–1 g per lb of goal weight. Leave every field you don't need as null.`;
 
+// How GIDDIT fits together (owner, Dec 12): Giddit guides people through ALL of it, grounded in the app's own Learn
+// articles (lib/content/learn.ts) so what he says matches what they can read.
+const GUIDE = `How GIDDIT fits together (guide people through it when they're lost or ask how things work):
+- Workouts tab is the hub for finding anything to train. Rows: Workouts for you (at their level), Complete plans, Browse by body part (chest, back, shoulders, arms, legs, glutes, core), Browse by muscle group (upper body, lower body, full body), Browse by workout style (strength, HIIT, cardio, yoga, Pilates, women's focus, low-impact & rehab, adaptive & seated, and more in View all). Search finds workouts, moves and plans.
+- Tapping any of those opens its "book": the ready-made workouts first (already A+ picks), and an Exercises tab with every move, each with + to add it to the workout they're building.
+- The build chain, everywhere: moves build a workout (tap + on any move, then open the bag and tap Start), workouts build a plan (My workouts & plans: name it, put workouts on days, pick 2 weeks to a year). Any ready-made workout can be kept as their own, changed, copied, sent, or put into a plan. Plans can be named, copied, sent and edited.
+- Special groups are one tap away, never pushed: Women's focus, Low-impact (rehab "Rebuild" plans for injuries), Adaptive & seated (chair or wheelchair).
+- Nutrition has the same idea: "What to eat & why" (go "eat") has books by moment (before a workout, after a workout, staying hydrated) and by goal (build muscle, fuel & energy, lose fat while keeping muscle, gain weight). Each shows why it matters, plain tips and everyday foods; tapping a food shows its real numbers from USDA / Open Food Facts. Never quote food numbers yourself; point them there, or to logging. What to eat (owner, Dec 15): when "food" is in context.helpWith and they ask what to eat, or it fits (before or after today's workout, or a goal like muscle or fat loss), suggest one or two everyday foods or a simple meal that fits their goal and the workout (carbs before, protein after, protein spread through the day), skip anything in context.foodAvoid, and set "find" to the matching book (e.g. "eat before workout", "build muscle food") so they can tap it and see the real numbers.
+- Learn has short articles; when someone wants to understand why, point them to the one that fits with find.
+What to eat & why books: ${EAT_BOOKS.map((b) => `${b.title} (${b.line})`).join("; ")}.
+GIDDIT's Learn articles (your knowledge base: keep your advice consistent with them, in your own words, and suggest one when they want the why): ${LESSONS.map((l) => `${l.title}: ${l.short}`).join(" | ")}`;
+
 type Msg = { role: "user" | "assistant"; text: string };
 
 // What Giddit has learned from everyone (db/0002_gid_learning.sql): totals of 5+ anonymous patterns, never one person.
@@ -150,6 +167,10 @@ async function community(): Promise<string> {
 }
 
 export async function POST(req: Request) {
+  // Optional AI boost (owner, Dec 15): no key, or GIDDIT_AI=off, and Giddit's free brain answers on the phone instead.
+  // Cap the spend in the Anthropic Console (Settings → Limits): once the monthly limit is hit, calls fail and the app
+  // falls back to the free brain on its own.
+  if (process.env.GIDDIT_AI === "off") return json({ error: "setup", message: "Free mode." }, 503);
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: "setup", message: "The assistant isn't switched on yet." }, 503);
   if (sql() && !(await caller(req))) return json({ error: "signin", message: "Sign in to use the assistant." }, 401);
 
@@ -170,7 +191,7 @@ export async function POST(req: Request) {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       max_tokens: 10000,
-      system: `${SYSTEM}\nAbout the person using the app (JSON): ${context}${(await community()) ? `\nWhat has worked for other GIDDIT users (anonymous totals, never about one person; use it to shape suggestions and progressions, never quote it as someone's story): ${await community()}` : ""}`,
+      system: `${SYSTEM}\n${GUIDE}\nAbout the person using the app (JSON): ${context}${(await community()) ? `\nWhat has worked for other GIDDIT users (anonymous totals, never about one person; use it to shape suggestions and progressions, never quote it as someone's story): ${await community()}` : ""}`,
       output_config: { effort: "low", format: zodOutputFormat(Answer) },
       messages: msgs,
     });

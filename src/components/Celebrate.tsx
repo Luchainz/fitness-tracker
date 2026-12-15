@@ -1,7 +1,6 @@
 "use client";
 
 // Finished! (owner, Dec 10): a ring fills, the numbers roll up, the streak flame flickers, plates fall. Under 2 s.
-import Link from "next/link";
 import { Gym } from "./GymIcons";
 import { Tick } from "./Tick";
 
@@ -30,10 +29,8 @@ export function Celebrate({ fresh, minutes, sets, total, reps, volume, exercises
       </div>
       {top && <span className="small muted">Heaviest set: <b style={{ color: "var(--text)" }}>{top}</b></span>}
       {streak > 0 && <span className={`cel-streak ${streak >= 7 ? "big" : ""}`}><Gym name="flame" size={18} /> {streak}-day streak</span>}
-      <div className="row" style={{ gap: 8, width: "100%" }}>
-        <button className="btn grow" onClick={onShare}>↗ Share</button>
-        <Link className="btn primary grow" href="/">Back to Home</Link>
-      </div>
+      {/* No buttons to leave (owner, Dec 15): the back arrow up top does that. Share stays. */}
+      <button className="btn small" onClick={onShare}>↗ Share</button>
     </section>
   );
 }

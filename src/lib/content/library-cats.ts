@@ -169,7 +169,7 @@ export const CATS: LibWorkout[] = [
   {
     key: "yoga-back", cat: "yoga", also: ["lowimpact", "mobility"], name: "Yoga for a Happy Back", focus: "Low Back, Spine, Posture", equipment: "Mat", gear: "none", impact: "low",
     format: "Gentle flow", fig: "3013", parts: ["Back", "Core"],
-    desc: "Gentle moves that ease a stiff back: move the spine every way, stretch the hips and hamstrings, and wake the muscles that hold you up. Stop if anything hurts.",
+    desc: "Gentle exercises that ease a stiff back: move the spine every way, stretch the hips and hamstrings, and wake the muscles that hold you up. Stop if anything hurts.",
     prep: [BREATHE],
     blocks: [{ name: "Gentle Flow", rounds: [1, 2, 2], rest: 0, part: "Back", items: [
       ["Cat-cow", "60s"],
@@ -187,7 +187,7 @@ export const CATS: LibWorkout[] = [
     desc: "A sweaty, strong flow: sun salutations, warrior holds, chaturangas and chair. Beginners take knees down and rest in child's pose any time.",
     prep: [["@y1", "60s"], ["Down dog", "45s"]],
     blocks: [
-      { name: "Sun Salutations", rounds: [3, 4, 6], rest: 0, part: "Full body", items: [[["Sun salutation, half", "Sun salutation A", "Sun salutation B"], "60s", "One breath per move"]] },
+      { name: "Sun Salutations", rounds: [3, 4, 6], rest: 0, part: "Full body", items: [[["Sun salutation, half", "Sun salutation A", "Sun salutation B"], "60s", "One breath per exercise"]] },
       { name: "Warrior Series", rounds: 2, rest: 0, part: "Legs", items: [["@y2", ["30s", "45s", "60s"], "Each side"], [["Chair pose, hands on thighs", "Chair pose", "Chair pose with twist"], ["30s", "45s", "60s"]], [["Knee-down chaturanga", "Chaturanga", "Chaturanga hold"], [3, 5, "20s"]]] },
     ],
     cool: [["@y4", "45s", "Each side"], ["Seated forward fold", "60s"], ["Corpse pose", "2min"]],
@@ -312,7 +312,7 @@ export const CATS: LibWorkout[] = [
   {
     key: "pil-cardio", cat: "pilates", name: "Cardio Pilates", focus: "Core, Conditioning", equipment: "Mat", gear: "none", impact: "low",
     format: "Intervals", fig: "0630", parts: ["Core", "Full body"],
-    desc: "Pilates moves at a quicker pace, in 40-second bursts, so your heart works as hard as your core. No jumping.",
+    desc: "Pilates exercises at a quicker pace, in 40-second bursts, so your heart works as hard as your core. No jumping.",
     prep: MAT_PREP,
     blocks: [{ name: "Intervals", rounds: [2, 3, 3], rest: 30, part: "Core", items: [
       [["Step-back mountain climber", "Mountain climbers", "Mountain climbers"], ["30s", "40s", "40s"]],
@@ -529,7 +529,7 @@ export const CATS: LibWorkout[] = [
   {
     key: "hiit-emom", cat: "hiit", name: "Every Minute on the Minute", focus: "Conditioning, Strength", equipment: "Dumbbells or kettlebell", gear: "home", impact: "low",
     format: "Every minute on the minute", fig: "0549", parts: ["Full body", "Legs"],
-    desc: "Four moves, one per minute: finish the reps, then rest for what is left of the minute. The faster you work, the more you rest. Four times through is 16 minutes.",
+    desc: "Four exercises, one per minute: finish the reps, then rest for what is left of the minute. The faster you work, the more you rest. Four times through is 16 minutes.",
     prep: [["Hip hinge with a broomstick", 10], ["Bodyweight squat", 10], ["Arm circles", "30s"]],
     blocks: [{ name: "Every minute", rounds: 4, rest: 0, part: "HIIT", items: [
       [["Kettlebell deadlift", "Kettlebell swing", "Kettlebell swing"], [10, 15, 20]],
@@ -553,7 +553,7 @@ export const CATS: LibWorkout[] = [
   {
     key: "hiit-db-complex", cat: "hiit", name: "Dumbbell Complex", focus: "Total Body, Power, Conditioning", equipment: "Pair of dumbbells", gear: "home", impact: "low",
     format: "Complex (no putting the weights down)", fig: "0550", parts: ["Full body", "Shoulders"],
-    desc: "Six moves in a row without letting go of the dumbbells, then rest. Light weights, hard work, done in 20 minutes.",
+    desc: "Six exercises in a row without letting go of the dumbbells, then rest. Light weights, hard work, done in 20 minutes.",
     prep: [["Arm circles", "30s"], ["Bodyweight squat", 10], ["Hip hinge with a broomstick", 10]],
     blocks: [{ name: "The Complex", rounds: [3, 4, 5], rest: 90, part: "HIIT", items: [
       ["Dumbbell romanian deadlift", [6, 8, 8]],

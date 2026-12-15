@@ -68,6 +68,7 @@ export type Extra = {
   where: "warmup" | "after";
   done: boolean;
   skipped?: boolean; // passed on today (owner, Dec 10)
+  auto?: boolean; // picked for you by Build my own (owner, Dec 15): refreshed when the parts change until you swap it
 };
 
 export type WorkoutStatus = "planned" | "in_progress" | "paused" | "completed" | "incomplete";
@@ -83,10 +84,15 @@ export type Workout = {
   finishedAt?: number;
   elapsedMs: number; // time already counted (pauses excluded)
   runningSince?: number; // set while the clock runs
+  waiting?: boolean; // started but the clock isn't on yet (owner, Dec 15): warm up first, press Start clock when ready
+  clockOn?: boolean; // the clock has been started at least once
   blocks: Block[];
+  /** Giddit's recommended part order, saved the first time you drag parts around (owner, Dec 15), for "Reset". */
+  recOrder?: string[];
   extras: Extra[];
   noWarmup?: boolean; // "No warm-up today": the warm-up card folds to one line
   feeling?: number; // 1–5, journal card at the end
+  felt?: string; // "How did that feel?" (owner, Dec 15): one tap after a workout, e.g. "glad"; sets effort when it says easy or hard
   effort?: "easy" | "right" | "tough"; // How hard was that? (owner, Dec 12): only for next time's progression, never to make today easier
   routineId?: string; // the routine it came from
   scheduleId?: string; // the routine schedule it came from (once or weekly)
@@ -98,7 +104,7 @@ export type Workout = {
   note: string;
 };
 
-export type Draft = { name: string; kind: string; date: string; blocks: Block[]; extras: Extra[] };
+export type Draft = { name: string; kind: string; date: string; blocks: Block[]; extras: Extra[]; noWarmup?: boolean; noCooldown?: boolean };
 
 export type Profile = {
   firstName: string;
@@ -110,6 +116,8 @@ export type Profile = {
   goals: string[];
   enjoys: string[];
   createdAt: number;
+  heightIn?: number; // optional (owner, Dec 15): asked at sign-up, changeable in Settings
+  age?: number; // optional, a plain number (no birthday needed)
 };
 
 export type Routine = {
@@ -147,7 +155,7 @@ export type Schedule = {
   until?: string; // last day a weekly schedule runs (your own plans run for a set number of weeks)
 };
 
-export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage";
+export type MealCategory = "breakfast" | "lunch" | "dinner" | "snack" | "beverage" | "other";
 export type Meal = {
   uid: string; cat: MealCategory; time: string; text: string; serving?: string; kcal?: number; protein?: number; carbs?: number; fat?: number;
   counted?: "auto" | "none"; // auto = numbers filled in from the food databases from the words; none = no food found in them
@@ -179,6 +187,7 @@ export type JournalEntry = {
   weightLog?: { uid: string; time: string; lb: number }[];
   moodLog?: { uid: string; time: string; v: number }[];
   noteLog?: { uid: string; time: string; text: string }[];
+  hidPrompts?: string[]; // journal prompts closed for this day
   updatedAt: number;
 };
 
@@ -236,6 +245,7 @@ export type Data = {
   customExercises: Exercise[];
   favourites: string[];
   picks: string[]; // exercises picked in the library, waiting for the builder (the workout queue, lib/queue.ts)
+  pickPairs?: Record<string, string>; // picked move → the pick it supersets with (Giddit recommends, lib/pairs.ts)
   queueRounds?: Record<string, number>;
   /** The one workout being built (owner, Dec 10: one builder). Kept between visits, so + anywhere adds to it. */
   foodGoal?: FoodGoal; // daily food goal (owner, Dec 10; macros and aim Dec 12)
@@ -250,6 +260,10 @@ export type Data = {
   weightGoal?: WeightGoal;
   programs: ProgramRun[];
   myPlans?: MyPlan[]; // your own named plans (lib/mine.ts)
+  weekGoal?: { n: number; per: "week" | "month" }; // Home goal when the week is empty (owner, Dec 15)
+  autoRest?: boolean; // Auto-start rest after every checked set (owner, Dec 15: off by default; timed workouts always do)
+  restTipSeen?: boolean; // the one-time "Want rest to start on its own?" tip was shown
+  collections?: Collection[]; // Saved > Made by me: your own named groups of your workouts (lib/collections.ts)
   learn: LearnState;
   ownGoals: { id: string; text: string; done?: string }[]; // Achievements: My own goals (3.20)
   theme?: Theme;
@@ -258,6 +272,9 @@ export type Data = {
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
   places?: { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] }[]; // Home / Gym / Outdoors: what each has (lib/places.ts)
+  quick?: string[]; // Home Shortcuts, at most 3, in order (owner, Dec 15; hold the card to edit); unset = journal, water, build
+  trainAt?: "gym" | "home" | "none"; // where you train today (Workouts switch, owner Dec 15); unset = moves as written
+  homeGear?: string[]; // what you have at home (GEAR ids), ticked once under "Home, I have some equipment"
   place?: string; // "mine" = fit ready-made workouts to what I have; unset = every move as written
   gear?: string[]; // what I usually have to train with (GEAR ids, lib/places.ts); unset = a full gym (owner, Dec 10)
   gearCustom?: string[]; // things I typed that aren't on the list
@@ -277,7 +294,11 @@ export type Data = {
   giddFacts?: { text: string; at: string }[]; // what the person told Giddit (round 24), shown and forgettable on /gidd
   giddCheck?: number; // completed workouts when Giddit last asked "keep going or switch it up?"
   hints?: Record<string, string>; // Giddit's suggestions put off with "Not now": key → the day (hidden 7 days)
+  gidPhrases?: Record<string, string>; // what this person means by their own words, learned when they pick after "Which one?"
+  sugTally?: Record<string, { pick: number; skip: number; asked?: boolean; off?: boolean }>; // Giddit's suggestions by kind: picked vs Not now
+  prefer?: string[]; // what they told Giddit they'd like more of, after skipping his suggestions
   giddOn?: boolean; // Giddit Trainer switched on (unset) or off (false): free, do-it-yourself mode
+  journalRows?: string[]; // Journal page rows that are off (Dec 15 notebook): "workout", "water", "breakfast"…
   helpWith?: ("food" | "water" | "photos" | "tips")[]; // what this person wants help with (everything optional, Dec 12); unset = all
   foodAvoid?: string[]; // foods I avoid (allergies, dislikes): Giddit's meal picks and plans leave them out
   limits?: string[]; // injuries and limits (lib/limits.ts): knees, back, shoulders, wrists, ankles, impact, seated
@@ -328,4 +349,11 @@ export type RunPoint = [number, number, number, number?];
 export type Run = {
   id: string; kind: "outdoor" | "treadmill"; startedAt: number; ms: number; miles: number; kcal: number; name: string;
   laps: { ms: number; miles: number }[]; points?: RunPoint[]; elevFt?: number; mph?: number; incline?: number; note?: string;
+};
+
+/** A named group of your own workouts (owner, Dec 15): Saved > Made by me, looks like a Curated card.
+ *  author / visibility are shaped for a later "Made by members" shelf (not built): only what the author publishes. */
+export type Collection = {
+  id: string; name: string; tint: number; routineIds: string[]; createdAt: number;
+  author?: string; visibility: "private" | "link" | "members";
 };

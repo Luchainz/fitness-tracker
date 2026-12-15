@@ -4,16 +4,20 @@
 // (goal, equipment, time, low impact).
 import { WorkoutsTabs } from "@/components/WorkoutsTabs";
 import Link from "next/link";
-import { CATEGORY_ABOUT, PART_ABOUT, WHY, type About } from "@/lib/content/about";
+import { CATEGORY_ABOUT, PART_ABOUT, READ, WHY, type About } from "@/lib/content/about";
+import { LESSONS } from "@/lib/content/learn";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { OpenClose } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
 import { CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
-import { PartExercises } from "@/components/PartShelf";
+import { MoveBook, PartExercises } from "@/components/PartShelf";
+import { WHO, movesIn, otherMovesIn, whoOf } from "@/lib/book";
+import type { CSSProperties } from "react";
+import { CategoryIcon } from "@/components/CategoryIcons";
 import { allExercises } from "@/lib/workouts";
 import { AREA_TO_PART, PARTS, partInfo, partsIn, workoutsFor } from "@/lib/parts";
-import { CATEGORIES, LIBRARY, category, defaultFit, fitsCategory, inCategory } from "@/lib/library";
+import { CATEGORIES, LIBRARY, SHOWN_CATEGORIES, category, defaultFit, fitsCategory, inCategory } from "@/lib/library";
 import { fitsFirst } from "@/lib/limits";
 import type { Data } from "@/lib/types";
 import { FilterBar, useSavedPick, type Pick as FPick } from "@/components/FilterSheet";
@@ -35,15 +39,17 @@ function Body({ d }: { d: Data }) {
   // Browse by body part (owner, Dec 9): same page as a category: big card, ready-made workouts, then its exercises.
   const pt = partInfo(params.get("part") ?? AREA_TO_PART[params.get("area") ?? ""] ?? "");
   // A shelf's "›" (owner, Dec 10): exactly that shelf's list, its own title, no filters carried over from other visits.
+  // Women's focus and other collections that aren't one category (owner, Dec 12).
+  const who = !cat && !pt ? whoOf(params.get("who")) : null;
   const shelfKey = params.get("shelf") as ShelfKey | null;
   const shelf = shelfKey && SHELVES[shelfKey] ? SHELVES[shelfKey] : null;
   const [shelfPick, setShelfPick] = useState<FPick>({ sel: {}, sort: WORKOUT_SORTS[0] });
   const fit = shelf ? shelfFit(shelf.key, defaultFit(d)) : defaultFit(d);
-  const base = shelf ? shelfList(shelf.key, d, defaultFit(d)) : (pt ? workoutsFor(pt.part, fit).filter((w) => !cat || fitsCategory(w, cat.key)) : cat ? inCategory(cat.key) : LIBRARY);
+  const base = shelf ? shelfList(shelf.key, d, defaultFit(d)) : who ? WHO[who].list() : (pt ? workoutsFor(pt.part, fit).filter((w) => !cat || fitsCategory(w, cat.key)) : cat ? inCategory(cat.key) : LIBRARY);
   const hide = [...(cat ? ["cats" as const] : []), ...(pt ? ["parts" as const] : [])];
   const groups = workoutGroups(d, hide);
   const goalParam = params.get("goal");
-  const [remembered, setRemembered] = useSavedPick(d, `workouts:${cat ? `c:${cat.key}` : pt ? `p:${pt.part}` : "all"}`, { sel: {}, sort: WORKOUT_SORTS[0] });
+  const [remembered, setRemembered] = useSavedPick(d, `workouts:${cat ? `c:${cat.key}` : pt ? `p:${pt.part}` : who ? `w:${who}` : "all"}`, { sel: {}, sort: WORKOUT_SORTS[0] });
   const saved = shelf ? shelfPick : remembered;
   const setSaved = shelf ? setShelfPick : setRemembered;
   const pick = goalParam && !saved.sel.goals?.length ? { ...saved, sel: { ...saved.sel, goals: [goalParam] } } : saved;
@@ -54,7 +60,11 @@ function Body({ d }: { d: Data }) {
   const list = fitsFirst(d, filterWorkouts(base, pick, fit, d)).filter((w) => !qt || [w.name, w.focus, w.equipment, w.format, category(w.cat)?.name ?? ""].join(" ").toLowerCase().includes(qt));
   // Workouts | Exercises side by side (owner, Dec 11): one tap to switch instead of scrolling to the bottom.
   const [tab, setTab] = useState<"workouts" | "exercises">(() => (typeof window !== "undefined" && window.location.hash === "#part-exercises" ? "exercises" : "workouts"));
-  const nEx = pt ? allExercises(d).filter((e) => pt.part === "Full body" || (partsIn(pt.part) as readonly string[]).includes(e.body_part)).length : 0;
+  // Every category is a book (owner, Dec 12): ready-made workouts, then every move in them, one tap apart.
+  const book = !!(pt || cat || who);
+  const bookMoves = !pt && book ? movesIn(base, d) : [];
+  const bookNamed = !pt && book ? otherMovesIn(base) : [];
+  const nEx = pt ? allExercises(d).filter((e) => pt.part === "Full body" || (partsIn(pt.part) as readonly string[]).includes(e.body_part)).length : bookMoves.length + bookNamed.length;
   const where = pt ? `${pt.part.toLowerCase()} workouts` : cat ? `${cat.name.toLowerCase()} workouts` : shelf ? "these workouts" : "all workouts";
 
   return (
@@ -63,13 +73,22 @@ function Body({ d }: { d: Data }) {
         <>
           <PartCard p={pt} fit={fit} hero female={d.mapBody === "female"} />
           <div className="float-top"><BackButton href="/workout" /></div>
-          <AboutCard a={PART_ABOUT[pt.part]} title={pt.part} why={WHY[pt.part]} />
+          <AboutCard a={PART_ABOUT[pt.part]} title={pt.part} why={WHY[pt.part]} read={READ[pt.part]} />
         </>
       ) : cat ? (
         <>
           <CategoryCard c={cat} hero />
           <div className="float-top"><BackButton href="/workout" /></div>
-          <AboutCard a={CATEGORY_ABOUT[cat.key]} title={cat.name} why={WHY[cat.key]} />
+          <AboutCard a={CATEGORY_ABOUT[cat.key]} title={cat.name} why={WHY[cat.key]} read={READ[cat.key]} />
+        </>
+      ) : who ? (
+        <>
+          <div className="cat-card cat-hero cat-look" style={{ "--c": WHO[who].color, background: `radial-gradient(120% 90% at 20% 0%, ${WHO[who].from}55, transparent 60%), linear-gradient(160deg, #15181b, ${WHO[who].to})` } as CSSProperties}>
+            <span className="cat-emblem"><CategoryIcon k={who} size={96} /></span>
+            <span className="txt"><span className="name">{WHO[who].name}</span><span className="sub">{WHO[who].line}</span></span>
+          </div>
+          <div className="float-top"><BackButton href="/workout" /></div>
+          <AboutCard title={WHO[who].name} why={WHY[who]} read={READ[who]} />
         </>
       ) : shelf ? (
         <div className="stack-sm" style={{ gap: 4 }}>
@@ -97,15 +116,15 @@ function Body({ d }: { d: Data }) {
       )}
 
       {/* One Filter & sort button (owner, Dec 9) instead of rows of small chips to scroll sideways. */}
-      {(!pt || tab === "workouts") ? (
+      {(!book || tab === "workouts") ? (
         <FilterBar pick={pick} groups={groups} sorts={WORKOUT_SORTS} noun={["workout", "workouts"]} count={(p) => filterWorkouts(base, p, fit, d).length} onChange={setSaved}
-          tabs={pt ? <PartTabs tab={tab} setTab={setTab} workouts={list.length} exercises={nEx} /> : undefined} />
+          tabs={book ? <PartTabs tab={tab} setTab={setTab} workouts={list.length} exercises={nEx} /> : undefined} />
       ) : (
         <div className="filter-bar"><PartTabs tab={tab} setTab={setTab} workouts={list.length} exercises={nEx} /></div>
       )}
-      {!cat && !pt && !shelf && <QuickPick pick={pick} onChange={setSaved} />}
+      {!cat && !pt && !shelf && !who && <QuickPick pick={pick} onChange={setSaved} />}
 
-      {(!pt || tab === "workouts") && <>
+      {(!book || tab === "workouts") && <>
       {/* A few to start, then Giddit (owner, Dec 12): in a body part he builds around it and offers to add more. */}
       <section>
         {(pt ? list.slice(0, 4) : list).map((w) => <LibRow key={w.key} d={d} w={w} fit={fit} showCat={!cat} />)}
@@ -116,6 +135,13 @@ function Body({ d }: { d: Data }) {
         {list.length === 0 && !qt && <p className="muted small">Nothing matches those filters. <button className="link" onClick={() => setSaved({ sel: {}, sort: WORKOUT_SORTS[0] })}>Clear filters</button></p>}
       </section>
       </>}
+
+      {book && !pt && tab === "exercises" && (
+        <section className="stack-sm" id="part-exercises">
+          <span className="small muted">Every exercise from these workouts. Tap + to add it to your workout. Tap again to take it out.</span>
+          <MoveBook d={d} pool={bookMoves} named={bookNamed} label={cat?.name ?? (who ? WHO[who].name : "")} />
+        </section>
+      )}
 
       {pt && tab === "exercises" && (
         <section className="stack-sm" id="part-exercises">
@@ -142,7 +168,7 @@ function PartTabs({ tab, setTab, workouts, exercises }: { tab: "workouts" | "exe
  * (owner, Dec 10: filters work like a sorter, not one-at-a-time). */
 function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => void }) {
   const [by, setBy] = useState<"cats" | "parts">(() => (pick.sel.parts?.length ? "parts" : "cats"));
-  const opts: [string, string][] = by === "cats" ? CATEGORIES.map((c) => [c.key, c.name]) : PARTS.map((p) => [p.part, p.part]);
+  const opts: [string, string][] = by === "cats" ? SHOWN_CATEGORIES().map((c) => [c.key, c.name]) : PARTS.map((p) => [p.part, p.part]);
   const cur = pick.sel[by] ?? [];
   const set = (v: string[]) => onChange({ ...pick, sel: { ...pick.sel, cats: by === "cats" ? v : [], parts: by === "parts" ? v : [] } });
   return (
@@ -163,24 +189,26 @@ function QuickPick({ pick, onChange }: { pick: FPick; onChange: (p: FPick) => vo
 }
 
 /** What this category or body part is, what a session looks like, who it's for (owner, Dec 10). */
-function AboutCard({ a, title, why }: { a?: About; title: string; why?: string }) {
+function AboutCard({ a, title, why, read }: { a?: About; title: string; why?: string; read?: string[] }) {
   // Starts folded (owner, Dec 11). Round 24 (owner): lead with WHY this part or style matters (health, mood, a long
   // active life), not "what is arms". The details sit underneath when opened.
   const [open, setOpen] = useState(false);
-  if (!a) return null;
+  if (!a && !why) return null;
+  const reads = (read ?? []).map((id) => LESSONS.find((l) => l.id === id)).filter((l): l is (typeof LESSONS)[number] => !!l);
   return (
     <section className="card about-card" aria-label={`Why train ${title}`}>
       <button className="between about-head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <b>Why it matters</b><OpenClose open={open} />
       </button>
       {why && <p className="about-what">{open ? why : `${why.split(/(?<=\.)\s/)[0]}`}</p>}
-      {open && (
+      {open && a && (
         <dl className="about-dl">
           <dt>What it works</dt><dd>{a.what}</dd>
           <dt>What you&apos;ll do</dt><dd>{a.session}</dd>
           <dt>Good for</dt><dd>{a.good}</dd>
         </dl>
       )}
+      {open && reads.map((l) => <Link key={l.id} className="link small" href={`/learn?open=${l.id}`}>{l.emoji} Read: {l.title} ›</Link>)}
     </section>
   );
 }

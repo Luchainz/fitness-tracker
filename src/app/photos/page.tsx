@@ -11,7 +11,7 @@ import { mediaWhere } from "@/lib/media";
 import { shortDate } from "@/lib/dates";
 import type { Data, MediaMeta } from "@/lib/types";
 
-const KINDS = [["all", "All"], ["workout", "Workouts"], ["journal", "Food & journal"], ["exercise", "Moves"]] as const;
+const KINDS = [["all", "All"], ["workout", "Workouts"], ["journal", "Food & journal"], ["exercise", "Exercises"]] as const;
 
 export default function PhotosPage() {
   return <Screen>{(d) => <Body d={d} />}</Screen>;
@@ -25,7 +25,7 @@ function Body({ d }: { d: Data }) {
   const all = mediaWhere(d, (m) => m.kind !== "file" && (kind === "all" || m.where === kind)).sort((a, b) => b.createdAt - a.createdAt);
   const label = (m: MediaMeta) => {
     const w = m.workoutId ? d.workouts[m.workoutId] : undefined;
-    return m.where === "workout" ? (w?.name || "Workout") : m.where === "exercise" ? (m.exerciseName || "Move") : m.mealUid ? "Meal" : "Journal";
+    return m.where === "workout" ? (w?.name || "Workout") : m.where === "exercise" ? (m.exerciseName || "Exercise") : m.mealUid ? "Meal" : "Journal";
   };
   const groups = new Map<string, MediaMeta[]>();
   for (const m of all) { const k = m.date || new Date(m.createdAt).toISOString().slice(0, 10); groups.set(k, [...(groups.get(k) ?? []), m]); }

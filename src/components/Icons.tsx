@@ -19,7 +19,8 @@ export const ForkIcon = ({ size }: P) => (<svg {...base(size)}><path d="M7 3v8M4
 export const BarcodeIcon = ({ size }: P) => (<svg {...base(size)}><path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8" /></svg>);
 export const CheckIcon = ({ size }: P) => (<svg {...base(size)} strokeWidth={3}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
 export const XIcon = ({ size }: P) => (<svg {...base(size)}><path d="M6 6l12 12M18 6L6 18" /></svg>);
-export const DotsIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>);
+// Three solid, evenly spaced dots (owner, Dec 15: like the music app, clearly a menu).
+export const DotsIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none" /></svg>);
 export const TimerIcon = ({ size }: P) => (<svg {...base(size)}><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M10 2.5h4" /></svg>);
 export const PlayIcon = ({ size }: P) => (<svg {...base(size)} fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>);
 export const PauseIcon = ({ size }: P) => (<svg {...base(size)}><path d="M9 5v14M15 5v14" /></svg>);
@@ -57,4 +58,9 @@ export function OpenClose({ open, size = 18 }: { open: boolean; size?: number })
 /** Activity tab: a pulse line. */
 export function ActivityIcon({ size = 24 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>;
+}
+
+/** "Add exercise" (owner, Dec 15: plain words, no icon), the same label everywhere. */
+export function AddEx({ size = 16 }: { size?: number }) {
+  void size; return <span className="addx">Add exercise</span>;
 }

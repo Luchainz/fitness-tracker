@@ -41,7 +41,7 @@ function ThemeBody({ d }: { d: Data }) {
     <div ref={preview} className="stack" style={{ gap: 16 }}>
       <div className="head">
         <BackButton />
-        <div className="grow"><h1 className="title">Theme colour</h1><span className="small muted">Buttons, done days, checkmarks and the active tab follow it.</span></div>
+        <div className="grow"><h1 className="title">App colour</h1><span className="small muted">Buttons, done days, checkmarks and the active tab follow it.</span></div>
       </div>
 
       {/* Appearance (owner, Dec 10): light by default */}

@@ -10,7 +10,7 @@ export const TEMPLATES: LibWorkout[] = [
     key: "tmpl-universal-20", cat: "hiit", also: ["cross", "lowimpact", "mobility"], name: "Anywhere Full-Body Circuit", focus: "Full Body, Heart Rate, Mobility",
     equipment: "None", gear: "none", impact: "low", format: "40 s on / 20 s off", fig: "1160", parts: ["Full body"],
     pop: ["youth", "aging", "natal"],
-    desc: "About 20 minutes of work: five moves, 40 seconds on and 20 off, up to 4 rounds. No gear, no jumping. Every move has a chair or wall version, so anyone can do it anywhere.",
+    desc: "About 20 minutes of work: five exercises, 40 seconds on and 20 off, up to 4 rounds. No gear, no jumping. Every exercise has a chair or wall version, so anyone can do it anywhere.",
     prep: [["March in place", "60s"], ["Arm circles", "30s"], ["Hip circles", "30s"]],
     blocks: [{ name: "The Circuit", rounds: [3, 4, 4], rest: 60, part: "Full body", items: [
       [["Sit-to-stand from a chair", "Bodyweight squat", "Goblet squat"], "40s", "Use a chair to set your depth"],

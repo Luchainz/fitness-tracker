@@ -2,7 +2,7 @@
 
 import { AppHeader } from "@/components/Brand";
 import Link from "next/link";
-import { OpenClose } from "@/components/Icons";
+import { AddEx, OpenClose } from "@/components/Icons";
 import { PlanWeeks } from "@/components/PlanWeeks";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -83,7 +83,7 @@ function Body({ d }: { d: Data }) {
       <section className="card plan-step">
         <span className="plan-n">2</span>
         <b>Your days</b>
-        <span className="small muted">Tap a day to see its moves. Tap a move to set sets, reps and weight.</span>
+        <span className="small muted">Tap a day to see its exercises. Tap an exercise to set sets, reps and weight.</span>
         {programWeek(c, 0).map((day, i) => (
           <DayCard key={day.weekday} c={c} setC={setC} day={day} w={0} editing={editDayIdx === i}
             onEdit={() => setEditDayIdx(i)} onDone={() => setEditDayIdx(-1)} />
@@ -180,7 +180,7 @@ function DayCard({ c, setC, day, w, editing, onEdit, onDone }: {
             );
           })}
           <button className="btn small" style={{ border: `1.5px dashed ${pick?.mode === "add" ? "var(--accent)" : "var(--surface-3)"}`, background: "transparent" }}
-            onClick={() => setPick(pick?.mode === "add" ? null : { mode: "add", idx: day.items.length, muscle: "All", lvf: lv })}>+ Add a move</button>
+            onClick={() => setPick(pick?.mode === "add" ? null : { mode: "add", idx: day.items.length, muscle: "All", lvf: lv })} aria-label="Add an exercise"><AddEx /></button>
           {pick?.mode === "add" && sug && <Picker sug={sug} pick={pick} setPick={setPick} own={own} setOwn={setOwn}
             title={`Add to ${day.name}: ideas not in it yet`} onChoose={(slot, l) => edit((list) => [...list, { slot, lv: l === lv ? null : l }])}
             onOwn={(n) => edit((list) => [...list, { own: n }])} />}
@@ -210,7 +210,7 @@ function Picker({ sug, pick, setPick, own, setOwn, title, onChoose, onOwn }: {
         </button>
       ))}
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (own.trim()) onOwn(own.trim()); }}>
-        <input className="input sm grow" placeholder="or type your own" value={own} onChange={(e) => setOwn(e.target.value)} aria-label="Your own move" />
+        <input className="input sm grow" placeholder="or type your own" value={own} onChange={(e) => setOwn(e.target.value)} aria-label="Your own exercise" />
         <button className="btn tiny" type="submit" disabled={!own.trim()}>Use</button>
       </form>
     </div>

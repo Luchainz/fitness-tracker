@@ -7,6 +7,8 @@ import { openAssistant } from "./Assistant";
 export function GidDoneCard({ d }: { d: Data }) {
   const g = d.gid;
   const n = g ? g.workouts + g.plans + g.changes + g.logs : 0;
+  // Nothing yet: no card (the Giddit Trainer row under More already explains him).
+  if (!n) return null;
   const stat = (v: number, k: string) => <span className="gid-stat"><b className="num">{v}</b><small>{k}</small></span>;
   return (
     <button className="card gid-done" onClick={() => openAssistant()}>

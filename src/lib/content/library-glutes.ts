@@ -15,7 +15,7 @@ const SMALL: [number, number, number] = [15, 12, 12];
 
 export const GLUTES: LibWorkout[] = [
   {
-    key: "glute-home-builder", cat: "strength", pop: ["women"], name: "Booty Builder at Home", focus: "Glutes, Hamstrings", equipment: "Dumbbells, Mini band (optional)", gear: "home", impact: "low",
+    key: "glute-home-builder", cat: "strength", pop: ["women"], name: "Glute Builder at Home", focus: "Glutes, Hamstrings", equipment: "Dumbbells, Mini band (optional)", gear: "home", impact: "low",
     format: "Straight sets", fig: "1409", parts: ["Glutes", "Legs"],
     desc: "Grow and shape your glutes at home: hip thrusts, Romanian deadlifts and split squats, then a band burnout. Squeeze at the top of every rep and add a little weight each week.",
     prep: GLUTE_PREP,
@@ -39,7 +39,7 @@ export const GLUTES: LibWorkout[] = [
     cool: HIP_COOL,
   },
   {
-    key: "glute-band-burn", cat: "pilates", also: ["lowimpact"], pop: ["women"], name: "Booty Band Burn", focus: "Glutes, Hips", equipment: "Mini band, Mat", gear: "none", impact: "low",
+    key: "glute-band-burn", cat: "pilates", also: ["lowimpact"], pop: ["women"], name: "Glute Band Burn", focus: "Glutes, Hips", equipment: "Mini band, Mat", gear: "none", impact: "low",
     format: "Circuit", fig: "1409", parts: ["Glutes"],
     desc: "20 minutes with just a mini band: bridges, clamshells, kickbacks and side walks. No jumping, easy on the knees, and you'll feel every rep.",
     prep: [["Pelvic tilts", 10], ["Glute bridge", 10], ["Cat-cow", 8]],
@@ -69,9 +69,10 @@ export const GLUTES: LibWorkout[] = [
     desc: "Lighter weights, more reps, steady tempo: biceps, triceps and shoulders in pairs so you keep moving. Great with a glute day for a full week.",
     prep: [["Arm circles", "30s", "Small to big, both ways"], ["Band pull-apart", 15], ["Wall push-up", 10]],
     blocks: [
+      // Big mover first (owner, Dec 15: compound, multi-joint moves while you have the most energy).
+      { name: "Push-ups First", rounds: [1, 2, 2], rest: 45, part: "Chest", items: [[["Incline push-up", "Knee push-up", "Push-up"], [8, 10, 12]]] },
       { name: "Biceps + Triceps", rounds: [2, 3, 3], rest: 45, part: "Arms", items: [[["Dumbbell curl · 5 lb", "Dumbbell curl · 12 lb", "Hammer curl · 20 lb"], SMALL], [["Bench dip", "Overhead dumbbell extension · 12 lb", "Overhead dumbbell extension · 25 lb"], SMALL]] },
       { name: "Shoulders", rounds: [2, 3, 3], rest: 45, part: "Shoulders", items: [[["Lateral raise · 5 lb", "Lateral raise · 8 lb", "Lateral raise · 12 lb"], SMALL], [["Band pull-apart", "Rear-delt fly · 8 lb", "Rear-delt fly · 12 lb"], SMALL]] },
-      { name: "Push-up Finish", rounds: [1, 2, 2], rest: 30, part: "Chest", items: [[["Incline push-up", "Knee push-up", "Push-up"], [8, 10, 12]]] },
     ],
     cool: UPPER_COOL,
   },

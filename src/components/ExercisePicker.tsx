@@ -9,13 +9,18 @@ import Link from "next/link";
 import { videoUrl } from "@/lib/content/howto";
 import { ExerciseThumb } from "./ExerciseFigure";
 import { PlusIcon } from "./Icons";
+import { GiddRecs } from "./GiddRecs";
+import { recsFor } from "@/lib/pairs";
+import { findExercise } from "@/lib/workouts";
+import type { Exercise } from "@/lib/types";
 
 export type Picked = { id: string; name: string; equipment: string; muscle?: string | null };
 
 /** "+ Add exercise" picker (3.9 step 6). */
 export function ExercisePicker({
-  d, part, onPick, onClose, picked, autoFocus = true, doneLabel = "Done adding",
+  d, part, onPick, onClose, picked, autoFocus = true, doneLabel = "Done adding", context = [],
 }: {
+  context?: string[]; // exercise ids already in this part (last = newest): Giddit recommends 2 that pair with them
   picked?: string[]; // ids already chosen: shown with ✓ (tap again to take it out)
   autoFocus?: boolean;
   doneLabel?: string | null;
@@ -54,6 +59,8 @@ export function ExercisePicker({
       results = (all ? every : every.slice(0, 6)).map(pick);
     }
   }
+  const moves = [...context, ...(picked ?? [])].map((id) => findExercise(d, id)).filter((e): e is Exercise => !!e);
+  const recs = part === "HIIT" || text ? [] : recsFor(d, { moves, part });
   const exact = results.some((r) => r.name.toLowerCase() === text);
 
   const makeOwn = () => {
@@ -82,6 +89,7 @@ export function ExercisePicker({
         )}
         <input className="input sm grow" placeholder="Type an exercise…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search exercises" autoFocus={autoFocus} />
       </div>
+      <GiddRecs d={d} recs={recs} onPick={(e) => onPick({ id: e.id, name: e.name, equipment: e.equipment, muscle: mainMuscle(e) })} on={(id) => !!picked?.includes(id)} />
       {muscles.length > 0 && !text && (
         <div className="stack-sm">
           <span className="label">Target a muscle</span>

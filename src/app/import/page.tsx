@@ -8,14 +8,27 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
 import { shortDate, todayKey } from "@/lib/dates";
-import { DAY_SHORT, savePlanFrom } from "@/lib/mine";
+import { editCollection, newCollection } from "@/lib/collections";
+import { DAY_SHORT, keepWorkout, savePlanFrom } from "@/lib/mine";
 import { nextMonday, programWorkouts } from "@/lib/programs";
 import { readShared, sharedBlocks, type Shared } from "@/lib/share";
+import { countSave, reportItem } from "@/lib/members";
 import { uid, update } from "@/lib/store";
 import type { Data, ProgramRun, Workout } from "@/lib/types";
 
 export default function ImportPage() {
-  return <Screen>{(d) => <Body d={d} />}</Screen>;
+  return <Screen>{(d) => <><Body d={d} /><MemberReport /></>}</Screen>;
+}
+
+/** Opened from Made by members: who shared it, and a quiet Report (hides it until an admin checks). */
+function MemberReport() {
+  const [mid, setMid] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  useEffect(() => { setMid(new URLSearchParams(window.location.search).get("m")); }, []);
+  if (!mid) return null;
+  return done
+    ? <span className="small muted" role="status">Thanks. It&apos;s hidden while we check it.</span>
+    : <button className="link small" style={{ alignSelf: "flex-start", color: "var(--text-muted)" }} onClick={async () => { await reportItem(mid); setDone(true); }}>Report this</button>;
 }
 
 function Body({ d }: { d: Data }) {
@@ -24,7 +37,9 @@ function Body({ d }: { d: Data }) {
   const [o, setO] = useState<Shared | null | undefined>(undefined);
   const [date, setDate] = useState(todayKey());
   const [msg, setMsg] = useState("");
-  useEffect(() => { setO(readShared(window.location.hash)); }, []);
+  const [mid, setMid] = useState<string | null>(null); // opened from Made by members
+  useEffect(() => { setO(readShared(window.location.hash)); setMid(new URLSearchParams(window.location.search).get("m")); }, []);
+  const saved = () => { if (mid) void countSave(mid); };
 
   if (o === undefined) return null;
   if (!o) {
@@ -63,7 +78,7 @@ function Body({ d }: { d: Data }) {
   }
 
   if (o.t === "m") {
-    const save = () => { const id = savePlanFrom(o); router.push(`/programs/mine?id=${id}`); };
+    const save = () => { saved(); const id = savePlanFrom(o); router.push(`/programs/mine?id=${id}`); };
     return (
       <>
         <div className="head"><BackButton href="/" /><div className="grow"><span className="label">A plan{o.from ? ` from ${o.from}` : ""}</span><h1 className="title">{o.name}</h1></div></div>
@@ -81,6 +96,50 @@ function Body({ d }: { d: Data }) {
     );
   }
 
+  if (o.t === "x") {
+    const saveAll = () => { saved(); update((dd) => { for (const [id] of o.x) if (!dd.favourites.includes(id)) dd.favourites.push(id); }); setMsg("Saved ✓ in Saved › Exercises"); };
+    const build = () => { update((dd) => { for (const [id] of o.x) if (!dd.picks.includes(id)) dd.picks.push(id); }); router.push("/workout/new"); };
+    const one = o.x.length === 1;
+    return (
+      <>
+        <div className="head"><BackButton href="/" /><div className="grow"><span className="label">{one ? "An exercise" : `${o.x.length} exercises`}{o.from ? ` from ${o.from}` : ""}</span><h1 className="title">{one ? o.x[0][1] : "Good together"}</h1></div></div>
+        <section className="card song-list" style={{ gap: 0 }}>
+          {o.x.map(([id, name]) => (
+            <Link key={id} className="set-row saved-link" href={`/exercises/${encodeURIComponent(id)}`}><b>{name}</b><span className="grow" /><span aria-hidden>›</span></Link>
+          ))}
+        </section>
+        <button className="btn primary block big" onClick={build}>Build a workout with {one ? "it" : "these"}</button>
+        <button className="btn block" onClick={saveAll} disabled={!!msg}>{msg || (one ? "Save it" : "Save all")}</button>
+      </>
+    );
+  }
+
+  if (o.t === "c") {
+    const save = () => {
+      saved();
+      const ids = o.ws.map((w) => keepWorkout({ name: w.name, kind: w.kind, blocks: sharedBlocks(w, uid) }));
+      const id = newCollection(o.name, ids);
+      editCollection(id, (c) => { c.tint = o.tint; });
+      router.push(`/saved/collection?id=${id}`);
+    };
+    return (
+      <>
+        <div className="head"><BackButton href="/" /><div className="grow"><span className="label">A collection{o.from ? ` from ${o.from}` : ""}</span><h1 className="title">{o.name}</h1></div></div>
+        <section className="card" style={{ gap: 6 }}>
+          <span className="small muted">{o.ws.length} workout{o.ws.length === 1 ? "" : "s"}</span>
+          {o.ws.map((w, i) => (
+            <div key={i} className="between small">
+              <span>{w.name}</span>
+              <span className="muted">{w.blocks.reduce((n, b) => n + b.x.length, 0)} exercises</span>
+            </div>
+          ))}
+        </section>
+        <span className="small muted">It goes in Saved, under Made by me. Change any workout once it&apos;s yours.</span>
+        <button className="btn primary block big" onClick={save}>Save to Made by me</button>
+      </>
+    );
+  }
+
   const blocks = sharedBlocks(o, uid);
   const sets = blocks.reduce((n, b) => n + b.exercises.reduce((m, e) => m + e.sets.length, 0), 0);
   const make = (status: Workout["status"], day: string): Workout => ({
@@ -89,8 +148,9 @@ function Body({ d }: { d: Data }) {
     blocks: sharedBlocks(o, uid), extras: [], note: "",
   });
   const save = () => {
-    update((dd) => { const id = uid(); dd.routines[id] = { id, name: o.name, kind: o.kind, blocks: sharedBlocks(o, uid), createdAt: Date.now(), timesUsed: 0 }; });
-    setMsg("Saved ✓ in My workouts & plans");
+    saved();
+    keepWorkout({ name: o.name, kind: o.kind, blocks: sharedBlocks(o, uid) });
+    setMsg("Saved ✓ in Saved › Made by me");
   };
   const put = (status: Workout["status"]) => {
     const w = make(status, status === "in_progress" ? todayKey() : date);

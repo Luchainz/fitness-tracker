@@ -1,9 +1,10 @@
 "use client";
 
 // Ready-made workout pieces (3.4, Dec 9): big category cards, workout rows with a thumbnail, the bookmark.
+import { curatedOf } from "@/lib/curated";
 import { detailsOf } from "@/lib/tags";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { clashLine, clashes } from "@/lib/limits";
 import { AREAS, CATEGORIES, category, inCategory, plan, type Fit, type LibWorkout } from "@/lib/library";
 import { isSaved, toggleSaved } from "@/lib/routines";
@@ -12,7 +13,10 @@ import type { Category } from "@/lib/content/library";
 import { exerciseCount, partColor, workoutsFor, type PartInfo } from "@/lib/parts";
 import { WorkoutMenu } from "./RowMenus";
 import { CategoryIcon } from "./CategoryIcons";
-import { BodyFigure } from "./BodyFigure";
+import { PART_GROUPS, toneOf } from "./BodyFigure";
+import { BodyPair } from "./BodyPair";
+
+const litFor = (part: string) => { const g = PART_GROUPS[part] ?? {}; return Object.fromEntries([...(g.front ?? []), ...(g.back ?? [])].map((x) => [x, 1])); };
 
 const wash = (c: Category) => ({ "--from": c.from, "--to": c.to, "--c": c.color }) as CSSProperties;
 
@@ -38,7 +42,8 @@ export function PartCard({ p, fit, hero = false, female = false }: { p: PartInfo
   const ex = exerciseCount(p.part);
   const inner = (
     <>
-      <span className="fig body-fig"><BodyFigure part={p.part} female={female} height={hero ? 180 : 148} color={hero ? p.color : "#FF5A1F"} /></span>
+      {/* Same front + back drawing as everywhere else (v7.87j). */}
+      <span className="fig body-fig"><BodyPair lit={litFor(p.part)} tone={toneOf(p.part)} female={female} size="sm" label="" /></span>
       <span className="txt">
         <span className="name">{p.part}</span>
         <span className="sub">{p.line}</span>
@@ -80,26 +85,29 @@ export function LibThumb({ w, size = 104 }: { w: LibWorkout; size?: number }) {
 }
 
 export function levelWord(fit: Fit) {
-  return ["Beginner", "Intermediate", "Advanced"][fit.level];
+  // Light, moderate or heavy (owner, Dec 15): the same workout fits anyone; the load is what changes.
+  return ["Light", "Moderate", "Heavy"][fit.level];
 }
 
 /** A ready-made workout, music-list style (owner, Dec 10): square picture, name, grey line, ⋯ for Start, Save,
  * Share, Add its moves to my workout, Plan it, See the plan, More like this. */
-export function LibRow({ d, w, fit, showCat = true }: { d: Data; w: LibWorkout; fit: Fit; showCat?: boolean }) {
+export function LibRow({ d, w, fit, showCat = true, menu, tag }: { d: Data; w: LibWorkout; fit: Fit; showCat?: boolean; /** a different ⋯ (Saved) */ menu?: ReactNode; /** small pill before the details (Saved: "Curated") */ tag?: string }) {
   const c = category(w.cat)!;
   const gear = w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Full gym" : w.equipment.split(",")[0];
   const saved = isSaved(d, `l:${w.key}`);
   const hit = clashes(d, w);
+  const cu = curatedOf(w.key); // curated workouts wear their card's colour (owner, Dec 15)
   return (
     <div className="list-item">
-      <Link href={`/workout/browse/${w.key}`} className="li-art lg cat-look" aria-hidden tabIndex={-1} style={wash(c)}><MinArt w={w} /></Link>
+      {cu ? <Link href={`/workout/browse/${w.key}`} className="li-art lg cu-look" aria-hidden tabIndex={-1} style={{ "--from": cu.from, "--to": cu.to, "--c": cu.color } as CSSProperties}><span className="min-art"><CategoryIcon k={cu.icon} size={30} /></span></Link>
+        : <Link href={`/workout/browse/${w.key}`} className="li-art lg cat-look" aria-hidden tabIndex={-1} style={wash(c)}><span className="min-art"><CategoryIcon k={w.cat} size={30} /></span></Link>}
       <Link href={`/workout/browse/${w.key}`} className="li-txt">
-        <b>{w.name}{saved && <span className="li-saved" aria-label="Saved"> <BookmarkIcon on size={13} /></span>}</b>
-        <span className="num">{[levelWord(fit), gear, w.impact === "low" ? "Low impact" : null].filter(Boolean).join(" · ")}</span>
-        <span className="li-details">{detailsOf(w).filter((t) => !(t === "Cardio" && w.cat === "cardio")).map((t, i) => <span key={t} style={{ "--c": i === 0 ? partColor(t.split(",")[0]) : t === "Cardio" ? category("cardio")!.color : undefined } as CSSProperties}>{t}</span>)}</span>
+        <b>{w.name}{saved && !tag && <span className="li-saved" aria-label="Saved"> <BookmarkIcon on size={13} /></span>}</b>
+        {/* One line (owner, Dec 15 walkthrough): minutes · where · what it works. Level, reps and rest show once opened. */}
+        <span className="num">{tag && <span className="mini-tag">{tag}</span>}{[`${plan(w, fit).minutes} min`, gear, detailsOf(w)[0], w.impact === "low" ? "Low impact" : null].filter(Boolean).join(" · ")}</span>
         {hit.length > 0 && <span className="li-limit">⚠ {clashLine(hit)}</span>}
       </Link>
-      <WorkoutMenu d={d} w={w} />
+      {menu ?? <WorkoutMenu d={d} w={w} />}
     </div>
   );
 }

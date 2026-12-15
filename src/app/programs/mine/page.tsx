@@ -36,7 +36,7 @@ function List({ d }: { d: Data }) {
   return (
     <>
       <div className="head">
-        <BackButton href="/workout?tab=mine" />
+        <BackButton href="/saved?tab=mine" />
         <div className="grow"><span className="label">Yours</span><h1 className="title">My plans</h1></div>
       </div>
       <span className="small muted">Put your workouts on the days of a week, name it, and run it as long as you like. Make a copy any time to change it up.</span>

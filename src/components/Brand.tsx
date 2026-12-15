@@ -2,11 +2,9 @@
 
 // GIDDIT Master UI (Dec 12, owner): the barbell app badge, the inline wordmark, the Light / Gym Dark toggle and the
 // header that pairs them with the activity ring and the avatar (which opens the Profile & Account sheet).
-import { giddOn } from "@/lib/helpWith";
 import Link from "next/link";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
-import { Sparkle, openAssistant } from "./Assistant";
 import { usePathname } from "next/navigation";
 
 /**
@@ -82,7 +80,7 @@ export function AppHeader({ d }: { d: Data }) {
         <Link href="/saved" className={`hdr-btn lg ${path === "/saved" ? "on" : ""}`} aria-label={`Saved${saved ? `, ${saved} items` : ""}`} aria-current={path === "/saved" ? "page" : undefined}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill={path === "/saved" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
         </Link>
-        {giddOn(d) && <button className="hdr-git" aria-label="Ask Giddit, your trainer" aria-haspopup="dialog" onClick={() => openAssistant()}><Sparkle size={17} /><b>Giddit</b></button>}
+        {/* Giddit is the middle button now (owner, Dec 15): one way in, so not up here too. */}
       </span>
     </div>
   );

@@ -21,6 +21,7 @@ export const GEAR: GearItem[] = [
   { id: "dipbars", name: "Dip bars", group: "Bands, ropes & small gear", words: ["dip bar", "dip bars", "dip station", "parallel bars", "parallettes"] },
   { id: "pullupbar", name: "Pull-up bar", group: "Bands, ropes & small gear", words: ["pull-up bar", "pull up bar", "chin-up bar", "doorway bar"] },
   { id: "mat", name: "Mat", group: "Bands, ropes & small gear", words: ["mat", "yoga mat"] },
+  { id: "strap", name: "Stretch strap or rope", group: "Bands, ropes & small gear", words: ["stretch strap", "yoga strap", "stretching rope", "strap"] },
   { id: "foamroller", name: "Foam roller", group: "Bands, ropes & small gear", words: ["foam roller", "roller"] },
   { id: "ball", name: "Stability ball", group: "Bands, ropes & small gear", eq: "Other", words: ["stability ball", "swiss ball", "exercise ball", "yoga ball"] },
   { id: "abwheel", name: "Ab wheel", group: "Bands, ropes & small gear", eq: "Other", words: ["ab wheel", "ab roller"] },

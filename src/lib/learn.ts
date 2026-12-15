@@ -4,8 +4,9 @@
 import type { Data } from "./types";
 import { api } from "./api";
 import { todayKey } from "./dates";
+import { ageBand, ageNow, heightBand, heightOf, weightBand, weightOf } from "./body";
 
-export type Pattern = { kind: "plan_kept" | "plan_dropped" | "level_up"; level: number; planKind: string; weeks: number; daysPerWeek: number };
+export type Pattern = { kind: "plan_kept" | "plan_dropped" | "level_up" | "workout_kept"; level: number; planKind: string; weeks: number; daysPerWeek: number; hBand?: number; wBand?: number; aBand?: number; goal?: string; item?: string };
 const SENT = "giddit:learned";
 
 const weeksSince = (start: string, today: string) => Math.max(0, Math.floor((new Date(`${today}T12:00:00`).getTime() - new Date(`${start}T12:00:00`).getTime()) / (7 * 864e5)));
@@ -26,7 +27,26 @@ export function patternsOf(d: Data, sent: string[], today = todayKey()): { key: 
   // Moved up a level: how many weeks after your first workout.
   const first = Object.values(d.workouts).filter((w) => w.status === "completed").map((w) => w.date).sort()[0];
   if (first && lv > 0 && !sent.includes(`lv:${lv}`)) out.push({ key: `lv:${lv}`, p: { kind: "level_up", level: lv, planKind: "", weeks: Math.min(104, weeksSince(first, today)), daysPerWeek: 0 } });
+  // People like you (owner, Dec 15): a ready-made workout done 3+ times, with height, weight and age as bands only.
+  const times = new Map<string, number>();
+  for (const w of Object.values(d.workouts)) if (w.status === "completed" && w.libraryId && /^[a-z0-9-]{1,48}$/.test(w.libraryId)) times.set(w.libraryId, (times.get(w.libraryId) ?? 0) + 1);
+  const bands = { hBand: heightBand(heightOf(d)), wBand: weightBand(weightOf(d)), aBand: ageBand(ageNow(d)) };
+  const goal = kindOf(d.profile?.goals?.[0] ?? "");
+  for (const [item, n] of times) if (n >= 3 && !sent.includes(`wk:${item}`)) out.push({ key: `wk:${item}`, p: { kind: "workout_kept", level: lv, planKind: "", weeks: 0, daysPerWeek: 0, ...bands, goal, item } });
   return out.slice(0, 10);
+}
+
+// ---------- What works for people like you (db/0004) ----------
+const SIM = "giddit:similar";
+/** The last answer, kept on this phone for a day. Empty until enough similar people exist. */
+export function similarItems(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(SIM) ?? "null") as { items: string[]; at: number } | null; return v?.items ?? []; } catch { return []; }
+}
+export async function loadSimilar(d: Data, signedIn: boolean) {
+  if (!signedIn || d.shareLearning === false) return;
+  try { const v = JSON.parse(localStorage.getItem(SIM) ?? "null") as { at: number } | null; if (v && Date.now() - v.at < 864e5) return; } catch { /* */ }
+  const r = await api<{ items?: string[] }>(`/api/similar?level=${d.profile?.level ?? 0}&h=${heightBand(heightOf(d))}&w=${weightBand(weightOf(d))}`);
+  if (Array.isArray(r.items)) localStorage.setItem(SIM, JSON.stringify({ items: r.items.slice(0, 3), at: Date.now() }));
 }
 
 let busy = false;

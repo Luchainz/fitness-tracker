@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeApplier } from "@/components/ThemeApplier";
 import { OfflineReady } from "@/components/Offline";
+import { SheetSwipe } from "@/components/SheetSwipe";
 import { THEME_BOOT } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeApplier />
         <OfflineReady />
+        <SheetSwipe />
         <div className="app">{children}</div>
       </body>
     </html>

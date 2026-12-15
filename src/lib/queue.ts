@@ -3,11 +3,12 @@
 // ~21 min · 1 Arms · 1 Legs · 1 Core" with Review & Go; the queue sheet starts it, plans it for a day, saves it as a
 // routine, or opens it in the builder to fine-tune. One list, so every screen agrees.
 import { uid, update } from "./store";
-import { BODY_PARTS, type Block, type BodyPart, type Data, type Exercise } from "./types";
+import { BODY_PARTS, type Block, type BlockPart, type BodyPart, type Data, type Exercise } from "./types";
 import { estimateSeconds, findExercise, newWorkoutExercise, weightText } from "./workouts";
 import { FOCUSES, focusOf } from "./coach";
 import { barFor } from "./places";
 import { todayKey } from "./dates";
+import { mergeSameParts } from "./sections";
 
 const inDraft = (d: Data, id: string) => !!d.draft?.blocks.some((b) => b.exercises.some((e) => e.exerciseId === id));
 
@@ -18,7 +19,11 @@ export function inQueue(d: Data, id: string) {
 /** Tap + / ✓: in or out of the workout being built (the draft, plus picks not merged into it yet). */
 export function toggleQueue(id: string) {
   update((d) => {
-    if (d.picks.includes(id)) { d.picks = d.picks.filter((x) => x !== id); return; }
+    if (d.picks.includes(id)) {
+      d.picks = d.picks.filter((x) => x !== id);
+      if (d.pickPairs) d.pickPairs = Object.fromEntries(Object.entries(d.pickPairs).filter(([k, v]) => k !== id && v !== id));
+      return;
+    }
     if (d.draft && inDraft(d, id)) {
       d.draft.blocks = d.draft.blocks.map((b) => ({ ...b, exercises: b.exercises.filter((e) => e.exerciseId !== id) })).filter((b) => b.exercises.length);
       return;
@@ -42,6 +47,34 @@ export function queueBlocks(d: Data): Block[] {
     we.sets = Array.from({ length: n }, () => ({ ...we.sets[0] }));
     b.exercises.push(we);
   }
+  return out;
+}
+
+/** The whole bag as workout sections: the draft, then picks (one section per body part, in the order picked). A pick
+ *  paired by "Giddit recommends" goes into its partner's slot, right after it, as a superset (owner, Dec 15). */
+export function bagBlocks(d: Data, base: Block[] = d.draft?.blocks ?? []): Block[] {
+  const out: Block[] = structuredClone(base);
+  const pairs = d.pickPairs ?? {};
+  for (const id of d.picks) {
+    const ex = findExercise(d, id);
+    if (!ex) continue;
+    const anchor = pairs[id];
+    const host = anchor ? out.find((x) => x.exercises.some((e) => e.exerciseId === anchor)) : undefined;
+    if (host) {
+      const used = new Set(out.flatMap((b) => b.exercises.map((e) => e.superset)).filter(Boolean) as string[]);
+      const at = host.exercises.findIndex((e) => e.exerciseId === anchor);
+      const letter = host.exercises[at].superset ?? ("ABCDEFGHIJKLMNOP".split("").find((l) => !used.has(l)) ?? "Z");
+      host.exercises[at] = { ...host.exercises[at], superset: letter };
+      let end = at + 1;
+      while (end < host.exercises.length && host.exercises[end].superset === letter) end++;
+      host.exercises.splice(end, 0, { ...newWorkoutExercise(ex), superset: letter });
+      continue;
+    }
+    let b = out.find((x) => x.part === ex.body_part);
+    if (!b) { b = { uid: uid(), part: ex.body_part, exercises: [] }; out.push(b); }
+    b.exercises.push(newWorkoutExercise(ex));
+  }
+  mergeSameParts(out);
   return out;
 }
 
@@ -173,7 +206,12 @@ const announce = () => { if (typeof window !== "undefined") window.dispatchEvent
 /** Take one move out of the bag. */
 export function removeFromBag(key: string) {
   update((d) => {
-    if (key.startsWith("p:")) { const id = key.slice(2); d.picks = d.picks.filter((x) => x !== id); return; }
+    if (key.startsWith("p:")) {
+      const id = key.slice(2);
+      d.picks = d.picks.filter((x) => x !== id);
+      if (d.pickPairs) d.pickPairs = Object.fromEntries(Object.entries(d.pickPairs).filter(([k, v]) => k !== id && v !== id));
+      return;
+    }
     const u = key.slice(2);
     if (!d.draft) return;
     d.draft.blocks = d.draft.blocks.map((b) => ({ ...b, exercises: b.exercises.filter((e) => e.uid !== u) })).filter((b) => b.exercises.length);
@@ -184,14 +222,14 @@ export function removeFromBag(key: string) {
 
 /** Empty the bag: the workout being built and every pick waiting for it. */
 export function clearBag() {
-  update((d) => { delete d.draft; d.picks = []; delete d.queueRounds; });
+  update((d) => { delete d.draft; d.picks = []; delete d.queueRounds; delete d.pickPairs; });
   announce();
 }
 
 /** Add any named move to the workout being built (owner, Dec 12, round 24: "go to one section, add stuff, go to a
  * completely different section, add something, and make a complete workout"). Library moves join the picks; moves
  * that only live in workouts (yoga poses, stretches, drills) go straight into the draft as 3 × 30 s holds. */
-export function toggleNamedMove(id: string, name: string, part: BodyPart) {
+export function toggleNamedMove(id: string, name: string, part: BlockPart) {
   if (!id.startsWith("move:")) return toggleQueue(id);
   update((d) => {
     if (inDraft(d, id)) {

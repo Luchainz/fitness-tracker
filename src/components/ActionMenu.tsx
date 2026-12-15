@@ -5,9 +5,10 @@
 // grey line. Tap outside or press Escape to close. Opens above the button when there's no room below.
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { DotsIcon } from "./Icons";
 
-export type MenuTop = { icon: ReactNode; label: string; onClick: () => unknown; on?: boolean };
+export type MenuTop = { icon: ReactNode; label: string; onClick: () => unknown; on?: boolean; /** opens something else (a sheet, a page): close the menu */ close?: boolean };
 export type MenuItem = { icon: ReactNode; label: string; sub?: string; href?: string; onClick?: () => unknown };
 
 export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop[]; groups: MenuItem[][] }) {
@@ -46,7 +47,8 @@ export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFlash(null); setPos(null); setOpen(true); }}>
         <DotsIcon size={22} />
       </button>
-      {open && (
+      {/* In a portal: a card with an animation or transform can't trap it under the bottom bars. */}
+      {open && createPortal(
         <div className="amenu-back" onClick={() => setOpen(false)}>
           <div ref={card} className="amenu" role="menu" aria-label={label} onClick={(e) => e.stopPropagation()}
             style={pos ? { top: pos.top, right: pos.right, transformOrigin: pos.up ? "bottom right" : "top right" } : { visibility: "hidden", top: 0, right: 10 }}>
@@ -54,7 +56,7 @@ export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop
               <>
                 <div className="amenu-top">
                   {top.map((t) => (
-                    <button key={t.label} role="menuitem" className={t.on ? "on" : ""} onClick={() => run(t.onClick, true)}>
+                    <button key={t.label} role="menuitem" className={t.on ? "on" : ""} onClick={() => run(t.onClick, !t.close)}>
                       <span className="ic">{t.icon}</span>{t.label}
                     </button>
                   ))}
@@ -72,7 +74,8 @@ export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
@@ -81,6 +84,7 @@ export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop
 // Line icons for menus, same stroke as the rest of the app.
 const s = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 export const MI = {
+  addEx: <svg {...s}><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12" /></svg>,
   add: <svg {...s}><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" /><path d="M12 8v8M8 12h8" stroke="var(--amenu-bg, #1a1d1a)" strokeWidth="2.2" /></svg>,
   added: <svg {...s}><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" /><path d="M8 12.5l2.7 2.7L16 9.5" stroke="var(--amenu-bg, #1a1d1a)" strokeWidth="2.2" /></svg>,
   star: (on: boolean) => <svg {...s}><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.8z" fill={on ? "currentColor" : "none"} /></svg>,
@@ -95,5 +99,14 @@ export const MI = {
   history: <svg {...s}><path d="M4 19h16M6 15l4-5 3 3 5-6" /></svg>,
   similar: <svg {...s}><path d="M7 7h10v10H7z" /><path d="M4 4h10M4 4v10" /></svg>,
   list: <svg {...s}><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>,
+  superset: <svg {...s}><path d="M9.5 14.5l5-5" /><path d="M10.5 7.5l1.6-1.6a3.5 3.5 0 015 5l-1.6 1.6M13.5 16.5l-1.6 1.6a3.5 3.5 0 01-5-5l1.6-1.6" /></svg>,
+  edit: <svg {...s}><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>,
+  extend: <svg {...s}><path d="M17 3l3 3-3 3" /><path d="M4 11V9a3 3 0 013-3h13" /><path d="M7 21l-3-3 3-3" /><path d="M20 13v2a3 3 0 01-3 3H4" /></svg>,
+  swap: <svg {...s}><path d="M4 9h14l-3-3M20 15H6l3 3" /></svg>,
+  rounds: <svg {...s}><path d="M19 12a7 7 0 11-2.05-4.95M19 4v4h-4" /></svg>,
+  up: <svg {...s}><path d="M12 19V5M6 11l6-6 6 6" /></svg>,
+  down: <svg {...s}><path d="M12 5v14M6 13l6 6 6-6" /></svg>,
+  camera: <svg {...s}><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>,
+  remove: <svg {...s}><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" /></svg>,
   less: <svg {...s}><path d="M7 14V4M7 14l3.5 6.5c1.2 0 2-1 1.7-2.2L11.5 15H17a2 2 0 002-2.3l-1-6A2 2 0 0016 5H7M4 4h3v10H4z" /></svg>,
 };
