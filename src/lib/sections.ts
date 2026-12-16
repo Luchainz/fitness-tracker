@@ -2,7 +2,7 @@
 // whole, moved, removed or added. Used by the workout page's ⋯ menus and by Giddit ("drop the warm-up", "swap legs").
 import { buildChatPlan, planWorkout } from "./assistant";
 import { uid } from "./store";
-import { WARMUPS } from "./workouts";
+import { WARMUPS, findExercise } from "./workouts";
 import type { Block, BlockPart, BodyPart, Data, Extra, Workout, WorkoutExercise } from "./types";
 
 export const COOLDOWNS: { name: string; details: string }[] = [
@@ -30,7 +30,7 @@ export function cardioBlock(name: string, secs: number): Block {
   return { uid: uid(), part: "Full body", from: "Cardio", exercises: [{ uid: uid(), exerciseId: `move:${name.toLowerCase()}`, name, equipment: "Bodyweight", kind: "timed", rest: 0, sets: [{ done: false, target: secs, weight: "" }] }] };
 }
 
-export const sectionTitle = (b: Block) => (b.from === "Cardio" ? "Cardio" : `${b.part}${b.from ? ` · ${b.from}` : ""}`);
+export const sectionTitle = (b: Block) => (b.from === "Cardio" || b.from === "Circuit" ? b.from : `${b.part}${b.from ? ` · ${b.from}` : ""}`);
 
 export function swapSection(d: Data, w: Workout, buid: string): void {
   const b = w.blocks.find((x) => x.uid === buid);
@@ -144,4 +144,41 @@ export function autoWarmup(parts: string[]): { name: string; details: string } {
 /** A cool-down that names what you trained: "Stretching · 5 min · chest, arms". */
 export function autoCooldown(parts: string[]): { name: string; details: string } {
   return cooldownsFor(parts)[0];
+}
+
+// Circuits (owner, Dec 16: "one goes to the other and I'm doing 3 sets"): every exercise in a row, then rest, for as
+// many rounds as the longest one has sets. One ⋯ row turns it on and off; the parts come back when it's undone.
+const canCircuit = (b: Block) => b.part !== "HIIT" && b.from !== "Cardio" && !b.partner;
+export const isCircuit = (w: Workout) => w.blocks.some((b) => b.from === "Circuit");
+/** Can this workout become one circuit? Two or more exercises outside the cardio and HIIT parts. */
+export const circuitable = (w: Workout) => w.blocks.filter(canCircuit).reduce((n, b) => n + b.exercises.length, 0) >= 2;
+
+export function makeCircuit(w: Workout): void {
+  const parts = w.blocks.filter(canCircuit);
+  const list = parts.flatMap((b) => b.exercises);
+  if (list.length < 2) return;
+  const rounds = Math.max(...list.map((e) => e.sets.length));
+  for (const e of list) {
+    e.superset = "A";
+    const base = e.sets[e.sets.length - 1] ?? { target: 10, weight: "", done: false };
+    e.sets = Array.from({ length: rounds }, (_, k) => e.sets[k] ?? { ...base, done: false });
+  }
+  const at = w.blocks.indexOf(parts[0]);
+  const circuit: Block = { uid: uid(), part: "Full body", from: "Circuit", exercises: list };
+  w.blocks = w.blocks.filter((b) => !parts.includes(b));
+  w.blocks.splice(at, 0, circuit);
+}
+
+/** Back to one part per body part, in the order the exercises were. */
+export function undoCircuit(d: Data, w: Workout): void {
+  const at = w.blocks.findIndex((b) => b.from === "Circuit");
+  if (at < 0) return;
+  const out: Block[] = [];
+  for (const e of w.blocks[at].exercises) {
+    const part = (findExercise(d, e.exerciseId)?.body_part ?? "Full body") as BlockPart;
+    let b = out.find((x) => x.part === part);
+    if (!b) { b = { uid: uid(), part, exercises: [] }; out.push(b); }
+    b.exercises.push({ ...e, superset: undefined });
+  }
+  w.blocks.splice(at, 1, ...out);
 }

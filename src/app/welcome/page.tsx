@@ -93,7 +93,7 @@ function WelcomeSteps({ existing }: { existing: Profile | null }) {
       {/* Step 1 (owner, Dec 12): just hello, your first name and man or woman. Muscle pictures follow it quietly. */}
       {step === 1 && (
         <>
-          <h1 className="title">Hey there 👋</h1>
+          <h1 className="title">Hey there</h1>
           <p className="muted" style={{ margin: 0 }}>Let&apos;s get you set up. It takes 30 seconds.</p>
           <label className="field"><span className="label">What should we call you?</span>
             <input className="input" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" placeholder="First name" /></label>

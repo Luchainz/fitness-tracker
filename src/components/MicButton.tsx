@@ -22,7 +22,7 @@ export function getRecognition(): (new () => Recognition) | null {
 }
 
 /** A mic button that adds what you say to a text box. */
-export function MicButton({ onText, label = "Speak" }: { onText: (text: string) => void; label?: string }) {
+export function MicButton({ onText, label = "Speak", icon }: { onText: (text: string) => void; label?: string; icon?: boolean /* round outline mic, no words */ }) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
@@ -62,6 +62,11 @@ export function MicButton({ onText, label = "Speak" }: { onText: (text: string) 
     setListening(true);
   };
 
+  if (icon) return (
+    <button type="button" className={`mic-ic ${listening ? "on" : ""}`} aria-label={listening ? "Stop listening" : label} aria-pressed={listening} onClick={toggle}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" /></svg>
+    </button>
+  );
   return (
     <span className="row" style={{ gap: 8 }}>
       <button

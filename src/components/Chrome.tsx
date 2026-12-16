@@ -1,5 +1,6 @@
 "use client";
 
+import { Li } from "./LineIcons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -7,7 +8,7 @@ import { useAccount } from "@/lib/account";
 import { loadSimilar, shareLearning } from "@/lib/learn";
 import { useData } from "@/lib/store";
 import type { Data, Workout } from "@/lib/types";
-import { YouIcon, ActivityIcon, ChevronLeft, DumbbellIcon, HomeIcon, PlayIcon } from "./Icons";
+import { YouIcon, ActivityIcon, ChevronLeft, DumbbellIcon, HomeIcon, MicIcon, PlayIcon } from "./Icons";
 import { Assistant, Sparkle, openAssistant } from "./Assistant";
 import { giddOn } from "@/lib/helpWith";
 import { update } from "@/lib/store";
@@ -55,6 +56,10 @@ function useCompactOnScroll(path: string) {
   }, [path]);
 }
 
+const WorkoutsIc = () => <Li k="dumbbell" size={22} />;
+/** You: an outlined person in a circle (mockup). */
+const YouIc = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><circle cx="12" cy="12" r="9.2" /><circle cx="12" cy="10" r="3.2" /><path d="M6.2 18.4a6.6 6.6 0 0111.6 0" /></svg>;
+
 export function TabBar({ d }: { d: Data }) {
   const path = usePathname();
   const t = trainTarget(d);
@@ -66,12 +71,12 @@ export function TabBar({ d }: { d: Data }) {
   return (
     <nav className="tabbar" aria-label="Main">
       {tab("/", "Home", HomeIcon, path === "/")}
-      {tab("/workout", "Workouts", DumbbellIcon, path === "/workout" || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/exercises") || path.startsWith("/programs") || path.startsWith("/moves"))}
+      {tab("/workout", "Workouts", WorkoutsIc, path.startsWith("/workout") || path.startsWith("/workout/browse") || path.startsWith("/workout/new") || path.startsWith("/exercises") || path.startsWith("/programs") || path.startsWith("/moves"))}
       {giddOn(d) ? (
         // Giddit is the middle button when he's on (owner, Dec 15): tap and talk. The workout in progress lives in the
         // Live pill at the top instead. With Giddit off, the middle button stays Train / Live as before.
         <button className="train-tab gidd-tab" aria-label="Talk to Giddit" aria-haspopup="dialog" onClick={() => openAssistant(undefined, true)}>
-          <span className="train-ic"><Sparkle size={26} /></span><span className="train-label">Giddit</span>
+          <span className="train-ic"><Li k="wave" size={26} sw={2} /></span><span className="train-label">Giddit</span>
         </button>
       ) : (
       <Link href={t.href} className={`train-tab ${onTrain ? "on" : ""} ${t.live ? (t.w?.status === "paused" ? "live paused" : "live") : ""}`} aria-label={t.live ? "Back to your workout in progress" : "Train: your next workout"}>
@@ -79,7 +84,7 @@ export function TabBar({ d }: { d: Data }) {
       </Link>
       )}
       {tab("/progress", "Activity", ActivityIcon, ACTIVITY.some((p) => path.startsWith(p)))}
-      {tab("/you", "You", YouIcon, YOU.some((p) => path.startsWith(p)))}
+      {tab("/you", "You", YouIc, YOU.some((p) => path.startsWith(p)))}
     </nav>
   );
 }

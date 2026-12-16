@@ -3,6 +3,7 @@
 // Customize Home (owner, Dec 12): "some people don't care about food, so they can take it off their screen". Home
 // shows This week, Today's workout and Fuel & water by default (plus the meal plan when there is one); Edit Home
 // switches any of them off and adds extras. Saved with your data, so it follows your account.
+import { Em } from "@/components/LineIcons";
 import { wants } from "@/lib/helpWith";
 import Link from "next/link";
 import { update } from "@/lib/store";
@@ -21,7 +22,7 @@ import { PRESETS } from "@/lib/content/programs";
 export const HOME_CARDS: { k: string; name: string; sub: string; on: boolean }[] = [
   { k: "today", name: "Today's workout", sub: "Start, continue or see what you did", on: true },
   { k: "program", name: "Plan progress", sub: "Where you are in your plan", on: false },
-  { k: "meals", name: "Today's meals", sub: "From your meal plan, when you have one", on: true },
+  { k: "meals", name: "Today's food", sub: "What you ate or plan to eat, with macros", on: true },
 ];
 
 // Cards about something you switched off (Settings → What do you want help with?) stay hidden.
@@ -41,7 +42,13 @@ export function HomeEditSheet({ d, onClose }: { d: Data; onClose: () => void }) 
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Edit Home" onClick={(e) => e.stopPropagation()}>
         <div className="between"><h2 className="h2" style={{ margin: 0 }}>Edit Home</h2><button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button></div>
-        <span className="small muted">Your week is always on top. Pick the cards under it. Hold Shortcuts on Home to change them.</span>
+        <span className="small muted">Your week is always on top. Pick what goes under it.</span>
+        <div className="switch-row">
+          <span><b>Shortcuts</b><span className="small muted" style={{ display: "block" }}>Journal, water, build and more</span></span>
+          <div className="seg" role="group" aria-label="How many shortcuts">
+            {([6, 3, 0] as const).map((n) => <button key={n} className={(d.quickShow ?? 6) === n ? "on" : ""} onClick={() => update((x) => { x.quickShow = n; })}>{n ? n : "Off"}</button>)}
+          </div>
+        </div>
         {HOME_CARDS.filter((c) => !OFF[c.k]?.(d)).map(row)}
         <button className="btn primary block" onClick={onClose}>Done</button>
       </div>
@@ -54,7 +61,7 @@ export function RunsCard({ d }: { d: Data }) {
   const last = runsOf(d)[0];
   return (
     <Link href={last ? `/run/${last.id}` : "/run"} className="card home-mini">
-      <span className="hm-ic" aria-hidden>🏃</span>
+      <span className="hm-ic" aria-hidden><Em e="🏃" /></span>
       <span className="grow"><b>{weekMiles(d).toFixed(1)} mi this week</b><span className="small muted">{last ? `Last: ${last.name} · ${last.miles.toFixed(2)} mi · ${clock(Math.round(last.ms / 1000))}` : "No runs yet. Tap to go for one."}</span></span>
       <span aria-hidden>›</span>
     </Link>
@@ -66,7 +73,7 @@ export function JournalCard({ d, today }: { d: Data; today: string }) {
   const e = d.journal[today];
   return (
     <Link href="/journal" className="card home-mini">
-      <span className="hm-ic" aria-hidden>📓</span>
+      <span className="hm-ic" aria-hidden><Em e="📓" /></span>
       <span className="grow"><b>{e?.notes?.trim() ? "Today's journal" : "How did today go?"}</b><span className="small muted">{e?.notes?.trim() ? e.notes.trim().slice(0, 70) : "Sleep, mood, a note. Takes a minute."}</span></span>
       <span aria-hidden>›</span>
     </Link>
@@ -116,7 +123,7 @@ export function TryPlanCard({ d }: { d: Data }) {
   const [name, , days, , weeks] = PRESETS[i];
   return (
     <Link href={`/programs?p=${i}`} className="card home-mini">
-      <span className="hm-ic" aria-hidden>📅</span>
+      <span className="hm-ic" aria-hidden><Em e="📅" /></span>
       <span className="grow"><span className="small muted">Want to try a plan?</span><b>{name}</b><span className="small muted">{days} days a week · {weeks} {weeks === 1 ? "week" : "weeks"} · see every day before you start</span></span>
       <span aria-hidden>›</span>
     </Link>
@@ -128,7 +135,7 @@ export function RecordsCard({ d }: { d: Data }) {
   const last = r[r.length - 1];
   return (
     <Link href="/progress" className="card home-mini">
-      <span className="hm-ic" aria-hidden>🏆</span>
+      <span className="hm-ic" aria-hidden><Em e="🏆" /></span>
       <span className="grow"><b>{r.length ? `${r.length} personal record${r.length === 1 ? "" : "s"}` : "No records yet"}</b><span className="small muted">{last ? `Newest: ${last.name} ${last.text}` : "Finish a workout to set your first."}</span></span>
       <span aria-hidden>›</span>
     </Link>
@@ -138,7 +145,7 @@ export function RecordsCard({ d }: { d: Data }) {
 export function SavedCard({ d }: { d: Data }) {
   return (
     <Link href="/saved" className="card home-mini">
-      <span className="hm-ic" aria-hidden>🔖</span>
+      <span className="hm-ic" aria-hidden><Em e="🔖" /></span>
       <span className="grow"><b>Saved · {d.saved.length}</b><span className="small muted">{d.saved.length ? "Your bookmarked workouts and exercises" : "Tap the bookmark on any workout to keep it here"}</span></span>
       <span aria-hidden>›</span>
     </Link>
@@ -148,7 +155,7 @@ export function SavedCard({ d }: { d: Data }) {
 export function LearnCard() {
   return (
     <Link href="/learn" className="card home-mini">
-      <span className="hm-ic" aria-hidden>🎓</span>
+      <span className="hm-ic" aria-hidden><Em e="🎓" /></span>
       <span className="grow"><b>Learn something today</b><span className="small muted">Short lessons on form, food and recovery</span></span>
       <span aria-hidden>›</span>
     </Link>

@@ -41,7 +41,7 @@ export function WeekGoal({ d, weekStart, editing = false }: { d: Data; weekStart
   return (
     <button className="week-goal on" onClick={() => setEdit(true)} aria-label="Change your goal">
       <span className="between" style={{ width: "100%" }}>
-        <b>{p.done >= p.n ? "Goal hit 🎉" : `${p.done} of ${p.n} workouts`}</b>
+        <b>{p.done >= p.n ? "Goal hit ✓" : `${p.done} of ${p.n} workouts`}</b>
         <span className="small muted">this {p.per}</span>
       </span>
       <span className="lp-bar" style={{ width: "100%" }}><span style={{ width: `${Math.round(f * 100)}%` }} /></span>

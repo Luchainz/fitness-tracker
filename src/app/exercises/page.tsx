@@ -1,5 +1,7 @@
 "use client";
 
+import { AddMine } from "@/components/AddMine";
+import { Li } from "@/components/LineIcons";
 import { muscleNote } from "@/lib/parts";
 import Link from "next/link";
 import { placeFits } from "@/lib/places";
@@ -9,8 +11,8 @@ import { BackButton, Screen } from "@/components/Chrome";
 import { ExerciseThumb } from "@/components/ExerciseFigure";
 import { CheckIcon, PlusIcon } from "@/components/Icons";
 import { BookmarkIcon } from "@/components/LibraryCards";
-import { uid, update } from "@/lib/store";
-import { BODY_PARTS, EQUIPMENT, type BodyPart, type Data, type Equipment } from "@/lib/types";
+import { update } from "@/lib/store";
+import { BODY_PARTS, EQUIPMENT, type Data } from "@/lib/types";
 import { allExercises } from "@/lib/workouts";
 import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
 import { placesOf } from "@/lib/library";
@@ -32,7 +34,6 @@ function Body({ d }: { d: Data }) {
   const [pick, setPick] = useSavedPick(d, "exercises", { sel: {}, sort: SORTS[0] });
   const [limit, setLimit] = useState(10);
   const [making, setMaking] = useState(false);
-  const [own, setOwn] = useState({ name: "", part: "Chest" as BodyPart, equipment: "Bodyweight" as Equipment, notes: "" });
 
   const text = q.trim().toLowerCase();
   const groups: Group[] = [
@@ -66,17 +67,6 @@ function Body({ d }: { d: Data }) {
   const toggleFav = (id: string) => update((dd) => {
     dd.favourites = dd.favourites.includes(id) ? dd.favourites.filter((x) => x !== id) : [...dd.favourites, id];
   });
-  const saveOwn = () => {
-    const id = `c_${uid()}`;
-    update((dd) => {
-      dd.customExercises.push({
-        id, name: own.name.trim(), body_part: own.part, equipment: own.equipment, target: "", secondary: [],
-        steps: [], notes: own.notes.trim() || undefined, mine: true,
-      });
-    });
-    setMaking(false);
-    setQ(own.name.trim());
-  };
 
   return (
     <>
@@ -118,28 +108,12 @@ function Body({ d }: { d: Data }) {
         )}
       </section>
 
+      {/* One way to add your own (Dec 16): the same form as the builder and the Workouts search. */}
       {making ? (
-        <section className="card">
-          <span className="card-title">Make my own exercise</span>
-          <input className="input" placeholder="Name" value={own.name} onChange={(e) => setOwn({ ...own, name: e.target.value })} aria-label="Name" autoFocus />
-          <div className="row">
-            <select className="select" value={own.part} onChange={(e) => setOwn({ ...own, part: e.target.value as BodyPart })} aria-label="Body part">
-              {BODY_PARTS.map((p) => <option key={p}>{p}</option>)}
-            </select>
-            <select className="select" value={own.equipment} onChange={(e) => setOwn({ ...own, equipment: e.target.value as Equipment })} aria-label="Equipment">
-              {EQUIPMENT.map((p) => <option key={p}>{p}</option>)}
-            </select>
-          </div>
-          <textarea className="textarea" placeholder="Notes and steps (optional)" value={own.notes} onChange={(e) => setOwn({ ...own, notes: e.target.value })} aria-label="Notes" />
-          <span className="small muted">Only you see it. It&apos;s marked MINE in the list.</span>
-          <div className="row">
-            <button className="btn grow" onClick={() => setMaking(false)}>Cancel</button>
-            <button className="btn primary grow" disabled={!own.name.trim()} onClick={saveOwn}>Save</button>
-          </div>
-        </section>
+        <AddMine name={q.trim() || "My exercise"} onCancel={() => setMaking(false)} onAdd={(e) => { setMaking(false); setQ(e.name); }} />
       ) : (
-        <button className="btn dashed" onClick={() => { setOwn({ ...own, name: q.trim(), part: pick.sel.parts?.length === 1 ? (pick.sel.parts[0] as BodyPart) : own.part }); setMaking(true); }}>
-          + Make my own exercise{q.trim() && list.length === 0 ? `: “${q.trim()}”` : ""}
+        <button className="add-own" onClick={() => setMaking(true)}>
+          <Li k="plus" size={18} /> <span>{q.trim() && list.length === 0 ? `Add “${q.trim()}” as my own` : "Add my own exercise"}</span>
         </button>
       )}
 

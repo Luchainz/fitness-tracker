@@ -22,6 +22,8 @@ import { savedWorkoutKeys } from "@/components/SavedRows";
 import { update } from "@/lib/store";
 import type { Data, Exercise } from "@/lib/types";
 import { findExercise } from "@/lib/workouts";
+import { wants } from "@/lib/helpWith";
+import { MealsTab } from "@/components/food/SavedMeals";
 
 export default function SavedPage() {
   return <Suspense><Screen>{(d) => <Body d={d} />}</Screen></Suspense>;
@@ -32,7 +34,8 @@ function Body({ d }: { d: Data }) {
   // Saved › Workouts = what others made that you kept (owner, Dec 15); what you built lives in Made by me.
   const keys = savedWorkoutKeys(d).filter((k) => !k.startsWith("r:"));
   const exercises = d.favourites.map((id) => findExercise(d, id)).filter((e): e is Exercise => !!e);
-  const [tab, setTab] = useState<"w" | "mine" | "ex">(params.get("tab") === "mine" ? "mine" : keys.length || !exercises.length ? "w" : "ex");
+  const food = wants(d, "food");
+  const [tab, setTab] = useState<"w" | "mine" | "ex" | "meals">(params.get("tab") === "mine" ? "mine" : params.get("tab") === "meals" && food ? "meals" : keys.length || !exercises.length ? "w" : "ex");
   const [note, setNote] = useState<Note | null>(() => takeNote());
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 6000); return () => clearTimeout(t); }, [note]);
 
@@ -43,13 +46,14 @@ function Body({ d }: { d: Data }) {
 
       {/* Sent to me (owner, Dec 15): what friends sent you, with their first name, on top of Saved. */}
       <SentToYou />
-      <div className="seg search-scope three" role="tablist" aria-label="Saved">
+      <div className={`seg search-scope ${food ? "four" : "three"}`} role="tablist" aria-label="Saved">
         <button role="tab" className={tab === "w" ? "on" : ""} aria-selected={tab === "w"} onClick={() => setTab("w")}>Workouts</button>
         <button role="tab" className={tab === "mine" ? "on" : ""} aria-selected={tab === "mine"} onClick={() => setTab("mine")}>Made by me</button>
         <button role="tab" className={tab === "ex" ? "on" : ""} aria-selected={tab === "ex"} onClick={() => setTab("ex")}>Exercises</button>
+        {food && <button role="tab" className={tab === "meals" ? "on" : ""} aria-selected={tab === "meals"} onClick={() => setTab("meals")}>Meals</button>}
       </div>
 
-      {tab === "w" ? (
+      {tab === "meals" ? <MealsTab d={d} /> : tab === "w" ? (
         keys.length ? (
           <section className="stack-sm">
             {keys.map((k) => <SavedItem key={k} d={d} k={k} onNote={setNote} />)}
@@ -76,7 +80,6 @@ function Body({ d }: { d: Data }) {
       {/* Everything else that's yours, in one place (restructure, Dec 12). */}
       <section className="card song-list" aria-label="Also yours" style={{ gap: 0 }}>
         <Link className="set-row saved-link" href="/workout?tab=sent"><b>Sent by me</b><span className="grow" /><span aria-hidden>›</span></Link>
-        <Link className="set-row saved-link" href="/food/plan"><b>Meal plan</b><span className="grow" /><span aria-hidden>›</span></Link>
       </section>
 
       {note && <NoteBar note={note} onClose={() => setNote(null)} />}

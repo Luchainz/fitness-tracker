@@ -50,7 +50,8 @@ export const BagIcon = ({ size }: P) => (
 export function OpenClose({ open, size = 18 }: { open: boolean; size?: number }) {
   return (
     <span className={`oc ${open ? "is-open" : ""}`} aria-hidden>
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 12h12" />{!open && <path d="M12 6v12" />}</svg>
+      {/* Stone look (owner's mockups, Dec 16): a quiet chevron, › when shut, turned down when open. */}
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 6l6 6-6 6" /></svg>
     </span>
   );
 }
@@ -64,3 +65,5 @@ export function ActivityIcon({ size = 24 }: { size?: number }) {
 export function AddEx({ size = 16 }: { size?: number }) {
   void size; return <span className="addx">Add exercise</span>;
 }
+export const MicIcon = ({ size }: P) => (<svg {...base(size)}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" /></svg>);
+export const DropIcon = ({ size }: P) => (<svg {...base(size)}><path d="M12 3.5s6 6.4 6 10.6a6 6 0 01-12 0c0-4.2 6-10.6 6-10.6z" /></svg>);

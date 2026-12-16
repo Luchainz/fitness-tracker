@@ -38,8 +38,12 @@ export function TimerIcon({ size = 18 }: { size?: number }) {
 
 /** Warm-up and After the workout cards (3.10): add anything, check off, edit, move, remove. */
 export function ExtrasCard({
-  where, extras, canCheck, canEdit, onChange, skipped, onSkip, n, open = true, onToggle, canSkip = false, onSwapAll, onRemoveAll, onTimer,
+  where, extras, canCheck, canEdit, onChange, skipped, onSkip, n, open = true, onToggle, canSkip = false, onSwapAll, onRemoveAll, onTimer, current = false, onAuto,
 }: {
+  /** One tap fills the recommended warm-up / cool-down for these parts (owner, Dec 16), with Undo. */
+  onAuto?: () => void;
+  /** The part you're on now (owner, Dec 15): marked even when it's folded. */
+  current?: boolean;
   where: Extra["where"];
   extras: Extra[];
   canCheck: boolean;
@@ -84,7 +88,7 @@ export function ExtrasCard({
 
   if (n !== undefined && mine.length === 0 && !adding) {
     if (!canEdit) return null;
-    return <button className="sec-add add-warm" onClick={() => setAdding(true)}>+ {where === "warmup" ? "Warm-up" : "Cool-down"} <span className="small muted">· {where === "warmup" ? "recommended" : "optional"}</span></button>;
+    return <button className="sec-add add-warm" onClick={() => { if (onAuto) { onAuto(); if (!open) onToggle?.(); } else { if (!open) onToggle?.(); setAdding(true); } }}>+ {where === "warmup" ? "Warm-up" : "Cool-down"} <span className="small muted">· recommended</span></button>;
   }
   if (n !== undefined) {
     const done = mine.filter((x) => x.done).length;
@@ -92,13 +96,17 @@ export function ExtrasCard({
     const allSkipped = skippedN > 0 && done + skippedN === mine.length;
     const skipAll = (on: boolean) => onChange((all) => all.map((x) => (x.where !== where || x.done ? x : on ? { ...x, skipped: true } : (({ skipped: _s, ...rest }) => rest)(x))));
     return (
-      <section className={`sec-card live ${open ? "" : "closed"}`} aria-label={title}>
+      <section className={`sec-card live ${open ? "" : "closed"} ${current ? "is-current" : ""}`} aria-label={title} aria-current={current ? "step" : undefined}>
         <div className="sec-head">
           <button className="row sec-toggle" style={{ gap: 12, alignItems: "center" }} onClick={onToggle} aria-expanded={open}>
             <span className="sec-n">{n}</span>
-            <span className="sec-titles"><h3>{title}</h3><small className="num">{allSkipped && !done ? "Skipped" : `${done} of ${mine.length} done${skippedN ? ` · ${skippedN} skipped` : ""}`}</small></span>
+            <span className="sec-titles"><h3>{title}{current && <span className="now-tag">Now</span>}</h3><small className="num">{allSkipped && !done ? "Skipped" : `${done} of ${mine.length} done${skippedN ? ` · ${skippedN} skipped` : ""}`}</small></span>
             <FoldChevron open={open} />
           </button>
+          {/* Skip right on top (owner, Dec 15): no need to open the warm-up or cool-down to skip it. */}
+          {canSkip && mine.length > 0 && done < mine.length && (
+            <button className={`skip-chip ${allSkipped ? "on" : ""}`} onClick={() => skipAll(!allSkipped)}>{allSkipped ? "Undo" : "Skip"}</button>
+          )}
           {canEdit && mine.length > 0 && (onSwapAll || onRemoveAll) ? (
             // The same ⋯ as every part (owner, Dec 15).
             <ActionMenu label={title} top={[{ icon: MI.add, label: "Add", onClick: () => { if (!open) onToggle?.(); setAdding(true); }, close: true }, ...(onSwapAll ? [{ icon: MI.swap, label: "Swap", onClick: onSwapAll, close: true }] : [])]}
@@ -138,9 +146,7 @@ export function ExtrasCard({
                 </div>
               );
             })}
-            {canSkip && done < mine.length && (allSkipped
-              ? <button className="sec-skip" onClick={() => skipAll(false)}>Skipped · Undo</button>
-              : <button className="sec-skip" onClick={() => skipAll(true)}>Skip</button>)}
+
             {canEdit && (adding ? (
               <div className="sec-foot stack-sm">
                 <div className="chips">

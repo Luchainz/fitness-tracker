@@ -117,7 +117,7 @@ function Body({ d }: { d: Data }) {
         const mine = mediaWhere(d, (m) => m.where === "workout" && m.workoutId === w.id);
         return mine.length ? (
           <section className="card" style={{ marginTop: 14 }}>
-            <span className="card-title">📷 Photos &amp; videos</span>
+            <span className="card-title">Photos &amp; videos</span>
             <MediaStrip items={mine} owner={{ where: "workout", workoutId: w.id, date: w.date }} size={84} />
           </section>
         ) : null;

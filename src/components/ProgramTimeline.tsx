@@ -57,7 +57,7 @@ export function ProgramTimeline({ d }: { d: Data }) {
         <span className="sec-label">12-week program</span>
         <span className="small muted">Started {shortDate(start)}</span>
       </div>
-      <b className="program-head">{over ? "12 weeks done 🎉" : <>Week {week} of 12 · <span className="accent">{PHASES[phase].name}</span></>}</b>
+      <b className="program-head">{over ? "12 weeks done" : <>Week {week} of 12 · <span className="accent">{PHASES[phase].name}</span></>}</b>
       <div className="program-weeks" role="group" aria-label={`Week ${week} of 12. Tap a week to open it`}>
         {Array.from({ length: 12 }, (_, i) => {
           const n = i + 1, c = weekDone(n);

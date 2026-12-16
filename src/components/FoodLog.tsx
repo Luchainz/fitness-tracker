@@ -3,7 +3,9 @@
 // Log food and drinks with their numbers (owner, Dec 10): type it, snap a photo or scan a barcode. GIDDIT fills in
 // calories, protein, carbs and fat; you can change any number before saving. Today's totals sit on top, against an
 // optional daily goal ("2,200 goal − 1,240 food = 960 left").
+import { Em } from "@/components/LineIcons";
 import { useEffect, useRef, useState } from "react";
+import { validCode } from "@/lib/nutrition";
 import { lookupBarcode, macroLine, photoToBase64, recognize, sumFoods, totals, type Food } from "@/lib/food";
 import { uid, update } from "@/lib/store";
 import { Tick } from "./Tick";
@@ -84,7 +86,7 @@ export function AddFood({ cat, time, set, onSaved }: { cat: MealCategory; time: 
     <div className="stack-sm">
       <div className="food-modes" role="tablist" aria-label="How to add">
         {([["type", "✍️", "Type"], ["photo", "📷", "Photo"], ["scan", "▦", "Scan"]] as const).map(([k, ic, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""} onClick={() => { setMode(k); setMsg(""); if (k === "photo") file.current?.click(); }}><span aria-hidden>{ic}</span> {l}</button>
+          <button key={k} type="button" role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""} onClick={() => { setMode(k); setMsg(""); if (k === "photo") file.current?.click(); }}><span aria-hidden><Em e={ic} size={16} /></span> {l}</button>
         ))}
       </div>
 
@@ -108,7 +110,7 @@ export function AddFood({ cat, time, set, onSaved }: { cat: MealCategory; time: 
       <input ref={file} type="file" accept="image/*" capture="environment" hidden onChange={(ev) => { void photo(ev.target.files?.[0]); ev.target.value = ""; }} aria-label="Photo of your food" />
       {mode === "photo" && !items.length && (
         <button type="button" className="food-drop" onClick={() => file.current?.click()} disabled={busy}>
-          <span aria-hidden style={{ fontSize: 28 }}>📷</span><b>{busy ? "Looking…" : "Take or choose a photo"}</b><span className="small muted">A plate, a drink, or a nutrition label</span>
+          <span aria-hidden><Em e="📷" size={28} /></span><b>{busy ? "Looking…" : "Take or choose a photo"}</b><span className="small muted">A plate, a drink, or a nutrition label</span>
         </button>
       )}
       {mode === "scan" && !items.length && <BarcodeScan onCode={scanned} busy={busy} />}
@@ -148,33 +150,86 @@ export function AddFood({ cat, time, set, onSaved }: { cat: MealCategory; time: 
 }
 
 /** Live barcode scan with the back camera; type the number if the camera isn't available. */
+/** Barcode scanner (owner, Dec 15: "make sure that works proficiently"). The phone's own barcode reader when the
+ *  browser has one (Chrome on Android), otherwise ZXing tuned for food labels only (EAN-13, EAN-8, UPC-A, UPC-E) with
+ *  try-harder. Asks for a sharp HD picture with continuous focus, checks the barcode's check digit (or needs the same
+ *  read twice) so a smudged label can't look up the wrong food, and offers the flashlight where the phone has one. */
 export function BarcodeScan({ onCode, busy }: { onCode: (code: string) => void; busy: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [err, setErr] = useState("");
   const [typed, setTyped] = useState("");
+  const [torch, setTorch] = useState<null | boolean>(null); // null = this camera has no light
+  const track = useRef<MediaStreamTrack | null>(null);
   const cb = useRef(onCode);
   cb.current = onCode;
   useEffect(() => {
-    let stop: (() => void) | undefined;
-    let done = false;
+    let done = false, last = "", timer = 0;
+    let stream: MediaStream | null = null;
+    let stopZxing: (() => void) | undefined;
+    const accept = (raw: string) => {
+      const code = raw.replace(/\D/g, "");
+      if (done || code.length < 8) return;
+      if (!validCode(code) && code !== last) { last = code; return; }
+      done = true;
+      navigator.vibrate?.(60);
+      cb.current(code);
+    };
     (async () => {
       try {
-        const { BrowserMultiFormatReader } = await import("@zxing/browser");
-        const reader = new BrowserMultiFormatReader();
-        const controls = await reader.decodeFromConstraints({ video: { facingMode: "environment" } }, video.current!, (result) => {
-          if (result && !done) { done = true; controls.stop(); cb.current(result.getText()); }
-        });
-        stop = () => controls.stop();
-      } catch {
-        setErr("Camera isn't available here. Type the barcode number instead.");
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+        if (done) { stream.getTracks().forEach((t) => t.stop()); return; }
+        const t = stream.getVideoTracks()[0];
+        track.current = t;
+        const caps = (t.getCapabilities?.() ?? {}) as MediaTrackCapabilities & { focusMode?: string[]; torch?: boolean };
+        if (caps.focusMode?.includes("continuous")) await t.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => {});
+        if (caps.torch) setTorch(false);
+        const v = video.current!;
+        v.srcObject = stream;
+        await v.play().catch(() => {});
+        const BD = (window as unknown as { BarcodeDetector?: { new (o: { formats: string[] }): { detect: (s: HTMLVideoElement) => Promise<{ rawValue: string }[]> }; getSupportedFormats?: () => Promise<string[]> } }).BarcodeDetector;
+        const want = ["ean_13", "ean_8", "upc_a", "upc_e"];
+        const have = BD ? await BD.getSupportedFormats?.().catch(() => [] as string[]) : [];
+        const formats = (have ?? []).filter((f) => want.includes(f));
+        if (BD && formats.length) {
+          const det = new BD({ formats });
+          const tick = async () => {
+            if (done) return;
+            if (v.readyState >= 2) { try { const r = await det.detect(v); if (r[0]) accept(r[0].rawValue); } catch { /* next frame */ } }
+            timer = window.setTimeout(tick, 120);
+          };
+          void tick();
+        } else {
+          const [{ BrowserMultiFormatReader }, { BarcodeFormat, DecodeHintType }] = await Promise.all([import("@zxing/browser"), import("@zxing/library")]);
+          const hints = new Map<number, unknown>([
+            [DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E]],
+            [DecodeHintType.TRY_HARDER, true],
+          ]);
+          const reader = new BrowserMultiFormatReader(hints as never, { delayBetweenScanAttempts: 100 });
+          const controls = await reader.decodeFromStream(stream, v, (result) => { if (result) accept(result.getText()); });
+          stopZxing = () => controls.stop();
+          if (done) stopZxing();
+        }
+      } catch (e) {
+        const name = (e as { name?: string })?.name;
+        setErr(name === "NotAllowedError" ? "Camera is blocked for GIDDIT. Allow it in your browser settings, or type the barcode number." : "Camera isn't available here. Type the barcode number instead.");
       }
     })();
-    return () => { done = true; stop?.(); };
+    return () => { done = true; window.clearTimeout(timer); stopZxing?.(); stream?.getTracks().forEach((t) => t.stop()); track.current = null; };
   }, []);
+  const light = async () => {
+    const t = track.current; if (!t || torch === null) return;
+    await t.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }).then(() => setTorch(!torch)).catch(() => setTorch(null));
+  };
   return (
     <div className="stack-sm">
-      {!err && <div className="scan-box"><video ref={video} muted playsInline aria-label="Camera: point it at a barcode" /><span className="scan-line" aria-hidden /></div>}
-      <span className="small muted">{err || "Point the camera at the barcode."}</span>
+      {!err && (
+        <div className="scan-box">
+          <video ref={video} muted playsInline autoPlay aria-label="Camera: point it at a barcode" />
+          <span className="scan-line" aria-hidden />
+          {torch !== null && <button className="scan-torch" aria-pressed={torch} aria-label={torch ? "Light off" : "Light on"} onClick={light}>{torch ? "Light off" : "Light"}</button>}
+        </div>
+      )}
+      <span className="small muted">{err || (busy ? "Looking it up…" : "Point the camera at the barcode. Hold it steady, a hand's length away.")}</span>
       <form className="row" style={{ gap: 8 }} onSubmit={(ev) => { ev.preventDefault(); if (typed.trim()) onCode(typed.trim()); }}>
         <input className="input sm grow" inputMode="numeric" placeholder="Or type the barcode number" value={typed} onChange={(ev) => setTyped(ev.target.value)} aria-label="Barcode number" />
         <button className="btn small" type="submit" disabled={!typed.trim() || busy}>Look up</button>

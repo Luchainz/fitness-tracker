@@ -6,8 +6,8 @@ import { WorkoutsTabs } from "@/components/WorkoutsTabs";
 import Link from "next/link";
 import { CATEGORY_ABOUT, PART_ABOUT, READ, WHY, type About } from "@/lib/content/about";
 import { LESSONS } from "@/lib/content/learn";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { OpenClose } from "@/components/Icons";
 import { BackButton, Screen } from "@/components/Chrome";
 import { CategoryCard, LibRow, PartCard } from "@/components/LibraryCards";
@@ -43,6 +43,11 @@ function Body({ d }: { d: Data }) {
   const who = !cat && !pt ? whoOf(params.get("who")) : null;
   const shelfKey = params.get("shelf") as ShelfKey | null;
   const shelf = shelfKey && SHELVES[shelfKey] ? SHELVES[shelfKey] : null;
+  // The old everything-library (Filter & sort) is gone (owner, Dec 15 cleanup): Workouts' find box and Curated cards
+  // cover it. Only a category, body part, group or shelf opens here now.
+  const router = useRouter();
+  const bare = !cat && !pt && !who && !shelf && !params.get("q");
+  useEffect(() => { if (bare) router.replace("/workout"); }, [bare, router]);
   const [shelfPick, setShelfPick] = useState<FPick>({ sel: {}, sort: WORKOUT_SORTS[0] });
   const fit = shelf ? shelfFit(shelf.key, defaultFit(d)) : defaultFit(d);
   const base = shelf ? shelfList(shelf.key, d, defaultFit(d)) : who ? WHO[who].list() : (pt ? workoutsFor(pt.part, fit).filter((w) => !cat || fitsCategory(w, cat.key)) : cat ? inCategory(cat.key) : LIBRARY);
@@ -208,7 +213,7 @@ function AboutCard({ a, title, why, read }: { a?: About; title: string; why?: st
           <dt>Good for</dt><dd>{a.good}</dd>
         </dl>
       )}
-      {open && reads.map((l) => <Link key={l.id} className="link small" href={`/learn?open=${l.id}`}>{l.emoji} Read: {l.title} ›</Link>)}
+      {open && reads.map((l) => <Link key={l.id} className="link small" href={`/learn?open=${l.id}`}>Read: {l.title} ›</Link>)}
     </section>
   );
 }

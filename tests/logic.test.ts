@@ -7,6 +7,10 @@ import { estimateSeconds, STARTER } from "../src/lib/workouts";
 import { keywordMatch, balanceText } from "../src/lib/queue";
 import { blankEntry, logValue, logsOf, parseClock, removeLog, setValue, sleepBetween } from "../src/lib/journal";
 import type { Data } from "../src/lib/types";
+import { parseFoodText } from "../src/lib/foodLookup";
+import { decodeLink, encodeLink, mealsPayload, readShared } from "../src/lib/share";
+import { codeVariants, packOf, validCode } from "../src/lib/nutrition";
+import { scaleMicros, sumMicros, microsFromOff } from "../src/lib/micros";
 
 let fails = 0, passes = 0;
 const ok = (cond: boolean, msg: string) => { if (cond) passes++; else { fails++; console.log("FAIL", msg); } };
@@ -145,6 +149,76 @@ ok(balanceText(STARTER.filter((e) => ["Arms", "Legs"].includes(e.body_part)).sli
   for (const [m, k] of [["Dumbbell goblet squat · 20 lb", "goblet-squat"], ["Sit-to-stand from a chair", "goblet-squat"], ["Bird dog", "bird-dog"], ["Seated band row", "row"], ["Band pull-apart", "pull-apart"], ["World's greatest stretch", "wgs"], ["Incline push-up", "push-up"], ["Seated band anti-rotation press", "pallof"]]) ok(foundationFor(m)?.key === k, `${m} → ${k}`);
   for (const k of ["tmpl-universal-20", "tmpl-seated-power", "tmpl-gym-athletic"]) ok(!!LIBRARY_ALL.find((w) => w.key === k), `template ${k}`);
   ok(LIBRARY_ALL.find((w) => w.key === "tmpl-seated-power")!.seated === true, "seated template is seated");
+}
+
+// Food words → items and amounts (Dec 15: "a chicken breast and a half with some rice, yogurt with some nuts").
+{
+  const P = (t: string) => parseFoodText(t).map((x) => `${x.qty}|${x.unit ?? ""}|${x.name}`);
+  const eq = (t: string, want: string[]) => ok(JSON.stringify(P(t)) === JSON.stringify(want), `parse "${t}" → ${JSON.stringify(P(t))}`);
+  eq("a chicken breast and a half with some rice", ["1.5||chicken breast", "1||rice"]);
+  eq("1.5 chicken breasts + 1 cup rice, yogurt with almonds", ["1.5||chicken breasts", "1|cup|rice", "1||yogurt", "1||almonds"]);
+  eq("one and a half cups of rice", ["1.5|cup|rice"]);
+  eq("half a cup of oats", ["0.5|cup|oats"]);
+  eq("1½ cups milk", ["1.5|cup|milk"]);
+  eq("1 1/2 cups rice", ["1.5|cup|rice"]);
+  eq("chicken breast x2", ["2||chicken breast"]);
+  eq("mac and cheese and a banana", ["1||mac and cheese", "1||banana"]);
+  eq("2 eggs, 1 cup rice and 6 oz chicken", ["2||eggs", "1|cup|rice", "6|oz|chicken"]);
+  eq("trail mix 2 cups", ["1||trail mix 2 cups"]);
+}
+// Barcodes: check digits catch misreads; UPC-A and EAN-13 are the same product.
+ok(validCode("3017620422003") && validCode("049000028911") && !validCode("049000028912") && validCode("96385074"), "barcode check digits");
+ok(JSON.stringify(codeVariants("049000028911")) === JSON.stringify(["049000028911", "0049000028911"]), "UPC-A also tried as EAN-13");
+// Micros: scaled and summed, label grams → mg.
+ok(JSON.stringify(scaleMicros({ sodium: 100, fiber: 1.25 }, 1.5)) === JSON.stringify({ sodium: 150, fiber: 1.9 }), "micros scale");
+ok(sumMicros([{ sodium: 100 }, undefined, { sodium: 50, iron: 2 }]).withData === 2 && sumMicros([{ sodium: 100 }, { sodium: 50 }]).m.sodium === 150, "micros sum");
+ok(microsFromOff({ sodium_100g: 0.0428, "vitamin-d_100g": 0.000002 }, "_100g")?.sodium === 43 && microsFromOff({ "vitamin-d_100g": 0.000002 }, "_100g")?.vitD === 2, "Open Food Facts grams → mg / mcg");
+
+// Meals travel as a link with only names and words (numbers are looked up again where it opens).
+{
+  const o = mealsPayload("Sunday meal prep", [{ name: "Taco bowl", items: "1 lb ground beef\n2 cups rice", makes: 4 }, { name: "Loaded fries", items: "2 potatoes" }], 5, "Lu");
+  const back = readShared(`#${encodeLink(o)}`);
+  ok(!!back && back.t === "f" && back.days === 5 && back.meals[0][2] === 4 && back.meals[1][2] === 1 && back.meals[0][1].includes("\n"), "meal plan link round-trips");
+  ok(JSON.stringify(decodeLink(encodeLink(o))) === JSON.stringify(o), "meal link decodes the same");
+}
+
+// Food for a day (owner, Dec 15): eaten vs planned, meals grouped, one-tap again, Giddit's 2 picks.
+{
+  const { mealGroups, dayTotals, recentGroups } = require("../src/lib/dayMeals") as typeof import("../src/lib/dayMeals");
+  const { mealPicks } = require("../src/lib/mealPicks") as typeof import("../src/lib/mealPicks");
+  const { totals } = require("../src/lib/food") as typeof import("../src/lib/food");
+  const day = "2026-12-15", prev = "2026-12-14";
+  const fd = structuredClone(d) as Data;
+  fd.journal = {
+    [prev]: { date: prev, notes: "", meals: [
+      { uid: "a", cat: "lunch", time: "12:00", text: "Chicken breast", said: "6 oz chicken breast", kcal: 280, protein: 52, carbs: 0, fat: 6 },
+      { uid: "b", cat: "lunch", time: "12:00", text: "White rice", said: "1 cup white rice", kcal: 205, protein: 4, carbs: 45, fat: 0 },
+    ] },
+    [day]: { date: day, notes: "", meals: [
+      { uid: "c", cat: "breakfast", time: "08:00", text: "Eggs", kcal: 210, protein: 18, carbs: 2, fat: 15 },
+      { uid: "e", cat: "dinner", time: "", text: "Salmon", kcal: 350, protein: 34, carbs: 0, fat: 22, planned: true },
+    ] },
+  } as unknown as Data["journal"];
+  const t = dayTotals(fd, day);
+  ok(t.eaten.kcal === 210 && t.planned.kcal === 350, `eaten ${t.eaten.kcal} / planned ${t.planned.kcal}`);
+  ok(totals(fd.journal[day].meals).kcal === 210, "planned food doesn't count as eaten");
+  const gs = mealGroups(fd, prev);
+  ok(gs.length === 1 && gs[0].kcal === 485 && gs[0].items === "6 oz chicken breast\n1 cup white rice", `lunch group ${JSON.stringify(gs[0]?.items)}`);
+  ok(mealGroups(fd, day).map((g) => g.cat).join() === "breakfast,dinner" && mealGroups(fd, day)[1].planned, "groups in meal order, dinner planned");
+  ok(recentGroups(fd, day).some((g) => g.text === "Chicken breast, White rice"), "recent meals for one tap");
+  for (const c of ["breakfast", "lunch", "dinner", "snack"] as const) {
+    const p = mealPicks(fd, day, c);
+    ok(p.length === 2 && p.every((x) => x.why.length > 5) && new Set(p.map((x) => x.key)).size === 2, `2 picks with reasons for ${c}: ${p.map((x) => x.name).join(" / ")}`);
+  }
+  fd.foodAvoid = ["chicken", "salmon", "beef"];
+  ok(mealPicks(fd, day, "dinner").every((p) => !/chicken|salmon|beef/i.test(p.items)), "picks leave out foods you avoid");
+}
+
+{
+  const h = parseFoodText("1/2 cup oats, 3/4 cup rice");
+  ok(h[0].qty === 0.5 && h[0].unit === "cup" && h[0].name === "oats" && h[1].qty === 0.75, `"1/2 cup oats" reads as half a cup: ${JSON.stringify(h)}`);
+  // Scan a container (Dec 16): ¼ ½ ¾ All only when the label gives both weights.
+  ok(packOf({ product_quantity: 500, serving_quantity: 125 }, "1 cup (125 g)") === 4 && packOf({ product_quantity: "300" }, "100 g") === 3 && packOf({ product_quantity: 30, serving_quantity: 30 }, "1 bar") === undefined && packOf({}, "100 g") === undefined, "packOf counts servings in a container");
 }
 
 console.log(`${passes} passed, ${fails} failed`);

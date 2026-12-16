@@ -14,6 +14,7 @@ import { nextMonday, programWorkouts } from "@/lib/programs";
 import { readShared, sharedBlocks, type Shared } from "@/lib/share";
 import { countSave, reportItem } from "@/lib/members";
 import { uid, update } from "@/lib/store";
+import { SharedMealsView } from "@/components/food/SharedMeals";
 import type { Data, ProgramRun, Workout } from "@/lib/types";
 
 export default function ImportPage() {
@@ -51,6 +52,8 @@ function Body({ d }: { d: Data }) {
       </div>
     );
   }
+
+  if (o.t === "f") return <SharedMealsView o={o} onSaved={saved} />;
 
   if (o.t === "p") {
     const c = o.c;

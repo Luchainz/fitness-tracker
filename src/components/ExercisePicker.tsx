@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { uid, update } from "@/lib/store";
-import { EQUIPMENT, type BlockPart, type BodyPart, type Data, type Equipment } from "@/lib/types";
+import { EQUIPMENT, type BlockPart, type Data, type Equipment } from "@/lib/types";
 import { MUSCLES_BY_PART, forMuscle, mainMuscle } from "@/lib/muscles";
 import { HIIT_MOVES, allExercises, hiitExerciseId } from "@/lib/workouts";
 import Link from "next/link";
@@ -13,6 +12,7 @@ import { GiddRecs } from "./GiddRecs";
 import { recsFor } from "@/lib/pairs";
 import { findExercise } from "@/lib/workouts";
 import type { Exercise } from "@/lib/types";
+import { AddMine } from "./AddMine";
 
 export type Picked = { id: string; name: string; equipment: string; muscle?: string | null };
 
@@ -33,6 +33,7 @@ export function ExercisePicker({
   const [q, setQ] = useState("");
   const [muscle, setMuscle] = useState<string | null>(null);
   const [all, setAll] = useState(false);
+  const [making, setMaking] = useState(false);
   let hidden = 0;
   const text = q.trim().toLowerCase();
   const muscles = part === "HIIT" ? [] : MUSCLES_BY_PART[part];
@@ -63,19 +64,12 @@ export function ExercisePicker({
   const recs = part === "HIIT" || text ? [] : recsFor(d, { moves, part });
   const exact = results.some((r) => r.name.toLowerCase() === text);
 
+  // Not in the library (owner, Dec 16): HIIT takes the name as it is; anywhere else it becomes your own exercise,
+  // with the muscles it works guessed and ready to change (AddMine).
   const makeOwn = () => {
     const name = q.trim();
-    if (part === "HIIT") {
-      onPick({ id: hiitExerciseId(name), name, equipment: "Bodyweight" });
-    } else {
-      const id = `c_${uid()}`;
-      const eq: Equipment = equipment || "Other";
-      update((dd) => {
-        dd.customExercises.push({ id, name, body_part: part as BodyPart, equipment: eq, target: "", secondary: [], steps: [], mine: true });
-      });
-      onPick({ id, name, equipment: eq });
-    }
-    setQ("");
+    if (part === "HIIT") { onPick({ id: hiitExerciseId(name), name, equipment: "Bodyweight" }); setQ(""); }
+    else setMaking(true);
   };
 
   return (
@@ -111,11 +105,12 @@ export function ExercisePicker({
             {also.map((r) => <Row key={r.id} r={r} onPick={onPick} helper={muscle!} part={part} on={picked?.includes(r.id)} />)}
           </>
         )}
-        {text && !exact && (
-          <button className="link" style={{ textAlign: "left", padding: "6px 0" }} onClick={makeOwn}>
-            + Make my own: “{q.trim()}”
+        {text && !exact && !making && (
+          <button className="add-own" onClick={makeOwn}>
+            <PlusIcon size={18} /> <span>Add “{q.trim()}” as my own</span>
           </button>
         )}
+        {making && <AddMine name={q} onCancel={() => setMaking(false)} onAdd={(e) => { onPick({ id: e.id, name: e.name, equipment: e.equipment, muscle: mainMuscle(e) }); setMaking(false); setQ(""); }} />}
       </div>
       {doneLabel && <button className="btn small" onClick={onClose}>{doneLabel}</button>}
     </div>

@@ -2,6 +2,7 @@
 
 // Meet Giddit, your trainer (owner, Dec 12): who he is, why he helps, and the one switch that turns him on or off. With him
 // off, every tool still works on your own.
+import { Em } from "@/components/LineIcons";
 import Link from "next/link";
 import { BackButton, Screen } from "@/components/Chrome";
 import { GiddSwitch } from "@/components/GiddSwitch";
@@ -48,7 +49,7 @@ function Body({ d }: { d: Data }) {
         <h2 className="shelf-title">What he does</h2>
         <div className="card" style={{ gap: 0, padding: "2px 14px" }}>
           {DOES.map(([ic, t, s]) => (
-            <div key={t} className="gidd-row"><span className="more-ic" aria-hidden>{ic}</span><span className="grow"><b style={{ display: "block" }}>{t}</b><span className="small muted">{s}</span></span></div>
+            <div key={t} className="gidd-row"><span className="more-ic" aria-hidden><Em e={ic} /></span><span className="grow"><b style={{ display: "block" }}>{t}</b><span className="small muted">{s}</span></span></div>
           ))}
         </div>
       </section>

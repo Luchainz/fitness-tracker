@@ -1,5 +1,6 @@
 "use client";
 
+import { Em } from "@/components/LineIcons";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -119,13 +120,13 @@ function Friends({ me }: { me: string }) {
           const mine = a.cheers.includes(me);
           return (
             <div key={a.id} className="card" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <span aria-hidden style={{ fontSize: 22 }}>{ICON[a.kind]}</span>
+              <span aria-hidden><Em e={ICON[a.kind]} size={22} /></span>
               <span className="grow">
                 <b>{who?.first_name || "A friend"}</b> {a.kind === "workout" ? "finished" : a.kind === "badge" ? "earned" : a.kind === "program" ? "started" : "set"} <b>{a.title}</b>
                 <span className="small muted" style={{ display: "block" }}>{shortDate(a.day)}{a.detail ? ` · ${a.detail}` : ""}</span>
               </span>
               <button className={`chip ${mine ? "on" : ""}`} aria-pressed={mine} aria-label={mine ? "Take back cheer" : "Cheer"} onClick={async () => { await cheer(a.id, !mine, a.user_id); void load(); }}>
-                👏 {a.cheers.length || ""}
+                <Em e="👏" size={16} /> {a.cheers.length || ""}
               </button>
             </div>
           );

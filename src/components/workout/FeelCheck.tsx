@@ -22,7 +22,7 @@ export function WaterNudge({ d, w }: { d: Data; w: Workout }) {
   });
   return (
     <div className="water-nudge" role="note">
-      <span className="small grow">💧 {water ? `Only ${water} oz of water so far.` : "No water logged yet."} Drink some before you start.</span>
+      <span className="small grow">{water ? `Only ${water} oz of water so far.` : "No water logged yet."} Drink some before you start.</span>
       <button className="btn tiny primary" onClick={drink}>+16 oz</button>
     </div>
   );

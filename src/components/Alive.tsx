@@ -2,6 +2,7 @@
 
 // "Make it feel alive" on Home (owner, Dec 12, round 24): the Sunday recap (or a fresh-week start when there's
 // nothing to recap: no guilt, one easy pick), and Repeat last workout in one tap.
+import { Em } from "@/components/LineIcons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { recapWeek, weekRecap } from "@/lib/alive";
@@ -42,7 +43,7 @@ export function WeekRecapCard({ d }: { d: Data }) {
         <button className="icon-x" onClick={close} aria-label="Close the recap"><XIcon size={16} /></button>
       </div>
       <div className="recap-stats">{stats.map(([v, k]) => <span key={k}><b className="num">{v}</b><small>{k}</small></span>)}</div>
-      {r.best && <span className="recap-line">🏆 <b>{r.best.name}</b> · {r.best.text}</span>}
+      {r.best && <span className="recap-line"><Em e="🏆" size={16} /> <b>{r.best.name}</b> · {r.best.text}</span>}
       <Link className="recap-aim" href={r.aim.href}><span className="sec-label">Next week</span><span>{r.aim.text}</span></Link>
     </section>
   );

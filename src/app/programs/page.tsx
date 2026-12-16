@@ -1,5 +1,6 @@
 "use client";
 
+import { Em } from "@/components/LineIcons";
 import { AppHeader } from "@/components/Brand";
 import Link from "next/link";
 import { AddEx, OpenClose } from "@/components/Icons";
@@ -103,7 +104,7 @@ function Body({ d }: { d: Data }) {
         <span className="small muted">It goes on your calendar from {shortDate(nextMonday())}.</span>
         {msg && <span className="small accent" role="status">{msg}</span>}
         <div className="row">
-          <button className="btn icon-only" aria-label="Save for later" onClick={saveForLater}>🔖</button>
+          <button className="btn icon-only" aria-label="Save for later" onClick={saveForLater}><Em e="🔖" /></button>
           <button className="btn primary grow" disabled={msg.startsWith("Started")} onClick={() => { start(); }}>{msg.startsWith("Started") ? "Started ✓" : "Start plan"}</button>
         </div>
         {msg.startsWith("Started") && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => router.push("/progress")}>See it on the calendar ›</button>}

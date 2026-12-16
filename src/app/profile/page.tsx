@@ -126,6 +126,10 @@ function Profile({ d }: { d: Data }) {
         </div>
       </section>
 
+      {/* About you (owner, Dec 15): height, weight and age together under the person, change one or all, one Save.
+          Optional, so Giddit can tailor things. Weight is no longer a Home shortcut. */}
+      <AboutYou d={d} />
+
       {!a.user && a.backend && (
         <Link href="/account" className="card featured">
           <b>Sign in or create an account</b>
@@ -133,7 +137,7 @@ function Profile({ d }: { d: Data }) {
         </Link>
       )}
 
-      <SettingsGroup k="training" title="Training" sub="Giddit, level, about you, injuries">
+      <SettingsGroup k="training" title="Training" sub="Giddit, level, injuries">
       {/* Giddit Trainer on or off (owner, Dec 12). */}
       <section className="card stack-sm">
         <GiddSwitch on={giddOn(d)} onChange={(v) => update((x) => { x.giddOn = v; })} />
@@ -183,9 +187,6 @@ function Profile({ d }: { d: Data }) {
           </div>
         </div>
       </section>
-
-      {/* About you (owner, Dec 15): height, weight and age, optional, so Giddit can tailor things. */}
-      <AboutYou d={d} />
 
       {/* Injuries & limits (owner, Dec 12). */}
       <section className="card stack-sm">

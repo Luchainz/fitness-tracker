@@ -3,14 +3,19 @@ import type { Data, Notify, Settings, Theme } from "./types";
 // Theme colour (handoff section 2, "Theme colour"). Everything that uses the accent follows one hue / strength /
 // brightness. Colours that carry meaning (options A–D, muscles, lesson topics, friend-blue, status) never change.
 
-export const GREEN: Theme = { h: 80, s: 89, l: 60, name: "Green" };
+/** The GIDDIT brand look (Luchainz's stone mockups, Dec 16): black buttons on warm off-white, green for done and
+ *  progress. Kept under the old name so saved settings still match. */
+export const GREEN: Theme = { h: 150, s: 75, l: 29, name: "Ink & green" };
+/** Saved before Dec 16's stone look: the calm teal brand. Treated as the brand so nobody is left on a stray teal. */
+const OLD_BRAND = { h: 173, s: 80, l: 30 };
 
 export const QUICK_PICKS: Theme[] = [
   GREEN,
+  { h: 173, s: 80, l: 40, name: "Teal" },
+  { h: 80, s: 89, l: 60, name: "Lime" },
   { h: 322, s: 85, l: 68, name: "Pink" },
   { h: 268, s: 85, l: 68, name: "Purple" },
   { h: 212, s: 95, l: 62, name: "Blue" },
-  { h: 168, s: 70, l: 55, name: "Teal" },
   { h: 28, s: 100, l: 60, name: "Orange" },
   { h: 2, s: 90, l: 62, name: "Red" },
   { h: 46, s: 95, l: 55, name: "Gold" },
@@ -42,13 +47,14 @@ export type Mode = "light" | "dark";
 /** The accent tokens for a theme, as CSS custom properties. In light mode `--accent` is the deeper shade for text and
  * lines on white, and `--accent-fill` the bright one buttons are filled with; in dark mode they're the same. */
 export function themeVars(t: Theme, mode: Mode = "light"): Record<string, string> {
+  // The brand colour is checked before clamping: its lightness (30) sits below the range picked colours use.
+  const brand = [GREEN, OLD_BRAND].some((b) => t.h === b.h && t.s === b.s && t.l === b.l);
   const h = clamp(t.h, 0, 360), s = clamp(t.s, 0, 100), l = clamp(t.l, 45, 75);
-  const brand = h === GREEN.h && s === GREEN.s && l === GREEN.l;
   if (mode === "light") {
     if (brand) {
       return {
-        "--accent": "#4d7c0f", "--accent-fill": "#b8f227", "--accent-hover": "#a3dc18", "--on-accent": "#0c1400",
-        "--accent-soft-bg": "#ecfccb", "--accent-border": "#bef264", "--accent-done-bg": "#f7fee7",
+        "--accent": "#0a7c56", "--accent-fill": "#141518", "--accent-hover": "#26282e", "--on-accent": "#ffffff",
+        "--accent-soft-bg": "rgba(16, 185, 129, .12)", "--accent-border": "#b5e3d1", "--accent-done-bg": "#eef8f3",
       };
     }
     return {
@@ -61,11 +67,11 @@ export function themeVars(t: Theme, mode: Mode = "light"): Record<string, string
       "--accent-done-bg": hex(h, 0.6 * s, 97),
     };
   }
-  // The brand green keeps its exact hexes.
+  // The brand look keeps its exact hexes: light buttons on a near-black page in dark mode.
   if (brand) {
     return {
-      "--accent": "#b8f227", "--accent-fill": "#b8f227", "--accent-hover": "#a3dc18", "--on-accent": "#0c1400",
-      "--accent-soft-bg": "#26330f", "--accent-border": "#3a4a1c", "--accent-done-bg": "#141c10",
+      "--accent": "#34d399", "--accent-fill": "#f2efe9", "--accent-hover": "#ffffff", "--on-accent": "#141518",
+      "--accent-soft-bg": "#14261c", "--accent-border": "#244a33", "--accent-done-bg": "#101a14",
     };
   }
   return {
@@ -93,7 +99,7 @@ export function applyTheme(t: Theme | undefined, el: HTMLElement = document.docu
   for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v);
   if (root) {
     try { localStorage.setItem(THEME_CACHE, JSON.stringify({ mode: m, vars })); } catch {}
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m === "dark" ? "#0B0D0F" : "#F4F6F8");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m === "dark" ? "#121211" : "#F5F4F0");
   }
 }
 
@@ -105,5 +111,5 @@ export const settingsOf = (d: Data | null): Settings => ({ ...DEFAULT_SETTINGS, 
 /** The last theme's CSS values, kept so the next visit can paint it before the app loads (see THEME_BOOT). */
 export const THEME_CACHE = "giddit:theme";
 
-/** Run before the page paints, so a saved theme shows without a flash of green. */
+/** Run before the page paints, so a saved theme shows without a flash of the wrong colour. */
 export const THEME_BOOT = `try{var c=JSON.parse(localStorage.getItem("${THEME_CACHE}")||"null"),r=document.documentElement;if(c&&c.vars){r.dataset.mode=c.mode==="dark"?"dark":"light";for(var k in c.vars)r.style.setProperty(k,c.vars[k])}}catch(e){}`;

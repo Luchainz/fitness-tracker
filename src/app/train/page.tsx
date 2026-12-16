@@ -57,7 +57,7 @@ function Body({ d }: { d: Data }) {
           <p className="muted">Want to start something? Pick a ready-made workout or build one from the exercises you like.</p>
           <div className="row" style={{ gap: 10, alignSelf: "stretch" }}>
             <Link className="btn primary grow" href="/workout">Find a workout</Link>
-            <Link className="btn grow" href="/workout/new">Build my own</Link>
+            <Link className="btn grow" href="/workout/categories">Build my own</Link>
           </div>
         </section>
       )}

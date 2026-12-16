@@ -2,6 +2,7 @@
 
 // Giddit's card at the top of Home (owner, Dec 12): he calls the shots for today. What's on, water, what to eat (your
 // meal plan if you have one), and calories for today and the workouts coming up. Every row does something.
+import { Em } from "@/components/LineIcons";
 import { giddOn, wants } from "@/lib/helpWith";
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
@@ -89,7 +90,7 @@ export function GidCoachCard({ d }: { d: Data }) {
   const tipRow = (t: GidTip) => (
     <Fragment key={t.k}>
       <div className={`gid-row ${t.done ? "done" : ""}`}>
-        <span className="gid-ic" aria-hidden>{t.done ? "✓" : ICON[t.k]}</span>
+        <span className="gid-ic" aria-hidden>{t.done ? "✓" : <Em e={ICON[t.k]} />}</span>
         {/* The check-in has two answers, so they sit under the question instead of squeezing it. */}
         <span className="grow" style={{ minWidth: 0 }}><b>{t.text}</b>{t.sub && <small>{t.sub}</small>}{t.k === "check" && <span style={{ display: "flex", marginTop: 8 }}>{act(t)}</span>}</span>
         {t.k !== "check" && act(t)}

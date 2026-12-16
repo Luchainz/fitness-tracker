@@ -2,6 +2,7 @@
 
 // You (owner, Dec 12): the last tab, and where the avatar goes. You, what Giddit has done for you, then More: everything
 // else in the app in one list. Your progress moved to the Activity tab.
+import { Em } from "@/components/LineIcons";
 import { giddOn } from "@/lib/helpWith";
 import { wants } from "@/lib/helpWith";
 import Link from "next/link";
@@ -50,7 +51,7 @@ function Body({ d }: { d: Data }) {
         <div className="card" style={{ gap: 0, padding: "2px 14px" }}>
           {more.map((s) => (
             <Link key={s.href} href={s.href} className="set-link">
-              <span className="more-ic" aria-hidden>{s.ic}</span>
+              <span className="more-ic" aria-hidden><Em e={s.ic} /></span>
               <span className="grow"><b style={{ display: "block" }}>{s.title}</b>{s.sub && <span className="small muted">{s.sub}</span>}</span>
               <ChevronRight />
             </Link>

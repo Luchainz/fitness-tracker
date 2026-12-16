@@ -22,7 +22,7 @@ export function WeekCard({ d }: { d: Data }) {
   const letters = weekdayLetters(false);
   return (
     <section className="card week-glance" aria-label="This week">
-      <span className="label">This week{s.streak > 1 ? ` · 🔥 ${s.streak}-day streak` : ""}</span>
+      <span className="label">This week{s.streak > 1 ? ` · ${s.streak}-day streak` : ""}</span>
       <div className="week-bars" role="img" aria-label={`Sets this week: ${s.days.map((x) => x.sets).join(", ")}`}>
         {s.days.map((x, i) => (
           <div key={x.date} className={`wb ${x.isToday ? "today" : ""} ${x.future ? "future" : ""}`}>

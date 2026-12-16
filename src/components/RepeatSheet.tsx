@@ -206,7 +206,7 @@ export function RepeatSheet({ d, w, onClose, preset }: { d: Data; w: Workout; on
             </button>
             <div className="between small">
               <Link className="link" href={`/workout/new?from=${w.id}`}>Change it first ›</Link>
-              <Link className="link" href="/workout/browse">Something else for a day ›</Link>
+              <Link className="link" href="/workout">Something else for a day ›</Link>
             </div>
           </>
         )}

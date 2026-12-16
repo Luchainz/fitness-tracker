@@ -280,7 +280,7 @@ function LogSheet({ k, d, date, e, set, close }: { k: LogKind; d: Data; date: st
     return (
       <>
         <FoodTotals d={d} e={e} />
-        <div className="chips">{MEAL_CATS.map((m) => <button type="button" key={m.k} className={`chip sq ${cat === m.k ? "on" : ""}`} aria-pressed={cat === m.k} onClick={() => setCat(m.k)}>{m.emoji} {m.label}</button>)}</div>
+        <div className="chips">{MEAL_CATS.map((m) => <button type="button" key={m.k} className={`chip sq ${cat === m.k ? "on" : ""}`} aria-pressed={cat === m.k} onClick={() => setCat(m.k)}>{m.label}</button>)}</div>
         <AddFood cat={cat} time={() => time || nowHM()} set={set} onSaved={() => setTime("")} />
         <TimeField value={time} onChange={setTime} label="Time (optional, else now)" />
         {list.length > 0 && (
@@ -397,7 +397,7 @@ function LogSheet({ k, d, date, e, set, close }: { k: LogKind; d: Data; date: st
   const files = mediaWhere(d, (m) => m.where === "journal" && m.date === date);
   return (
     <div className="stack-sm">
-      <MediaStrip items={files} owner={{ where: "journal", date }} accept="*/*" addLabel="📎 Add a photo, video or file" size={72} />
+      <MediaStrip items={files} owner={{ where: "journal", date }} accept="*/*" addLabel="Add a photo, video or file" size={72} />
       <span className="small faint">Saved on this phone only, like the rest of your journal&apos;s photos.</span>
       <button className="btn primary block" onClick={close}>Done</button>
     </div>

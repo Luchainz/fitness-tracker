@@ -36,7 +36,7 @@ function Body({ d }: { d: Data }) {
       {pics.length >= 2 && !compare && <button className="btn small" style={{ alignSelf: "flex-start" }} onClick={() => setCompare(true)}>⇆ Compare: day 1 vs today</button>}
       {compare && <PhotoCompare photos={pics} onClose={() => setCompare(false)} />}
       <div className="chips">{KINDS.map(([k, t]) => <button key={k} className={`chip ${kind === k ? "on" : ""}`} aria-pressed={kind === k} onClick={() => setKind(k)}>{t}</button>)}</div>
-      {!all.length && <span className="small muted">Nothing yet. Tap the 📷 on a workout to add one.</span>}
+      {!all.length && <span className="small muted">Nothing yet. Tap the camera on a workout to add one.</span>}
       {[...groups.entries()].map(([day, list]) => (
         <section key={day} className="card" style={{ gap: 10 }}>
           <b>{shortDate(day)}</b>

@@ -5,7 +5,7 @@
 // that fits: moves you can't do there are swapped for ones you can.
 import { useState } from "react";
 import { GEAR } from "@/lib/places";
-import { HOME_GEAR_START, TRAIN_AT } from "@/lib/library";
+import { HOME_GEAR_START } from "@/lib/library";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
 import { XIcon } from "./Icons";
@@ -24,16 +24,14 @@ export function TrainAtSwitch({ d, compact }: { d: Data; compact?: boolean }) {
   return (
     <section className="train-at" aria-label="Where are you training today?">
       {!compact && <span className="label">Where are you training today?</span>}
-      <div className="seg train-seg" role="radiogroup" aria-label="Where are you training?">
-        {TRAIN_AT.map((t) => (
-          <button key={t.key} role="radio" aria-checked={at === t.key} className={at === t.key ? "on" : ""} onClick={() => pick(t.key)}>
-            {t.key === "gym" ? "Gym" : t.key === "home" ? <>Home<small>some equipment</small></> : <>Home<small>no equipment</small></>}
-          </button>
-        ))}
+      {/* Gym | Home (mockup, Dec 16): two choices. Home uses what you ticked; tick nothing = no equipment. */}
+      <div className="seg train-seg mk-seg" role="radiogroup" aria-label="Where are you training?">
+        <button role="radio" aria-checked={at === "gym"} className={at === "gym" ? "on" : ""} onClick={() => pick("gym")}>Gym</button>
+        <button role="radio" aria-checked={at !== "gym"} className={at !== "gym" ? "on" : ""} onClick={() => (at === "gym" ? pick(d.homeGear && !d.homeGear.length ? "none" : "home") : setGear(true))}>Home</button>
       </div>
-      {at === "home" && (
+      {at !== "gym" && (
         <button className="link small train-gear" onClick={() => setGear(true)}>
-          {names.length ? `You have: ${names.length > 4 ? `${names.slice(0, 4).join(", ")} +${names.length - 4}` : names.join(", ")}` : "Nothing ticked yet"} · Change ›
+          {at === "none" ? "No equipment" : names.length ? `You have: ${names.length > 4 ? `${names.slice(0, 4).join(", ")} +${names.length - 4}` : names.join(", ")}` : "Nothing ticked yet"} · Change ›
         </button>
       )}
       {gear && <HomeGearSheet d={d} onClose={() => setGear(false)} />}
@@ -44,7 +42,7 @@ export function TrainAtSwitch({ d, compact }: { d: Data; compact?: boolean }) {
 export function HomeGearSheet({ d, onClose }: { d: Data; onClose: () => void }) {
   const [on, setOn] = useState<string[]>(d.homeGear ?? HOME_GEAR_START);
   const toggle = (id: string) => setOn(on.includes(id) ? on.filter((x) => x !== id) : [...on, id]);
-  const done = () => { update((x) => { x.homeGear = on; x.trainAt = "home"; }); onClose(); };
+  const done = () => { update((x) => { x.homeGear = on; x.trainAt = on.length ? "home" : "none"; }); onClose(); };
   return (
     <div className="sheet-back" onClick={done}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="What do you have at home?" onClick={(e) => e.stopPropagation()}>
@@ -52,7 +50,7 @@ export function HomeGearSheet({ d, onClose }: { d: Data; onClose: () => void }) 
           <h2 className="h2" style={{ margin: 0 }}>What do you have at home?</h2>
           <button className="icon-btn sm" aria-label="Close" onClick={done}><XIcon size={18} /></button>
         </div>
-        <span className="small muted">Tick what you have. Workouts use only these and swap the rest. You can change it any time.</span>
+        <span className="small muted">Tick what you have. Workouts use only these and swap the rest. Tick nothing for no equipment.</span>
         <div className="gear-grid">
           {HOME_LIST.map((id) => GEAR.find((g) => g.id === id)!).filter(Boolean).map((g) => (
             <button key={g.id} className={`gear-box ${on.includes(g.id) ? "on" : ""}`} role="checkbox" aria-checked={on.includes(g.id)} onClick={() => toggle(g.id)}>

@@ -11,7 +11,7 @@ import { DotsIcon } from "./Icons";
 export type MenuTop = { icon: ReactNode; label: string; onClick: () => unknown; on?: boolean; /** opens something else (a sheet, a page): close the menu */ close?: boolean };
 export type MenuItem = { icon: ReactNode; label: string; sub?: string; href?: string; onClick?: () => unknown };
 
-export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop[]; groups: MenuItem[][] }) {
+export function ActionMenu({ label, top, groups, lift = 6 }: { label: string; top: MenuTop[]; groups: MenuItem[][]; /** gap above the button when it opens upward */ lift?: number }) {
   const btn = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -22,10 +22,11 @@ export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop
     if (!open || !btn.current) return;
     const r = btn.current.getBoundingClientRect();
     const h = card.current?.offsetHeight ?? 420;
+    // Mid-workout the live dock owns the bottom (owner, Dec 15: nothing overlaps), so menus stop above it.
     const vh = window.innerHeight;
     const up = r.bottom + h + 12 > vh && r.top - h - 12 > 0;
     const right = Math.max(10, window.innerWidth - r.right - 4);
-    setPos({ top: up ? Math.max(10, r.top - h - 6) : Math.min(r.bottom + 6, vh - h - 10), right, up });
+    setPos({ top: up ? Math.max(10, r.top - h - lift) : Math.min(r.bottom + 6, vh - h - 10), right, up });
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -54,13 +55,13 @@ export function ActionMenu({ label, top, groups }: { label: string; top: MenuTop
             style={pos ? { top: pos.top, right: pos.right, transformOrigin: pos.up ? "bottom right" : "top right" } : { visibility: "hidden", top: 0, right: 10 }}>
             {flash ? <div className="amenu-flash">{flash}</div> : (
               <>
-                <div className="amenu-top">
+                {top.length > 0 && <div className="amenu-top">
                   {top.map((t) => (
                     <button key={t.label} role="menuitem" className={t.on ? "on" : ""} onClick={() => run(t.onClick, !t.close)}>
                       <span className="ic">{t.icon}</span>{t.label}
                     </button>
                   ))}
-                </div>
+                </div>}
                 {groups.filter((g) => g.length).map((g, i) => (
                   <div key={i} className="amenu-group">
                     {g.map((it) => {
@@ -86,6 +87,7 @@ const s = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "
 export const MI = {
   addEx: <svg {...s}><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12" /></svg>,
   add: <svg {...s}><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" /><path d="M12 8v8M8 12h8" stroke="var(--amenu-bg, #1a1d1a)" strokeWidth="2.2" /></svg>,
+  minus: <svg {...s}><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>,
   added: <svg {...s}><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" /><path d="M8 12.5l2.7 2.7L16 9.5" stroke="var(--amenu-bg, #1a1d1a)" strokeWidth="2.2" /></svg>,
   star: (on: boolean) => <svg {...s}><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.8z" fill={on ? "currentColor" : "none"} /></svg>,
   bookmark: (on: boolean) => <svg {...s}><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill={on ? "currentColor" : "none"} /></svg>,
@@ -108,5 +110,6 @@ export const MI = {
   down: <svg {...s}><path d="M12 5v14M6 13l6 6 6-6" /></svg>,
   camera: <svg {...s}><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>,
   remove: <svg {...s}><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" /></svg>,
+  skip: <svg {...s}><path d="M5 6l7 6-7 6zM12 6l7 6-7 6z" /></svg>,
   less: <svg {...s}><path d="M7 14V4M7 14l3.5 6.5c1.2 0 2-1 1.7-2.2L11.5 15H17a2 2 0 002-2.3l-1-6A2 2 0 0016 5H7M4 4h3v10H4z" /></svg>,
 };

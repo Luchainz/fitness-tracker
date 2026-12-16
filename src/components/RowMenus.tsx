@@ -100,28 +100,37 @@ export function scheduleLib(w: LibWorkout, day: string): string {
  * superset), move it, take it out. Anything a page can't do is left out; on a ready-made workout the changes open
  * your own copy (`viaCopy`), since curated workouts stay as they are.
  */
-export function SectionMenu({ label, rounds, viaCopy, onAddMove, onWatch, onSwap, onEdit, onRounds, onSuperset, onUp, onDown, onRemove, onAddToMine, inMine }: {
+export function SectionMenu({ label, rounds, viaCopy, onAddMove, onWatch, onSwap, onEdit, onRounds, onSuperset, onUp, onDown, upTo, downTo, onRemove, onAddToMine, inMine, live, skipped, onSkip }: {
   label: string; rounds?: number; viaCopy?: boolean;
   onAddMove?: () => unknown; onWatch?: () => unknown; onSwap?: () => unknown; onEdit?: () => unknown;
   onRounds?: (n: number) => unknown; onSuperset?: () => unknown; onUp?: () => unknown; onDown?: () => unknown; onRemove?: () => unknown;
+  /** Where a move goes (owner, Dec 15: "it's clear where it's going"): the part it lands before / after. */
+  upTo?: string; downTo?: string;
   onAddToMine?: () => unknown; inMine?: boolean;
+  /** Mid-workout (owner, Dec 15): Switch and Skip sit up top, no Watch. */
+  live?: boolean; skipped?: boolean; onSkip?: () => unknown;
 }) {
   const next = rounds ? (rounds >= 5 ? 1 : rounds + 1) : 1;
   const top = [
     onAddMove && { icon: MI.add, label: "Add exercise", onClick: onAddMove, close: true },
-    onWatch && { icon: MI.play, label: "Watch", onClick: onWatch, close: true },
-    onSwap && { icon: MI.swap, label: "Swap", onClick: onSwap, close: true },
+    !live && onWatch && { icon: MI.play, label: "Watch", onClick: onWatch, close: true },
+    onSwap && { icon: MI.swap, label: live ? "Switch" : "Swap", onClick: onSwap, close: true },
+    live && onSkip && { icon: MI.skip, label: skipped ? "Undo skip" : "Skip", onClick: onSkip, close: true },
   ].filter(Boolean) as { icon: React.ReactNode; label: string; onClick: () => unknown }[];
   const g = (xs: (false | undefined | { icon: React.ReactNode; label: string; sub?: string; onClick?: () => unknown })[]) => xs.filter(Boolean) as { icon: React.ReactNode; label: string; sub?: string; onClick?: () => unknown }[];
+  // Move up / Move down one slot (owner, Dec 15): replaces dragging, and says where it lands.
+  const moves = g([
+    onUp && { icon: MI.up, label: "Move up", sub: upTo ? `Before ${upTo}` : undefined, onClick: onUp },
+    onDown && { icon: MI.down, label: "Move down", sub: downTo ? `After ${downTo}` : undefined, onClick: onDown },
+  ]);
   return (
     <ActionMenu label={label} top={top}
       groups={viaCopy ? [g([
         onAddToMine && { icon: inMine ? MI.added : MI.queue, label: inMine ? "In my workout ✓" : "Add this part to my workout", onClick: onAddToMine },
         onEdit && { icon: MI.edit, label: "Change it in my own copy", onClick: onEdit },
-      ])] : [g([
-        // Small menu (owner, Dec 15): at most 3 rows. Sets and reps change by tapping a move.
-        onRounds && { icon: MI.rounds, label: `Rounds: ${rounds ?? 1}`, onClick: () => { onRounds(next); return `Now ${next === 1 ? "1 round" : `${next} rounds`} ✓`; } },
-        onSuperset && { icon: MI.superset, label: "Superset", onClick: onSuperset },
+      ])] : [moves, g([
+        !live && onRounds && { icon: MI.rounds, label: `Rounds: ${rounds ?? 1}`, onClick: () => { onRounds(next); return `Now ${next === 1 ? "1 round" : `${next} rounds`} ✓`; } },
+        !live && onSuperset && { icon: MI.superset, label: "Superset", onClick: onSuperset },
         onRemove && { icon: MI.remove, label: "Remove part", onClick: onRemove },
       ])]} />
   );

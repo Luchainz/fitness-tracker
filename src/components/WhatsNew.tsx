@@ -50,7 +50,7 @@ export function WhatsNew({ d }: { d: Data }) {
           <h2 className="title" style={{ fontSize: 26 }}>What&apos;s New</h2>
           <span className="small muted">Ready-made · just press start</span>
         </div>
-        <Link className="pill-btn" href="/workout/browse">See all</Link>
+        <Link className="pill-btn" href="/workout">See all</Link>
       </div>
 
       <div className="feature-card" style={{ "--from": c.from, "--to": c.to } as CSSProperties}>

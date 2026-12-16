@@ -88,7 +88,7 @@ function Book({ d, b }: { d: Data; b: EatBook }) {
       {giddOn(d) && <GidAskRow title="Make it fit you" line="Giddit can turn these into meals for your day or a meal plan." ask={b.ask} />}
       <section className="stack-sm">
         <h2 className="shelf-title">Read more</h2>
-        {more.map((x) => <Link key={x.id} className="link small" href={`/learn?open=${x.id}`}>{x.emoji} {x.title} ›</Link>)}
+        {more.map((x) => <Link key={x.id} className="link small" href={`/learn?open=${x.id}`}>{x.title} ›</Link>)}
       </section>
       {l?.note && <span className="small muted">{l.note}</span>}
     </>

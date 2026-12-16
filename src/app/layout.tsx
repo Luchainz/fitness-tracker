@@ -1,5 +1,4 @@
-import "@fontsource-variable/bricolage-grotesque/opsz.css";
-import "@fontsource-variable/figtree/wght.css";
+import "@fontsource-variable/inter/index.css";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeApplier } from "@/components/ThemeApplier";

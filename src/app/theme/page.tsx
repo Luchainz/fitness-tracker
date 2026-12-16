@@ -34,7 +34,7 @@ function ThemeBody({ d }: { d: Data }) {
   const reset = () => {
     setT(GREEN);
     update((x) => { x.theme = undefined; });
-    setNote("Saved ✓ Back to GIDDIT green");
+    setNote("Saved ✓ Back to GIDDIT teal");
   };
 
   return (
@@ -50,7 +50,7 @@ function ThemeBody({ d }: { d: Data }) {
         <div className="seg full" role="radiogroup" aria-label="Appearance" style={{ gridTemplateColumns: "1fr 1fr" }}>
           {(["light", "dark"] as const).map((m) => (
             <button key={m} role="radio" aria-checked={(d.mode ?? "light") === m} className={(d.mode ?? "light") === m ? "on" : ""}
-              onClick={() => update((x) => { if (m === "light") delete x.mode; else x.mode = m; })}>{m === "light" ? "☀️ Light" : "🌙 Dark"}</button>
+              onClick={() => update((x) => { if (m === "light") delete x.mode; else x.mode = m; })}>{m === "light" ? "Light" : "Dark"}</button>
           ))}
         </div>
       </section>
@@ -110,7 +110,7 @@ function ThemeBody({ d }: { d: Data }) {
 
       {note && <span className="small accent" role="status">{note}</span>}
       <button className="btn primary block" onClick={use}>Use this colour</button>
-      {!same(saved, GREEN) || !same(t, GREEN) ? <button className="btn ghost block" onClick={reset}>Back to GIDDIT green</button> : null}
+      {!same(saved, GREEN) || !same(t, GREEN) ? <button className="btn ghost block" onClick={reset}>Back to GIDDIT teal</button> : null}
     </div>
   );
 }

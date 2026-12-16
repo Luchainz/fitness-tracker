@@ -3,10 +3,14 @@
 // Git, Giddit (Dec 12): one "Ask Giddit" pill bottom-right on every tab screen and on the workout screen
 // (also mid-workout), opening a clean chat drawer. New people get a one-time hint that he's there to help. He builds
 // workouts and plans of up to 6 months, changes the workout in progress, makes meal plans and logs things.
-import { giddOn } from "@/lib/helpWith";
+import { Em } from "@/components/LineIcons";
+import { giddOn, wants } from "@/lib/helpWith";
 import { findHits } from "@/lib/search";
 import { shareLink, shareUrl, workoutPayload } from "@/lib/share";
 import { todayKey } from "@/lib/dates";
+import { mealAsk } from "@/lib/mealPicks";
+import { dayTotals } from "@/lib/dayMeals";
+import { targets } from "@/lib/nutrition";
 import { QuickLog } from "./food/QuickLog";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -25,13 +29,13 @@ import { ProgramCard } from "./ProgramCard";
 
 export const Sparkle = ({ size = 22 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-    <path d="M10 2.5c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7z" fill="#B8F227" />
-    <path d="M18.5 13.5c.25 2.2 1.1 3.05 3.3 3.3-2.2.25-3.05 1.1-3.3 3.3-.25-2.2-1.1-3.05-3.3-3.3 2.2-.25 3.05-1.1 3.3-3.3z" fill="#B8F227" />
+    <path d="M10 2.5c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7z" fill="currentColor" />
+    <path d="M18.5 13.5c.25 2.2 1.1 3.05 3.3 3.3-2.2.25-3.05 1.1-3.3 3.3-.25-2.2-1.1-3.05-3.3-3.3 2.2-.25 3.05-1.1 3.3-3.3z" fill="currentColor" />
   </svg>
 );
 
 /** Opens the assistant from anywhere (e.g. Journal's "+ Log via AI Chat"). */
-export const openAssistant = (text?: string, listen = false, send = false) => window.dispatchEvent(new CustomEvent("giddit:assistant", { detail: { text, listen, send } }));
+export const openAssistant = (text?: string, listen?: boolean, send = false) => window.dispatchEvent(new CustomEvent("giddit:assistant", { detail: { text, listen, send } }));
 
 const INTRO = "giddit:git-intro";
 // The one-time hello (owner picked, Dec 15). Not "trainer": he's Giddit, here to help.
@@ -62,7 +66,7 @@ export function Assistant({ d, fab }: { d: Data; fab?: boolean }) {
   const [listen, setListen] = useState(false);
   const [auto, setAuto] = useState<string | null>(null); // a message to send as soon as the drawer opens (Home goals card)
   useEffect(() => {
-    const on = (e: Event) => { if (!giddOn(getData())) { window.location.href = "/gidd"; return; } const det = (e as CustomEvent<{ text?: string; listen?: boolean; send?: boolean }>).detail; setListen(!!det?.listen); setOpen(true); if (det?.send && det.text) setAuto(det.text); else if (det?.text) setDraft(det.text); };
+    const on = (e: Event) => { if (!giddOn(getData())) { window.location.href = "/gidd"; return; } const det = (e as CustomEvent<{ text?: string; listen?: boolean; send?: boolean }>).detail; setListen(det?.listen ?? !det?.text); /* mic on as soon as the chat opens (owner, Dec 16), unless it opened with words */ setOpen(true); if (det?.send && det.text) setAuto(det.text); else if (det?.text) setDraft(det.text); };
     window.addEventListener("giddit:assistant", on);
     // ?ask=<text> opens it too (old Pick for me / Build my week links land here).
     const q = new URLSearchParams(window.location.search).get("ask");
@@ -238,7 +242,7 @@ function Drawer({ d, first, draft, setDraft, onClose, autoListen, auto, onAuto }
 
   return (
     <div className="ai-back" onClick={onClose}>
-      <section className={`ai-drawer ${tall ? "" : "half"}`} role="dialog" aria-modal="true" aria-label="Giddit" onClick={(e) => e.stopPropagation()}>
+      <section className={`ai-drawer ${tall ? "" : "half"} ${plus ? "plus-open" : ""}`} role="dialog" aria-modal="true" aria-label="Giddit" onClick={(e) => e.stopPropagation()}>
         <button className="ai-handle" aria-label={tall ? "Make smaller" : "Make bigger"} onClick={() => setBig(!tall)}><i /></button>
         <header className="ai-head">
           <span className="ai-mark" aria-hidden><Sparkle size={18} /></span>
@@ -252,19 +256,11 @@ function Drawer({ d, first, draft, setDraft, onClose, autoListen, auto, onAuto }
           {msgs.length === 0 && (
             <div className="ai-hello">
               <span className="ai-mark lg" aria-hidden><Sparkle size={26} /></span>
-              {first ? (
-                <>
-                  <b className="ai-intro">{INTRO_TEXT}</b>
-                  <button className="btn small primary" onClick={() => window.dispatchEvent(new Event("giddit:intro-seen"))}>Got it</button>
-                </>
-              ) : (
-                <>
-                  <b>{d.profile?.firstName ? `Hey ${d.profile.firstName}, what do you need?` : "What do you need?"}</b>
-                  <span className="small muted">Tap one below, or type or talk to me.</span>
-                </>
-              )}
+              {/* No intro here (owner, Dec 15: "annoying and in the way"): the tour says what Giddit is for, so the
+                  chat just asks how it can help, with up to 4 starter asks for this screen. */}
+              <b>{d.profile?.firstName ? `Hey ${d.profile.firstName}, how can I help?` : "How can I help?"}</b>
               {/* Ready-made asks for this screen (owner, Dec 12: not everyone wants the mic). */}
-              <div className="ai-sugs">{suggestFor(d).map((t) => <button key={t} className="ai-sug" onClick={() => void send(t)}>{t}</button>)}</div>
+              <div className="ai-sugs">{suggestFor(d).map((t) => <button key={t} className="ai-sug" onClick={() => void send(t === FIND_MEAL ? findMealAsk(d) : t)}>{t}</button>)}</div>
             </div>
           )}
           {msgs.map((m) => (
@@ -293,34 +289,27 @@ function Drawer({ d, first, draft, setDraft, onClose, autoListen, auto, onAuto }
         </div>
         {plus && (
           <div className="ai-plus" role="menu">
-            {liveOf(d) ? <LiveChips onSend={(t) => { setPlus(false); void send(t); }} /> : <QuickPick onSend={(t) => { setPlus(false); void send(t); }} />}
+            {liveOf(d) ? <LiveChips onSend={(t) => { setPlus(false); void send(t); }} /> : <QuickPick food={wants(d, "food")} onSend={(t) => { setPlus(false); void send(t); }} onGo={(href) => { setPlus(false); onClose(); router.push(href); }} />}
           </div>
         )}
         {canUndo && <button className="ai-undo" onClick={() => { if (gidUndo()) setMsgs((ms) => [...ms, { id: uid(), role: "assistant", text: "Done, I put it back how it was. What would you like instead?" }]); }}>↺ Undo last change</button>}
-        {/* One chat bar (owner, Dec 15): talk first, keyboard down. "Type" opens the keyboard only when you want it. */}
-        <form className={`ai-compose ${typing ? "typing" : ""}`} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        {/* One chat box (owner, Dec 15, from his screenshot): a rounded box with the words on top, + on the left and a
+            thin outline mic + send arrow on the right. The keyboard stays down until they tap the box. */}
+        <form className={`ai-compose ai-box ${typing ? "typing" : ""}`} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+          <textarea className="ai-field" rows={1} placeholder="Ask Giddit…" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Type to Giddit"
+            onFocus={() => { setPlus(false); setTyping(true); }} onBlur={() => setTyping(false)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} />
           <div className="ai-row">
             <button type="button" className={`ai-round ${plus ? "on" : ""}`} aria-label={plus ? "Close quick asks" : "Quick asks"} aria-expanded={plus} onClick={() => setPlus(!plus)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d={plus ? "M6 6l12 12M18 6L6 18" : "M12 5v14M5 12h14"} /></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d={plus ? "M6 6l12 12M18 6L6 18" : "M12 4.5v15M4.5 12h15"} /></svg>
             </button>
-            {typing ? (
-              <textarea className="ai-field grow" rows={1} placeholder="Type to Giddit…" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Type to Giddit"
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} autoFocus />
-            ) : (
-              <button type="button" className="ai-type grow" onClick={() => { setPlus(false); setTyping(true); }} aria-label="Type instead">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8" /></svg>
-                <span>Type</span>
-              </button>
-            )}
-            {typing && draft.trim() ? (
-              <button type="submit" className="ai-round send" aria-label="Send" disabled={busy}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M6 11l6-6 6 6" /></svg>
-              </button>
-            ) : (
-              <button type="button" className={`ai-round mic ${listening ? "on" : ""}`} aria-label={listening ? "Stop listening" : "Speak"} aria-pressed={listening} onClick={() => { setTyping(false); mic(); }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" /></svg>
-              </button>
-            )}
+            <span className="grow" />
+            <button type="button" className={`ai-round mic ${listening ? "on" : ""}`} aria-label={listening ? "Stop listening" : "Speak"} aria-pressed={listening} onClick={() => mic()}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" /></svg>
+            </button>
+            <button type="submit" className="ai-round send" aria-label="Send" disabled={busy || !draft.trim()}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19.5V4.5M6 10.5l6-6 6 6" /></svg>
+            </button>
           </div>
         </form>
         <span className="ai-note">Fitness and food guidance, not medical advice. Food numbers come from USDA and Open Food Facts.</span>
@@ -343,40 +332,58 @@ function logLine(l: { meals: { text: string; cat: string }[]; waterOz: number; w
   ].filter(Boolean).join(" · ");
 }
 
+const FIND_MEAL = "Find a meal for my goal";
+/** "Find a meal for my goal" carries what's left today, what you avoid and the time of day (same as the Find a meal button). */
+function findMealAsk(d: Data): string {
+  const g = targets(d);
+  const t = dayTotals(d, todayKey());
+  return mealAsk(d, g.kcal - t.eaten.kcal, g.protein - t.eaten.protein);
+}
+
 /** 3 asks that fit the screen you opened Giddit from. */
 export function suggestFor(d: Data, where = whereAmI()): string[] {
-  if (liveOf(d)) return ["Set my rest to 90 seconds", "Swap this exercise", "Add 5 lb to my next sets"];
+  // Up to 4 starter asks (owner, Dec 15): what you'd likely want next here. Food asks only when food is on.
+  const food = wants(d, "food");
+  const pick = (xs: (string | false)[]) => xs.filter(Boolean).slice(0, 4) as string[];
+  if (liveOf(d)) return pick(["Swap this exercise", "Set my rest to 90 seconds", "Add 5 lb to my next sets", "Make the rest of it shorter"]);
   const part = /^(.+) section$/.exec(where)?.[1];
-  if (part) return [`Build me a ${part.toLowerCase()} workout`, `${part} plus another body part`, `${part} with supersets`];
-  if (where.startsWith("workout page")) return ["Make this one shorter", "Make it easier for me", "Put this on my week"];
-  if (where === "Workouts") return ["Build a workout by body part", "Build a workout by type (HIIT, yoga, strength…)", "Plan my whole week"];
-  if (where === "Nutrition") return ["Log a meal", "Plan my meals for the week", "How much should I eat?"];
-  if (where === "You") return ["How am I doing?", "Change my goals", "Plan my next month"];
-  if (where === "Train") return ["Build my workout for today", "Something quick, 20 minutes", "I don't have a machine, swap it"];
-  if (where === "Running") return ["Plan a run for me", "Help me run a faster mile", "Build me a 5K plan"];
-  if (where === "Saved") return ["Plan my week with my saved workouts", "Mix my saved exercises into a workout", "Build a meal plan"];
-  return ["What should I do today?", "Build me a plan", "Log my water"];
+  if (part) return pick([`Build me a ${part.toLowerCase()} workout`, `${part} plus another body part`, `${part} with supersets`, `A quick ${part.toLowerCase()} workout`]);
+  if (where.startsWith("workout page")) return pick(["Make this one shorter", "Make it easier for me", "Put this on my week", food && "What should I eat after?"]);
+  if (where === "Workouts") return pick(["Build a workout by body part", "Build a workout by type (HIIT, yoga, strength…)", "Plan my whole week", "Something quick, 20 minutes"]);
+  // Home and Nutrition (Dec 16): the two things people reach for most lead. "Find a meal for my goal" only with food on.
+  if (where === "Nutrition") return pick([food && FIND_MEAL, "Adjust today's workout", "Log a meal", "Plan my meals for the week"]);
+  if (where === "Home") return pick([food && FIND_MEAL, "Adjust today's workout", "Build me a workout", "Plan my week"]);
+  if (where === "You") return pick(["How am I doing?", "Change my goals", "Plan my next month", food && "Help me find what to eat"]);
+  if (where === "Train") return pick(["Build my workout for today", "Something quick, 20 minutes", "I don't have a machine, swap it", "Plan my whole week"]);
+  if (where === "Running") return pick(["Plan a run for me", "Help me run a faster mile", "Build me a 5K plan", "A warm-up before I run"]);
+  if (where === "Saved") return pick(["Plan my week with my saved workouts", "Mix my saved exercises into a workout", food && "Build a meal plan", "Show me around the app"]);
+  return pick(["Build me a workout", food && "Help me find what to eat", "Plan my week", "Show me around the app"]);
 }
 
 /** Pick for me, folded in (owner, Dec 12): two taps (what and how long) and Giddit builds it; no typing needed.
  *  Plus the other common asks as one-tap chips. */
-const QP_PARTS = ["Chest", "Back", "Shoulders", "Arms", "Legs", "Glutes", "Core", "Full body"];
-function QuickPick({ onSend }: { onSend: (t: string) => void }) {
-  const [parts, setParts] = useState<string[]>([]);
-  const [min, setMin] = useState(30);
-  const flip = (p: string) => setParts((ps) => (ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p]));
+// + in Giddit's chat (owner, Dec 15): a short list of what he can help with. Tap one for its asks. Food ones only
+// when food is on. Scan goes straight to the barcode scanner.
+const QP_CATS: { k: string; name: string; ic: string; food?: boolean; asks?: string[]; href?: string }[] = [
+  { k: "w", name: "Workouts", ic: "🏋", asks: ["Build me a 30 min full body workout", "Find me a quick workout", "I don't know where to start"] },
+  { k: "p", name: "Plans", ic: "📅", asks: ["Plan my week of workouts", "Make me a 4-week plan", "Put my workouts on my calendar"] },
+  { k: "n", name: "Nutrition", ic: "🍽", food: true, asks: ["What should I eat after training?", "Make me a 5-day meal plan", "Log my lunch"] },
+  { k: "s", name: "Scan food", ic: "📷", food: true, href: "/food?scan=1" },
+];
+function QuickPick({ food, onSend, onGo }: { food: boolean; onSend: (t: string) => void; onGo: (href: string) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const cats = QP_CATS.filter((c) => !c.food || food);
+  const cat = cats.find((c) => c.k === open);
   return (
-    <div className="ai-quick">
-      <span className="label">Quick workout</span>
-      <div className="ai-chips">{QP_PARTS.map((p) => <button key={p} className={`chip ${parts.includes(p) ? "on" : ""}`} aria-pressed={parts.includes(p)} onClick={() => flip(p)}>{p}</button>)}</div>
-      <div className="ai-chips">{[20, 30, 45, 60].map((m) => <button key={m} className={`chip ${min === m ? "on" : ""}`} aria-pressed={min === m} onClick={() => setMin(m)}>{m} min</button>)}</div>
-      <button className="btn primary block" disabled={!parts.length} onClick={() => onSend(`Build me a ${min} min ${parts.join(" & ").toLowerCase()} workout`)}>
-        {parts.length ? `Build my ${min}-min ${parts.join(" & ").toLowerCase()} workout` : "Pick what to work on"}
-      </button>
-      <span className="label" style={{ marginTop: 6 }}>Or ask</span>
-      <div className="ai-chips">
-        {["Plan my week of workouts", "I don't know where to start", "Make me a 5-day meal plan", "What should I eat after training?"].map((t) => <button key={t} className="chip" onClick={() => onSend(t)}>{t}</button>)}
-      </div>
+    <div className="ai-quick ai-cats">
+      {cat ? <>
+        <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => setOpen(null)}>‹ {cat.name}</button>
+        <div className="ai-chips">{cat.asks!.map((t) => <button key={t} className="chip" onClick={() => onSend(t)}>{t}</button>)}</div>
+      </> : cats.map((c) => (
+        <button key={c.k} className="ai-cat" onClick={() => (c.href ? onGo(c.href) : setOpen(c.k))}>
+          <span aria-hidden><Em e={c.ic} /></span><b className="grow">{c.name}</b><span className="muted" aria-hidden>›</span>
+        </button>
+      ))}
     </div>
   );
 }

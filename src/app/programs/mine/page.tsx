@@ -9,6 +9,7 @@ import { Suspense, useState, type CSSProperties } from "react";
 import { partColor } from "@/lib/parts";
 import { BackButton, Screen } from "@/components/Chrome";
 import { PlanRow, RowMenu } from "@/components/WorkoutsHub";
+import { PlanStart } from "@/components/PlanStart";
 import { shortDate, todayKey } from "@/lib/dates";
 import { LIBRARY, category } from "@/lib/library";
 import {
@@ -31,7 +32,7 @@ function Body({ d }: { d: Data }) {
 
 /** All your plans, newest first. */
 function List({ d }: { d: Data }) {
-  const router = useRouter();
+  const [planning, setPlanning] = useState(false);
   const plans = d.myPlans ?? [];
   return (
     <>
@@ -40,7 +41,8 @@ function List({ d }: { d: Data }) {
         <div className="grow"><span className="label">Yours</span><h1 className="title">My plans</h1></div>
       </div>
       <span className="small muted">Put your workouts on the days of a week, name it, and run it as long as you like. Make a copy any time to change it up.</span>
-      <button className="btn primary block" onClick={() => router.push(`/programs/mine?id=${newPlan()}`)}>+ New plan</button>
+      <button className="btn primary block" onClick={() => setPlanning(true)}>+ New plan</button>
+      {planning && <PlanStart d={d} onClose={() => setPlanning(false)} />}
       {plans.length > 0 && <div className="card song-list">{plans.map((p) => <PlanRow key={p.id} p={p} />)}</div>}
     </>
   );
@@ -80,6 +82,9 @@ function Editor({ d, p }: { d: Data; p: MyPlan }) {
         </div>
       )}
 
+      {/* A plan in 2 steps (owner, Dec 15 cleanup): Start from was step 1; this page is step 2, Make it yours. */}
+      <div className="ps-steps" aria-hidden><i className="on" /><i className="on" /></div>
+      <span className="label">Make it yours</span>
       {/* 1. Name it */}
       <input className="input mp-name" value={p.name} aria-label="Plan name" placeholder="Name your plan"
         onChange={(e) => editPlan(p.id, (x) => { x.name = e.target.value; })} />
@@ -160,7 +165,7 @@ function AddSheet({ d, day, onPick, onClose }: { d: Data; day: number; onPick: (
                 <span className="grow" style={{ minWidth: 0, textAlign: "left" }}><b className="song-title">{r.name}</b><span className="small muted song-sub">{routineParts(r) || r.kind}</span></span>
                 <span className="accent" aria-hidden>+</span>
               </button>
-            )) : <span className="small muted">None yet. Try Ready-made, or <Link className="link" href="/workout/new">build one</Link> and keep it.</span>
+            )) : <span className="small muted">None yet. Try Ready-made, or <Link className="link" href="/workout/categories">build one</Link> and keep it.</span>
             : ready.map((w) => (
               <button key={w.key} className="song-row list pick-btn" onClick={() => { const rid = keepReadyMade(w.key); if (rid) onPick(rid); }}>
                 <span className="song-thumb tinted" aria-hidden style={{ "--c": category(w.cat)?.color } as CSSProperties}>{w.name[0]}</span>

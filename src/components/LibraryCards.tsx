@@ -15,6 +15,7 @@ import { WorkoutMenu } from "./RowMenus";
 import { CategoryIcon } from "./CategoryIcons";
 import { PART_GROUPS, toneOf } from "./BodyFigure";
 import { BodyPair } from "./BodyPair";
+import { Li } from "./LineIcons";
 
 const litFor = (part: string) => { const g = PART_GROUPS[part] ?? {}; return Object.fromEntries([...(g.front ?? []), ...(g.back ?? [])].map((x) => [x, 1])); };
 
@@ -108,6 +109,31 @@ export function LibRow({ d, w, fit, showCat = true, menu, tag }: { d: Data; w: L
         {hit.length > 0 && <span className="li-limit">⚠ {clashLine(hit)}</span>}
       </Link>
       {menu ?? <WorkoutMenu d={d} w={w} />}
+    </div>
+  );
+}
+
+/** Stone card (owner's mockup, Dec 16): name + ⋯, one quiet line, then three small icon chips. No pictures. */
+export function StoneRow({ d, w, fit }: { d: Data; w: LibWorkout; fit: Fit }) {
+  const gear = w.gear === "none" ? "No equipment" : w.gear === "gym" ? "Gym" : "Gym or home";
+  const n = w.blocks.reduce((k, b) => k + b.items.length, 0);
+  const area = detailsOf(w)[0];
+  const hit = clashes(d, w);
+  return (
+    <div className="st-wcard">
+      <div className="st-wtop">
+        <Link href={`/workout/browse/${w.key}`} className="st-wname">{w.name}</Link>
+        <WorkoutMenu d={d} w={w} />
+      </div>
+      <Link href={`/workout/browse/${w.key}`} className="st-wbody">
+        <span className="st-wline">{[gear, w.impact === "low" ? "Low impact" : null].filter(Boolean).join(" · ")}</span>
+        <span className="st-wchips">
+          <span><Li k="clock" size={14} />{plan(w, fit).minutes} min</span>
+          {area && <span><Li k="dumbbell" size={14} />{area}</span>}
+          <span><Li k="bars" size={14} />{n} exercises</span>
+        </span>
+        {hit.length > 0 && <span className="li-limit">{clashLine(hit)}</span>}
+      </Link>
     </div>
   );
 }

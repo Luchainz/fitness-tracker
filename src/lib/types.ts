@@ -31,6 +31,7 @@ export type Exercise = {
   steps: string[];
   notes?: string;
   mine?: boolean; // a custom exercise only this person sees
+  kind?: "reps" | "timed"; // your own exercise: done for reps or for time (owner, Dec 16)
 };
 
 export type SetEntry = {
@@ -160,6 +161,9 @@ export type Meal = {
   uid: string; cat: MealCategory; time: string; text: string; serving?: string; kcal?: number; protein?: number; carbs?: number; fat?: number;
   counted?: "auto" | "none"; // auto = numbers filled in from the food databases from the words; none = no food found in them
   src?: string; // where the numbers came from: "USDA", "Open Food Facts · Brand", "Label scan", "You entered" (accuracy, Dec 12)
+  micros?: Micros; // fiber, sugar, sodium, vitamins… when the food database had them
+  planned?: boolean; // planned, not eaten yet (owner, Dec 15): a future day, or later today; doesn't count until ticked
+  said?: string; // the words it was logged from ("1.5 chicken breasts"), so it can be saved as a meal and looked up again
 };
 
 /** Journal entry (3.8): one per day. Body weight here is also the day's weigh-in for the weight goal (3.11). */
@@ -272,7 +276,8 @@ export type Data = {
   settings?: Settings;
   fit?: { joints?: boolean }; // ready-made workouts: easy on joints (3.4), remembered
   places?: { id: string; name: string; equipment: Equipment[]; items?: string[]; custom?: string[] }[]; // Home / Gym / Outdoors: what each has (lib/places.ts)
-  quick?: string[]; // Home Shortcuts, at most 3, in order (owner, Dec 15; hold the card to edit); unset = journal, water, build
+  quick?: string[]; // old: picked Home Shortcuts (no longer read; the 6 are fixed now)
+  quickShow?: 0 | 3 | 6; // Home Shortcuts (owner, Dec 15): show all 6, the first 3, or none (Edit Home); unset = 6
   trainAt?: "gym" | "home" | "none"; // where you train today (Workouts switch, owner Dec 15); unset = moves as written
   homeGear?: string[]; // what you have at home (GEAR ids), ticked once under "Home, I have some equipment"
   place?: string; // "mine" = fit ready-made workouts to what I have; unset = every move as written
@@ -286,6 +291,8 @@ export type Data = {
   shareLearning?: boolean; // "Help Giddit learn" (anonymous patterns, Dec 12); off only when false
   gid?: { workouts: number; plans: number; changes: number; logs: number; since: number }; // what Giddit has done for you (shown on You)
   mealPlan?: MealPlan; // the week's meal plan the assistant made (shown on Home, Dec 12)
+  meals?: SavedMeal[]; // your named meals, like "Taco bowl" (owner, Dec 15), made here or sent to you
+  mealPlans?: MealPlan[]; // other meal plans you kept (sent to you, or set aside); mealPlan is the one in use
   track?: "new" | "some" | "exp" | "athlete"; // Where you're starting (Workouts, Dec 12): brand new / some experience / I got this ("athlete" = old "exp")
   homeCards?: string[]; // Home cards switched on (Edit Home, Dec 12); unset = the defaults in components/HomeEdit
   programStart?: string; // day 1 of the 12-week program timeline on Progress (Master UI, Dec 12)
@@ -310,10 +317,21 @@ export type Data = {
  * Guided Answers link (/guided#…) that shows exact weights, reps and food portions. */
 export type FoodGoal = { kcal?: number; protein?: number; carbs?: number; fat?: number; aim?: "lose" | "maintain" | "gain"; rate?: number; auto?: boolean; heightIn?: number; sex?: "m" | "f" };
 /** A food with its numbers for one serving (search, scan, or typed). */
-export type SavedFood = { name: string; brand?: string; serving: string; kcal: number; protein: number; carbs: number; fat: number; code?: string; src?: string };
-export type PlanMeal = { label: string; items: string; kcal: number; protein: number; carbs?: number; fat?: number };
+/** One food in a meal, with the numbers the food databases gave for the amount typed. */
+export type MealPart = { text: string; name: string; amount: string; kcal: number; protein: number; carbs: number; fat: number; src: string };
+/** A named meal or recipe (owner, Dec 15: "taco bowls… I can have the ingredients… and send it to another member").
+ *  The words are the ingredients for the whole recipe; numbers are for the whole recipe, divided by `makes` per serving. */
+export type SavedMeal = {
+  id: string; name: string; items: string; makes: number; createdAt: number; from?: string;
+  kcal: number; protein: number; carbs: number; fat: number; micros?: Micros;
+  parts?: MealPart[]; missing?: string[]; checked?: string; // what the numbers were looked up for
+};
+/** Micronutrients and the rest of the label, per serving, only when a food database gave them (never guessed). */
+export type Micros = Partial<Record<"fiber" | "sugar" | "satFat" | "sodium" | "cholesterol" | "potassium" | "calcium" | "iron" | "vitC" | "vitD", number>>;
+export type SavedFood = { name: string; brand?: string; serving: string; kcal: number; protein: number; carbs: number; fat: number; code?: string; src?: string; micros?: Micros; pack?: number /* servings in the whole container, from the label (scan) */ };
+export type PlanMeal = { label: string; items: string; makes?: number /* the words are a whole recipe that makes this many servings; numbers are per serving */; kcal: number; protein: number; carbs?: number; fat?: number; micros?: Micros; missing?: string[] /* foods the databases didn't have */; checked?: string /* the words the numbers were looked up for */ };
 /** A meal plan: one day of meals you repeat for `days` days. Built by you, or by the assistant and then edited. */
-export type MealPlan = { createdAt: number; days: number; name?: string; meals: PlanMeal[]; shopping: { aisle: string; items: string[] }[]; by?: "ai" | "me"; checkedAt?: number /* numbers checked against the food databases */ };
+export type MealPlan = { id?: string; from?: string /* who sent it */; createdAt: number; days: number; name?: string; meals: PlanMeal[]; shopping: { aisle: string; items: string[] }[]; by?: "ai" | "me"; checkedAt?: number /* numbers checked against the food databases */ };
 
 export type SentPlan = {
   id: string;

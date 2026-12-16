@@ -8,7 +8,6 @@ import { inQueue, toggleNamedMove } from "@/lib/queue";
 // (Prep, the circuits with their rounds, Cooldown). Chips fit it to you: Load, Time, Place.
 // Any move can be swapped before you start (⇄).
 import Link from "next/link";
-import { CategoryIcon } from "@/components/CategoryIcons";
 import { placeSummary } from "@/lib/places";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -33,9 +32,9 @@ import { MoveMenu, SectionMenu, scheduleLib } from "@/components/RowMenus";
 import { ScheduleSheet } from "@/components/ScheduleSheet";
 import { MI } from "@/components/ActionMenu";
 import { keepReadyMade } from "@/lib/mine";
-import { MusicButton } from "@/components/MusicButton";
+import { Li } from "@/components/LineIcons";
 import { FoldChevron } from "@/components/Fold";
-import { ChevronDown, PlayIcon, XIcon } from "@/components/Icons";
+import { ChevronDown, XIcon } from "@/components/Icons";
 
 export default function LibraryWorkout() {
   return <Screen>{(d) => <Body d={d} />}</Screen>;
@@ -113,21 +112,27 @@ function Body({ d }: { d: Data }) {
 
   return (
     <>
-      <div className="cat-card cat-hero cat-look" style={{ "--from": c.from, "--to": c.to, "--c": c.color, height: 92 } as React.CSSProperties}>
-        <span className="cat-emblem mid" aria-hidden><CategoryIcon k={w.cat} size={36} /></span>
-      </div>
-      <div className="float-top" style={{ right: 14, display: "flex", justifyContent: "space-between" }}>
-        <BackButton />
-        <span className="float-circle"><SaveButton d={d} k={`l:${w.key}`} name={w.name} /></span>
-      </div>
-
-      <div className="stack-sm">
-        <span className="cat-tag" style={{ color: `color-mix(in srgb, ${c.from} 65%, var(--text))` }}>{c.name}</span>
-        <h1 className="title" style={{ fontSize: 30 }}>{w.name}</h1>
-        {hist.times > 0 && <span className="small muted">Done {hist.times}× · last {shortDate(hist.last!)}</span>}
-        {/* Why, in one line (owner, Dec 12: say what it's for; the rest is in More info). */}
-        <p className="why-line"><b>Why:</b> {firstSentence(CATEGORY_ABOUT[w.cat]?.good ?? "") || `${w.focus}.`}</p>
-      </div>
+      {/* Dark hero (owner's stone mockup, Dec 16): back + save, the kind, the name, why, three chips, the load. */}
+      <section className="st-hero">
+        <div className="st-hero-top">
+          <BackButton />
+          <span className="grow" />
+          <SaveButton d={d} k={`l:${w.key}`} name={w.name} />
+        </div>
+        <span className="st-eyebrow">{c.name}</span>
+        <h1 className="st-hero-title">{w.name}</h1>
+        <p className="st-hero-why">Why: {firstSentence(CATEGORY_ABOUT[w.cat]?.good ?? "") || `${w.focus}.`}</p>
+        {hist.times > 0 && <span className="st-hero-why">Done {hist.times}× · last {shortDate(hist.last!)}</span>}
+        <div className="st-hero-chips">
+          <button onClick={() => setSheet("time")} aria-label="Change the time"><Li k="clock" size={15} />{p.minutes} min</button>
+          <span><Li k="bars" size={15} />{LOAD[fit.level]}</span>
+          <button onClick={() => setSheet("place")} aria-label="Change equipment"><Li k={w.gear === "none" && !d.trainAt ? "noGear" : "dumbbell"} size={15} />{d.trainAt ? TRAIN_AT.find((t) => t.key === d.trainAt)!.short : place ? "What I have" : w.gear === "none" ? "No gear" : w.gear === "gym" ? "Full gym" : "Home kit"}</button>
+        </div>
+        {/* Light, moderate or heavy (owner, Dec 15): same workout, the weights, versions and reps change. */}
+        <div className="st-hero-seg" role="radiogroup" aria-label="How heavy?">
+          {LOAD.map((l, i) => <button key={l} role="radio" aria-checked={fit.level === i} className={fit.level === i ? "on" : ""} onClick={() => setFit({ ...fit0, level: i as Level })}>{l}</button>)}
+        </div>
+      </section>
       {hit.length > 0 && (
         // Injuries & limits (owner, Dec 12): say it once, offer a better fit, never block it.
         <div className="card limit-note" role="note">
@@ -136,23 +141,12 @@ function Body({ d }: { d: Data }) {
           <Link className="link small" href={insteadFor(hit).href}>{insteadFor(hit).label} ›</Link>
         </div>
       )}
-
-      <div className="stat-strip">
-        <button className="stat" style={{ background: "none", border: 0, color: "inherit", font: "inherit" }} onClick={() => setSheet("time")}><span className="v">{p.minutes} min</span><span className="k">Time ›</span></button>
-        <div className="stat"><span className="v">{LOAD[fit.level]}</span><span className="k">Load</span></div>
-        <button className="stat" style={{ background: "none", border: 0, color: "inherit", font: "inherit" }} onClick={() => setSheet("place")}><span className="v">{d.trainAt ? TRAIN_AT.find((t) => t.key === d.trainAt)!.short : place ? "What I have" : w.gear === "none" ? "None" : w.gear === "gym" ? "Full gym" : "Home kit"}</span><span className="k">Equipment ›</span></button>
-      </div>
-
-      {/* Light, moderate or heavy (owner, Dec 15): same workout, the weights, versions and reps change. */}
-      <div className="seg full" role="radiogroup" aria-label="How heavy?">
-        {LOAD.map((l, i) => <button key={l} role="radio" aria-checked={fit.level === i} className={fit.level === i ? "on" : ""} onClick={() => setFit({ ...fit0, level: i as Level })}>{l}</button>)}
-      </div>
       {/* No extra chips (owner, Dec 15: "are they taking up space?"): time is the tappable stat above, Switch sits
           by Start and the calendar. */}
 
       {/* Dec 12 cleanup (owner): exercises first, in plain words; the details, description and options fold away. */}
       <div className="between">
-        <h2 className="title" style={{ fontSize: 22 }}>What you&apos;ll do</h2>
+        <h2 className="st-h2">What you&apos;ll do</h2>
       </div>
       {changed > 0 && (
         <span className="small" style={{ color: "var(--accent)" }}>
@@ -192,27 +186,26 @@ function Body({ d }: { d: Data }) {
               {openParts[i] && tipAt(i)}
             </div>
           ))}
-          <button className="watch-btn" onClick={() => setWatch({ title: w.name, lines: planSecs.flatMap((b) => b.lines) })}><span className="watch-btn-ic"><PlayIcon size={14} /></span> Watch the exercises</button>
+          <button className="st-watch" onClick={() => setWatch({ title: w.name, lines: planSecs.flatMap((b) => b.lines) })}><Li k="playCircle" size={20} /> Watch the exercises</button>
         </div>
       )}
 
 
       {/* In the page, not pinned over it (owner, Dec 11); now right under the moves so it's never far away. */}
-      <div className="lib-actions" id="lib-actions">
+      <div className="lib-actions st-dockbar" id="lib-actions">
         {/* Plan button removed (owner, Dec 15): curated workouts are used as they are; it only shows when you came here from a calendar day. */}
         {planFor && <button className="btn grow" onClick={toQueue}>{`Plan for ${shortDate(planFor).replace(/^\w+, /, "")}`}</button>}
         <button className="btn primary grow" onClick={start}>{`Start · ${p.minutes} min`}</button>
         {/* When? (owner, Dec 15): Start now, Calendar = one day, Save = the bookmark up top. */}
         <button className="icon-btn cal-btn" aria-label="Add to calendar" onClick={() => setSched(true)}>{MI.calendar}</button>
         <button className="icon-btn cal-btn" aria-label="Switch to another workout" onClick={() => setSheet("switch")}>{MI.swap}</button>
-        <MusicButton d={d} />
       </div>
       {sched && <ScheduleSheet name={w.name} onClose={() => setSched(false)} onPick={(day, more) => { const id = scheduleLib(w, day); setSched(false); if (more.length) { update((x) => { copyToDays(x, id, more); }); setFlash(`On your calendar: ${more.length + 1} days ✓`); } else router.push(`/workout/${id}?repeat=1`); }} />}
       {flash && <div className="undo-bar" role="status"><span className="grow">{flash}</span><Link className="link" href="/">See it</Link></div>}
       {/* Runs live in Workouts now (owner, Dec 12); the GPS / treadmill tracker launches from here. */}
       {(key.startsWith("run-") || key.startsWith("track-")) && (
         <Link href="/run" className="saved-link card" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <span aria-hidden>🏃</span><span className="grow"><b>Track your run</b><span className="small muted" style={{ display: "block" }}>Outdoor GPS miles and pace, or treadmill</span></span><span aria-hidden>›</span>
+          <span aria-hidden><Li k="run" size={22} /></span><span className="grow"><b>Track your run</b><span className="small muted" style={{ display: "block" }}>Outdoor GPS miles and pace, or treadmill</span></span><span aria-hidden>›</span>
         </Link>
       )}
 

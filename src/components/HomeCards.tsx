@@ -3,9 +3,11 @@
 // Home cards (owner, Dec 10). Learn something: one short lesson (your next unread one) with Read it and More in
 // Educate. Almost there: only when a goal is 70% or more done, as a filling ring like an achievement; goals
 // themselves live on Progress.
+import { Em } from "@/components/LineIcons";
+import { Li } from "@/components/LineIcons";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LESSONS, PATH, TOPICS, topicBg, topicInk } from "@/lib/content/learn";
+import { LESSONS, PATH, TOPICS, topicInk } from "@/lib/content/learn";
 import { LIBRARY, defaultFit, plan, type LibWorkout } from "@/lib/library";
 import { workoutsFor } from "@/lib/parts";
 import { update } from "@/lib/store";
@@ -43,7 +45,7 @@ export function LearnCard({ d }: { d: Data }) {
           const t = TOPICS[l.topic];
           return (
             <Link key={l.id} href={`/learn?open=${l.id}`} className="learn-card" aria-label={`${l.title}, ${l.mins} minute read`}>
-              <span className="learn-emoji" style={{ background: topicBg(t) }} aria-hidden>{l.emoji}</span>
+              <span className="learn-emoji" aria-hidden><Li k="bookOpen" size={20} /></span>
               <span className="grow" style={{ minWidth: 0 }}>
                 <span className="learn-topic" style={{ color: topicInk(t) }}>{t?.name ?? "Lesson"} · {l.mins} min</span>
                 <b className="learn-title">{l.title}</b>
@@ -83,7 +85,7 @@ export function AlmostThere({ d }: { d: Data }) {
         <span className="num">{g.pct}%</span>
       </span>
       <span className="grow" style={{ minWidth: 0 }}>
-        <span className="label" style={{ color: "#FFD84D" }}>🏅 Almost there</span>
+        <span className="label" style={{ color: "#FFD84D" }}>Almost there</span>
         <b style={{ display: "block", fontSize: 18 }}>{g.title}</b>
         <span className="small muted">{g.left} · tap to see your goal</span>
       </span>
@@ -226,7 +228,7 @@ export function ForYouToday({ d }: { d: Data }) {
           ))}
         </div>
       ) : (
-        <span className="small muted">Nothing that fits {times.map((t) => TIME_BUCKETS.find((b) => b[0] === t)![1]).join(" or ")}. Try another time, or <Link className="link" href="/workout/new">build one</Link>.</span>
+        <span className="small muted">Nothing that fits {times.map((t) => TIME_BUCKETS.find((b) => b[0] === t)![1]).join(" or ")}. Try another time, or <Link className="link" href="/workout/categories">build one</Link>.</span>
       )}
     </section>
   );
@@ -269,12 +271,12 @@ export function FriendsToday() {
               <b>{f.first_name}</b>
               <span className="small muted" style={{ display: "block" }}>
                 {done ? `${done.day === today ? "Did today" : "Yesterday"}: ${done.title}` : planned ? `Plans today: ${planned.title}` : f.last_workout ? `Last workout ${shortDate(f.last_workout)}` : "No workout yet this week"}
-                {f.streak ? ` · 🔥 ${f.streak}` : ""}
+                {f.streak ? ` · ${f.streak}-day streak` : ""}
               </span>
               {done?.detail && <span className="small num" style={{ display: "block" }}>{done.detail}</span>}
             </Link>
             {done && <button className={`chip sm ${cheered ? "on" : ""}`} aria-pressed={cheered} aria-label={cheered ? "Take back cheer" : `Cheer ${f.first_name}`}
-              onClick={async () => { await cheer(done.id, !cheered, f.id); setSt((s) => s && ({ ...s, feed: s.feed.map((x) => (x.id === done.id ? { ...x, cheers: cheered ? x.cheers.filter((c) => c !== s.me) : [...x.cheers, s.me] } : x)) })); }}>👏 {done.cheers.length || ""}</button>}
+              onClick={async () => { await cheer(done.id, !cheered, f.id); setSt((s) => s && ({ ...s, feed: s.feed.map((x) => (x.id === done.id ? { ...x, cheers: cheered ? x.cheers.filter((c) => c !== s.me) : [...x.cheers, s.me] } : x)) })); }}><Em e="👏" size={16} /> {done.cheers.length || ""}</button>}
           </div>
         );
       })}

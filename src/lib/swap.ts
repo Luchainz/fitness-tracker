@@ -120,3 +120,22 @@ export function suggestWeight(d: Data, w: Workout, e: WorkoutExercise): Suggesti
   const next = all ? top + (legs ? 10 : 5) : top;
   return { line: `${text}${all ? `, all sets done. Try ${next} lb` : `. Stay at ${top} lb until every set is done`}`, short, weight: String(next) };
 }
+
+/** Auto step-up (Luchainz, Dec 16): when the last two workouts with this exercise were both marked "easy" and every
+ *  set got done last time, the next sets start 5 lb heavier (10 lb for big leg lifts). Only a starting number: the
+ *  sets stay editable and nothing ever gets lighter on its own. */
+export function autoStep(d: Data, w: Workout, e: WorkoutExercise): string | null {
+  if (e.kind === "timed" || w.status === "completed") return null;
+  const past = Object.values(d.workouts)
+    .filter((x) => x.id !== w.id && (x.status === "completed" || x.status === "incomplete") && (x.date < w.date || (x.date === w.date && x.createdAt < w.createdAt)))
+    .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)))
+    .filter((x) => x.blocks.some((b) => b.exercises.some((y) => y.exerciseId === e.exerciseId && y.sets.some((s) => s.done))))
+    .slice(0, 2);
+  if (past.length < 2 || !past.every((x) => x.effort === "easy")) return null;
+  const last = past[0].blocks.flatMap((b) => b.exercises).find((y) => y.exerciseId === e.exerciseId)!;
+  if (!last.sets.every((s) => s.done)) return null;
+  const top = Math.max(0, ...last.sets.map((s) => Number(s.weight) || 0));
+  if (!top) return null;
+  const legs = /squat|deadlift|leg press|hip thrust/i.test(e.name) && ["Barbell", "Machine"].includes(e.equipment);
+  return String(top + (legs ? 10 : 5));
+}

@@ -36,12 +36,14 @@ export const PART_GROUPS: Record<string, { front?: string[]; back?: string[] }> 
 // Colour by group (owner, Dec 15: "colour coordinate the body parts… so we can find groups easier"): upper body
 // red-orange, abs & core gold, lower body blue, full body lime. Only the worked muscles take the colour; the rest of
 // the figure stays grey, so it never gets too colourful.
-export type Tone = "upper" | "core" | "lower" | "full";
+export type Tone = "upper" | "core" | "lower" | "full" | "heat";
 export const TONES: Record<Tone, { hi: string; lo: string; edge: string; text: string }> = {
   upper: { hi: "#FF8A5C", lo: "#D42E17", edge: "#8E1E0E", text: "#FF8A5C" },
   core: { hi: "#FFE27A", lo: "#E0A400", edge: "#8A6400", text: "#FFD84D" },
   lower: { hi: "#8DBBFF", lo: "#2F62E0", edge: "#173A8E", text: "#7FB2FF" },
   full: { hi: "#D8FF6A", lo: "#7FB21A", edge: "#46640C", text: "#B8F227" },
+  // Weekly heat-map on Activity (Dec 16): one brand teal in three strengths, so it reads as "how much", not "which group".
+  heat: { hi: "#5EEAD4", lo: "#0F8A7B", edge: "#0B5F55", text: "#14B8A6" },
 };
 const LOWER = new Set(["Legs", "Glutes", "Glutes alone", "Quads", "Hamstrings", "Calves", "Lower body"]);
 export const toneOf = (part: string): Tone => (part === "Core" ? "core" : part === "Full body" ? "full" : LOWER.has(part) ? "lower" : "upper");

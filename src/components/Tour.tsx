@@ -30,10 +30,10 @@ export const TOURS: Record<TourKey, Stop> = {
     ["Runs", "Running workouts are in Workouts. Start one to track GPS miles or a treadmill run."],
     ["During a workout", "Check off sets, the rest timer runs by itself. − shrinks it, X stops the timer."]] },
   nutrition: { title: "Nutrition", href: "/food", intro: "What you eat and drink, with real food numbers.", items: [
-    ["Log food", "Say it, type it, scan a barcode or search. Numbers come from USDA and Open Food Facts."],
-    ["Calories & macros", "What's left today. Tap + to open it."],
-    ["Water", "+8 oz each tap."],
-    ["Meal plan", "Build one, or ask me to. It can change week by week with your workout plan."]] },
+    ["Your day", "Calories left and each meal: ✓ eaten, ○ planned. ‹ › to see another day or plan ahead."],
+    ["+ Log food", "Type it, say it, scan it, or pick from your meals. Numbers come from USDA and Open Food Facts."],
+    ["⚒ Plan", "A meal plan from your meals, one you have, a ready-made one, or from scratch."],
+    ["⋯", "Goals, water goal and what to eat & why."]] },
   activity: { title: "Activity", href: "/progress", intro: "How you're doing, at a glance.", items: [
     ["My read on your week", "How many workouts you've done, what's waited too long, and one tap to plan it."],
     ["This week and your plan", "Your 7 days, and where you are in your plan. Tap a week or month to see it."],

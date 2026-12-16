@@ -2,6 +2,7 @@
 
 // A section that folds to one line with a summary (owner, Dec 12: "closable menus"; first on Nutrition, now also
 // on You). Which ones are open is remembered on the phone, per page.
+import { Em } from "@/components/LineIcons";
 import { useEffect, useState, type ReactNode } from "react";
 import { OpenClose } from "./Icons";
 
@@ -17,7 +18,7 @@ export function Fold({ id, icon, title, summary, open, onToggle, right, children
     <section className={`fold ${open ? "open" : ""}`} aria-labelledby={`fold-${id}`}>
       <div className="fold-head">
         <button className="fold-btn" onClick={onToggle} aria-expanded={open} id={`fold-${id}`}>
-          <span className="fold-ic" aria-hidden>{icon}</span>
+          <span className="fold-ic" aria-hidden><Em e={icon} /></span>
           <span className="grow"><b>{title}</b><span className="small muted">{summary}</span></span>
           <OpenClose open={open} />
         </button>

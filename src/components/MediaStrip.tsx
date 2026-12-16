@@ -2,6 +2,7 @@
 
 // A row of photos, videos and files with an Add button, and a full-screen viewer (owner, Dec 9).
 // Used on an exercise (the machine you used), on a workout (progress pics), in the Journal and on Progress.
+import { Em } from "@/components/LineIcons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { shortDate } from "@/lib/dates";
 import { addMedia, mediaWhere, removeMedia, sizeText, useBlobUrl, type MediaOwner } from "@/lib/media";
@@ -15,7 +16,7 @@ export function Thumb({ m, size = 64, onOpen }: { m: MediaMeta; size?: number; o
       {missing ? <span className="m-ic">?</span>
         : m.kind === "photo" && url ? <img src={url} alt="" />
           : m.kind === "video" && url ? <><video src={`${url}#t=0.1`} muted playsInline preload="metadata" /><span className="m-play" aria-hidden>▶</span></>
-            : m.kind === "file" ? <span className="m-ic">📄<small>{m.name.split(".").pop()?.slice(0, 4).toUpperCase()}</small></span> : null}
+            : m.kind === "file" ? <span className="m-ic"><Em e="📄" /><small>{m.name.split(".").pop()?.slice(0, 4).toUpperCase()}</small></span> : null}
     </button>
   );
 }
@@ -54,7 +55,7 @@ export function Viewer({ m, onClose }: { m: MediaMeta; onClose: () => void }) {
  * Thumbnails plus an Add button. `items` are this place's files; `before` are older ones shown for reference
  * (e.g. your photo of the same machine from another workout). `accept` limits the picker.
  */
-export function MediaStrip({ items, before = [], owner, accept = "image/*,video/*", addLabel = "📷 Photo or video", canAdd = true, size = 64, small = false, tools, shoot = 0 }: {
+export function MediaStrip({ items, before = [], owner, accept = "image/*,video/*", addLabel = "Photo or video", canAdd = true, size = 64, small = false, tools, shoot = 0 }: {
   items: MediaMeta[]; before?: MediaMeta[]; owner: MediaOwner; accept?: string; addLabel?: string; canAdd?: boolean; size?: number; small?: boolean;
   /** Cards to sit beside the Photo card in one even row (an exercise's Swap and Timer). */
   tools?: ReactNode[];
@@ -81,7 +82,7 @@ export function MediaStrip({ items, before = [], owner, accept = "image/*,video/
   if (tools) {
     // Tool-row mode: Photo is a card next to Swap and Timer; saved photos show as thumbnails underneath.
     // Photo joins the exercise's ⋯ cards (before Remove) only while that menu is open.
-    const photo = <button key="photo" className="ex-tool" onClick={() => input.current?.click()} disabled={busy} aria-label="Add a photo of this exercise"><span aria-hidden>📷</span>{busy ? "Saving…" : "Photo"}</button>;
+    const photo = <button key="photo" className="ex-tool" onClick={() => input.current?.click()} disabled={busy} aria-label="Add a photo of this exercise"><span aria-hidden><Em e="📷" size={16} /></span>{busy ? "Saving…" : "Photo"}</button>;
     const cards = tools.length && canAdd ? [...tools.slice(0, -1), photo, ...tools.slice(-1)] : tools;
     if (!cards.length && !items.length && !before.length) return canAdd ? <input ref={input} type="file" accept={accept} multiple hidden onChange={(e) => void pick(e.target.files)} /> : null;
     return (
@@ -130,5 +131,5 @@ export function MediaStrip({ items, before = [], owner, accept = "image/*,video/
 export function ExerciseMedia({ d, w, name, canAdd = true, tools, shoot }: { d: Data; w: Pick<Workout, "id" | "date">; name: string; canAdd?: boolean; tools?: ReactNode[]; shoot?: number }) {
   const items = mediaWhere(d, (m) => m.where === "exercise" && m.workoutId === w.id && m.exerciseName === name);
   const before = mediaWhere(d, (m) => m.where === "exercise" && m.exerciseName === name && m.workoutId !== w.id);
-  return <MediaStrip items={items} before={before} owner={{ where: "exercise", workoutId: w.id, exerciseName: name, date: w.date }} addLabel="📷 Photo" size={56} canAdd={canAdd} small tools={tools} shoot={shoot} />;
+  return <MediaStrip items={items} before={before} owner={{ where: "exercise", workoutId: w.id, exerciseName: name, date: w.date }} addLabel="Photo" size={56} canAdd={canAdd} small tools={tools} shoot={shoot} />;
 }

@@ -27,7 +27,7 @@ export function FoodCard({ d, open, onToggle }: { d: Data; open: boolean; onTogg
         <span><b className="num">{oz}</b><small>oz water</small></span>
       </div>
       <div className="row" style={{ gap: 8 }}>
-        <button className="btn small grow" onClick={add}>💧 +8 oz</button>
+        <button className="btn small grow" onClick={add}>+ 8 oz</button>
         <Link className="btn small primary grow" href="/food">Open Nutrition ›</Link>
       </div>
     </Fold>

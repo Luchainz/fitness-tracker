@@ -1,6 +1,6 @@
 "use client";
 
-import { myRoutines, newPlan } from "@/lib/mine";
+import { myRoutines } from "@/lib/mine";
 import { partColor } from "@/lib/parts";
 import { giddOn } from "@/lib/helpWith";
 import { WorkoutsTabs } from "@/components/WorkoutsTabs";
@@ -15,9 +15,11 @@ import { MoveRow } from "@/components/PartShelf";
 import { RoutineRow, WorkoutRow, savedWorkoutRows } from "@/components/SavedRows";
 import { TrainAtSwitch } from "@/components/TrainAt";
 import { CURATED } from "@/lib/curated";
-import { CategoryIcon } from "@/components/CategoryIcons";
+import { CURATED_LOOK, Li } from "@/components/LineIcons";
 import { PlanRow, RoutineSongRow, SentPlanRow } from "@/components/WorkoutsHub";
 import { MembersShelf } from "@/components/MembersShelf";
+import { FindBox } from "@/components/FindBox";
+import { PlanStart } from "@/components/PlanStart";
 import { SentToYou } from "@/components/SentToYou";
 import { keywordMatch } from "@/lib/queue";
 import { allExercises } from "@/lib/workouts";
@@ -67,6 +69,7 @@ function Body({ d }: { d: Data }) {
   const [filter, setFilter] = useState<Filter>(params.get("tab") === "sent" ? "sent" : params.get("tab") === "mine" ? "mine" : params.get("tab") === "saved" ? "saved" : params.get("tab") === "scheduled" ? "plan" : "all");
   const [searching, setSearching] = useState(false);
   const [shared, setShared] = useState("");
+  const [planning, setPlanning] = useState(false);
   useEffect(() => { if (params.get("by")) setTimeout(() => document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }, [params]);
 
   const sortedRoutines = [...routines].sort((a, b) =>
@@ -151,19 +154,18 @@ function Body({ d }: { d: Data }) {
 
       {/* No "In progress" card here (owner, Dec 12: not redundant): the middle tab button is the way back. */}
       {!text && filter === "all" && <>
+        {/* One box (owner, Dec 15 cleanup): type or talk to find or build, chips to each body group, a plan, or yours. */}
+        <FindBox d={d} />
         <SentToYou />
         {/* Curated by Giddit (owner, Dec 15): "Where are you starting?", the level row, plans and the body part,
             muscle group and style rows are gone ("way too much happening"). One switch for where you train, 6 cards,
             your own stuff if you have any, and Build my own (body parts and muscle groups live there and in search). */}
         <TrainAtSwitch d={d} />
+        {/* Build my own (Dec 16): one full-width dashed banner, then every Curated category in one glance. */}
+        <Link href="/workout/categories" className="build-banner"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg> Build my own</Link>
         <CuratedCards />
         <MembersShelf />
-        {(routines.length > 0 || (d.myPlans ?? []).length > 0) && (
-          <Link className="build-own" href="/saved?tab=mine">
-            <span className="grow"><b>Made by me</b><span className="small muted" style={{ display: "block" }}>{[routines.length ? `${routines.length} workout${routines.length === 1 ? "" : "s"}` : "", (d.myPlans ?? []).length ? `${d.myPlans!.length} plan${d.myPlans!.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ")}</span></span>
-            <span aria-hidden className="muted">›</span>
-          </Link>
-        )}
+        {/* No Made by me row (owner, Dec 15 cleanup): the ★ Mine chip up top opens it. */}
       </>}
 
       {!text && filter === "plan" && <>
@@ -185,7 +187,7 @@ function Body({ d }: { d: Data }) {
           {/* Your plans and your workouts, all reusable (owner, Dec 12). */}
           <div className="between"><h2 className="shelf-title">My plans</h2><Link className="shelf-all" href="/programs/mine">{(d.myPlans ?? []).length > 3 ? "View all ›" : ""}</Link></div>
           {(d.myPlans ?? []).length > 0 && <div className="card song-list">{(d.myPlans ?? []).slice(0, 3).map((p) => <PlanRow key={p.id} p={p} />)}</div>}
-          <button className="btn block" onClick={() => router.push(`/programs/mine?id=${newPlan()}`)}>+ New plan</button>
+          <button className="btn block" onClick={() => setPlanning(true)}>+ New plan</button>
           <h2 className="shelf-title" style={{ marginTop: 10 }}>My workouts</h2>
           {routines.length > 1 && <PickField label="Sort" value={[sort]} options={[["recent", "Recent"], ["part", "Body part"], ["used", "Most used"], ["az", "A–Z"]]} onChange={(v) => v[0] && setSort(v[0] as typeof sort)} />}
           {routines.length ? <div className="card song-list">{sortedRoutines.map((r) => <RoutineSongRow key={r.id} d={d} r={r} onShared={setShared} />)}</div> : <span className="muted small">{empty.mine}</span>}
@@ -193,6 +195,7 @@ function Body({ d }: { d: Data }) {
         </section>
       )}
 
+      {planning && <PlanStart d={d} onClose={() => setPlanning(false)} />}
       {!text && filter === "sent" && (
         <section className="stack-sm">
           {sent.length
@@ -206,23 +209,20 @@ function Body({ d }: { d: Data }) {
   );
 }
 
-/** Curated by Giddit (owner, Dec 15): the colour cards with an icon, Build your own workout first. */
+/** Curated by Giddit (mockup, Dec 16): soft pastel tiles, a thin line icon that looks like the category, its name
+ *  and one word on what it's for. */
 function CuratedCards() {
   return (
     <section className="stack-sm" aria-label="Curated by Giddit">
-      <div className="cur-head"><span className="label">Curated by Giddit</span><h2 className="shelf-title">Find your starting point</h2></div>
-      <div className="cur-grid">
-        <Link href="/workout/categories" className="cur-card" style={{ "--from": "#56657A", "--to": "#121820" } as React.CSSProperties}>
-          <span className="cur-ic" aria-hidden><CategoryIcon k="build" size={34} /></span>
-          <b>Build your own workout</b>
-        </Link>
-        {CURATED.map((c) => (
-          <Link key={c.key} href={`/workout/curated/${c.key}`} className="cur-card" style={{ "--from": c.from, "--to": c.to } as React.CSSProperties}>
-            <span className="cur-ic" aria-hidden><CategoryIcon k={c.icon} size={34} /></span>
-            <b>{c.name}</b>
-            <span className="small">{c.line}</span>
+      <h2 className="cg-title">Curated by Giddit</h2>
+      <div className="cg-tiles">
+        {CURATED.map((c) => { const L = CURATED_LOOK[c.key]; return (
+          <Link key={c.key} href={`/workout/curated/${c.key}`} className={`cg-tile t-${L?.tint ?? "quick"}`}>
+            <Li k={L?.ic ?? "dumbbell"} size={22} />
+            <b>{L?.short ?? c.name}</b>
+            {L && <small>{L.sub}</small>}
           </Link>
-        ))}
+        ); })}
       </div>
     </section>
   );

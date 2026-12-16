@@ -95,7 +95,8 @@ export function newWorkoutExercise(
     };
   }
   const weight = startingWeight(ex.equipment);
-  const hold = HOLD.test(ex.name);
+  const own = ex.id.startsWith("c_") ? getData().customExercises.find((c) => c.id === ex.id)?.kind : undefined;
+  const hold = own ? own === "timed" : HOLD.test(ex.name);
   return {
     uid: uid(), exerciseId: ex.id, name: ex.name, equipment: ex.equipment, kind: hold ? "timed" : "reps", rest: settingsOf(getData()).rest,
     sets: Array.from({ length: 3 }, () => ({ done: false, target: hold ? 30 : 10, weight })),

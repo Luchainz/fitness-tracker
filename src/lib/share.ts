@@ -11,7 +11,10 @@ export type SharedMyPlan = { v: 1; t: "m"; from?: string; name: string; weeks?: 
 export type SharedCollection = { v: 1; t: "c"; from?: string; name: string; tint: number; ws: SharedWorkout[] };
 /** One exercise or a few that go well together (owner, Dec 15): ids and names; opening it offers Save and Build. */
 export type SharedExercises = { v: 1; t: "x"; from?: string; x: [id: string, name: string][] };
-export type Shared = SharedWorkout | SharedProgram | SharedMyPlan | SharedCollection | SharedExercises;
+/** Meals (owner, Dec 15): one meal or several, or a whole meal plan when `days` is set. Only names and the foods in
+ *  plain words travel; the app that opens it looks the numbers up again in the food databases. */
+export type SharedMeals = { v: 1; t: "f"; from?: string; name: string; days?: number; meals: [name: string, items: string, makes: number][] };
+export type Shared = SharedWorkout | SharedProgram | SharedMyPlan | SharedCollection | SharedExercises | SharedMeals;
 type SharedBlock = { p: Block["part"]; x: [id: string, name: string, equipment: string, kind: "reps" | "timed", rest: number, sets: [target: number, weight: string][], ss?: string][] };
 
 const enc = (o: unknown) => {
@@ -41,7 +44,7 @@ export const shareUrl = (o: Shared) => `${window.location.origin}/import#${enc(o
 export function readShared(hash: string): Shared | null {
   try {
     const o = dec(hash.replace(/^#/, "")) as Shared;
-    if (!o || o.v !== 1 || (o.t !== "w" && o.t !== "p" && o.t !== "m" && o.t !== "c" && o.t !== "x")) return null;
+    if (!o || o.v !== 1 || (o.t !== "w" && o.t !== "p" && o.t !== "m" && o.t !== "c" && o.t !== "x" && o.t !== "f")) return null;
     return o;
   } catch {
     return null;
@@ -78,3 +81,6 @@ export function collectionPayload(c: { name: string; tint: number; routineIds: s
 }
 
 export const exercisesPayload = (x: [string, string][], from?: string): SharedExercises => ({ v: 1, t: "x", from, x });
+
+export const mealsPayload = (name: string, meals: { name: string; items: string; makes?: number }[], days?: number, from?: string): SharedMeals =>
+  ({ v: 1, t: "f", from, name, days, meals: meals.map((m) => [m.name, m.items, m.makes || 1]) });

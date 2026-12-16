@@ -46,7 +46,7 @@ export const PLACES: Record<string, { name: string; href: string; words: RegExp 
   workouts: { name: "Workouts", href: "/workout", words: /\bworkouts?\b(?! plan)/ },
   browse: { name: "Browse workouts", href: "/workout/browse", words: /\bbrowse|library|categor/ },
   programs: { name: "Programs", href: "/programs", words: /\bprograms?\b|\bmy plan\b/ },
-  build: { name: "Build a workout", href: "/workout/new", words: /\bbuild(er)?\b/ },
+  build: { name: "Build a workout", href: "/workout/categories", words: /\bbuild(er)?\b/ },
   saved: { name: "Saved", href: "/saved", words: /\bsaved|bookmark/ },
   train: { name: "Train", href: "/train", words: /\btrain\b/ },
   run: { name: "Runs", href: "/run", words: /\bruns?\b|running|treadmill/ },

@@ -3,6 +3,7 @@
 // A friend's page (owner, Dec 10): tap a friend to see their week, their recent workouts with the numbers, what they
 // plan, the badges they've earned, and a friendly "you vs them" this month. Each person chooses what they share
 // (Profile → Privacy): past workouts, badges, plans. Nothing from the journal or body weight is ever shared.
+import { Em } from "@/components/LineIcons";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -77,7 +78,7 @@ function Body({ d, me }: { d: Data; me: string }) {
       <section className="friend-hero" style={{ "--fc": p.color } as React.CSSProperties}>
         <Avatar name={fullName(p)} color={p.color} size={72} />
         <h1 className="title" style={{ margin: 0 }}>{fullName(p)}</h1>
-        <span className="small muted">{p.last_active ? `Active ${shortDate(p.last_active.slice(0, 10))}` : "On GIDDIT"}{p.streak ? ` · 🔥 ${p.streak}-day streak` : ""}</span>
+        <span className="small muted">{p.last_active ? `Active ${shortDate(p.last_active.slice(0, 10))}` : "On GIDDIT"}{p.streak ? ` · ${p.streak}-day streak` : ""}</span>
         <div className="friend-week" aria-label="This week">
           {week.map((k, i) => (
             <span key={k} className={`fw-day ${trained.has(k) ? "done" : ""} ${k === today ? "today" : ""}`} aria-label={`${shortDate(k)}${trained.has(k) ? ", trained" : ""}`}>
@@ -124,7 +125,7 @@ function Body({ d, me }: { d: Data; me: string }) {
                 <span className="small muted" style={{ display: "block" }}>{a.day === today ? "Today" : shortDate(a.day)} · {count}</span>
                 {nums.length > 0 && <span className="small num friend-nums">{nums.join(" · ")}</span>}
               </span>
-              <button className={`chip sm ${on ? "on" : ""}`} aria-pressed={on} aria-label={on ? "Take back cheer" : `Cheer ${name}`} onClick={() => toggleCheer(a)}>👏 {a.cheers.length || ""}</button>
+              <button className={`chip sm ${on ? "on" : ""}`} aria-pressed={on} aria-label={on ? "Take back cheer" : `Cheer ${name}`} onClick={() => toggleCheer(a)}><Em e="👏" size={16} /> {a.cheers.length || ""}</button>
             </div>
           );
         })}
@@ -135,7 +136,7 @@ function Body({ d, me }: { d: Data; me: string }) {
           <span className="label">Badges & programs</span>
           <div className="badge-row">
             {[...earned, ...started].map((a) => (
-              <span key={a.id} className="badge-chip" title={a.detail}><span aria-hidden>{ICON[a.kind]}</span> {a.title}</span>
+              <span key={a.id} className="badge-chip" title={a.detail}><span aria-hidden><Em e={ICON[a.kind]} size={15} /></span> {a.title}</span>
             ))}
           </div>
         </section>

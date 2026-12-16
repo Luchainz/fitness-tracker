@@ -110,7 +110,7 @@ function AllEntries({ d, days, open }: { d: Data; days: string[]; open: (k: stri
               <b>{shortDate(k)}{k === today ? " · Today" : ""}</b>
               {e?.mood ? <span aria-hidden style={{ fontSize: 20 }}>{MOODS.find((m) => m.v === e.mood)!.e}</span> : w?.feeling ? <span aria-hidden style={{ fontSize: 20 }}>{FEELINGS[w.feeling]}</span> : null}
             </span>
-            {w && <span className="tag" style={{ alignSelf: "flex-start", background: "#221A3A", color: "#A98BFF" }}>🏋 {w.kind || w.name} · {workoutLength(w)}</span>}
+            {w && <span className="tag" style={{ alignSelf: "flex-start", background: "var(--bg-subtle)", color: "var(--text-primary)" }}>{w.kind || w.name} · {workoutLength(w)}</span>}
             {note && <span className="small" style={{ color: "var(--text-2)", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{note}</span>}
             {e?.tags?.length ? <span className="small" style={{ color: "var(--text-2)" }}>{e.tags.join(" · ")}</span> : null}
             {bits.length > 0 && <span className="small muted">{bits.join(" · ")}</span>}

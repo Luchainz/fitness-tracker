@@ -2,6 +2,7 @@
 
 // Put it on the calendar (owner, Dec 15). One day by default; "Several days" lets you tap any number of days and
 // repeat them every week for 2 weeks up to 3 months (Extend's quick picks, in the same sheet).
+import { Em } from "@/components/LineIcons";
 import { createPortal } from "react-dom";
 import { useState } from "react";
 import { addDays, shortDate, todayKey } from "@/lib/dates";
@@ -21,9 +22,10 @@ export function spreadDays(days: string[], weeks: number): string[] {
 /** `more` = the other days when several are picked (the first day is `day`). */
 /** Also the ONE way to repeat a workout (owner, Dec 15: "one way to do things"): `repeat` = the workout's day, so the
  *  grid starts after it, the toggle reads Once / More often, and `stepUp` offers Giddit's step up (on by default). */
-export function ScheduleSheet({ name, onPick, onClose, startMany, repeat, stepUp }: {
+/** `often` = the Once / More often words without a workout day (food, owner Dec 15). */
+export function ScheduleSheet({ name, onPick, onClose, startMany, repeat, stepUp, often }: {
   name: string; onPick: (day: string, more: string[], step: boolean) => void; onClose: () => void;
-  startMany?: boolean; repeat?: string; stepUp?: string;
+  startMany?: boolean; repeat?: string; stepUp?: string; often?: boolean;
 }) {
   const today = todayKey();
   const start = repeat && repeat >= today ? addDays(repeat, 1) : today;
@@ -42,12 +44,12 @@ export function ScheduleSheet({ name, onPick, onClose, startMany, repeat, stepUp
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Add to calendar" onClick={(e) => e.stopPropagation()}>
         <div className="between">
-          <h2 className="h2" style={{ margin: 0 }}>{repeat ? "Repeat it" : "Add to calendar"}</h2>
+          <h2 className="h2" style={{ margin: 0 }}>{repeat ? "Repeat it" : often ? "Put it on your calendar" : "Add to calendar"}</h2>
           <button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button>
         </div>
         <div className="seg sched-mode" role="tablist" aria-label={`Days for ${name}`}>
-          <button role="tab" aria-selected={!many} className={!many ? "on" : ""} onClick={() => setMany(false)}>{repeat ? "Once" : "One day"}</button>
-          <button role="tab" aria-selected={many} className={many ? "on" : ""} onClick={() => { setMany(true); if (!picked.length) setPicked([day]); }}>{repeat ? "More often" : "Several days"}</button>
+          <button role="tab" aria-selected={!many} className={!many ? "on" : ""} onClick={() => setMany(false)}>{repeat || often ? "Once" : "One day"}</button>
+          <button role="tab" aria-selected={many} className={many ? "on" : ""} onClick={() => { setMany(true); if (!picked.length) setPicked([day]); }}>{repeat || often ? "More often" : "Several days"}</button>
         </div>
         <div className="day-pick sched-pick" role="group" aria-label="Days">
           {days.map((k) => (
@@ -59,7 +61,7 @@ export function ScheduleSheet({ name, onPick, onClose, startMany, repeat, stepUp
         </div>
         {many && (
           <div className="chip-row sched-weeks" role="radiogroup" aria-label="Repeat every week">
-            <span className="small muted">🔁</span>
+            <span className="small muted"><Em e="🔁" size={16} /></span>
             {WEEKS.map(([n, l]) => <button key={n} role="radio" aria-checked={weeks === n} className={`chip ${weeks === n ? "on" : ""}`} onClick={() => setWeeks(n)}>{l}</button>)}
           </div>
         )}

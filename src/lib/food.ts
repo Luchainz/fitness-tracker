@@ -6,14 +6,17 @@ import { api } from "./api";
 import { getData, update } from "./store";
 import type { Meal } from "./types";
 import { resolveAll, type Resolved } from "./foodLookup";
+import { scanCode } from "./nutrition";
+import { scaleMicros, sumMicros } from "./micros";
 
 export type Food = { name: string; serving: string; kcal: number; protein: number; carbs: number; fat: number };
 export type Macros = { kcal: number; protein: number; carbs: number; fat: number };
 
 const r = (n: unknown) => Math.max(0, Math.round(Number(n) || 0));
 
+/** What you ate: planned foods (owner, Dec 15) don't count until you tick them. */
 export function totals(meals: Meal[]): Macros {
-  return meals.reduce((t, m) => ({ kcal: t.kcal + (m.kcal ?? 0), protein: t.protein + (m.protein ?? 0), carbs: t.carbs + (m.carbs ?? 0), fat: t.fat + (m.fat ?? 0) }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+  return meals.filter((m) => !m.planned).reduce((t, m) => ({ kcal: t.kcal + (m.kcal ?? 0), protein: t.protein + (m.protein ?? 0), carbs: t.carbs + (m.carbs ?? 0), fat: t.fat + (m.fat ?? 0) }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
 }
 export const sumFoods = (fs: Food[]): Macros => fs.reduce((t, f) => ({ kcal: t.kcal + f.kcal, protein: t.protein + f.protein, carbs: t.carbs + f.carbs, fat: t.fat + f.fat }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
 export const macroLine = (m: Partial<Macros>) => [m.kcal ? `${m.kcal.toLocaleString()} cal` : "", m.protein ? `${m.protein}g protein` : "", m.carbs ? `${m.carbs}g carbs` : "", m.fat ? `${m.fat}g fat` : ""].filter(Boolean).join(" · ");
@@ -25,25 +28,12 @@ export async function recognize(input: { image?: string; mediaType?: string; tex
   return { items: res.items.map((f) => ({ name: f.name, serving: f.serving, kcal: r(f.kcal), protein: r(f.protein), carbs: r(f.carbs), fat: r(f.fat) })), note: res.note };
 }
 
-/** A barcode → the product, per serving if the label says one, else per 100 g. */
+/** A barcode → the product, per serving if the label says one, else per 100 g (same lookup as Add food's Scan). */
 export async function lookupBarcode(code: string): Promise<Food | { error: string }> {
-  const clean = code.replace(/\D/g, "");
-  if (clean.length < 6) return { error: "That doesn't look like a barcode." };
-  try {
-    const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${clean}.json?fields=product_name,brands,serving_size,nutriments`);
-    const data = (await res.json()) as { status?: number; product?: { product_name?: string; brands?: string; serving_size?: string; nutriments?: Record<string, number> } };
-    const p = data.product;
-    if (!data.status || !p) return { error: "Not found. Type it instead, or take a photo of the label." };
-    const n = p.nutriments ?? {};
-    const per = n["energy-kcal_serving"] !== undefined ? "_serving" : "_100g";
-    const name = [p.brands?.split(",")[0]?.trim(), p.product_name?.trim()].filter(Boolean).join(" ") || "Scanned item";
-    return {
-      name, serving: per === "_serving" ? (p.serving_size || "1 serving") : "100 g",
-      kcal: r(n[`energy-kcal${per}`]), protein: r(n[`proteins${per}`]), carbs: r(n[`carbohydrates${per}`]), fat: r(n[`fat${per}`]),
-    };
-  } catch {
-    return { error: "Couldn't reach the food database. Check your connection." };
-  }
+  const f = await scanCode(code);
+  if ("error" in f) return f;
+  const name = f.brand && !f.name.toLowerCase().includes(f.brand.toLowerCase()) ? `${f.brand} ${f.name}` : f.name;
+  return { name, serving: f.serving, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat };
 }
 
 /** Shrink a photo to 1024 px JPEG before sending it (fast on a phone connection). */
@@ -82,7 +72,8 @@ export async function autoCount(date: string) {
       const mm = x.journal[date]?.meals.find((y) => y.uid === m.uid);
       if (!mm || mm.kcal !== undefined || mm.text !== m.text) return;
       if (!found) { mm.counted = "none"; return; }
-      Object.assign(mm, { kcal: Math.round(t.kcal), protein: Math.round(t.protein), carbs: Math.round(t.carbs), fat: Math.round(t.fat), counted: "auto" as const, src: srcs.join(" + ") });
+      const micros = sumMicros(res.map((r) => scaleMicros(r.food?.micros, r.servings))).m;
+      Object.assign(mm, { kcal: Math.round(t.kcal), protein: Math.round(t.protein), carbs: Math.round(t.carbs), fat: Math.round(t.fat), counted: "auto" as const, src: srcs.join(" + "), ...(Object.keys(micros).length ? { micros } : {}) });
     });
   }
 }

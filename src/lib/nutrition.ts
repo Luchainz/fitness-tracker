@@ -6,6 +6,7 @@
 import type { Data, FoodGoal, SavedFood } from "./types";
 import { weighIns } from "./journal";
 import { ageOf } from "./library";
+import { microsFromOff, scaleMicros } from "./micros";
 
 export type Aim = NonNullable<FoodGoal["aim"]>;
 
@@ -86,7 +87,7 @@ export function localFoods(d: Data, q: string): SavedFood[] {
   return [...(d.recentFoods ?? []), ...COMMON].filter((f) => hit(f) && !seen.has(f.name.toLowerCase()) && seen.add(f.name.toLowerCase())).slice(0, 12);
 }
 
-type OffProduct = { code?: string; product_name?: string; brands?: string; serving_size?: string; nutriments?: Record<string, number> };
+type OffProduct = { code?: string; product_name?: string; brands?: string; serving_size?: string; nutriments?: Record<string, number>; product_quantity?: number | string; serving_quantity?: number | string };
 function fromOff(p: OffProduct): SavedFood | null {
   const n = p.nutriments ?? {};
   const per = n["energy-kcal_serving"] !== undefined ? "_serving" : "_100g";
@@ -95,6 +96,7 @@ function fromOff(p: OffProduct): SavedFood | null {
     name: p.product_name.trim(), brand: p.brands?.split(",")[0]?.trim() || undefined, code: p.code,
     serving: per === "_serving" ? (p.serving_size || "1 serving") : "100 g",
     kcal: r(n[`energy-kcal${per}`]), protein: r(n[`proteins${per}`]), carbs: r(n[`carbohydrates${per}`]), fat: r(n[`fat${per}`]),
+    micros: microsFromOff(n, per),
     src: `Open Food Facts${p.brands?.split(",")[0]?.trim() ? ` · ${p.brands.split(",")[0].trim()}` : ""}`,
   };
 }
@@ -112,19 +114,70 @@ export async function searchPackaged(q: string, signal?: AbortSignal): Promise<S
   }
 }
 
-/** A barcode → the product (per serving when the label gives one, else per 100 g). */
+/** The same barcode written the other ways shops print it: UPC-A (12) ⇄ EAN-13 (a leading 0), and GTIN-14. */
+export function codeVariants(code: string): string[] {
+  const c = code.replace(/\D/g, "");
+  const out = [c];
+  if (c.length === 12) out.push(`0${c}`);
+  if (c.length === 13 && c.startsWith("0")) out.push(c.slice(1));
+  if (c.length === 14 && c.startsWith("0")) out.push(c.slice(1), c.slice(2));
+  return [...new Set(out)];
+}
+
+/** Check digit of an EAN-8 / UPC-A / EAN-13 / GTIN-14, so a misread scan is caught before it's looked up. */
+export function validCode(code: string): boolean {
+  const c = code.replace(/\D/g, "");
+  if (![8, 12, 13, 14].includes(c.length)) return false;
+  const digits = c.split("").map(Number);
+  const check = digits.pop()!;
+  const sum = digits.reverse().reduce((s, d, i) => s + d * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+const timed = (ms: number) => (typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(ms) : undefined);
+
+/** How many servings the whole container holds, from the label's weights (owner, Dec 16: "say you'll be using half").
+ *  Only when the label gives both; otherwise ¼ ½ ¾ All isn't offered. */
+export function packOf(p: { product_quantity?: number | string; serving_quantity?: number | string }, serving: string): number | undefined {
+  const whole = Number(p.product_quantity);
+  const one = serving === "100 g" ? 100 : Number(p.serving_quantity);
+  if (!(whole > 0) || !(one > 0)) return undefined;
+  const n = Math.round((whole / one) * 10) / 10;
+  return n > 1 ? n : undefined;
+}
+
+/** A barcode → the product (per serving when the label gives one, else per 100 g). Open Food Facts first (free, open,
+ *  worldwide), then USDA's Branded Foods (free, US labels) through /api/food-lookup. Tries the UPC and EAN forms. */
 export async function scanCode(code: string): Promise<SavedFood | { error: string }> {
   const clean = code.replace(/\D/g, "");
   if (clean.length < 6) return { error: "That doesn't look like a barcode." };
-  try {
-    const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${clean}.json?fields=code,product_name,brands,serving_size,nutriments`);
-    const data = (await res.json()) as { status?: number; product?: OffProduct };
-    const f0 = data.status && data.product ? fromOff({ ...data.product, code: clean }) : null;
-    const f = f0 ? { ...f0, src: "Label scan · Open Food Facts" } : null;
-    return f ?? { error: "Not in the food database yet. Type it in, or use Quick add." };
-  } catch {
-    return { error: "Couldn't reach the food database. Check your connection." };
+  let reached = false;
+  for (const c of codeVariants(clean)) {
+    try {
+      const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=code,product_name,product_name_en,brands,serving_size,nutriments,product_quantity,serving_quantity`, { signal: timed(8000) });
+      reached = true;
+      if (!res.ok) continue;
+      const data = (await res.json()) as { status?: number; product?: OffProduct & { product_name_en?: string } };
+      const p = data.product;
+      const f0 = data.status && p ? fromOff({ ...p, product_name: p.product_name || p.product_name_en, code: clean }) : null;
+      if (f0) return { ...f0, pack: packOf(p!, f0.serving), src: `Label scan · Open Food Facts${f0.brand ? ` · ${f0.brand}` : ""}` };
+    } catch { /* try the next form, then USDA */ }
   }
+  try {
+    const res = await fetch(`/api/food-lookup?upc=${clean}`, { signal: timed(10000) });
+    reached = reached || res.ok;
+    const { product: u } = (await res.json()) as { product: null | { name: string; brand?: string; per100: { kcal: number; protein: number; carbs: number; fat: number; micros?: Record<string, number> }; servingGrams: number | null; servingText: string | null } };
+    if (u) {
+      const g = u.servingGrams ?? 100;
+      const k = g / 100;
+      return {
+        name: u.name, brand: u.brand, code: clean, serving: u.servingGrams ? `${u.servingText && !/^\d+(\.\d+)?\s*g$/i.test(u.servingText) ? `${u.servingText} (${Math.round(g)} g)` : `${Math.round(g)} g`}` : "100 g",
+        kcal: r(u.per100.kcal * k), protein: r(u.per100.protein * k), carbs: r(u.per100.carbs * k), fat: r(u.per100.fat * k),
+        micros: scaleMicros(u.per100.micros, k), src: `Label scan · USDA${u.brand ? ` · ${u.brand}` : ""}`,
+      };
+    }
+  } catch { /* offline */ }
+  return reached ? { error: "Not in the free food databases yet. Search it by name, or type the numbers from the label." } : { error: "Couldn't reach the food database. Check your connection." };
 }
 
 /** Grams in a serving text, when it says ("100 g", "1 scoop (31 g)"), so 150 g of a per-100 g food scales right. */

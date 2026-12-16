@@ -1,6 +1,7 @@
 "use client";
 
 // Run (owner, Dec 12): start a run outside (GPS) or on a treadmill, pick up one that's going, and see your runs.
+import { Em } from "@/components/LineIcons";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
@@ -37,7 +38,7 @@ function Body({ d }: { d: Data }) {
       {!live && (
         <div className="run-starts">
           <Link href="/run/live?kind=outdoor" className="run-start out">
-            <span className="rs-ic" aria-hidden>📍</span>
+            <span className="rs-ic" aria-hidden><Em e="📍" /></span>
             <b>Outdoor run</b>
             <span>GPS tracks your miles and pace</span>
           </Link>
@@ -55,7 +56,7 @@ function Body({ d }: { d: Data }) {
         <div className="card" style={{ padding: 0, display: runs.length ? undefined : "none" }}>
           {runs.slice(0, 30).map((r) => (
             <Link key={r.id} href={`/run/${r.id}`} className="run-row">
-              <span className="run-row-ic" aria-hidden>{r.kind === "outdoor" ? "📍" : "⏱️"}</span>
+              <span className="run-row-ic" aria-hidden><Em e={r.kind === "outdoor" ? "📍" : "⏱️"} /></span>
               <span className="grow">
                 <b>{r.name}</b>
                 <span className="small muted" style={{ display: "block" }}>

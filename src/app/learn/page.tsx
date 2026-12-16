@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BackButton, Screen } from "@/components/Chrome";
-import { LESSONS, PATH, STARTERS, TAGS, TOPICS, topicBg, topicInk, type Lesson } from "@/lib/content/learn";
+import { LESSONS, PATH, STARTERS, TAGS, TOPICS, type Lesson } from "@/lib/content/learn";
 import { FilterBar, useSavedPick, type Group, type Pick } from "@/components/FilterSheet";
 import { todayKey } from "@/lib/dates";
 import { update } from "@/lib/store";
 import type { Data } from "@/lib/types";
 import { STARTER } from "@/lib/workouts";
+import { Li } from "@/components/LineIcons";
 
 // Learn (3.17): gym basics in plain words, all free. Articles only (owner, Dec 10): basics first, no guides or plans
 // on this page (body-type plans live on Programs). Lesson text and links come from Learn.dc.html.
@@ -35,6 +36,7 @@ function Body({ d }: { d: Data }) {
   useEffect(() => { const o = params.get("open"); if (o) setTimeout(() => document.getElementById(`lesson-${o}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 250); }, [params]);
   const [ask, setAsk] = useState("");
   const [thanks, setThanks] = useState("");
+  const [filters, setFilters] = useState(false);
   const read = new Set(d.learn.read), saved = new Set(d.learn.saved);
 
   const text = q.trim().toLowerCase();
@@ -43,7 +45,7 @@ function Body({ d }: { d: Data }) {
     { key: "topic", title: "Topic", options: Object.entries(TOPICS).map(([k, t]) => [k, t.name]) },
     { key: "part", title: "Body part", options: BODY_PARTS.slice(1).map((x) => [x, x]) },
     { key: "goal", title: "Goal", options: GOALS.slice(1).map((x) => [x, x]) },
-    { key: "more", title: "More", options: [["saved", "★ Saved only"], ["unread", "Not read yet"]] },
+    { key: "more", title: "More", options: [["saved", "Saved only"], ["unread", "Not read yet"]] },
   ];
   const filter = (pk: Pick) => {
     const sl = pk.sel, sort = pk.sort;
@@ -72,25 +74,30 @@ function Body({ d }: { d: Data }) {
         <BackButton />
         <div className="grow">
           <h1 className="title">Learn</h1>
-          <span className="small muted">Training, food and recovery in plain words. All free.</span>
+          <span className="small muted">Training, food and recovery in plain words.</span>
         </div>
+        <Link href="/you" className="avatar-wrap" aria-label="You"><span className="avatar">{(d.profile?.firstName[0] ?? "?").toUpperCase()}</span></Link>
       </div>
 
-
-      {/* Start here (owner, Dec 10): start slow, lift safely, form, and what body types are (and aren't). */}
-      <section className="card start-here" aria-label="Start here">
-        <div className="between"><span className="card-title">Start here</span><span className="small muted">{STARTERS.filter((id) => read.has(id)).length} of {STARTERS.length} read</span></div>
-        {STARTERS.map((id) => LESSONS.find((l) => l.id === id)).filter((l): l is Lesson => !!l).map((l) => (
-          <button key={l.id} className="start-row" onClick={() => { setQ(""); setPick({ sel: {}, sort: SORTS[0] }); setOpen(l.id); setTimeout(() => document.getElementById(`lesson-${l.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}>
-            <span className="start-emoji" aria-hidden>{l.emoji}</span>
-            <span className="grow" style={{ minWidth: 0, textAlign: "left" }}><b style={{ display: "block" }}>{l.title}</b><span className="small muted">{l.short}</span></span>
-            <span className={read.has(l.id) ? "accent" : "faint"} aria-label={read.has(l.id) ? "Read" : "Not read yet"}>{read.has(l.id) ? "✓" : `${l.mins} min`}</span>
+      {/* Start here (stone mockup, Dec 16): one dark card, how far along you are, four short reads. */}
+      <section className="lr-start" aria-label="Start here">
+        <b className="lr-h">Start here · {STARTERS.filter((id) => read.has(id)).length} of {STARTERS.length} read</b>
+        <span className="lr-bar" aria-hidden><i style={{ width: `${Math.max(14, (STARTERS.filter((id) => read.has(id)).length / STARTERS.length) * 100)}%` }} /></span>
+        {STARTERS.map((id) => LESSONS.find((l) => l.id === id)).filter((l): l is Lesson => !!l).map((l, i) => (
+          <button key={l.id} className="lr-row" onClick={() => { setQ(""); setPick({ sel: {}, sort: SORTS[0] }); setOpen(l.id); setTimeout(() => document.getElementById(`lesson-${l.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}>
+            <span className="lr-ic"><Li k={["clock", "lock", "dumbbell", "atom"][i] ?? "bookOpen"} size={17} /></span>
+            <span className="grow">{l.title}</span>
+            {read.has(l.id) ? <span className="lr-done" aria-label="Read">✓</span> : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>}
           </button>
         ))}
       </section>
 
-      <input className="input" type="search" placeholder="Search: protein, warm-up, chest…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search lessons" />
-      <FilterBar pick={pick} groups={groups} sorts={SORTS} noun={["lesson", "lessons"]} count={(p) => filter(p).length} onChange={setPick} />
+      <div className="lr-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+        <input type="search" placeholder="Search articles, guides..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search lessons" />
+        <button className="lr-filter" aria-label="Filter and sort" aria-expanded={filters} onClick={() => setFilters(!filters)}><Li k="sliders" size={20} /></button>
+      </div>
+      {filters && <FilterBar pick={pick} groups={groups} sorts={SORTS} noun={["lesson", "lessons"]} count={(p) => filter(p).length} onChange={setPick} />}
 
       {list.length === 0 && <span className="small muted">No lessons match. Try another word or topic.</span>}
       {list.map((l) => <LessonCard key={l.id} l={l} open={open === l.id} onToggle={() => setOpen(open === l.id ? null : l.id)} read={read.has(l.id)} saved={saved.has(l.id)} toggle={toggle} />)}
@@ -125,18 +132,11 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
   const t = TOPICS[l.topic];
   const exId = (name: string) => STARTER.find((e) => e.name.toLowerCase().includes(name.toLowerCase()))?.id;
   return (
-    <article id={`lesson-${l.id}`} className="card" style={{ position: "relative", paddingLeft: 20, scrollMarginTop: 12 }}>
-      <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, background: t.color, borderRadius: "18px 0 0 18px" }} />
-      <button className="row" style={{ background: "none", border: 0, padding: 0, textAlign: "left", alignItems: "flex-start" }} onClick={onToggle} aria-expanded={open}>
-        <span style={{ width: 40, height: 40, flex: "none", borderRadius: 10, background: topicBg(t), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }} aria-hidden>{l.emoji}</span>
-        <span className="grow">
-          <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: topicInk(t) }}>
-            {t.name} · {l.mins} min read{read ? " · ✓ read" : ""}
-          </span>
-          <b style={{ display: "block", fontSize: 16.5 }}>{l.title}</b>
-          <span className="small muted">{l.short}</span>
-        </span>
-        <span className="small" style={{ color: topicInk(t), fontWeight: 700, whiteSpace: "nowrap" }}>{open ? "Close" : "Explore ›"}</span>
+    <article id={`lesson-${l.id}`} className="card lr-card" style={{ scrollMarginTop: 12 }}>
+      <button className="lr-card-btn" onClick={onToggle} aria-expanded={open}>
+        <b>{l.title}</b>
+        <span className="small muted">{l.mins} min read{read ? " · ✓ read" : ""}</span>
+        <span className="lr-tag">{t.name}</span>
       </button>
       {open && (
         <div className="stack">
@@ -170,7 +170,7 @@ function LessonCard({ l, open, onToggle, read, saved, toggle }: {
           {l.note && <div className="small" style={{ background: "#2A1527", color: "var(--pink)", borderRadius: 12, padding: 10 }}>{l.note}</div>}
           <div className="row">
             <button className={`btn small grow ${read ? "" : "primary"}`} onClick={() => toggle("read", l.id)}>{read ? "Read ✓" : "Mark as read"}</button>
-            <button className="btn small ghost" aria-pressed={saved} onClick={() => toggle("saved", l.id)}>{saved ? "★ Saved" : "☆ Save"}</button>
+            <button className="btn small ghost" aria-pressed={saved} onClick={() => toggle("saved", l.id)}>{saved ? "Saved ✓" : "Save"}</button>
           </div>
         </div>
       )}

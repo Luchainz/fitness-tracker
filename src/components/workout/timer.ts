@@ -49,24 +49,59 @@ export function useNow(active: boolean): number {
   return now;
 }
 
-/** A short beep and a buzz when a timer ends. */
-export function buzz() {
+/** When a timer ends (Dec 16, rest alerts): a gentle two-note chime, a buzz, and, if GIDDIT is in the background
+ *  and notifications are allowed, a notification. All free web features: no app store build needed. */
+export function buzz(title = "Rest's over", body = "Time for your next set") {
   try {
-    navigator.vibrate?.([200, 100, 200]);
+    navigator.vibrate?.([180, 90, 180]);
   } catch {}
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AC();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.25, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.6);
-    o.onended = () => ctx.close();
+    // Two soft notes (E6 then A6), each fading out, instead of one sharp beep.
+    [[1318.5, 0], [1760, 0.16]].forEach(([f, at]) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + at);
+      g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.7);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + at);
+      o.stop(ctx.currentTime + at + 0.72);
+    });
+    setTimeout(() => ctx.close().catch(() => {}), 1200);
   } catch {}
+  try {
+    if (document.visibilityState === "hidden" && "Notification" in window && Notification.permission === "granted") {
+      const opts = { body, icon: "/icon-192.png", badge: "/icon-192.png", tag: "giddit-rest", renotify: true } as NotificationOptions;
+      if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then((r) => r.showNotification(title, opts)).catch(() => {});
+      else new Notification(title, opts);
+    }
+  } catch {}
+}
+
+/** Asked once, the first time you start a rest (a tap, so the browser allows it): may GIDDIT tell you when rest is
+ *  over while you're in another app? Saying no is fine: the chime and buzz still work. */
+export function askRestAlerts() {
+  try {
+    if (!("Notification" in window) || Notification.permission !== "default" || localStorage.getItem("giddit:rest-ask")) return;
+    localStorage.setItem("giddit:rest-ask", "1");
+    Notification.requestPermission().catch(() => {});
+  } catch {}
+}
+
+/** The countdown in the browser tab while a rest runs ("01:15 · Rest"), so it shows when you switch tabs. */
+export function useTabCountdown(t: Timer | null, now: number) {
+  const ms = t && t.mode === "down" && t.running && !t.fired ? Math.max(0, t.ref - now) : null;
+  const secs = ms === null ? null : Math.ceil(ms / 1000);
+  useEffect(() => {
+    if (secs === null) return;
+    const before = document.title.includes(" · ") && /^\d\d:\d\d · /.test(document.title) ? document.title.replace(/^\d\d:\d\d · [^|]*\| /, "") : document.title;
+    document.title = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")} · ${t!.label} | ${before}`;
+    return () => { document.title = before; };
+  }, [secs, t]);
 }
 
 // ---------- One timer that follows you (owner, Dec 12) ----------

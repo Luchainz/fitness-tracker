@@ -1,15 +1,13 @@
 "use client";
 
+import { Em } from "@/components/LineIcons";
 import { wants } from "@/lib/helpWith";
-import { TourButton } from "@/components/Tour";
 
 import { gidRead } from "@/lib/gid";
 import { FoodCard } from "@/components/FoodCard";
 
 import { CalendarView } from "@/components/CalendarView";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ActionMenu, MI } from "@/components/ActionMenu";
 import { useState } from "react";
 import { Fold, useSections } from "@/components/FoldSection";
 import { latestLb } from "@/lib/nutrition";
@@ -17,7 +15,7 @@ import { Screen } from "@/components/Chrome";
 import { AppHeader } from "@/components/Brand";
 import { ProgramTimeline, UnifiedMetrics } from "@/components/ProgramTimeline";
 import { WeighStrip } from "@/components/HomeToday";
-import { StrengthSnapshot, WeekCard } from "@/components/ProgressCards";
+import { StrengthSnapshot } from "@/components/ProgressCards";
 import { BodyPair } from "@/components/BodyPair";
 import { MoveRow, StatCard, StatGrid } from "@/components/Blocks";
 import { TONES } from "@/components/BodyFigure";
@@ -39,7 +37,6 @@ export default function Progress() {
 }
 
 function Body({ d }: { d: Data }) {
-  const router = useRouter();
   const { open, toggle } = useSections("giddit:you-open");
   const today = todayKey();
   const month = today.slice(0, 7);
@@ -49,43 +46,24 @@ function Body({ d }: { d: Data }) {
   const anything = logged.length > 0 || setsPerPart(d, month).length > 0 || Object.values(d.workouts).some((w) => w.status === "completed");
   const lb = latestLb(d);
   const doneThisMonth = Object.values(d.workouts).filter((w) => w.status === "completed" && w.date.startsWith(month)).length;
-  const goals = d.goals.length + (d.weightGoal ? 1 : 0);
   const streak = streaks(d, today).now;
   return (
     <>
       <AppHeader d={d} />
-      <div className="stack-sm" style={{ gap: 2 }}>
-        <div className="between">
-          <h1 className="title">Activity <TourButton page="activity" /></h1>
-          {/* One ⋯ for the page (owner, Dec 15): calendar, goals, badges, journey and the monthly report. */}
-          <ActionMenu label="Activity" top={[
-            { icon: MI.calendar, label: "Calendar", close: true, onClick: () => router.push("/calendar") },
-            { icon: MI.star(false), label: "Goals", close: true, onClick: () => router.push("/goals") },
-            { icon: MI.history, label: "Badges", close: true, onClick: () => router.push("/achievements") },
-          ]} groups={[[
-            { icon: MI.list, label: "Journey", sub: "Your story so far", href: "/journey" },
-            { icon: MI.list, label: "Monthly report", sub: `${doneThisMonth} workout${doneThisMonth === 1 ? "" : "s"} this month`, href: "/report" },
-          ]]} />
-        </div>
-      </div>
-      {/* Activity (owner, Dec 12): 1) Giddit's read on how you're doing, 2) your week and plan, 3) the details, folded.
-          Then "want more? ask Giddit". */}
-      <GidRead d={d} />
-      <WeekCard d={d} />
-      <ProgramTimeline d={d} />
-
-      {anything && <BodyWeek d={d} />}
-      {anything && <MuscleGroups d={d} />}
-      {anything && <MainMoves d={d} />}
-
-      {wants(d, "food") && <FoodCard d={d} open={!!open.food} onToggle={() => toggle("food")} />}
-
-      <Fold id="lifts" icon="💪" title="Lifts & records" open={!!open.lifts} onToggle={() => toggle("lifts")}
+      <h1 className="title">Activity</h1>
+      {/* Activity = the calm Journey view (Dec 16): the big picture first (how consistent you've been, what you
+          worked this week), then everything else folded: strength PRs, food & water, body. Home stays about today. */}
+      <Consistency d={d} done={doneThisMonth} streak={streak} />
+      <BodyWeek d={d} />
+      <div className="act-folds">
+      <Fold id="lifts" icon="💪" title="Strength PRs" open={!!open.lifts} onToggle={() => toggle("lifts")}
         summary={anything ? `${logged.length} lift${logged.length === 1 ? "" : "s"} tracked · ${recsThisMonth.length} record${recsThisMonth.length === 1 ? "" : "s"} this month` : "Fills in after your first workout"}>
         {anything ? (
           <>
             <UnifiedMetrics d={d} />
             <StrengthSnapshot d={d} />
+            <MuscleGroups d={d} />
+            <MainMoves d={d} />
             <section className="card">
               <div className="between"><span className="card-title">New personal records</span><span className="small accent">{recsThisMonth.length} this month</span></div>
               {recsThisMonth.length === 0 && <span className="small muted">Lift more weight, or do more reps on a bodyweight exercise, than ever before and it shows here.</span>}
@@ -102,10 +80,21 @@ function Body({ d }: { d: Data }) {
         )}
       </Fold>
 
+      {wants(d, "food") && <FoodCard d={d} open={!!open.food} onToggle={() => toggle("food")} />}
+
       <Fold id="body" icon="⚖️" title="Body" open={!!open.body} onToggle={() => toggle("body")} summary={lb ? `${lb} lb${d.weightGoal ? ` · goal ${d.weightGoal.targetLb} lb` : ""}` : "Weight and progress photos"}>
         <WeighStrip d={d} href="/goals/weight" label="Weight goal ›" />
         <ProgressPhotos d={d} />
       </Fold>
+      </div>
+      <ProgramTimeline d={d} />
+      <GidRead d={d} />
+      {/* What the old title ⋯ held (mockup has no ⋯ up top, Dec 16): one quiet list at the bottom. */}
+      <nav className="card act-more" aria-label="More">
+        {([["/calendar", "Calendar"], ["/goals", "Goals"], ["/achievements", "Badges"], ["/journey", "Journey"], ["/report", "Monthly report"]] as const).map(([h, n]) => (
+          <Link key={h} href={h} className="am-row">{n}<span aria-hidden>›</span></Link>
+        ))}
+      </nav>
 
 
 
@@ -128,7 +117,7 @@ function Hub({ d }: { d: Data }) {
     <div className="hub-tiles">
       {tiles.map((t) => (
         <Link key={t.name} href={t.href} className="hub-tile">
-          <span aria-hidden style={{ fontSize: 24 }}>{t.emoji}</span>
+          <span aria-hidden><Em e={t.emoji} size={24} /></span>
           <b>{t.name}</b>
           <span className="small muted">{t.sub}</span>
         </Link>
@@ -145,7 +134,7 @@ function ProgressPhotos({ d }: { d: Data }) {
   return (
     <section className="card">
       <div className="between">
-        <span className="card-title">📷 Photos &amp; videos</span>
+        <span className="card-title">Photos &amp; videos</span>
         <span className="small muted">{all.length} · on this phone</span>
       </div>
       <div className="m-grid">{all.slice(0, 12).map((m) => <Thumb key={m.id} m={m} onOpen={() => setOpen(m)} />)}</div>
@@ -166,26 +155,45 @@ function GidRead({ d }: { d: Data }) {
   );
 }
 
-/** Last 7 days over a front-and-back body (one layout, Dec 15): more sets = stronger colour. */
+/** Consistency (Dec 16): workouts this month and your streak, with the month as a little grid of days. */
+function Consistency({ d, done, streak }: { d: Data; done: number; streak: number }) {
+  const today = todayKey();
+  const first = `${today.slice(0, 8)}01`;
+  const n = new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0).getDate();
+  const trained = new Set(Object.values(d.workouts).filter((w) => w.status === "completed" && w.date.startsWith(today.slice(0, 7))).map((w) => w.date));
+  return (
+    <section className="card consist" aria-label="Consistency">
+      <div className="grow">
+        <span className="card-title">Consistency</span>
+        <span className="small muted cs-line">{done} workout{done === 1 ? "" : "s"} this month{streak ? <> ·<br />{streak}-day streak <svg className="cs-flame" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.2 1.2-3.6 2.4-4.6.2 1.6 1 2.6 2.1 2.6 0-3 .5-5.6.5-8z" /></svg></> : ""}</span>
+      </div>
+      <div className="cs-grid" role="img" aria-label={`${trained.size} of ${n} days trained this month`}>
+        {Array.from({ length: n }, (_, i) => addDays(first, i)).map((k) => <i key={k} className={trained.has(k) ? "on" : k === today ? "today" : k > today ? "later" : ""}>{trained.has(k) && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}</i>)}
+      </div>
+    </section>
+  );
+}
+
+/** Weekly muscle heat-map (Dec 16): sets per muscle over the last 7 days on the front-and-back body, in three
+ *  strengths of the brand teal (a little, a good amount, a lot). */
 function BodyWeek({ d }: { d: Data }) {
   const today = todayKey();
   const from = addDays(today, -6);
   const m = setsByArea(d, from, today);
   const max = Math.max(1, ...m.values());
   const lit: Record<string, number> = {};
-  for (const [a, n] of m) for (const g of AREA_LIT[a] ?? []) lit[g] = Math.max(lit[g] ?? 0, 0.35 + 0.65 * (n / max));
-  const trained = new Set(Object.values(d.workouts).filter((w) => w.status === "completed" && w.date >= from && w.date <= today).map((w) => w.date));
+  // Three steps, so it's easy to read at a glance.
+  const lvl = (n: number) => (n / max > 0.66 ? 1 : n / max > 0.33 ? 0.6 : 0.25);
+  for (const [a, n] of m) for (const g of AREA_LIT[a] ?? []) lit[g] = Math.max(lit[g] ?? 0, lvl(n));
   const total = [...m.values()].reduce((a, b) => a + b, 0);
+  const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a]) => a);
   return (
-    <section className="card act-body" aria-label="Last 7 days">
-      <div className="between" style={{ alignSelf: "stretch" }}><span className="card-title">Last 7 days</span><span className="small muted">{total} sets</span></div>
-      <div className="act-days">
-        {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((k) => (
-          <span key={k}><i className={trained.has(k) ? "on" : ""} />{new Date(`${k}T12:00:00`).toLocaleDateString("en-US", { weekday: "narrow" })}</span>
-        ))}
+    <section className="card act-body" aria-label="Weekly muscle heat-map">
+      <div className="stack-sm" style={{ gap: 2, alignSelf: "stretch" }}>
+        <span className="card-title">Weekly Muscle Heat-Map</span>
+        <span className="small muted">{total ? `Targeted: ${top.join(", ")}` : "Nothing in the last 7 days yet. Your next workout lights it up."}</span>
       </div>
-      <BodyPair lit={lit} size="md" label={total ? `Worked in the last 7 days: ${[...m.keys()].join(", ")}` : "Nothing worked in the last 7 days yet"} />
-      {!total && <span className="small muted">Nothing in the last 7 days. Your next workout lights it up.</span>}
+      <BodyPair lit={lit} tone="heat" size="md" label={total ? `Worked in the last 7 days: ${[...m.keys()].join(", ")}` : "Nothing worked in the last 7 days yet"} />
     </section>
   );
 }

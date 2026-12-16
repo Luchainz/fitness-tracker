@@ -4,6 +4,7 @@
 // dark Today's Workout hero, Fuel & Hydration, the weigh-in strip); a past day turns Home into that day's receipt
 // (workout with every set, food and water totals, meals, weight, steps, notes); a future day previews what's planned
 // and the food targets. No empty filler: nothing planned on a future day is one quiet line with + Plan.
+import { Em } from "@/components/LineIcons";
 import { curatedOf } from "@/lib/curated";
 import Link from "next/link";
 import { giddOn, wants } from "@/lib/helpWith";
@@ -14,7 +15,6 @@ import { useEffect, useRef, useState } from "react";
 import { mealCatOf, saveLog } from "@/lib/assistant";
 import { addDays, duration, shortDate, todayKey, nowHM } from "@/lib/dates";
 import { totals } from "@/lib/food";
-import { shortenWorkout } from "@/lib/improvise";
 import { MOODS, blankEntry } from "@/lib/journal";
 import { materialize, occurrences } from "@/lib/routines";
 import { uid, update } from "@/lib/store";
@@ -23,10 +23,14 @@ import { elapsedSeconds, estimateSeconds, workoutsOn } from "@/lib/workouts";
 import { LogSheetModal, waterOz, hm } from "./DayLog";
 import { latestWeight, setWeight } from "./ProfileSheet";
 import { AddToDay } from "./AddToDay";
+import { TodayFood } from "./food/TodayFood";
 import { DoneMenu } from "./DoneMenu";
 import { PlayIcon, XIcon } from "./Icons";
 
 const partsOf = (w: { blocks: Workout["blocks"] }) => [...new Set(w.blocks.map((b) => b.part))];
+/** "Chest & Arms", "Chest, Back & Arms": how the mockup names a workout's parts in one short line. */
+const partLine = (w: { blocks: Workout["blocks"]; name?: string }) => { const p = partsOf(w); return p.length < 2 ? p.join("") : `${p.slice(0, -1).join(", ")} & ${p[p.length - 1]}`; };
+const DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const volumeOf = (w: Workout) => Math.round(w.blocks.reduce((t, b) => t + b.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).reduce((m, s) => m + (Number(s.weight) || 0) * s.target * (e.perSide ? 2 : 1), 0), 0), 0));
 const goals = (d: Data) => ({ kcal: d.foodGoal?.kcal ?? 0, protein: d.foodGoal?.protein ?? 0, water: d.waterGoal ?? 100 });
 
@@ -38,16 +42,12 @@ function startNow(id: string) {
 export function TodayHero({ d }: { d: Data }) {
   const router = useRouter();
   const today = todayKey();
-  const [express, setExpress] = useState(false);
   const ws = Object.values(d.workouts);
   const live = ws.find((w) => w.status === "in_progress" || w.status === "paused");
   const planned = ws.filter((w) => w.date === today && w.status === "planned").sort((a, b) => a.createdAt - b.createdAt)[0];
   const routine = occurrences(d, today, today)[0];
   const done = ws.filter((w) => w.date === today && w.status === "completed").sort((a, b) => (b.finishedAt ?? 0) - (a.finishedAt ?? 0))[0];
 
-  const xBtn = (
-    <button className={`hero-express ${express ? "on" : ""}`} aria-pressed={express} onClick={() => setExpress(!express)}>25-Min Express</button>
-  );
   if (live) {
     return (
       <section className={`hero-card ${curatedOf(live.libraryId) ? "hero-cu" : ""}`} style={cuStyle(live.libraryId)} aria-label="Today's workout">
@@ -71,24 +71,26 @@ export function TodayHero({ d }: { d: Data }) {
       </section>
     );
   }
+  // "Coming Up" (Luchainz's mockup, Dec 16): one white card, the workout's name, its parts and minutes, and Start.
   if (planned) {
     const mins = Math.round(estimateSeconds(planned.blocks, planned.extras) / 60);
     return (
-      <section className={`hero-card ${curatedOf(planned.libraryId) ? "hero-cu" : ""}`} style={cuStyle(planned.libraryId)} aria-label="Today's workout">
-        <div className="between" style={{ alignItems: "flex-start" }}><span className="hero-label">Today&apos;s workout</span>{mins > 28 && xBtn}</div>
-        <Link href={`/workout/${planned.id}`} className="hero-title">{planned.name || "Workout"}</Link>
-        <span className="hero-tags">{partsOf(planned).join(" · ")} · ~{express ? Math.min(25, mins) : mins} min</span>
-        <button className="hero-cta" onClick={() => { if (express) shortenWorkout(planned.id); startNow(planned.id); router.push(`/workout/${planned.id}`); }}><PlayIcon size={18} /> Start Workout</button>
+      <section className="hero-card mk-up" aria-label="Coming up">
+        <span className="hero-label">Coming Up</span>
+        <Link href={`/workout/${planned.id}`} className="hero-title">{planned.name || "Workout"} · {mins} min</Link>
+        <span className="hero-tags">{partLine(planned)}</span>
+        <button className="hero-cta" onClick={() => { startNow(planned.id); router.push(`/workout/${planned.id}`); }}><PlayIcon size={15} /> Start</button>
       </section>
     );
   }
   if (routine) {
+    const mins = Math.round(estimateSeconds(routine.routine.blocks, []) / 60);
     return (
-      <section className="hero-card" aria-label="Today's workout">
-        <span className="hero-label">Today&apos;s workout</span>
-        <h2 className="hero-title">{routine.routine.name}</h2>
-        <span className="hero-tags">{partsOf(routine.routine).join(" · ")}</span>
-        <button className="hero-cta" onClick={() => { const id = materialize(routine); startNow(id); router.push(`/workout/${id}`); }}><PlayIcon size={18} /> Start Workout</button>
+      <section className="hero-card mk-up" aria-label="Coming up">
+        <span className="hero-label">Coming Up</span>
+        <h2 className="hero-title">{routine.routine.name}{mins ? ` · ${mins} min` : ""}</h2>
+        <span className="hero-tags">{partLine(routine.routine)}</span>
+        <button className="hero-cta" onClick={() => { const id = materialize(routine); startNow(id); router.push(`/workout/${id}`); }}><PlayIcon size={15} /> Start</button>
       </section>
     );
   }
@@ -104,7 +106,22 @@ export function TodayHero({ d }: { d: Data }) {
       </section>
     );
   }
-  // Nothing on today: no card (owner, Dec 12: "get rid of today's pick"). Giddit's card up top covers what to do.
+  // Nothing today: the next one this week, same card, with its day and Open (Dec 16).
+  const nextW = ws.filter((w) => w.status === "planned" && w.date > today && w.date <= addDays(today, 7)).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const nextR = occurrences(d, addDays(today, 1), addDays(today, 7))[0];
+  const nx = nextW && (!nextR || nextW.date <= nextR.date) ? { date: nextW.date, name: `${nextW.name || "Workout"} · ${Math.round(estimateSeconds(nextW.blocks, nextW.extras) / 60)} min`, line: partLine(nextW), open: () => router.push(`/workout/${nextW.id}`) }
+    : nextR ? { date: nextR.date, name: nextR.routine.name, line: partLine(nextR.routine), open: () => router.push(`/workout/${materialize(nextR)}`) } : null;
+  if (nx) {
+    const when = nx.date === addDays(today, 1) ? "Tomorrow" : DAY3[new Date(`${nx.date}T12:00:00`).getDay()];
+    return (
+      <section className="hero-card mk-up" aria-label="Coming up">
+        <span className="hero-label">Coming Up · {when}</span>
+        <button className="hero-title" onClick={nx.open}>{nx.name}</button>
+        <span className="hero-tags">{nx.line}</span>
+        <button className="hero-cta" onClick={nx.open}>Open</button>
+      </section>
+    );
+  }
   return null;
 }
 
@@ -176,6 +193,7 @@ export function DayReceipt({ d, date, onToday }: { d: Data; date: string; onToda
   const oz = waterOz(e);
   const mood = MOODS.find((m) => m.v === e?.mood);
   const notes = e?.noteLog?.length ? e.noteLog : e?.notes?.trim() ? [{ uid: "n", time: "", text: e.notes }] : [];
+  const foodCard = wants(d, "food") && (e?.meals ?? []).some((m) => m.text.trim());
   const empty = !ws.length && !t.kcal && !oz && !e?.weight && !e?.steps && !notes.length && !(e?.meals.length);
   return (
     <>
@@ -205,7 +223,10 @@ export function DayReceipt({ d, date, onToday }: { d: Data; date: string; onToda
           )}
         </section>
       ))}
-      {(t.kcal > 0 || oz > 0 || (e?.meals.length ?? 0) > 0) && (
+      {/* The same food card as today (owner, Dec 15: "everything is congruent"): ✓ / ○, one ⋯ per meal, Eat it today too. */}
+      {foodCard && <TodayFood d={d} date={date} />}
+      {foodCard && oz > 0 && <section className="card"><span className="sec-label">Water</span><b className="num">{oz} oz</b></section>}
+      {!foodCard && (t.kcal > 0 || oz > 0 || (e?.meals.length ?? 0) > 0) && (
         <section className="card">
           <span className="sec-label">Nutrition &amp; hydration</span>
           <b className="num" style={{ fontSize: 18 }}>{t.kcal.toLocaleString()} cal · {t.protein}g protein · {oz} oz water</b>
@@ -256,7 +277,9 @@ export function FutureDay({ d, date, onToday }: { d: Data; date: string; onToday
       {!ws.length && !rs.length && (
         <div className="between quiet-line"><span className="muted">Rest &amp; recover</span><button className="pill-btn" onClick={() => setAdding(true)}>+ Plan</button></div>
       )}
-      {(g.kcal > 0 || g.protein > 0) && (
+      {/* Plan the day's food ahead (owner, Dec 15): tomorrow's breakfast, lunch and dinner. */}
+      {wants(d, "food") && <TodayFood d={d} date={date} />}
+      {!wants(d, "food") && (g.kcal > 0 || g.protein > 0) && (
         <section className="card"><span className="sec-label">Targets</span><b className="num">{g.kcal ? `${g.kcal.toLocaleString()} kcal` : ""}{g.kcal && g.protein ? " · " : ""}{g.protein ? `${g.protein}g protein` : ""} · {g.water} oz water</b></section>
       )}
       {adding && <AddToDay date={date} onClose={() => setAdding(false)} />}
@@ -291,7 +314,7 @@ export function MealPlanCard({ d }: { d: Data }) {
           const done = logged(m.items);
           return (
             <div key={i} className="pm-row">
-              <span className="pm-ic" aria-hidden>{foodEmoji(`${m.label} ${m.items}`)}</span>
+              <span className="pm-ic" aria-hidden><Em e={foodEmoji(`${m.label} ${m.items}`)} /></span>
               <span className="grow" style={{ minWidth: 0 }}>
                 <span className="label">{m.label}</span>
                 <b className="pm-items">{m.items}</b>
@@ -327,41 +350,29 @@ export const foodEmoji = (text: string) => FOOD_EMOJI.find(([re]) => re.test(tex
  *  default; Edit adds or takes away the rest. */
 const I = (d: string) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 export const QUICK: { k: string; name: string; ic: React.ReactNode; href?: string; tone?: string; needs?: "water" | "photos" | "food" | "giddit" }[] = [
-  { k: "journal", name: "Journal", href: "/journal", ic: I("M5 4.5A1.5 1.5 0 016.5 3H19v16H6.5A1.5 1.5 0 005 20.5v-16zM5 20.5A1.5 1.5 0 016.5 22H19M9 7.5h6M9 11h4") },
+  { k: "journal", name: "Journal", href: "/journal", ic: I("M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3") },
   { k: "water", name: "Water", tone: "water", needs: "water", ic: I("M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z") },
-  { k: "build", name: "Build", href: "/workout/new", tone: "build", ic: I("M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11") },
-  { k: "find", name: "Workouts", href: "/workout", ic: I("M4 6h16M4 12h16M4 18h10") },
-  { k: "plans", name: "My plans", href: "/programs/mine", ic: I("M4 5h16v15H4zM4 9h16M9 13h6M9 16h4") },
-  { k: "timer", name: "Rest timer", ic: I("M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2.5 2M10 2.5h4") },
-  { k: "giddit", name: "Ask Giddit", needs: "giddit", ic: I("M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z") },
-  { k: "friends", name: "Friends", href: "/friends", ic: I("M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 11a3 3 0 100-6M18 14c2 .6 3.5 2.6 3.5 5") },
-  { k: "progress", name: "Progress", href: "/progress", ic: I("M3 12h4l3-7 4 14 3-7h4") },
+  { k: "build", name: "Build", href: "/workout/categories", tone: "build", ic: I("M4 9.5v5M7 7v10M17 7v10M20 9.5v5M7 12h10") },
   { k: "awards", name: "Achievements", href: "/achievements", ic: I("M8 3h8v5a4 4 0 01-8 0zM8 5H5a3 3 0 003 4M16 5h3a3 3 0 01-3 4M12 12v4M8 21h8M9.5 21l.5-5h4l.5 5") },
-  { k: "meals", name: "Meal plan", href: "/food/plan", needs: "food", ic: I("M7 3v8M5 3v4a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8") },
-  { k: "run", name: "Run", href: "/run", ic: I("M13 4.5a1.5 1.5 0 100 .01M9 20l2.5-5 3 2.5V21M7 11l3-3 3 1 2 3 3 1") },
-  { k: "weight", name: "Weight", href: "/goals/weight", ic: I("M5 7h14l-1.5 13h-11zM9 7a3 3 0 016 0M12 12l2-2") },
-  { k: "calendar", name: "Calendar", href: "/calendar", ic: I("M4 6h16v14H4zM4 10h16M8 3v4M16 3v4") },
-  { k: "saved", name: "Saved", href: "/saved", ic: I("M7 3h10v18l-5-4-5 4z") },
-  { k: "photos", name: "Photos", href: "/photos", needs: "photos", ic: I("M4 7h3l2-3h6l2 3h3v13H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z") },
-  { k: "learn", name: "Learn", href: "/learn", ic: I("M3 6l9-3 9 3-9 3zM7 8v6c3 2 7 2 10 0V8") },
+  { k: "meals", name: "Nutrition", href: "/food", needs: "food", ic: I("M7 3v8M5 3v4a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8") },
 ];
-const QUICK_START = ["journal", "water", "build"];
+// Only what's NOT already one tap away (owner, Dec 15): no Workouts / Giddit / Activity (bottom bar), Saved (top
+// bookmark) or Calendar (the week card on Home). Old picks of those simply drop out.
+// Weight left (owner, Dec 15): weight, height and age live together in Settings › About you. Sixth spot: his pick.
+const QUICK_START = ["journal", "water", "build", "meals", "awards"]; // Luchainz, Dec 15: fixed 6, no swapping
 
-/** Shortcuts (owner, Dec 15): their own card, 3 at most. Press and hold the card to edit it, like Control Center:
- *  each icon gets a − to take it out, the rest show underneath with a + to put in. Tap Done to finish. */
-export const QUICK_MAX = 3;
-export function QuickRow({ d }: { d: Data }) {
+/** Shortcuts (owner, Dec 15): their own card, a fixed 6 (no edit mode, no extras): Journal, Water, Build, Nutrition,
+ *  Achievements (+ one more). Only what isn't already one tap away; a feature switched off simply leaves its slot out.
+ *  Optional: Edit Home › Shortcuts shows all 6, the first 3, or none. */
+export const QUICK_MAX = 6;
+export const quickShow = (d: Data) => d.quickShow ?? QUICK_MAX;
+export function QuickRow({ d, docked = false }: { d: Data; /** water already sits in Today's food: leave its pill out */ docked?: boolean }) {
   const today = todayKey();
   const e = d.journal[today];
   const oz = waterOz(e);
   const [timerOpen, setTimerOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
   const ok = (q: (typeof QUICK)[number]) => !q.needs || (q.needs === "giddit" ? giddOn(d) : wants(d, q.needs));
-  const keys = (d.quick ?? QUICK_START).filter((k) => { const q = QUICK.find((x) => x.k === k); return q && ok(q); }).slice(0, QUICK_MAX);
-  const rest = QUICK.filter((q) => ok(q) && !keys.includes(q.k));
-  const full = keys.length >= QUICK_MAX;
-  const take = (k: string) => update((x) => { x.quick = keys.filter((y) => y !== k); });
-  const put = (k: string) => update((x) => { if (keys.length < QUICK_MAX) x.quick = [...keys, k]; });
+  const keys = QUICK_START.filter((k) => { const q = QUICK.find((x) => x.k === k); return q && ok(q) && !(docked && k === "water"); }).slice(0, quickShow(d));
   const addWater = () => update((x) => {
     const j = (x.journal[today] ??= blankEntry(today));
     j.waterOz = waterOz(j) + 8;
@@ -380,72 +391,31 @@ export function QuickRow({ d }: { d: Data }) {
   const [undoOz, setUndoOz] = useState<number | null>(null);
   const [fixing, setFixing] = useState(false);
   useEffect(() => { if (undoOz === null) return; const t = setTimeout(() => setUndoOz(null), 4000); return () => clearTimeout(t); }, [undoOz]);
-  // Press and hold anywhere on the card (about half a second, finger still) = edit.
-  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const held = useRef(false);
-  const start = useRef<[number, number]>([0, 0]);
-  const stop = () => { if (hold.current) { clearTimeout(hold.current); hold.current = null; } };
-  const holdProps = editing ? {} : {
-    onPointerDown: (ev: React.PointerEvent) => {
-      held.current = false; start.current = [ev.clientX, ev.clientY]; stop();
-      if ((ev.target as HTMLElement).closest(".sheet-back, .undo-bar")) return;
-      hold.current = setTimeout(() => { held.current = true; setEditing(true); try { navigator.vibrate?.(10); } catch { /* no buzz */ } }, 500);
-    },
-    onPointerMove: (ev: React.PointerEvent) => { if (Math.abs(ev.clientX - start.current[0]) + Math.abs(ev.clientY - start.current[1]) > 10) stop(); },
-    onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop,
-    onContextMenu: (ev: React.MouseEvent) => ev.preventDefault(),
-    onClickCapture: (ev: React.MouseEvent) => { if (held.current) { ev.preventDefault(); ev.stopPropagation(); held.current = false; } },
-  };
-  const sub = (k: string) => (k === "water" ? (oz ? `${oz} oz` : "+8 oz") : k === "journal" && e?.notes?.trim() ? "Today ✓" : "");
-  const icon = (q: (typeof QUICK)[number], withSub = true) => (
-    <><span className={`qi-circle ${q.tone ?? ""}`} aria-hidden>{q.ic}</span><b>{q.name}</b>{withSub && sub(q.k) && <small className="num">{sub(q.k)}</small>}</>
+  // Plain names only (mockup, Dec 16): the water count lives in Today's food.
+  const sub = (k: string) => (k === "journal" && e?.notes?.trim() && false ? "✓" : "");
+  // A slim strip of pills under the week (Dec 16), so Coming up and Today's food stay above the fold on small phones.
+  const pill = (q: (typeof QUICK)[number]) => (
+    <><span className={`ps-ic ${q.tone ?? ""}`} aria-hidden>{q.ic}</span>{q.name}{sub(q.k) && <small className="num">{sub(q.k)}</small>}</>
   );
   return (
-    <section className={`card quick ${editing ? "editing" : ""}`} aria-label="Shortcuts" {...holdProps}>
-      <div className="quick-top">
-        <b>Shortcuts</b>
-        {editing
-          ? <button className="btn small primary" onClick={() => setEditing(false)}>Done</button>
-          : <button className="link small" onClick={() => setEditing(true)} aria-label="Edit shortcuts">Hold to edit</button>}
-      </div>
-      <div className="quick-grid">
-        {keys.map((k) => {
-          const q = QUICK.find((x) => x.k === k)!;
-          if (editing) return (
-            <div key={k} className="quick-ic jiggle">
-              <button className="qi-minus" aria-label={`Take ${q.name} out`} onClick={() => take(k)}>−</button>
-              {icon(q, false)}
-            </div>
-          );
-          if (q.href) return <Link key={k} href={q.href} className="quick-ic">{icon(q)}</Link>;
-          if (k === "water") return (
-            <button key={k} className="quick-ic" aria-label={`Add 8 ounces of water. ${oz} ounces today`}
-              onClick={(ev) => { if ((ev.target as HTMLElement).closest("small") && oz) { setFixing(true); return; } setUndoOz(oz); addWater(); }}>{icon(q)}</button>
-          );
-          return <button key={k} className="quick-ic" onClick={() => (k === "timer" ? setTimerOpen(true) : openAssistant())}>{icon(q)}</button>;
-        })}
-        {editing && Array.from({ length: QUICK_MAX - keys.length }, (_, i) => (
-          <span key={`gap${i}`} className="quick-ic jiggle"><span className="qi-circle empty" aria-hidden /><b>&nbsp;</b></span>
-        ))}
-      </div>
-      {editing && (
-        <>
-          <span className="sec-label">{full ? "Take one out to swap in another" : "Tap one to add it"}</span>
-          <div className="quick-grid more">
-            {rest.map((q) => (
-              <button key={q.k} className="quick-ic pick" disabled={full} aria-label={`Add ${q.name}`} onClick={() => put(q.k)}>
-                <span className="qi-plus" aria-hidden>+</span>{icon(q, false)}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+    <section className="mk-short" aria-label="Shortcuts">
+    <nav className="pill-strip" aria-label="Shortcuts">
+      {keys.map((k) => {
+        const q = QUICK.find((x) => x.k === k)!;
+        if (q.href) return <Link key={k} href={q.href} className="ps-pill">{pill(q)}</Link>;
+        if (k === "water") return (
+          <button key={k} className="ps-pill" aria-label={`Add 8 ounces of water. ${oz} ounces today`}
+            onClick={(ev) => { if ((ev.target as HTMLElement).closest("small") && oz) { setFixing(true); return; } setUndoOz(oz); addWater(); }}>{pill(q)}</button>
+        );
+        return <button key={k} className="ps-pill" onClick={() => (k === "timer" ? setTimerOpen(true) : openAssistant())}>{pill(q)}</button>;
+      })}
       {timerOpen && <RestTimerSheet onClose={() => setTimerOpen(false)} />}
       {undoOz !== null && !fixing && (
         <div className="undo-bar" role="status"><span className="grow">+8 oz water · {oz} oz today</span>
           <button className="link" onClick={() => { setWater(undoOz); setUndoOz(null); }}>Undo</button></div>
       )}
       {fixing && <CountSheet title="Water today" value={oz} step={8} unit="oz" onChange={setWater} onClose={() => setFixing(false)} />}
+    </nav>
     </section>
   );
 }
@@ -502,18 +472,6 @@ function endStale(id: string) {
 }
 
 /** One way to fix any tap counter (owner, Dec 15): − / + in steps, the total in the middle, Done. */
-export function CountSheet({ title, value, step, unit, onChange, onClose }: { title: string; value: number; step: number; unit: string; onChange: (v: number) => void; onClose: () => void }) {
-  return (
-    <div className="sheet-back" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(ev) => ev.stopPropagation()}>
-        <div className="between"><h2 className="h2" style={{ margin: 0 }}>{title}</h2><button className="icon-btn sm" aria-label="Close" onClick={onClose}><XIcon size={18} /></button></div>
-        <div className="count-row">
-          <button className="count-btn" aria-label={`${step} ${unit} less`} disabled={value <= 0} onClick={() => onChange(Math.max(0, value - step))}>−</button>
-          <b className="num count-val">{value} <small>{unit}</small></b>
-          <button className="count-btn" aria-label={`${step} ${unit} more`} onClick={() => onChange(value + step)}>+</button>
-        </div>
-        <button className="btn primary block" onClick={onClose}>Done</button>
-      </div>
-    </div>
-  );
-}
+
+import { CountSheet } from "./Water";
+export { CountSheet };

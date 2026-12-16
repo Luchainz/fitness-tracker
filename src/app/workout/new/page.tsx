@@ -82,6 +82,9 @@ function Builder({ d }: { d: Data }) {
   const [asking, setAsking] = useState(false); // the one-line "Add exercise" asks what kind first
   // Came in with moves already (the bag, a routine, a repeat): step 1 asked nothing new, so it hides (owner, Dec 15).
   const [cameWithMoves] = useState(() => blocks.some((b) => b.exercises.length > 0));
+  // One builder (owner, Dec 15 cleanup): a new build starts by picking exercises (Build my own), never here. This
+  // page only opens with moves already in it (the bag, a copy, editing one of yours).
+  useEffect(() => { if (!cameWithMoves && !baseRoutine && !fromWorkout && !buddy) router.replace("/workout/categories"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Step 1 (owner, Dec 12): what you're working on and how you count it, set once; every move you pick starts there.
   const [focus, setFocus] = useState<BlockPart | "">(() => (blocks[0]?.part ?? ""));
   const [style, setStyleState] = useState<Style>(() => (typeof window !== "undefined" && (localStorage.getItem("giddit:build-style") as Style)) || "muscle");
@@ -547,7 +550,6 @@ function StartFrom({ d, onPick, onClose }: { d: Data; onPick: (blocks: Block[], 
           </button>
         ))}
         {!routines.length && !recent.length && <span className="small muted">Nothing yet. Finish a workout or keep one as yours and it shows up here.</span>}
-        <Link className="link small" href="/workout/browse">Or a ready-made workout: ⋯ → Add its exercises ›</Link>
       </div>
     </div>
   );
